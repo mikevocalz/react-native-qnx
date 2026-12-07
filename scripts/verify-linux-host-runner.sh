@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run in a fresh job with Qt installed and no native build directory.
 set -euo pipefail
+target=${RNQNX_HOST_TARGET:-linux-x86_64}
 archive_dir=$(realpath "${1:?runner artifact directory}")
 evidence=$(realpath -m "${2:?evidence directory}")
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -17,18 +18,29 @@ mkdir -p "$work/runner" "$evidence"
 python3 -m http.server 8765 --bind 127.0.0.1 --directory "$archive_dir" >"$evidence/download.log" 2>&1 &
 server_pid=$!
 for _ in {1..30}; do curl -fsS http://127.0.0.1:8765/rnqnx-runner-manifest.json -o /dev/null && break; sleep 1; done
-node "$cli" runner fetch --target linux-x86_64 --manifest http://127.0.0.1:8765/rnqnx-runner-manifest.json \
+node "$cli" runner fetch --target "$target" --manifest http://127.0.0.1:8765/rnqnx-runner-manifest.json \
   --qt "$(qtpaths --qt-version)" --hermes "$(cat "$repo/node_modules/react-native/sdks/.hermesv1version")" \
   --sdp none --cache "$work/cache" >"$evidence/fetch.json"
 archive=$(node -p "require(process.argv[1]).archive" "$evidence/fetch.json")
 tar -xzf "$archive" -C "$work/runner"
 cmp "$work/runner/rnqnx-runtime.json" "$archive_dir/rnqnx-runtime.json"
-ldd "$work/runner/rnqnx-host" >"$evidence/ldd.txt"
-if grep -E 'not found|libasan|libubsan' "$evidence/ldd.txt"; then exit 1; fi
-for lib in libhermesvm.so libjsi.so; do
-  resolved=$(awk -v name="$lib" '$1 == name {print $3}' "$evidence/ldd.txt")
-  test "$(realpath "$resolved")" = "$work/runner/lib/$lib"
-done
+case "$target" in
+  linux-x86_64)
+    ldd "$work/runner/rnqnx-host" >"$evidence/ldd.txt"
+    if grep -E 'not found|libasan|libubsan' "$evidence/ldd.txt"; then exit 1; fi
+    for lib in libhermesvm.so libjsi.so; do
+      resolved=$(awk -v name="$lib" '$1 == name {print $3}' "$evidence/ldd.txt")
+      test "$(realpath "$resolved")" = "$work/runner/lib/$lib"
+    done
+    ;;
+  macos-arm64)
+    for binary in "$work/runner/rnqnx-host" "$work/runner/lib/"*.dylib; do
+      codesign --verify --strict "$binary"
+      otool -L "$binary" >> "$evidence/dependencies.txt"
+    done
+    ;;
+  *) exit 2 ;;
+esac
 node "$cli" project create --project "$work/app" --app-id org.example.linuxrunner --name 'Linux Runner' --component-name ExternalApp
 cd "$work/app"
 pnpm install --ignore-scripts
@@ -45,7 +57,7 @@ function ExternalApp() {
 }
 AppRegistry.registerComponent('ExternalApp', () => ExternalApp);
 JS
-setsid env CI=1 EXPO_NO_TELEMETRY=1 pnpm exec expo start --offline --port 8766 > "$evidence/expo.log" 2>&1 &
+python3 -c 'import os,sys; os.setsid(); os.execvp(sys.argv[1],sys.argv[1:])' env CI=1 EXPO_NO_TELEMETRY=1 pnpm exec expo start --offline --port 8766 > "$evidence/expo.log" 2>&1 &
 expo_pid=$!
 for _ in {1..120}; do
   grep -q 'Waiting on' "$evidence/expo.log" && break
@@ -54,9 +66,16 @@ for _ in {1..120}; do
 done
 grep -q 'Waiting on' "$evidence/expo.log"
 # Start only from the relocated binary. Its immutable descriptor is next to it.
-timeout 150s "$work/runner/rnqnx-host" --app-id org.example.linuxrunner --app-name 'Linux Runner' \
+trace=()
+if [[ $target = macos-arm64 ]]; then trace=(env DYLD_PRINT_LIBRARIES=1); fi
+timeout 150s "${trace[@]}" "$work/runner/rnqnx-host" --app-id org.example.linuxrunner --app-name 'Linux Runner' \
   --component-name ExternalApp --dev-server http://127.0.0.1:8766 --screenshot "$evidence/external-app.png" \
   2>&1 | tee "$evidence/runner.log"
+if [[ $target = macos-arm64 ]]; then
+  for library in libhermesvm.dylib libjsi.dylib; do
+    grep -F "$work/runner/lib/$library" "$evidence/runner.log"
+  done
+fi
 grep -F 'RNQNX_DEV_BUNDLE_LOADED' "$evidence/runner.log"
 grep -F 'EXTERNAL_LINUX_RUNNER_LAYOUT' "$evidence/runner.log"
 grep -F 'RNQNX_PLAYGROUND_SCREENSHOT' "$evidence/runner.log"
