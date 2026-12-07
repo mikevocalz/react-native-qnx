@@ -9,7 +9,7 @@
       "extract": ["index.js", "metro.config.js", "babel.config.js", "README.md"]
     },
     "qnx-router": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "expo-router drawer around a tabs group",
       "commands": ["project-create"],
       "default": ["project-create"],

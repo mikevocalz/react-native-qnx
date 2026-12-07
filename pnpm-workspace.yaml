@@ -42,10 +42,14 @@ overrides:
   '@expo/cli>compression': 1.8.2
   'react-devtools-core>shell-quote': 1.12.0
   'nitrogen>zod': 4.6.6
-  'glob>minimatch': 11.0.1
-  '@expo/fingerprint>minimatch': 11.0.1
-  '@ts-morph/common>minimatch': 11.0.1
+  'glob>minimatch': 11.0.8
+  '@expo/fingerprint>minimatch': 11.0.8
+  '@ts-morph/common>minimatch': 11.0.8
   'glob': 14.0.3
+  'cross-spawn@7': 7.1.1
+  'terser@5': 5.51.3
+  'ws@7': 7.5.14
+  'ws@8': 8.23.0
   'node-forge': 1.4.3
   # Exact pin: patches/expo-modules-autolinking@58.1.0.patch must apply, and pnpm
   # rejects a patch whose version is not installed.
