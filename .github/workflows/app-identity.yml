@@ -60,11 +60,11 @@ jobs:
             --pixel-size 20 --box-width 92.4 | tee build/app-identity-evidence/label-calculator.json
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          node-version: 26.13.1
+          node-version: 26.14.0
           package-manager-cache: false
       - name: Install the frozen workspace (prepare-native resolves config through @expo/config)
         run: |
-          npm install --global pnpm@12.21.0
+          npm install --global pnpm@12.26.0
           pnpm install --frozen-lockfile
       - name: CLI icon and label checks against the real tool
         run: |

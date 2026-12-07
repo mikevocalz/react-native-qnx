@@ -417,7 +417,7 @@ identity fields). `rnqnx runner pack` writes both from the same values.
     "sdp": null
   },
   "hermesBytecodeVersion": 99,
-  "nitroAbi": "1.0.0-alpha.nightly.136.gdb81de61bd32",
+  "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d",
   "builtins": {
     "nitroModules": [{ "package": "name", "version": "1.0.0" }],
     "expoModules": [],

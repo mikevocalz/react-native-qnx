@@ -9,11 +9,11 @@ The per-declaration reference, generated from the headers and the Nitro specs, i
 
 ## Pinned Nitro version
 
-| Package                      | Pin                                     | Where                                                                 |
-| ---------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
-| `nitro-core`                 | `1.0.0-alpha.nightly.136.gdb81de61bd32` | root `package.json`, `packages/qnx-nitro-runtime/package.json` (peer) |
-| `react-native-nitro-modules` | `1.0.0-alpha.nightly.136.gdb81de61bd32` | root `package.json`, `packages/qnx-nitro-runtime/package.json` (peer) |
-| `nitrogen`                   | `1.0.0-alpha.nightly.136.gdb81de61bd32` | root `package.json`                                                   |
+| Package                      | Pin                               | Where                                                                 |
+| ---------------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| `nitro-core`                 | `1.0.0-nightly.141.gd8c0fd3b1c0d` | root `package.json`, `packages/qnx-nitro-runtime/package.json` (peer) |
+| `react-native-nitro-modules` | `1.0.0-nightly.141.gd8c0fd3b1c0d` | root `package.json`, `packages/qnx-nitro-runtime/package.json` (peer) |
+| `nitrogen`                   | `1.0.0-nightly.141.gd8c0fd3b1c0d` | root `package.json`                                                   |
 
 The device evidence for Nitro was recorded on alpha 105 (`1.0.0-alpha.nightly.105.g69d365fc9b18`). `docs/nitro/API_CONTRACTS.md` and `docs/nitro/QT_DISPATCHER.md` both state that the repository was re-pinned to 136 with `Dispatcher.hpp` and `Callback.hpp` byte-identical, and that the QNX cross-build and device run were not repeated on 136.
 
@@ -111,7 +111,7 @@ The rule, from `docs/nitro/QT_DISPATCHER.md`:
 - Destruction must happen at an idle owner boundary. Destroying the host while JS is active, or reentrantly, is invalid.
 - Closing the queue is a drain, not a cancellation. A task that never returns can delay it.
 
-The dispatcher build needs `-DRNQNX_ENABLE_NITRO_QT_DISPATCHER=ON` (default OFF), `-DRNQNX_NITRO_CORE_ROOT=...` and `-DRNQNX_NITRO_ROOT=...`. On QNX it also needs `RNQNX_BUILD_NITRO_QNX=ON`; `CMakeLists.txt` raises `Qt Nitro dispatcher requires RNQNX_BUILD_NITRO_QNX` otherwise. The CMake patches require the exact alpha 136 source layout.
+The dispatcher build needs `-DRNQNX_ENABLE_NITRO_QT_DISPATCHER=ON` (default OFF), `-DRNQNX_NITRO_CORE_ROOT=...` and `-DRNQNX_NITRO_ROOT=...`. On QNX it also needs `RNQNX_BUILD_NITRO_QNX=ON`; `CMakeLists.txt` raises `Qt Nitro dispatcher requires RNQNX_BUILD_NITRO_QNX` otherwise. The CMake patches require the exact nightly 141 source layout.
 
 Without the dispatcher, `cpp/ThreadUtils.cpp` makes `ThreadUtils::isUIThread()` return `false` and `createUIThreadDispatcher()` throw `Qt/JS Nitro UI dispatcher is not installed. Use synchronous HybridObjects until the React/Qt runtime supplies the real dispatcher.`
 

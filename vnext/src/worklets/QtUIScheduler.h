@@ -18,29 +18,34 @@ class QtUIScheduler final : public ::worklets::UIScheduler,
       : thread_(std::move(thread)), stats_(std::move(stats)) {}
 
   void scheduleOnUI(std::function<void()> job) override {
-    if (isOnUIThread()) {
-      stats_->uiJobsRun.fetch_add(1, std::memory_order_relaxed);
+    auto counted = [stats = stats_, job = std::move(job)]() {
+      stats->uiJobsRun.fetch_add(1, std::memory_order_relaxed);
       job();
+    };
+    if (canInvokeSync()) {
+      invokeSync(counted, [this] { requestTrigger(); });
       return;
     }
-    ::worklets::UIScheduler::scheduleOnUI(std::move(job));
+    ::worklets::UIScheduler::scheduleOnUI(std::move(counted));
+    // A UI-thread submission during a drain is already in the active FIFO.
+    if (!isOnUIThread() || !drainingUI_) {
+      requestTrigger();
+    }
+  }
+
+ private:
+  bool queryIsOnUIThread() const override { return thread_->isCurrent(); }
+
+  void requestTrigger() {
     if (!scheduledOnUI_.exchange(true)) {
-      thread_->post([weak = weak_from_this()]() {
+      thread_->post([weak = weak_from_this()] {
         if (auto self = weak.lock()) {
-          self->triggerUI();
+          self->triggerUI([self] { self->requestTrigger(); });
         }
       });
     }
   }
 
-  void triggerUI() override {
-    ::worklets::UIScheduler::triggerUI();
-  }
-
- protected:
-  bool queryIsOnUIThread() const override { return thread_->isCurrent(); }
-
- private:
   std::shared_ptr<QtUiThread> thread_;
   std::shared_ptr<QtWorkletsStats> stats_;
 };

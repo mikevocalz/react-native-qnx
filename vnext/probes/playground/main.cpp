@@ -94,6 +94,7 @@
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QEvent>
 #include <QFile>
 #include <QFileInfo>
 #include <QFont>
@@ -103,6 +104,7 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QString>
 #include <QThread>
@@ -372,6 +374,11 @@ int main(int argc, char** argv) {
       argc, argv, qEnvironmentVariable("QT_QPA_PLATFORM"));
 #endif
   QGuiApplication app(argc, argv);
+  // Qt Quick can post deferred deletes while the window and QML engine are
+  // being destroyed, after the last event loop has returned.
+  const auto drainDeferredDeletes = qScopeGuard([] {
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+  });
 #if defined(Q_OS_QNX)
   // The QNX font database has no system default; with only DejaVu installed Qt
   // picked DejaVu Serif. React Native's default text is a sans-serif face.

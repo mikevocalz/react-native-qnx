@@ -5,7 +5,7 @@ Reviewed 2026-11-07. This is a **migration/proof API**, not a claim of general Q
 ## Source provenance and status
 
 - `react-native-qnx`: QNX Nitro v0.37.1 originally implements a native synchronous `QnxPlatformInfo` and a Hermes JSI probe. Only historical Screen/host checks have run, not the upgraded Nitro v1 on a QNX Pi.
-- `margelo/nitro` source tag: `v1.0.0-alpha.nightly.136.gdb81de61bd32` (reviewed source, npm artifacts still must be verified). Audited on 105; re-pinned to 136 with `Dispatcher.hpp`/`Callback.hpp` byte-identical; QNX cross-build and device not re-run. In v1 the public runtime entry moves into `nitro-core`, registration uses `HybridClassRegistry`, and JS obtains a constructor with `NitroModules.getHybridClass()`.
+- `margelo/nitro` source tag: `v1.0.0-nightly.141.gd8c0fd3b1c0d` The published packages compile on the Linux host. QNX device qualification is pending. In v1 the public runtime entry moves into `nitro-core`, registration uses `HybridClassRegistry`, and JS obtains a constructor with `NitroModules.getHybridClass()`.
 - Nitro 1.0 is **alpha**. Explicitly reject calling the migration production-ready until frozen lockfile, C++ compiler, Hermes JSI and physical runtime evidence are captured.
 - The inspected v1 Nitrogen source `packages/nitrogen/src/getPlatformSpecs.ts` presently uses `platformSchema = z.enum(['apple', 'android'])`. QNX and Marathon codegen are not there today. Do not falsify generated binding output. Hand-written `QnxPlatformInfo` is an **experimental native registration probe** and an intentionally narrow exception, not the finished public Nitro module strategy.
 

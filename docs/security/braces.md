@@ -16,6 +16,12 @@ does not substitute unreleased upstream parser changes or alter package identity
 The package's MIT license is retained. pnpm records the patch hash in the frozen
 lockfile and applies it before use.
 
+The Expo 58.1.1 standalone QNX and Marathon starters resolve without `braces`.
+The generator therefore keeps this patch in the monorepo, where development
+dependencies still use it. If you add a consumer dependency that brings in
+`braces@3.0.3`, copy the reviewed patch and its `patchedDependencies` entry
+from the platform workspace and regenerate the app lockfile.
+
 ## Protection and compatibility
 
 - Parsing limits combined brace/parenthesis nesting to 100. A smaller

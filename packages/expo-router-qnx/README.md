@@ -1,6 +1,6 @@
 # @rn-qnx/expo-router-qnx
 
-Runs [expo-router](https://docs.expo.dev/router/introduction/) 58.0.31 on React
+Runs [expo-router](https://docs.expo.dev/router/introduction/) 58.0.34 on React
 Native QNX with its own `Tabs` and `Drawer`, unchanged in the app:
 
 ```js
@@ -61,7 +61,7 @@ export default function App() {
 }
 ```
 
-The provider preserves SDK 58.0.31's Head provider through the public
+The provider preserves Expo Router 58.0.34's Head provider through the public
 `expo-router/head` export. Its version-specific layout-refresh import stays
 inside the platform adapter; application source uses public exports. The helper loads lazily so importing
 other adapter functions in Node tooling does not initialize Router app globals.
@@ -98,7 +98,7 @@ Inactive tabs are `display: none`, so they take no layout and no touches.
 
 - No stack navigator is provided or tried. expo-router's default `Stack` is a native stack that
   needs react-native-screens. Its JavaScript stack needs react-native-gesture-handler, which is
-  ported (3.4.0, see `docs/reanimated-gesture-handler-qnx.md`), but a stack on top of it has not
+  ported (3.5.1, see `docs/reanimated-gesture-handler-qnx.md`), but a stack on top of it has not
   been built or run here. Native tabs and `expo-router/ui` are not supported.
 - Inactive tab and drawer screens stay mounted.
 - The drawer's edge swipe needs a pointer. The JavaScript drawer also opens from the header

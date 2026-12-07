@@ -3,7 +3,7 @@
 The opt-in QNX dispatcher runs Nitro callbacks and Promise settlement through
 the existing Qt event loop and React Native RuntimeScheduler. Physical Pi 400
 and host results are in [the receipt](../evidence/pi400-nitro-qt-2026-11-07.md).
-This is a runtime integration experiment on pinned alpha 136, not a Forge
+This is a runtime integration experiment on nightly 141, not a Forge
 JavaScript binding, an ABI upgrade or general third-party module support.
 Audited on 105; re-pinned to 136 with `Dispatcher.hpp`/`Callback.hpp` byte-identical; QNX cross-build and device not re-run.
 
@@ -47,7 +47,7 @@ disposal still need their own binding-level integration and tests.
 
 ## Pinned Nitro compatibility
 
-`NitroDispatcherPatches.cmake` requires the exact alpha 136 source structure.
+`NitroDispatcherPatches.cmake` requires the exact nightly 141 source structure.
 Audited on 105; re-pinned to 136 with `Dispatcher.hpp`/`Callback.hpp` byte-identical; QNX cross-build and device not re-run.
 The patches:
 
@@ -77,7 +77,7 @@ normal full-host or QNX options, pass:
 
 The flag defaults OFF and requires the full Qt/Hermes React host. QNX also
 requires `RNQNX_BUILD_NITRO_QNX=ON`. The audited core version is exactly
-`1.0.0-alpha.nightly.136.gdb81de61bd32`; unsupported OS/configurations fail.
+`1.0.0-nightly.141.gd8c0fd3b1c0d`; unsupported OS/configurations fail.
 The existing no-dispatcher installer remains available for synchronous probes.
 
 For QNX, also supply `RNQNX_NITRO_TEST_HERMESC` pointing to the build host's

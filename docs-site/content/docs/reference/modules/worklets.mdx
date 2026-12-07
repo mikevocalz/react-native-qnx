@@ -1,11 +1,11 @@
 ---
 title: Worklets
-description: How react-native-worklets 0.13.x runs its UI runtime on a Qt thread, and the limits of that design.
+description: How react-native-worklets 0.14.x runs its UI runtime on a Qt thread, and the limits of that design.
 ---
 
 ## Install
 
-The root `package.json` pins `react-native-worklets` at `0.13.1`. The doc `docs/worklets-qnx.md` says the supported line is 0.13.x, with React Native 0.86 to 0.88. The upstream C++ is compiled from the installed npm package and nothing from it is vendored. The bootstrap exception is ADR-0020.
+The root `package.json` pins `react-native-worklets` at `0.14.1`. The doc `docs/worklets-qnx.md` says the supported line is 0.14.x, with React Native 0.87 to 0.89. The upstream C++ is compiled from the installed npm package and nothing from it is vendored. The bootstrap exception is ADR-0020.
 
 Platform sources are in `vnext/src/worklets`: `QnxWorkletsModule`, `QtFrameBridge`, `QtUiThread`, `QtUIScheduler.h`, `QtTaskQueueCallInvoker.h`, `QtWorkletsPlatform` and `QnxWorkletsPlatformLogger`.
 
@@ -16,7 +16,7 @@ cmake ... -DRNQNX_ENABLE_WORKLETS=ON \
   -DRNQNX_WORKLETS_SOURCE_DIR=<app>/node_modules/react-native-worklets
 ```
 
-The switch defaults to OFF. CMake rejects any version outside 0.13.x.
+The switch defaults to OFF. CMake rejects any version outside 0.14.x.
 
 Hermes: Worklets evaluates serialized function source on a second runtime, so `cmake/dependencies/HermesQNX.cmake` selects the real `libhermesvm.so` when `RNQNX_ENABLE_WORKLETS` is on. Build `hermesvm jsi` in the Hermes tree named by `RNQNX_HERMES_QNX_DIR`. A missing full VM stops configuration. Release apps without Worklets keep `libhermesvmlean.so`.
 

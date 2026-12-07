@@ -198,7 +198,7 @@ function(rnqnx_add_fabric_adapter_target)
     set(rnsvg_package "${RNQNX_REACT_QT_ROOT}/node_modules/react-native-svg")
     set(rnsvg_cpp "${rnsvg_package}/common/cpp/react/renderer/components/rnsvg")
     if(NOT EXISTS "${rnsvg_cpp}/RNSVGLayoutableShadowNode.cpp")
-      message(FATAL_ERROR "RNQNX_ENABLE_QT_RNSVG needs react-native-svg 15.16.0 installed (pnpm install): ${rnsvg_cpp}")
+      message(FATAL_ERROR "RNQNX_ENABLE_QT_RNSVG needs react-native-svg 15.16.2 installed (pnpm install): ${rnsvg_cpp}")
     endif()
     set(rnsvg_generated "${RNQNX_REACT_QT_ROOT}/vnext/generated/react/renderer/components/rnsvg")
     # The bridge is one file per kind of work (values, shapes, defs, text,

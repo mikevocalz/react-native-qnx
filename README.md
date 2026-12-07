@@ -34,11 +34,11 @@ This path runs on a Mac or Linux machine and needs no QNX SDP and no board. It b
 renderer, so the first CMake configure downloads and compiles Hermes, folly and Boost, which takes a
 while. It proves your JavaScript bundles and renders. It does not prove anything about QNX.
 
-You need Node 26 or newer, pnpm 12.21.0, CMake, Ninja and Qt 6.11.1 or newer
+You need Node 26 or newer, pnpm 12.26.0, CMake, Ninja and Qt 6.11.1 or newer
 ([toolchain notes](docs/toolchain.md)).
 
 ```bash
-npm install -g pnpm@12.21.0   # or: npm install --prefix ~/pnpm12 pnpm@12.21.0, then see the note below
+npm install -g pnpm@12.26.0   # or: npm install --prefix ~/pnpm12 pnpm@12.26.0, then see the note below
 git clone https://github.com/mikevocalz/react-native-qnx.git
 cd react-native-qnx
 pnpm install --frozen-lockfile
@@ -115,8 +115,8 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 
 ## Requirements
 
-- Host for JavaScript work: macOS or Linux, Node 26 or newer, pnpm 12.21.0.
-- Host renderer: Qt 6.11.1 or newer, CMake and Ninja. The quick start commands were run on macOS with Qt 6.12.0, CMake 4.4.5 and Ninja 1.13.2 ([receipt](docs/evidence/quickstart-host-2026-11-19.md)).
+- Host for JavaScript work: macOS or Linux, Node 26 or newer, pnpm 12.26.0.
+- Host renderer: Qt 6.11.1 or newer, CMake and Ninja. On Ubuntu, full-renderer builds with Qt 6.12.1 Multimedia also need the VA-API libraries (`libva2` and `libva-drm2`). The quick start commands were run on macOS with Qt 6.12.0, CMake 4.4.5 and Ninja 1.13.2 ([receipt](docs/evidence/quickstart-host-2026-11-19.md)).
 - QNX cross-builds: an x86-64 Linux host (Ubuntu 22.04 is the canonical one) with a licensed QNX SDP
   8.0.5, because SDP 8.0 ships Linux and Windows host tools only. `pnpm qnx doctor` reports gaps.
 - Target: a Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 image, or a stock Pi 4 or Pi 5 on QSTI
@@ -161,7 +161,7 @@ Read the [architecture decisions](docs/adr/index.md) and the
 - A real USB keyboard held down is unproven. IME and software keyboards are unqualified.
 - Video and Audio cards do not run in the current showcase build, because QtVideo was off in it.
   The Pi 400 image has no HDMI audio driver.
-- The Nitro Pi 400 receipts (2026-11-07) ran Nitro `1.0.0-alpha.nightly.105.g69d365fc9b18`. The pin is alpha 136, and the Nitro device result was not rerun on it.
+- The Nitro Pi 400 receipts (2026-11-07) ran Nitro `1.0.0-alpha.nightly.105.g69d365fc9b18`. The pin is nightly 141, and the Nitro device result was not rerun on it.
 - Device performance is unmeasured. Host timings do not predict QNX numbers.
 - `RemoteImageCard` load times of 154149 ms and 618203 ms in run 2 are unexplained.
 - Per-key repeat counts and whether Modal `onRequestClose` fired on Escape rest on screenshots only.
@@ -172,26 +172,26 @@ Read the [architecture decisions](docs/adr/index.md) and the
 
 <!-- generated:dependencies:start -->
 
-| Component              | Pinned / resolved version               |
-| ---------------------- | --------------------------------------- |
-| reactNative            | `0.88.1`                                |
-| react                  | `19.3.0`                                |
-| expo                   | `58.0.26`                               |
-| metro                  | `0.87.1`                                |
-| reactNativeMetroConfig | `0.88.1`                                |
-| babelPresetExpo        | `58.0.26`                               |
-| nitroCore              | `1.0.0-alpha.nightly.136.gdb81de61bd32` |
-| nitroModules           | `1.0.0-alpha.nightly.136.gdb81de61bd32` |
-| nitrogen               | `1.0.0-alpha.nightly.136.gdb81de61bd32` |
-| typescript             | `7.0.2`                                 |
-| codegenTypescript      | `6.0.2`                                 |
-| node                   | `>=26.0.0`                              |
-| packageManager         | `pnpm@12.21.0`                          |
-| expoModulesCore        | `58.1.0`                                |
-| expoMetro              | `58.0.0`                                |
-| expoMetroConfig        | `58.0.23`                               |
-| hermesCompiler         | `260318099.0.5`                         |
-| hermesSource           | `hermes-v260318099.0.5`                 |
+| Component              | Pinned / resolved version         |
+| ---------------------- | --------------------------------- |
+| reactNative            | `0.88.1`                          |
+| react                  | `19.3.0`                          |
+| expo                   | `58.1.1`                          |
+| metro                  | `0.88.1`                          |
+| reactNativeMetroConfig | `0.88.1`                          |
+| babelPresetExpo        | `58.0.28`                         |
+| nitroCore              | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
+| nitroModules           | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
+| nitrogen               | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
+| typescript             | `7.0.2`                           |
+| codegenTypescript      | `6.0.2`                           |
+| node                   | `>=26.0.0`                        |
+| packageManager         | `pnpm@12.26.0`                    |
+| expoModulesCore        | `58.2.1`                          |
+| expoMetro              | `58.1.0`                          |
+| expoMetroConfig        | `58.0.25`                         |
+| hermesCompiler         | `260318099.0.5`                   |
+| hermesSource           | `hermes-v260318099.0.5`           |
 
 <!-- generated:dependencies:end -->
 

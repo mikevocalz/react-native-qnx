@@ -12,7 +12,7 @@
     "CMakeLists.txt"
   ],
   "peerDependencies": {
-    "expo-modules-core": "58.1.0",
+    "expo-modules-core": "58.2.1",
     "react-native": "0.88.1"
   }
 }

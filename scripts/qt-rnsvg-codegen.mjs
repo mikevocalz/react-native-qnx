@@ -42,7 +42,7 @@ if (version !== '0.88.1')
   throw new Error(`Re-audit react-native-svg generation for codegen ${version}`);
 const svgRoot = path.dirname(require.resolve('react-native-svg/package.json'));
 const svgVersion = JSON.parse(fs.readFileSync(path.join(svgRoot, 'package.json'), 'utf8')).version;
-if (svgVersion !== '15.16.0')
+if (svgVersion !== '15.16.2')
   throw new Error(`Re-audit react-native-svg generation for ${svgVersion}`);
 const { TypeScriptParser } = require(path.join(codegenRoot, 'lib/parsers/typescript/parser.js'));
 const { generate } = require(path.join(codegenRoot, 'lib/generators/RNCodegen.js'));
@@ -85,7 +85,7 @@ const specs = [
   'TSpanNativeComponent',
   'UseNativeComponent',
 ];
-// Filter primitives react-native-svg 15.16.0 never mounts. Their specs are
+// Filter primitives react-native-svg 15.16.2 never mounts. Their specs are
 // ours and follow the package's own FilterPrimitiveCommonProps layout.
 const extraSpecRoot = path.join(root, 'packages/react-native-qnx/svg/fabric');
 const extraSpecs = [

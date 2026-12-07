@@ -24,7 +24,7 @@ board evidence.
 ## 2. Host prerequisites
 
 - [ ] Node 26 or newer: `node --version`
-- [ ] pnpm 12.21.0: `pnpm --version`. If it prints another version, follow
+- [ ] pnpm 12.26.0: `pnpm --version`. If it prints another version, follow
       [the pnpm install note](../../README.md#quick-start-host-preview).
 - [ ] CMake and Ninja: `cmake --version`, `ninja --version`
 - [ ] Qt 6.11.1 or newer for the host renderer ([toolchain guide](../toolchain.md))

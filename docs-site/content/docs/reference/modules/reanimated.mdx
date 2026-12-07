@@ -1,11 +1,11 @@
 ---
 title: Reanimated
-description: How react-native-reanimated 4.7.1 is built and what it does on the Qt host.
+description: How react-native-reanimated 4.8.1 is built and what it does on the Qt host.
 ---
 
 ## Install
 
-The root `package.json` pins `react-native-reanimated` at `4.7.1` and `react-native-worklets` at `0.13.1`. Reanimated 4.7.1 requires Worklets 0.13.x. `docs/reanimated-gesture-handler-qnx.md` gives its React Native range as 0.86 to 0.88. The app installs the npm package as usual. The upstream C++ is compiled from `node_modules` and is not vendored (ADR-0020, referenced from `docs/reanimated-gesture-handler-qnx.md`).
+The root `package.json` pins `react-native-reanimated` at `4.8.1` and `react-native-worklets` at `0.14.1`. Reanimated 4.8.1 requires Worklets 0.14.x. `docs/reanimated-gesture-handler-qnx.md` gives its React Native range as 0.87 to 0.89. The app installs the npm package as usual. The upstream C++ is compiled from `node_modules` and is not vendored (ADR-0020, referenced from `docs/reanimated-gesture-handler-qnx.md`).
 
 The platform glue is `vnext/src/reanimated/QnxReanimatedModule.cpp` and `QtReanimatedPlatform.cpp`. `QnxReanimatedModule` is the `ReanimatedModule` TurboModule. Its `installTurboModule()` builds the upstream `ReanimatedModuleProxy`.
 

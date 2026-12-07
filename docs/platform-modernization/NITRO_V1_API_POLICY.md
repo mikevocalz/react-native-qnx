@@ -6,6 +6,8 @@ The owner explicitly requires this program to use **Nitro v1's new APIs** and AP
 
 The publication base is `48e37f7550b4244f8a7936c01af75419e1fec416`; the source links below retain the inspected implementation revision `62d530bcd8cea578f59bb0d693e0402a5cadefde`. Its installed graph pins `nitro-core`, `react-native-nitro-modules` and `nitrogen` to `1.0.0-alpha.nightly.105.g69d365fc9b18`. Those are audited prerelease dependencies. A later v1 revision may be selected only through an explicit compatibility change with matching core, adapter, generator, lockfile, native headers and runtime tests. #119 is that change: the pin is now `1.0.0-alpha.nightly.136.gdb81de61bd32`. Audited on 105; re-pinned to 136 with `Dispatcher.hpp`/`Callback.hpp` byte-identical; QNX cross-build and device not re-run.
 
+The current runtime, core and generator pin is `1.0.0-nightly.141.gd8c0fd3b1c0d`. The Linux host compiles both native adapters with the new `RuntimeError.cpp` translation unit. QNX target execution on this revision is pending.
+
 The following are actual repository sources, not inferred v1 syntax:
 
 - [PlatformInfo.nitro.ts](https://github.com/mikevocalz/react-native-qnx/blob/62d530bcd8cea578f59bb0d693e0402a5cadefde/packages/qnx-nitro-runtime/specs/PlatformInfo.nitro.ts) imports `HybridObject` from `nitro-core` and declares `export declare class PlatformInfo extends HybridObject` with typed getters and `add`.

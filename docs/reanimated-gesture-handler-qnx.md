@@ -1,12 +1,11 @@
 # Reanimated 4 and Gesture Handler 3 on QNX
 
 Stage 3 of the [v2 plan](v2/README.md), on top of [Worklets](worklets-qnx.md).
-Versions: `react-native-reanimated` 4.7.1 (requires Worklets 0.13.x, React
-Native 0.86 to 0.88) and `react-native-gesture-handler` 3.4.0. Expo SDK 58's
-`bundledNativeModules.json` selects RNGH `~3.3.0`, but the upstream
-compatibility table lists 3.4.x for React Native 0.88 and 3.3.x without it, so
-this work follows the table. `expo install` would pick the older line; pin
-3.4.0 in the app. Upstream C++ is compiled from the installed packages and is
+The runner and its apps pin Reanimated 4.8.1, Worklets 0.14.1 and Gesture
+Handler 3.5.1. Reanimated 4.8.x and Worklets 0.14.x list React Native 0.87
+through 0.89 in their published compatibility tables. Use the QNX pins for
+both sides of the native build. Expo 58.1.1's bundled module table selects
+4.7.1, 0.13.0 and ~3.3.0 respectively. Upstream C++ is compiled from the installed packages and is
 not vendored ([ADR-0020](adr/0020-worklets-reanimated-gesture-handler-bootstrap.md)).
 
 ## Enable

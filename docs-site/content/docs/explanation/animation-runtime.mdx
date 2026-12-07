@@ -3,7 +3,7 @@ title: Animation runtime
 description: How Worklets, Reanimated 4 and Gesture Handler 3 run on the Qt host, which thread owns each step, and what the Pi 400 runs showed about frames, springs and gestures.
 ---
 
-Animation libraries on this platform run in three layers. `react-native-worklets` 0.13.1 supplies a second JavaScript runtime on its own thread. `react-native-reanimated` 4.7.1 builds shared values and animated styles on that runtime. `react-native-gesture-handler` 3.4.0 supplies the gesture JavaScript, while the recognizers themselves are C++ written for this host. Upstream JavaScript runs unmodified. All three switches (`RNQNX_ENABLE_WORKLETS`, `RNQNX_ENABLE_REANIMATED`, `RNQNX_ENABLE_GESTURE_HANDLER`) default to OFF, and each CMake step rejects a version outside its supported range.
+Animation libraries on this platform run in three layers. `react-native-worklets` 0.14.1 supplies a second JavaScript runtime on its own thread. `react-native-reanimated` 4.8.1 builds shared values and animated styles on that runtime. `react-native-gesture-handler` 3.5.1 supplies the gesture JavaScript, while the recognizers themselves are C++ written for this host. Upstream JavaScript runs unmodified. All three switches (`RNQNX_ENABLE_WORKLETS`, `RNQNX_ENABLE_REANIMATED`, `RNQNX_ENABLE_GESTURE_HANDLER`) default to OFF, and each CMake step rejects a version outside its supported range.
 
 This page covers the threads, the seams between them and the evidence. Sources: `docs/worklets-qnx.md`, `docs/reanimated-gesture-handler-qnx.md`, `docs/adr/0020-worklets-reanimated-gesture-handler-bootstrap.md` and the receipts under `docs/evidence/`.
 

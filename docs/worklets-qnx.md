@@ -1,8 +1,8 @@
 # Worklets on QNX
 
-Stage 2 of the [v2 plan](v2/README.md). `react-native-worklets` 0.13.1 (the
-version main already resolves, inside the 0.13.x line that supports React
-Native 0.86 to 0.88) runs its UI Worklet Runtime on a dedicated thread of the Qt
+Stage 2 of the [v2 plan](v2/README.md). The workspace pins
+`react-native-worklets` 0.14.1. Its compatibility table includes React Native
+0.87 through 0.89. The UI Worklet Runtime runs on a dedicated thread of the Qt
 host. The upstream C++ is compiled from the installed npm package; nothing from
 it is vendored. The bootstrap exception is recorded in
 [ADR-0020](adr/0020-worklets-reanimated-gesture-handler-bootstrap.md).
@@ -26,7 +26,7 @@ cmake ... -DRNQNX_ENABLE_WORKLETS=ON \
 ```
 
 The switch defaults to OFF and the CMake step rejects any version outside
-0.13.x. `babel-preset-expo` adds the `react-native-worklets/plugin` Babel plugin
+0.14.x. `babel-preset-expo` adds the `react-native-worklets/plugin` Babel plugin
 by itself when the package is installed, so an app needs no Babel change.
 
 ## Linked Linux host validation, November 17
@@ -146,14 +146,18 @@ Not measured: frame pacing against the display, behavior while JS is busy.
 
 ## Drawer idle and wake
 
-Worklets 0.13.1 requests another native frame at the end of every UI frame,
-and Reanimated 4.7.1 queues a mapper finalizer after every mapper pass. The QNX
-Metro config selects on-demand implementations for those two source files at
-the pinned versions. The files are based on the published packages and the
+Worklets 0.14.1 schedules a native frame when a callback or finalizer needs one.
+Reanimated 4.8.1 requests mapper passes when inputs change. QNX uses these
+published implementations directly. Its native scheduler preserves the
+Worklets FIFO and defers jobs queued during inline execution to a later Qt
+turn. Worklets drains UI microtasks at its task checkpoint without waking the
+display.
+
+For consumers using Worklets 0.13.1 or Reanimated 4.7.1, the QNX Metro package
+still selects the version-specific on-demand implementations based on the
 [Worklets scheduler](https://github.com/react-native-linux/react-native-linux/pull/678)
 and [mapper scheduler](https://github.com/react-native-linux/react-native-linux/pull/702)
-changes. Their MIT notices ship in the Metro package beside the source.
-Check both files when changing either package pin.
+changes. Their MIT notices ship beside the source.
 
 Run `node tests/js/worklets-idle-wake.test.mjs` for the deterministic queue test.
 The linked `rnqnx_worklets_integration_host_test` also opens the shipped

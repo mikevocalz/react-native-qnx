@@ -3,7 +3,7 @@
 /**
  * Metro resolution for the react-native-svg overlay.
  *
- * react-native-svg 15.16.0 does not send every SVG feature to its host, and its
+ * react-native-svg 15.16.2 does not send every SVG feature to its host, and its
  * files cannot be edited in node_modules. The overlay directory mirrors the
  * package's `src/` tree: `overlay/elements/filters/FeTurbulence.tsx` replaces
  * `react-native-svg/src/elements/filters/FeTurbulence.tsx`. This resolver
@@ -31,7 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const OVERLAY_ROOT = path.join(__dirname, 'overlay');
-const EXPECTED_VERSION = '15.16.0';
+const EXPECTED_VERSION = '15.16.2';
 const PACKAGE_NAME = 'react-native-svg';
 const SOURCE_EXTENSIONS = /\.(?:tsx?|jsx?)$/;
 // `<root>/react-native-svg/src/<relative>`, with either path separator.

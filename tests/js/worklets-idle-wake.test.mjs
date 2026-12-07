@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import path from 'node:path';
+import os from 'node:os';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const loadPackage = createRequire(import.meta.url);
@@ -18,8 +20,8 @@ const config = {
   ],
 };
 const packages = [
-  ['react-native-worklets', 'src/runLoop/uiRuntime/requestAnimationFrame.ts'],
-  ['react-native-reanimated', 'src/mappers.native.ts'],
+  ['react-native-worklets', 'src/runLoop/uiRuntime/requestAnimationFrame.ts', '0.13.1'],
+  ['react-native-reanimated', 'src/mappers.native.ts', '4.7.1'],
 ];
 const resolved = packages.map(([name, request]) =>
   path.join(path.dirname(loadPackage.resolve(name + '/package.json')), request)
@@ -33,18 +35,29 @@ const resolve = createAnimationResolveRequest(
   }
 );
 const origin = { originModulePath: import.meta.filename };
-const [frames, mappers] = resolved.map((filePath) => {
-  assert.equal(resolve(origin, filePath, 'ios').filePath, filePath);
-  const replaced = resolve(origin, filePath, 'qnx').filePath;
-  assert.notEqual(replaced, filePath);
-  resolve({ originModulePath: replaced }, './dependency', 'qnx');
-  assert.equal(observedOrigin, filePath);
-  return replaced;
-});
-
+const [frames, mappers] = resolved;
 for (const filePath of resolved) {
-  const duplicate = path.join('/another-consumer', filePath);
-  assert.equal(resolve(origin, duplicate, 'qnx').filePath, duplicate);
+  assert.equal(resolve(origin, filePath, 'ios').filePath, filePath);
+  assert.equal(resolve(origin, filePath, 'qnx').filePath, filePath);
+}
+
+// External apps on the older pins still use the version-specific overlays.
+const legacyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'qnx-animation-'));
+try {
+  for (const [name, request, version] of packages) {
+    const root = path.join(legacyRoot, name);
+    fs.mkdirSync(root);
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version }));
+    const original = path.join(root, request);
+    const replaced = resolve(origin, original, 'qnx').filePath;
+    assert.notEqual(replaced, original);
+    resolve({ originModulePath: replaced }, './dependency', 'qnx');
+    assert.equal(observedOrigin, original);
+    const duplicate = path.join(legacyRoot, 'another-consumer', name, request);
+    assert.equal(resolve(origin, duplicate, 'qnx').filePath, duplicate);
+  }
+} finally {
+  fs.rmSync(legacyRoot, { recursive: true, force: true });
 }
 
 /** @typedef {(time: number) => void} Frame */
@@ -115,8 +128,10 @@ ui.__requestMapperRunFinalizer(() => {
 flush();
 assert.equal(finalized, true);
 let drained = false;
-ui.queueMicrotask(() => {
-  drained = true;
+ui.requestAnimationFrameFinalizer(() => {
+  ui.queueMicrotask(() => {
+    drained = true;
+  });
 });
 flush();
 assert.equal(drained, true);
@@ -126,7 +141,6 @@ flush();
 flush();
 assert.equal(native.length, 0, 'nested frame requests must eventually settle');
 stopMapper(id);
-flush();
 assert.equal(dirty, undefined);
 assert.equal(native.length, 0);
 console.log(

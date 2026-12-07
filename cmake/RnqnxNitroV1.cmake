@@ -59,6 +59,7 @@ function(rnqnx_add_nitro_v1_core)
     "${_core_src}/PropNameIDCache.cpp"
     "${_core_src}/RoundTripResult.cpp"
     "${_core_src}/RuntimeData.cpp"
+    "${_core_src}/RuntimeError.cpp"
     "${_core_src}/ThreadPool.cpp"
   )
   foreach(_source IN LISTS _nitro_sources)
@@ -79,7 +80,7 @@ function(rnqnx_add_nitro_v1_core)
     "${RNQNX_NITRO_ROOT}/include"
   )
   target_compile_definitions(rnqnx_nitro_core PUBLIC
-    NITRO_VERSION=\"1.0.0-alpha.nightly.136.gdb81de61bd32\"
+    NITRO_VERSION=\"1.0.0-nightly.141.gd8c0fd3b1c0d\"
   )
   target_link_libraries(rnqnx_nitro_core PUBLIC Threads::Threads)
   target_compile_features(rnqnx_nitro_core PUBLIC cxx_std_20)
