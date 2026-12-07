@@ -1,6 +1,7 @@
 #pragma once
 
 #include "WindowChrome.h"
+#include "WindowCloseGate.h"
 #include <QObject>
 #include <QVariantMap>
 #include <atomic>
@@ -9,6 +10,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 namespace rnqnx::window {
@@ -25,6 +27,9 @@ struct WindowSessionState {
   std::uint64_t sequence{0};
   std::uint64_t nextId{1};
   std::map<std::uint64_t, Pending> pending;
+  // A legacy JS guard can defer a handle's close past the GUI command.
+  using CloseResult = std::function<void(std::optional<bool>)>;
+  std::map<std::uint64_t, CloseResult> pendingCloses;
   std::map<std::uint64_t, Change> listeners;
   std::vector<std::weak_ptr<std::atomic<bool>>> guards;
   bool submit(std::function<void(WindowSession&)> run, std::function<void()> reject);
@@ -38,7 +43,8 @@ struct WindowSessionState {
 // GUI-owned single-window controller. Neither sessions nor handles create a window.
 class WindowSession final : public QObject {
  public:
-  WindowSession(QQuickWindow& window, WindowChrome* chrome, WindowCapabilities capabilities);
+  WindowSession(QQuickWindow& window, WindowChrome* chrome, WindowCapabilities capabilities,
+                WindowCloseGate* sharedCloseGate = nullptr);
   ~WindowSession() override;
   std::shared_ptr<WindowSessionState> state() const { return state_; }
   void setTitle(const QString& title);
@@ -49,18 +55,19 @@ class WindowSession final : public QObject {
   void restore();
   void setVisible(bool visible);
   void requestFocus();
-  bool close();
+  void requestClose(WindowSessionState::CloseResult completion);
   bool cancelCloseRequest(const QString& requestId);
   void shutdown();
- protected:
-  bool eventFilter(QObject* object, QEvent* event) override;
  private:
+  bool vetoClose(CloseReason reason);
   void publish();
   void requireWindow() const;
   QPointer<QQuickWindow> window_;
   QPointer<WindowChrome> chrome_;
   WindowCapabilities capabilities_;
   std::shared_ptr<WindowSessionState> state_;
+  std::unique_ptr<WindowCloseGate> ownedCloseGate_;
+  QPointer<WindowCloseGate> closeGate_;
   bool canResize_{false};
   bool canPosition_{false};
   bool closeRequested_{false};

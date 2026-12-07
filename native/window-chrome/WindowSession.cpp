@@ -1,6 +1,5 @@
 #include "WindowSession.h"
 #include "WindowHost.h"
-#include <QCloseEvent>
 #include <QQuickItem>
 #include <QEvent>
 #include <QThread>
@@ -77,7 +76,7 @@ bool WindowSessionState::blocked() {
 }
 
 WindowSession::WindowSession(QQuickWindow& window, WindowChrome* chrome,
-                             WindowCapabilities capabilities)
+                             WindowCapabilities capabilities, WindowCloseGate* sharedCloseGate)
     : window_(&window), chrome_(chrome), capabilities_(std::move(capabilities)),
       state_(std::make_shared<WindowSessionState>()) {
   Q_ASSERT(QThread::currentThread() == window.thread());
@@ -89,7 +88,9 @@ WindowSession::WindowSession(QQuickWindow& window, WindowChrome* chrome,
   canPosition_ = !capabilities_.containedWindow &&
       (capabilities_.systemMove || capabilities_.clientMoveResize || platform == QLatin1String("offscreen"));
   canResize_ = !capabilities_.containedWindow && !platform.startsWith(QLatin1String("wayland"));
-  window.installEventFilter(this);
+  if (!sharedCloseGate) ownedCloseGate_ = std::make_unique<WindowCloseGate>(window);
+  closeGate_ = sharedCloseGate ? sharedCloseGate : ownedCloseGate_.get();
+  closeGate_->setHandleGuard([this](CloseReason reason) { return vetoClose(reason); });
   connect(&window, &QWindow::widthChanged, this, [this] { publish(); });
   connect(&window, &QWindow::heightChanged, this, [this] { publish(); });
   connect(&window, &QWindow::xChanged, this, [this] { publish(); });
@@ -98,6 +99,7 @@ WindowSession::WindowSession(QQuickWindow& window, WindowChrome* chrome,
   connect(&window, &QWindow::activeChanged, this, [this] { publish(); });
   connect(&window, &QWindow::visibilityChanged, this, [this] {
     if (window_ && window_->isVisible()) minimized_ = false;
+    else closeRequested_ = false;
     publish();
   });
   connect(&window, &QWindow::windowStateChanged, this, [this] { publish(); });
@@ -110,7 +112,10 @@ WindowSession::WindowSession(QQuickWindow& window, WindowChrome* chrome,
   }
   publish();
 }
-WindowSession::~WindowSession() { shutdown(); }
+WindowSession::~WindowSession() {
+  if (closeGate_) closeGate_->setHandleGuard({});
+  shutdown();
+}
 void WindowSession::requireWindow() const {
   Q_ASSERT(thread() == QThread::currentThread());
   if (!window_) throw std::runtime_error("The native window is closed");
@@ -118,16 +123,19 @@ void WindowSession::requireWindow() const {
 void WindowSession::shutdown() { state_->shutdown(); }
 void WindowSessionState::shutdown() {
   std::map<std::uint64_t, WindowSessionState::Pending> pending;
+  std::map<std::uint64_t, CloseResult> pendingCloses;
   std::map<std::uint64_t, WindowSessionState::Change> listeners;
   {
     std::lock_guard lock(mutex);
     owner = nullptr;
     pending.swap(this->pending);
     listeners.swap(this->listeners);
+    pendingCloses.swap(this->pendingCloses);
     for (const auto& weak : guards) if (auto active = weak.lock()) active->store(false);
     guards.clear();
   }
   for (auto& [id, operation] : pending) { (void)id; operation.reject(); }
+  for (auto& [id, complete] : pendingCloses) { (void)id; complete(std::nullopt); }
 }
 void WindowSession::publish() {
   if (!window_) return;
@@ -205,7 +213,30 @@ void WindowSession::restore() {
 }
 void WindowSession::setVisible(bool visible) { requireWindow(); window_->setVisible(visible); }
 void WindowSession::requestFocus() { requireWindow(); window_->requestActivate(); }
-bool WindowSession::close() { requireWindow(); return window_->close(); }
+void WindowSession::requestClose(WindowSessionState::CloseResult completion) {
+  requireWindow();
+  if (!closeGate_) throw std::runtime_error("The native window close gate is unavailable");
+  std::uint64_t id;
+  {
+    std::lock_guard lock(state_->mutex);
+    if (!state_->owner) throw std::runtime_error("The native window is closed");
+    id = state_->nextId++;
+    state_->pendingCloses.emplace(id, std::move(completion));
+  }
+  closeGate_->requestClose(false, [weak = std::weak_ptr(state_), id](bool accepted) {
+    const auto state = weak.lock();
+    if (!state) return;
+    WindowSessionState::CloseResult complete;
+    {
+      std::lock_guard lock(state->mutex);
+      const auto entry = state->pendingCloses.find(id);
+      if (entry == state->pendingCloses.end()) return;
+      complete = std::move(entry->second);
+      state->pendingCloses.erase(entry);
+    }
+    complete(accepted);
+  });
+}
 bool WindowSession::cancelCloseRequest(const QString& requestId) {
   requireWindow();
   if (!closeRequested_ || requestId != closeRequestId_) return false;
@@ -213,24 +244,26 @@ bool WindowSession::cancelCloseRequest(const QString& requestId) {
   publish();
   return true;
 }
-bool WindowSession::eventFilter(QObject* object, QEvent* event) {
-  if (object == window_ && event->type() == QEvent::Close && state_->blocked()) {
+bool WindowSession::vetoClose(CloseReason reason) {
+  if (state_->blocked()) {
+    if (reason == CloseReason::System && capabilities_.platform == QLatin1String("qnx") &&
+        !acknowledgeWindowCloseVeto(*window_)) {
+      qWarning("RNQNX_WINDOW_CLOSE_VETO_FAILED: manager acknowledgement was refused");
+      return false;
+    }
     closeRequested_ = true;
     if (closeRequestSequence_ == std::numeric_limits<std::uint64_t>::max()) {
       closeRequestEpoch_ = QUuid::createUuid().toString(QUuid::WithoutBraces);
       closeRequestSequence_ = 0;
     }
     closeRequestId_ = closeRequestEpoch_ + QLatin1Char(':') + QString::number(++closeRequestSequence_);
-    if (capabilities_.platform == QLatin1String("qnx") && !acknowledgeWindowCloseVeto(*window_))
-      qWarning("RNQNX_WINDOW_CLOSE_VETO_FAILED: manager acknowledgement was refused");
-    static_cast<QCloseEvent*>(event)->ignore();
     publish();
     return true;
   }
-  if (object == window_ && event->type() == QEvent::Close) {
+  if (closeRequested_) {
     closeRequested_ = false;
     publish();
   }
-  return QObject::eventFilter(object, event);
+  return false;
 }
 } // namespace rnqnx::window

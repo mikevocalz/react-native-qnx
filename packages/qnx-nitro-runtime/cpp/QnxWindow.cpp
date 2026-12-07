@@ -70,7 +70,12 @@ class Window final : public WindowSpec {
     const auto active = active_;
     if (!active->load() || !state_->submit([promise, active](auto& owner) {
       if (!active->load()) { promise.reject(closedError()); return; }
-      try { promise.resolve(owner.close()); } catch (...) { promise.reject(std::current_exception()); }
+      try {
+        owner.requestClose([promise, active](std::optional<bool> accepted) {
+          if (accepted && active->load()) promise.resolve(*accepted);
+          else promise.reject(closedError());
+        });
+      } catch (...) { promise.reject(std::current_exception()); }
     }, [promise] { promise.reject(closedError()); })) promise.reject(closedError());
     return promise;
   }

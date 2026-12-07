@@ -11,7 +11,7 @@ namespace rnqnx::window {
 
 WindowCloseGate::WindowCloseGate(QQuickWindow& window, QObject* parent)
     : QObject(parent), window_(&window) {
-  window.installEventFilter(this);
+  // The application filter also receives this window's events exactly once.
   // Qt delivers QEvent::Quit to the application, and the application then
   // sends a close event to every window. QCoreApplication::quit() is how
   // `--replace` and the quit socket command end the process; those never ask
@@ -20,9 +20,10 @@ WindowCloseGate::WindowCloseGate(QQuickWindow& window, QObject* parent)
 }
 
 WindowCloseGate::~WindowCloseGate() {
-  if (window_) window_->removeEventFilter(this);
   if (auto* app = QCoreApplication::instance()) app->removeEventFilter(this);
 }
+
+void WindowCloseGate::setHandleGuard(HandleGuard guard) { handleGuard_ = std::move(guard); }
 
 void WindowCloseGate::setRequestHandler(RequestHandler handler) { handler_ = std::move(handler); }
 
@@ -94,6 +95,15 @@ bool WindowCloseGate::eventFilter(QObject* watched, QEvent* event) {
     event->ignore();
     return true;
   }
+  const bool shown = window_->isVisible() && window_->visibility() != QWindow::Minimized &&
+                     (!visibleProbe_ || visibleProbe_());
+  const CloseReason reason = next ? next->reason : CloseReason::System;
+  // An advertised manager veto can keep a visible QNX window alive, even
+  // when the asynchronous system-close notification is advisory only.
+  if ((next ? next->cancellable : shown) && handleGuard_ && handleGuard_(reason)) {
+    event->ignore();
+    return true;
+  }
   if (guards_.empty() || !handler_) {
     // No guard: no JavaScript round trip, so a close press during a JS block works.
     return false;
@@ -105,8 +115,6 @@ bool WindowCloseGate::eventFilter(QObject* watched, QEvent* event) {
     // Nobody announced this close, so the platform sent it: the window
     // manager's close message or a native frame button. (QEvent::spontaneous()
     // cannot tell: QWindow::close() delivers through the same path.)
-    const bool shown = window_->isVisible() && window_->visibility() != QWindow::Minimized &&
-                       (!visibleProbe_ || visibleProbe_());
     begin(CloseReason::System, systemCancellable_ && shown, systemDeadlineMs_);
   }
   return true;
@@ -120,6 +128,10 @@ void WindowCloseGate::requestClose(bool force, Waiter waiter) {
     return;
   }
   if (pending_) return;  // joins the pending close
+  if (handleGuard_ && handleGuard_(CloseReason::App)) {
+    finishCancelled();
+    return;
+  }
   if (guards_.empty() || !handler_) {
     finishAccepted(true);
     return;
@@ -131,7 +143,10 @@ void WindowCloseGate::settle(std::uint64_t requestId, std::uint64_t epoch, bool 
   if (!pending_ || pending_->requestId != requestId || epoch != epoch_->load() ||
       pending_->epoch != epoch)
     return;
-  if (allow || !pending_->cancellable) {
+  // A handle guard may have been installed while JavaScript was deciding.
+  if (allow && pending_->cancellable && handleGuard_ && handleGuard_(pending_->reason)) {
+    finishCancelled();
+  } else if (allow || !pending_->cancellable) {
     finishAccepted(true);
   } else {
     finishCancelled();

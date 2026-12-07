@@ -42,6 +42,9 @@ class WindowCloseGate final : public QObject {
   // Where "guards must be asked" goes. Without one, every close proceeds.
   void setRequestHandler(RequestHandler handler);
 
+  // GUI-side handle guards veto immediately, before any asynchronous JS guards.
+  using HandleGuard = std::function<bool(CloseReason)>;
+  void setHandleGuard(HandleGuard guard);
   void addGuard(std::uint64_t id);
   void removeGuard(std::uint64_t id);
   std::size_t guardCount() const { return guards_.size(); }
@@ -96,6 +99,7 @@ class WindowCloseGate final : public QObject {
   QPointer<QQuickWindow> window_;
   std::shared_ptr<std::atomic<std::uint64_t>> epoch_{std::make_shared<std::atomic<std::uint64_t>>(1)};
   RequestHandler handler_;
+  HandleGuard handleGuard_;
   bool systemCancellable_{true};
   int systemDeadlineMs_{-1};
   std::function<bool()> visibleProbe_;

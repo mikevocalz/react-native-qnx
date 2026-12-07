@@ -138,7 +138,7 @@ void exercise(bool jsThread, bool hidden) {
     while (!started && timer.elapsed() < 5000) QCoreApplication::processEvents();
     require(started, "JS block did not start");
     require(chrome.setControlsLayout("macos"), "native chrome blocked with JS");
-    require(!session.close(), "native guard entered busy JS or allowed close");
+    require(!window.close(), "native guard entered busy JS or allowed close");
     release = true;
     host.runOnJsThread([] {});
     guard->store(false);

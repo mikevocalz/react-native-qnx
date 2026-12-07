@@ -1073,7 +1073,13 @@ int main(int argc, char** argv) {
   // commands still queued when this application attempt exits or reloads.
   const auto apiCapabilities = chrome ? chrome->capabilities() :
       rnqnx::window::capabilitiesForPlatform(QGuiApplication::platformName());
-  rnqnx::window::WindowSession windowSession(window, chrome.get(), apiCapabilities);
+  rnqnx::window::WindowSession windowSession(window, chrome.get(), apiCapabilities,
+#ifdef RNQNX_WINDOWS_API
+      closeGate.get()
+#else
+      nullptr
+#endif
+  );
   struct CloseWindowAdmission {
     rnqnx::window::WindowSession& session;
     ~CloseWindowAdmission() { session.shutdown(); }

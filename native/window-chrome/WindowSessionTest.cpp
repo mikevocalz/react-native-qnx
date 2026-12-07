@@ -42,7 +42,7 @@ class WindowSessionTest final : public QObject {
     WindowSession session(window, nullptr, caps);
     auto first = session.state()->guard();
     auto second = session.state()->guard();
-    QVERIFY(!session.close());
+    QVERIFY(!window.close());
     QVERIFY(window.isVisible());
     QVERIFY(session.state()->snapshot.value("closeRequested").toBool());
     const auto cancelledId = session.state()->snapshot.value("closeRequestId").toString();
@@ -52,7 +52,7 @@ class WindowSessionTest final : public QObject {
     QVERIFY(!session.state()->snapshot.value("closeRequested").toBool());
     QVERIFY(session.state()->blocked());
     first->store(false);
-    QVERIFY(!session.close());
+    QVERIFY(!window.close());
     QVERIFY(!session.cancelCloseRequest(cancelledId));
     QVERIFY(session.state()->snapshot.value("closeRequested").toBool());
     QVERIFY(session.state()->snapshot.value("closeRequestId").toString() != cancelledId);
@@ -61,8 +61,88 @@ class WindowSessionTest final : public QObject {
     QVERIFY(!external.isAccepted());
     second->store(false);
     QVERIFY(window.isVisible()); // Removing guards never closes by itself.
-    QVERIFY(session.close());
+    QVERIFY(window.close());
     QVERIFY(!window.isVisible());
+  }
+  void sharedGateSettlesBothInterfacesAndForcedCloseOverridesBoth() {
+    QQuickWindow window;
+    window.show();
+    WindowCloseGate gate(window);
+    WindowSession session(window, nullptr, capabilitiesForPlatform("offscreen"), &gate);
+    std::vector<CloseRequestInfo> requests;
+    std::vector<bool> replies;
+    gate.setRequestHandler([&](const auto& request) { requests.push_back(request); });
+    gate.addGuard(1);
+    const auto reply = [&](bool accepted) { replies.push_back(accepted); };
+    const auto handleReply = [&](std::optional<bool> accepted) {
+      QVERIFY(accepted.has_value());
+      replies.push_back(*accepted);
+    };
+    auto guard = session.state()->guard();
+
+    // App, title-bar and system paths all observe the same immediate veto.
+    gate.requestClose(false, reply);
+    session.requestClose(handleReply);
+    gate.noteNextClose(CloseReason::Control, true, -1);
+    QVERIFY(!window.close());
+    QVERIFY(!window.close());
+    QVERIFY(requests.empty());
+    QVERIFY((replies == std::vector<bool>{false, false}));
+    QVERIFY(session.state()->snapshot.value("closeRequested").toBool());
+    QVERIFY(window.isVisible());
+
+    guard->store(false);
+    session.requestClose(handleReply);
+    gate.requestClose(false, reply);
+    QCOMPARE(requests.size(), std::size_t{1});
+    QCOMPARE(requests.back().reason, CloseReason::App);
+    QCOMPARE(replies.size(), std::size_t{2});
+    gate.settle(requests.back().requestId, requests.back().epoch, false);
+    QVERIFY((replies == std::vector<bool>{false, false, false, false}));
+    QVERIFY(window.isVisible());
+
+    // A handle guard arriving during asynchronous approval can still veto.
+    session.requestClose(handleReply);
+    guard = session.state()->guard();
+    gate.settle(requests.back().requestId, requests.back().epoch, true);
+    QCOMPARE(replies.size(), std::size_t{5});
+    QVERIFY(!replies.back());
+    QVERIFY(window.isVisible());
+
+    guard->store(false);
+    session.requestClose(handleReply);
+    guard = session.state()->guard();
+    gate.requestClose(true, reply);
+    QCOMPARE(replies.size(), std::size_t{7});
+    QVERIFY(replies[5] && replies[6]);
+    QVERIFY(!window.isVisible());
+    gate.settle(requests.back().requestId, requests.back().epoch, false);
+    QCOMPARE(replies.size(), std::size_t{7});
+    guard->store(false);
+
+    window.show();
+    session.requestClose(handleReply);
+    gate.settle(requests.back().requestId, requests.back().epoch, true);
+    QCOMPARE(replies.size(), std::size_t{8});
+    QVERIFY(replies.back());
+    QVERIFY(!window.isVisible());
+  }
+  void shutdownRejectsHandleCloseWaitingOnAsyncGuardExactlyOnce() {
+    QQuickWindow window;
+    window.show();
+    WindowCloseGate gate(window);
+    WindowSession session(window, nullptr, capabilitiesForPlatform("offscreen"), &gate);
+    CloseRequestInfo pending;
+    gate.setRequestHandler([&](const auto& request) { pending = request; });
+    gate.addGuard(1);
+    std::vector<std::optional<bool>> results;
+    session.requestClose([&](auto result) { results.push_back(result); });
+    QVERIFY(results.empty());
+    session.shutdown();
+    QCOMPARE(results.size(), std::size_t{1});
+    QVERIFY(!results.front().has_value());
+    gate.settle(pending.requestId, pending.epoch, true);
+    QCOMPARE(results.size(), std::size_t{1});
   }
   void expiredGuardDoesNotPermanentlyVeto() {
     QQuickWindow window;
