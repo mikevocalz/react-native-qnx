@@ -19,17 +19,32 @@ const root = process.cwd();
 const committed = JSON.parse(await readFile(path.join(root, BUDGETS_PATH), 'utf8'));
 const clone = () => structuredClone(committed);
 
-// The committed file is consistent and never carries a device number.
+// ADR-0025 approves six measured Pi 400 limits. Other device metrics stay open.
 assert.deepEqual(checkBudgetsFile(committed), []);
 for (const workload of Object.values(committed.workloads)) {
   for (const metric of Object.values(workload.metrics)) {
-    for (const lane of ['qnx-vm', 'pi400', 'release-board']) {
+    for (const lane of ['qnx-vm', 'release-board']) {
       const budget = metric.budgets[lane];
-      assert.notEqual(budget.status, 'measured', 'no device lane has a measurement in S4');
+      assert.notEqual(budget.status, 'measured', 'this lane has no measured budget');
       assert.equal('ceiling' in budget || 'baseline' in budget, false);
     }
   }
 }
+const piLimits = Object.fromEntries(
+  Object.entries(committed.workloads).flatMap(([workload, entry]) =>
+    Object.entries(entry.metrics)
+      .filter(([, metric]) => metric.budgets.pi400.status === 'measured')
+      .map(([metric, entry]) => [`${workload}.${metric}`, entry.budgets.pi400.ceiling])
+  )
+);
+assert.deepEqual(piLimits, {
+  'hello-world.startupToFirstFrameMs': 1255,
+  'hello-world.peakRssKiB': 178356,
+  'list-1000.startupToFirstFrameMs': 1262,
+  'list-1000.frameIntervalP95Ms': 71,
+  'list-1000.frameIntervalMaxMs': 114,
+  'list-1000.peakRssKiB': 212592,
+});
 assert.equal(
   committed.knownConstraints.some((/** @type {any} */ c) => c.setting === 'HERMESVM_ALLOW_JIT=0'),
   true
@@ -49,7 +64,7 @@ assert.equal(committed.workloads['drawer-drag'].metrics.peakRssKiB.budgets.host.
   );
 
   const withGuess = clone();
-  withGuess.workloads['hello-world'].metrics.peakRssKiB.budgets.pi400.ceiling = 90000;
+  withGuess.workloads['drawer-drag'].metrics.peakRssKiB.budgets.pi400.ceiling = 90000;
   assert.match(checkBudgetsFile(withGuess).join('\n'), /pi400.*must not carry ceiling/);
 
   const noJit = clone();

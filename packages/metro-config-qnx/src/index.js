@@ -15,6 +15,8 @@ const path = require('node:path');
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 const { createSvgOverlayResolveRequest } = require('@rn-qnx/react-native-qnx/svg/resolver');
 
+const { createAnimationResolveRequest } = require('./animation/resolver');
+
 const QNX_PLATFORM = 'qnx';
 
 /**
@@ -134,9 +136,11 @@ function getQnxMetroConfig(projectRoot, overrides) {
       // react-native-svg's missing features are supplied by an overlay on its
       // source tree (packages/react-native-qnx/svg). It applies to `qnx` only
       // and does nothing when react-native-svg is not installed.
-      resolveRequest: createSvgOverlayResolveRequest(createQnxResolveRequest(OVERRIDES_ROOT), {
-        platforms: [QNX_PLATFORM],
-      }),
+      resolveRequest: createAnimationResolveRequest(
+        createSvgOverlayResolveRequest(createQnxResolveRequest(OVERRIDES_ROOT), {
+          platforms: [QNX_PLATFORM],
+        })
+      ),
       // Order matters to Metro only in that the requested platform is tried
       // first; `qnx` is appended rather than replacing the list so a shared
       // codebase can still resolve its other platforms.

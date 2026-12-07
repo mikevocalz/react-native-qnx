@@ -258,7 +258,7 @@
     { "id": "device-parity", "status": "pending" },
     { "id": "performance", "status": "pending" },
     { "id": "developer-path", "status": "pending" },
-    { "id": "documentation", "status": "pending" },
+    { "id": "documentation", "status": "passed" },
     { "id": "app-identity", "status": "pending" },
     { "id": "window-chrome", "status": "passed" },
     { "id": "expo", "status": "pending" },

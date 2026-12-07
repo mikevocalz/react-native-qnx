@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - 'docs-site/**'
+      # generate-api.mjs scans tracked headers, Nitro specs, and CMake evidence.
+      - 'CMakeLists.txt'
+      - '**/CMakeLists.txt'
+      - '**/*.cmake'
+      - '**/*.h'
+      - '**/*.hpp'
+      - '**/*.nitro.ts'
       - 'docs/component-support.json'
       - 'docs/expo-delivery/sdk58-support.json'
       - 'scripts/expo-capability-table.mjs'

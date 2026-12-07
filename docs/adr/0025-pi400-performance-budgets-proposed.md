@@ -1,10 +1,8 @@
-# ADR-0025: Pi 400 performance budgets, proposed from the 2026-11-24 runs
+# ADR-0025: Pi 400 performance budgets from the 2026-11-24 runs
 
 ## Status
 
-Proposed, 2026-11-24. Owner: Mike. Nothing in this ADR is applied. `docs/releases/performance-budgets.json` keeps every `pi400`
-field at `unmeasured`, and the `performance` gate in `docs/releases/v1-readiness.json` stays `pending`. The status moves to Accepted
-only when Mike says so, and the pull request that Accepts it carries the budget edit below and no other change.
+Accepted by Mike on 2026-12-06. The six measured Hello World and list ceilings below apply to the Pi 400 lane. Drawer timing and physical presentation remain open.
 
 ## Context
 
@@ -66,7 +64,7 @@ The 20 `drawer-drag-posted-no-motion` files are not used: the drawer did not mov
 - Hello World: startup to first frame and peak RSS. Frame intervals are `not-applicable` (the workload does not animate) and stay so.
 - 1000-row list: startup to first frame, frame interval p95, frame interval max, peak RSS.
 
-Raw data for both is present, 20 runs each. These six fields are what the patch below fills.
+Raw data for both is present, 20 runs each. These six fields are recorded in the budgets file.
 
 ## What is blocked or missing
 
@@ -87,7 +85,7 @@ Raw data for both is present, 20 runs each. These six fields are what the patch 
   (`rssSource` `sampled-procfs`). The host lane reads the OS high-water mark. A short peak between samples is missed, so
   `baseline.max` may sit below the true peak, and a 1.5 factor applied to it carries that gap into the ceiling.
 
-## Decision (proposed)
+## Decision
 
 Add six `pi400` budgets to `docs/releases/performance-budgets.json` with the method above and the baselines in the table:
 
@@ -116,7 +114,7 @@ the median run. They catch a large regression, not a small one.
 - It does not say the startup figures are good. They are about 250 ms above the 2026-11-23 numbers because this binary carries the
   title bar, the Nitro windows API and AppState ([receipt](../evidence/pi400-v1-gates-2026-11-24/README.md)).
 
-## The patch if Mike accepts
+## Applied budget patch
 
 `validate-budgets.mjs --apply-baseline <dir> --source <text>` is the repository's way to write a baseline and the ceiling.
 **It cannot write these fields.** Reading `applyBaseline` in the script: it writes only `budgets.host`, so pointed at the Pi 400
@@ -232,16 +230,14 @@ node --test tests/js/performance-budgets.test.mjs
 
 `perf-set` stands for a directory that holds the 20 `hello-world-N.json`, the 20 `list-1000-N.json` files and the 20 drawer files
 (`--derive` reads files named `<workload>-<n>.json`, and `drawer-drag-physical-N.json` matches `drawer-drag-`). I applied the patch to
-a scratch copy of the budgets file and ran `checkBudgetsFile` on it: no problems. I did not edit the committed file.
+a scratch copy of the budgets file and ran `checkBudgetsFile` on it: no problems. The acceptance check reapplied the six entries, compared their baselines with the committed raw data, and ran the budget validator.
 
 ## Consequences
 
-- If accepted, six `pi400` fields hold a baseline, a source line and a ceiling. `checkBudgetsFile` enforces the 20-run minimum, the
+- Six `pi400` fields hold a baseline, a source line and a ceiling. `checkBudgetsFile` enforces the 20-run minimum, the
   ceiling formula and a source line that names `Pi 400` for each of them.
 - The `performance` gate stays `pending` for the reasons above. The patch gives it numbers and does not satisfy its text.
-- `lanes.pi400.description` still says "Not measured." The same pull request that applies the patch should reword it. That is a
-  text edit the script does not touch.
-- If rejected, nothing changes and the 2026-11-24 files stay as the receipt.
+- The Pi 400 lane description records the measurement scope.
 
 ## Alternatives considered
 
@@ -264,5 +260,4 @@ a scratch copy of the budgets file and ran `checkBudgetsFile` on it: no problems
 
 ## Notes
 
-The raw files are in the repository, so every number can be recomputed with `--derive`. Open items for Mike: accept, reject or change
-the 1.5 factor; decide whether the drawer-drag block still applies on the Pi 400; decide whether the script gets a `--lane` option.
+The raw files can be recomputed with `--derive`. Drawer acceptance and any extension of the host-only regression command remain separate decisions.

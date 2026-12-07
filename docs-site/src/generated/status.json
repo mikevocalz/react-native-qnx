@@ -1,13 +1,13 @@
 {
   "generatedFrom": {
     "componentSupport": "0264a8a",
-    "readiness": "98e69a7"
+    "readiness": "228f3c6"
   },
   "counts": {
     "Device-verified (Pi 400, scoped)": 24
   },
   "total": 24,
-  "gatesPending": 9,
+  "gatesPending": 8,
   "gatesTotal": 11,
   "pulls": {
     "total": 147,

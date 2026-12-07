@@ -23,3 +23,5 @@ runner/rnqnx-host --app-id org.example.notes --app-name Notes --component-name m
 ```
 
 The workflow records the native layout callback, screenshot, runtime library paths and download checksum from an independently extracted runner. QNX release-board verification is tracked separately.
+
+The extracted runner also accepts a local JavaScript bundle and app assets. Follow [Run a bundled app with Metro stopped](linux-host-runner.md#run-a-bundled-app-with-metro-stopped) with the Apple silicon runner and the Qt environment above.
