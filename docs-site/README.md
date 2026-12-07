@@ -55,10 +55,14 @@ checkout and leaves no completed snapshot. If the process is interrupted, inspec
 the named output and its `.freeze-lock` sibling before removing the lock; an
 existing snapshot must be preserved.
 
-To publish a reviewed copy, place its contents at that exact `/v/candidate-…/`
-path alongside the live export and add `{ "tag": "candidate-…" }` to
-`versions.json` only once the copy is available there. The command does not
-publish or edit that index. Keep `snapshot.json` with the copy so reviewers can
-verify its source and hashes. A candidate identifier freezes documentation while
-hardware acceptance continues; reserve `v1.0.0` and a release-ready claim for the
-completed release process.
+The documentation CI uploads the frozen build as a ZIP artifact. Review its
+source commit, every file in its inventory, and its links. Add its candidate
+identifier, Actions artifact ID, ZIP SHA-256 and snapshot.json SHA-256 to
+`versions.json`. On main, Pages preserves each verified ZIP on the
+`docs-snapshots` branch before deploying. Later deployments read that archive
+even after Actions expires the original artifact. The selector and frozen
+pages are deployed together. A hash mismatch stops deployment. Keep this branch
+when pruning working branches.
+
+The candidate identifier freezes documentation while hardware acceptance
+continues. Use a v1 release tag after the release criteria pass.

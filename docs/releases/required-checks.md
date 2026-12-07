@@ -27,6 +27,9 @@ every hosted workflow below on the ref, both QNX lanes, and one aggregate job
 gh workflow run v1-candidate.yml --ref <candidate-branch>
 ```
 
+A push to the dedicated `release/v1-candidate` branch also runs the full suite.
+It keeps both licensed lanes required and reports a failure if either skips.
+
 Every run must belong to the candidate's head commit. A run on an earlier
 commit does not count, even when only documentation changed after it.
 

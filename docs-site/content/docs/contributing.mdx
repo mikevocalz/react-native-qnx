@@ -139,7 +139,7 @@ Rules for a page:
 5. Run every command you show. Record the result in the [verification log](/docs/reference/verification-log).
 6. Give an external claim a URL.
 
-The site is not deployed from this repository. The files under `docs-site/public` and the generated `llms` routes are described in [For LLMs and agents](/docs/llms).
+GitHub Pages deploys the site from the main branch. The files under `docs-site/public` and the generated `llms` routes are described in [For LLMs and agents](/docs/llms).
 
 ## Snapshot the docs at a release tag
 
@@ -162,4 +162,4 @@ Do this once per release tag, after the tag exists. It freezes the site as it re
 
 A snapshot uses the data files and `versions.json` as they were at the tag, so its own selector lists only the snapshots that existed then, plus itself. The `latest` site is the one that lists every snapshot.
 
-Do not create a snapshot without a tag. The selector label for `latest` comes from the root `package.json` version, so bump that version in the release pull request.
+For a release candidate, follow the candidate freeze and archive procedure in the docs-site README. The selector uses the reviewed commit identifier while device qualification continues. The selector label for `latest` comes from the root `package.json` version, so bump that version in the release pull request.

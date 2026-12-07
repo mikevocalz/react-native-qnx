@@ -1,0 +1,55 @@
+name: Qt candidate source bundle
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/v1-candidate]
+  pull_request:
+    paths:
+      - 'scripts/qt-public/**'
+      - 'docs/distribution/source-offer.md'
+      - '.github/workflows/qt-corresponding-source.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Assemble and verify the public sources for the selected plugin
+        env:
+          QT_PUBLIC_ROOT: ${{ runner.temp }}/qt-public
+          WITH_ARCHIVE: '1'
+          QNX_SOFTWARE_GRAB: '1'
+        run: |
+          set -euo pipefail
+          download="$QT_PUBLIC_ROOT/download"
+          mkdir -p "$download/cve-patches" output
+          base=https://download.qt.io/official_releases/qt/6.12
+          archive=qt-everywhere-src-6.12.0.tar.xz
+          curl --retry 3 -fsSL "$base/6.12.0/single/$archive" -o "$download/$archive"
+          for diff in CVE-2026-116337-qtbase-6.12-0001.diff CVE-2026-116337-qtbase-6.12-0002.diff CVE-2026-105924-qtbase-6.12.diff; do
+            curl --retry 3 -fsSL "$base/$diff" -o "$download/cve-patches/$diff"
+          done
+          bash scripts/qt-public/make-source-bundle.sh output
+          cd output
+          sha256sum -c rnqnx-qt612-source-bundle.tar.gz.sha256
+          mkdir unpacked
+          tar -xzf rnqnx-qt612-source-bundle.tar.gz -C unpacked
+          diff -qr rnqnx-qt612-source-bundle unpacked/rnqnx-qt612-source-bundle
+          cd unpacked/rnqnx-qt612-source-bundle
+          jq -e --arg head "$(git rev-parse HEAD)" '.qt.includedInBundle and .rnQnxPatches.softwareGrab and .recipe.commit == $head' SOURCE-MANIFEST.json
+          jq -r '(.recipe.files + .appliedQtbaseDiffs.files + {(.qt.archive): .qt.sha256}) | to_entries[] | "\(.value)  \(.key)"' SOURCE-MANIFEST.json | sha256sum -c -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qt-corresponding-source-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            output/*.tar.gz
+            output/*.sha256
+          compression-level: 0
+          if-no-files-found: error
