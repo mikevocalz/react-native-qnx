@@ -74,9 +74,10 @@ function(rnqnx_add_worklets_target)
     APPEND PROPERTY COMPILE_OPTIONS "-include" "iterator")
   target_include_directories(rnqnx_worklets
     PUBLIC "${RNQNX_REACT_QT_ROOT}/vnext/include"
-    # Reanimated and Gesture Handler include <worklets/Compat/...> from here.
-    PUBLIC "${common}"
     PRIVATE "${platform_dir}")
+  # Published headers use debug-only parameters in Release. Keep diagnostics
+  # strict on our adapter and expose upstream headers as system includes.
+  target_include_directories(rnqnx_worklets SYSTEM PUBLIC "${common}")
   target_compile_definitions(rnqnx_worklets PUBLIC
     RNQNX_ENABLE_WORKLETS=1
     PRIVATE WORKLETS_VERSION=${pkg_version})

@@ -98,6 +98,9 @@ function(rnqnx_add_reanimated_target)
     APPEND PROPERTY COMPILE_OPTIONS "-include" "stdexcept")
   set_property(SOURCE "${common}/reanimated/CSS/common/transforms/vectors.cpp"
     APPEND PROPERTY COMPILE_OPTIONS "-include" "cmath")
+  # SVGPath includes vectors.h before any header declaring global size_t.
+  set_property(SOURCE "${common}/reanimated/CSS/svg/values/SVGPath.cpp"
+    APPEND PROPERTY COMPILE_OPTIONS "-include" "stddef.h")
   # The patched directory first, so its PlatformDepMethodsHolder.h wins.
   target_include_directories(rnqnx_reanimated
     PUBLIC "${RNQNX_REACT_QT_ROOT}/vnext/include"
