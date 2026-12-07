@@ -23,3 +23,18 @@ runner/rnqnx-host --app-id org.example.notes --app-name Notes --component-name m
 ```
 
 For an offscreen run, set `QT_QPA_PLATFORM=offscreen` and `QT_QUICK_BACKEND=software` and add `--screenshot app.png`. CI checks a real Fabric layout callback and screenshot from its external sample. The artifact is scoped to the Linux host. QNX deployment, board input, and release attestation have their own qualification procedures.
+
+## Run a bundled app with Metro stopped
+
+From the platform checkout, use the external project's absolute path for `app` and the extracted runner directory for `runner`. The executable reads a local JavaScript bundle with `--bundle`. The staging command copies assets referenced by literal relative `require()` calls from the app's sources. Put a bundled font under `fonts/` in the app, require the file, and use the file's basename as the React Native `fontFamily`. Qt looks for it in `assets/fonts/` beside the executable.
+
+```sh
+node packages/react-native-qnx-cli/src/bin.mjs project bundle --project "$app"
+cp "$app/build/qnx/app.bundle.js" "$runner/"
+node scripts/stage-gallery-assets.mjs --app "$app" --out "$runner"
+node scripts/stage-gallery-assets.mjs --app "$app" --check "$runner"
+"$runner/rnqnx-host" --app-id org.example.notes --app-name Notes --component-name main \
+  --bundle "$runner/app.bundle.js"
+```
+
+The host verification archives include `evidence/offline-packaged.png` and `evidence/offline-fallback.png`. Both contain the same bundled image. The second capture removes the custom font to verify that the packaged font changes the rendered glyphs.

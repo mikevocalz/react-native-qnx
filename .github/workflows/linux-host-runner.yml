@@ -12,6 +12,10 @@ on:
       - 'vnext/probes/playground/main.cpp'
       - 'vnext/src/runtime/QnxDevSupport.cpp'
       - 'scripts/*-linux-host-runner.sh'
+      - 'scripts/verify-offline-host-assets.sh'
+      - 'scripts/stage-gallery-assets.mjs'
+      - 'tests/fixtures/host-assets/**'
+      - 'tests/native/qt-rnsvg/fonts/DejaVuSansMono.ttf'
       - 'docs/getting-started/linux-host-runner.md'
       - '.github/workflows/linux-host-runner.yml'
   workflow_dispatch:
@@ -93,6 +97,11 @@ jobs:
         with:
           name: linux-host-build-${{ github.event.pull_request.head.sha || github.sha }}
           path: build/linux-runner
+      - name: Install the screenshot reader for offline asset verification
+        run: |
+          python3 -m venv "$RUNNER_TEMP/offline-assets-python"
+          "$RUNNER_TEMP/offline-assets-python/bin/python" -m pip install Pillow==12.2.0
+          echo "$RUNNER_TEMP/offline-assets-python/bin" >> "$GITHUB_PATH"
       - name: Verify download, relocation and external Expo application on a fresh host
         run: bash scripts/verify-linux-host-runner.sh build/linux-runner build/linux-runner/evidence
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

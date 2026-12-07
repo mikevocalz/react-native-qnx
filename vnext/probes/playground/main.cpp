@@ -12,6 +12,7 @@
 // With --screenshot it renders, writes a PNG, and exits, which is how it stays
 // useful on a machine with no display.
 
+#include "SurfaceGeometry.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
@@ -1248,39 +1249,12 @@ int main(int argc, char** argv) {
     });
   }
   // Without chrome the surface is the whole window, as before.
+  QTimer surfaceResize;
   QSizeF surfaceSize(window.width(), window.height());
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (chrome) {
     surfaceSize = chrome->contentRoot().size();
-    // The title bar inset reaches JavaScript (TitleBarInset.js, SafeAreaView)
-    // before the first render and again whenever the layout changes.
-    rnqnx::window::WindowChrome* inset = chrome.get();
-    // Set through JSI, not evaluated as source: the lean Hermes on QNX runs
-    // bytecode only and rejects script text.
-    const auto publishInset = [&host, inset]() {
-      const auto values = inset->titleBarInsetValues();
-      host.runOnJsThread([&host, values]() {
-        auto& rt = host.runtime();
-        namespace jsi = facebook::jsi;
-        jsi::Object object(rt);
-        object.setProperty(rt, "top", static_cast<double>(values.top));
-        object.setProperty(rt, "right", static_cast<double>(values.right));
-        object.setProperty(rt, "bottom", static_cast<double>(values.bottom));
-        object.setProperty(rt, "left", static_cast<double>(values.left));
-        rt.global().setProperty(rt, "__RNQNX_TITLE_BAR_INSET__", object);
-        const auto emitter = rt.global().getProperty(rt, "__rctDeviceEventEmitter");
-        if (emitter.isObject()) {
-          auto emitterObject = emitter.asObject(rt);
-          const auto emit = emitterObject.getProperty(rt, "emit");
-          if (emit.isObject() && emit.asObject(rt).isFunction(rt)) {
-            emit.asObject(rt).asFunction(rt).callWithThis(
-                rt, emitterObject, jsi::String::createFromAscii(rt, "rnqnxTitleBarInsetDidChange"));
-          }
-        }
-      });
-    };
-    publishInset();
-    QObject::connect(inset, &rnqnx::window::WindowChrome::layoutChanged, inset, publishInset);
+    rnqnx::playground::bindTitleBarInset(*chrome, host, surfaceResize);
   }
 #endif
   host.startSurface(
@@ -1360,28 +1334,7 @@ int main(int argc, char** argv) {
   }
 #endif
 
-  // The React surface follows the window: a resize, maximize or restore lays
-  // the app out again at the new size. Coalesced so a burst of width and
-  // height changes produces one layout pass.
-  QQuickItem* surfaceRoot = mountRoot;
-  QTimer surfaceResize;
-  surfaceResize.setSingleShot(true);
-  surfaceResize.setInterval(0);
-  QObject::connect(&surfaceResize, &QTimer::timeout, [&host, &adapter, surfaceRoot, &window]() {
-    const QSizeF size = surfaceRoot == window.contentItem() ? QSizeF(window.size()) : surfaceRoot->size();
-    host.resizeSurface(kSurfaceId, static_cast<float>(size.width()), static_cast<float>(size.height()));
-    host.setWindowSize(static_cast<float>(size.width()), static_cast<float>(size.height()),
-                       static_cast<float>(window.devicePixelRatio()));
-    adapter.surfaceResized();
-  });
-  const auto scheduleResize = [&surfaceResize]() { surfaceResize.start(); };
-  if (surfaceRoot == window.contentItem()) {
-    QObject::connect(&window, &QWindow::widthChanged, &surfaceResize, scheduleResize);
-    QObject::connect(&window, &QWindow::heightChanged, &surfaceResize, scheduleResize);
-  } else {
-    QObject::connect(surfaceRoot, &QQuickItem::widthChanged, &surfaceResize, scheduleResize);
-    QObject::connect(surfaceRoot, &QQuickItem::heightChanged, &surfaceResize, scheduleResize);
-  }
+  rnqnx::playground::followSurfaceSize(window, *mountRoot, host, adapter, kSurfaceId, surfaceResize);
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (singleInstance) {
     const bool sizeKeepingManager = chrome && chrome->capabilities().clientMoveResize;

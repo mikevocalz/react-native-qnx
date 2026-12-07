@@ -24,11 +24,11 @@ bool visibleAtCenter(QQuickItem* item) {
 }
 
 QQuickItem* findItem(QQuickItem* root, const char* property, const QString& value,
-                     const char* type = nullptr) {
+                     const char* type = nullptr, bool visibleOnly = true) {
   if ((!type || root->inherits(type)) && root->property(property).toString() == value &&
-      visibleAtCenter(root)) return root;
+      (!visibleOnly || visibleAtCenter(root))) return root;
   for (auto* child : root->childItems()) {
-    if (auto* match = findItem(child, property, value, type)) return match;
+    if (auto* match = findItem(child, property, value, type, visibleOnly)) return match;
   }
   return nullptr;
 }
@@ -40,7 +40,10 @@ class NotesRun final : public QObject {
     poll_.setInterval(50);
     poll_.setSingleShot(true);
     QObject::connect(&poll_, &QTimer::timeout, this, [this] {
-      if (advance()) poll_.start();
+      const auto previous = step_;
+      const bool running = advance();
+      if (previous != step_) std::fprintf(stderr, "Notes: %s\n", stepName());
+      if (running) poll_.start();
     });
     poll_.start();
   }
@@ -53,6 +56,19 @@ class NotesRun final : public QObject {
   QElapsedTimer elapsed_;
   QTimer poll_;
 
+  const char* stepName() const {
+    switch (step_) {
+      case Step::Home: return "waiting for Home";
+      case Step::Drawer: return "choosing Notes from the drawer";
+      case Step::Editor: return "focusing the draft editor";
+      case Step::Type: return "typing in the focused editor";
+      case Step::ReviewTab: return "opening the Review tab";
+      case Step::Review: return "reading the reviewed note";
+      case Step::Cleared: return "checking the cleared note";
+    }
+    return "unknown";
+  }
+
   void click(QQuickItem* item) {
     QTest::mouseClick(item->window(), Qt::LeftButton, Qt::NoModifier,
                       item->mapToScene(item->boundingRect().center()).toPoint());
@@ -64,7 +80,7 @@ class NotesRun final : public QObject {
       std::fprintf(stderr, "Could not save Notes screenshot\n");
       code = 1;
     }
-    std::fprintf(stderr, "RNQNX_NOTES %s step=%d\n", result, static_cast<int>(step_));
+    std::fprintf(stderr, "RNQNX_NOTES %s step=%s\n", result, stepName());
     QCoreApplication::exit(code);
     return false;
   }
@@ -95,6 +111,9 @@ class NotesRun final : public QObject {
         }
         break;
       case Step::Editor:
+        // JsDrawer unmounts its rows after the exit animation. Until then its panel
+        // can intercept a tap even though the destination is already mounted.
+        if (findItem(root, "accessibilityLabel", "Notes", nullptr, false)) break;
         if (auto* item = findItem(root, "placeholderText", "Write a note")) {
           click(item);
           step_ = Step::Type;

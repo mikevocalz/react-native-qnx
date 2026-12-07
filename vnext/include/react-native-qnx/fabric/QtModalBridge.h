@@ -36,6 +36,8 @@ class QtModalBridge final : public QObject {
   void requestClose();
 
  private:
+  bool eventFilter(QObject* watched, QEvent* event) override;
+  void watchFocus(QQuickItem* item);
   void enter(QQuickWindow& window);
   void leave();
   static QtModalBridge* topModal(QQuickWindow* window);
@@ -45,6 +47,7 @@ class QtModalBridge final : public QObject {
   std::function<void()> onRequestClose_;
   QPointer<QQuickWindow> window_;
   QPointer<QQuickItem> previousFocus_;
+  QPointer<QQuickItem> watchedFocus_;
   bool reclaiming_{false};
 };
 

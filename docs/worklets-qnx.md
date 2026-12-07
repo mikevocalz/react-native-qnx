@@ -143,3 +143,24 @@ Not measured: frame pacing against the display, behavior while JS is busy.
   screen cannot repaint and frame callbacks do not fire. The current busy-JS probe has not established the queued-work case on the
   device. See [Reanimated and Gesture Handler](reanimated-gesture-handler-qnx.md).
 - Networking inside worklet runtimes (Bundle Mode only) is not provided.
+
+## Drawer idle and wake
+
+Worklets 0.13.1 requests another native frame at the end of every UI frame,
+and Reanimated 4.7.1 queues a mapper finalizer after every mapper pass. The QNX
+Metro config selects on-demand implementations for those two source files at
+the pinned versions. The files are based on the published packages and the
+[Worklets scheduler](https://github.com/react-native-linux/react-native-linux/pull/678)
+and [mapper scheduler](https://github.com/react-native-linux/react-native-linux/pull/702)
+changes. Their MIT notices ship in the Metro package beside the source.
+Check both files when changing either package pin.
+
+Run `node tests/js/worklets-idle-wake.test.mjs` for the deterministic queue test.
+The linked `rnqnx_worklets_integration_host_test` also opens the shipped
+`JsDrawer` with a Qt pointer tap, checks its rendered color and the position of
+a Reanimated marker, then records native frame requests, delivered Worklets
+batches and Qt swaps while it is open. After 200 ms to settle, all counters
+must stay fixed for a further 500 ms. A second tap must close the drawer,
+move the marker, deliver fresh work and allow the window to settle again.
+The host test uses the offscreen software backend. Physical presentation and
+Pi 400 performance budgets use the separate device timing probe.

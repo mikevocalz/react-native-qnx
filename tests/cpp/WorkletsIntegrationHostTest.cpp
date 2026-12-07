@@ -31,6 +31,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 
 namespace {
 
@@ -57,6 +58,8 @@ class Fixture {
         "import QtQuick\n"
         "Rectangle { id: root; visible: true; property alias backgroundColor: root.color }\n"));
     adapter_.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
+    QObject::connect(&window_, &QQuickWindow::frameSwapped, &window_,
+                     [this] { ++swaps_; }, Qt::DirectConnection);
     window_.resize(240, 180);
     window_.setColor(Qt::white);
     if (installExtensions) {
@@ -100,9 +103,9 @@ class Fixture {
         message.find("Cannot read property 'loadUnpackersWithBytecode' of undefined") != std::string::npos;
   }
 
-  void start() {
+  void start(const char* component = "RnqnxWorkletsIntegration") {
     window_.show();
-    host_.startSurface(kSurfaceId, "RnqnxWorkletsIntegration", 240, 180);
+    host_.startSurface(kSurfaceId, component, 240, 180);
     host_.setWindowSize(240, 180, static_cast<float>(window_.devicePixelRatio()));
   }
 
@@ -224,6 +227,23 @@ class Fixture {
     require(window_.contentItem()->childItems().empty(), "surface teardown left mounted views");
   }
 
+  void exerciseIdleDrawer() {
+    waitFor("drawer control mount", [&] { return value("markerTag").isNumber(); });
+    clickDrawerControl(130);
+    waitForDrawer("open", 160, QColor(Qt::red));
+    const auto settled = waitForIdle();
+    clickDrawerControl(170);
+    waitForDrawer("closed", 120, QColor(Qt::white));
+    const auto woke = frameActivity();
+    require(woke.requests > settled.requests && woke.callbacks > settled.callbacks &&
+                woke.swaps > settled.swaps,
+            "drawer wake did not deliver worklet frames and swap the changed scene");
+    waitForIdle();
+    std::cout << "RNQNX_DRAWER_IDLE_WAKE_OK wakeRequests=" << woke.requests - settled.requests
+              << " wakeBatches=" << woke.callbacks - settled.callbacks
+              << " wakeSwaps=" << woke.swaps - settled.swaps << '\n';
+  }
+
   void queueBeforeDestruction() {
     waitFor("initial frame probe before teardown", [&] { return value("frames").isObject(); });
 #if RNQNX_ENABLE_QT_RNSVG
@@ -253,6 +273,71 @@ class Fixture {
   }
 
  private:
+  struct FrameActivity {
+    std::uint64_t requests;
+    std::uint64_t callbacks;  // delivered callback batches
+    std::uint64_t swaps;
+    bool operator==(const FrameActivity&) const = default;
+  };
+
+  FrameActivity frameActivity() {
+    auto& rt = host_.runtime();
+    const auto stats = rt.global().getPropertyAsFunction(rt, "__rnqnxFrameStats")
+                           .call(rt).asObject(rt);
+    return {worklets_->stats().framesRequested.load(),
+            static_cast<std::uint64_t>(stats.getProperty(rt, "delivered").asNumber()), swaps_.load()};
+  }
+
+  void pumpNaturally() {
+    host_.runtime().drainMicrotasks();
+    host_.pumpEvents();
+    require(error().empty(), error());
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+
+  // Polls counters only. update() and grabWindow() would generate exactly the
+  // work this check must detect. Give pending paints time to drain, then hold
+  // a second independent quiet interval to catch periodic rescheduling.
+  FrameActivity waitForIdle() {
+    QElapsedTimer deadline, quiet;
+    deadline.start();
+    quiet.start();
+    auto previous = frameActivity();
+    while (quiet.elapsed() < 200) {
+      require(deadline.elapsed() < 5000, "drawer never settled: Worklets or Qt kept producing frames");
+      pumpNaturally();
+      const auto current = frameActivity();
+      if (!(current == previous)) quiet.restart();
+      previous = current;
+    }
+    quiet.restart();
+    while (quiet.elapsed() < 500) {
+      pumpNaturally();
+      require(frameActivity() == previous, "idle drawer requested or delivered a frame, or swapped");
+    }
+    return previous;
+  }
+
+  void clickDrawerControl(int x) {
+    mouse(QEvent::MouseButtonPress, x, 20, Qt::LeftButton, Qt::LeftButton);
+    mouse(QEvent::MouseButtonRelease, x, 20, Qt::LeftButton, Qt::NoButton);
+  }
+
+  void waitForDrawer(const char* state, int markerX, const QColor& drawerColor) {
+    QElapsedTimer deadline;
+    deadline.start();
+    while (deadline.elapsed() < 5000) {
+      pumpNaturally();
+      const auto current = value("drawerState");
+      if (current.isString() && current.asString(host_.runtime()).utf8(host_.runtime()) == state &&
+          origin("markerTag", markerX, 10)) {
+        require(pixel(30, 90, drawerColor), std::string(state) + " drawer pixel mismatch");
+        return;
+      }
+    }
+    throw std::runtime_error(std::string("drawer did not reach ") + state);
+  }
+
   void waitForUiQueue(const std::string& operation) {
     host_.runtime().drainMicrotasks();
     const auto barrier = std::make_shared<std::promise<void>>();
@@ -333,6 +418,7 @@ class Fixture {
   // Outlive host-owned event listeners, including surface and runtime teardown.
   std::atomic<int> svgDispatches_{0};
 #endif
+  std::atomic<std::uint64_t> swaps_{0};
   QQmlEngine engine_;
   QQuickWindow window_;
   rnqnx::views::QtQuickItemFactory factory_;
@@ -366,6 +452,12 @@ int main(int argc, char** argv) {
               "missing-bootstrap control did not fail for the expected native dependency: " + fixture.error());
       std::cout << "RNQNX_WORKLETS_MISSING_BOOTSTRAP_REJECTED\n";
       return 0;
+    }
+    {
+      Fixture fixture(true);
+      require(fixture.load(bundle), "idle drawer bundle failed: " + fixture.error());
+      fixture.start("RnqnxIdleDrawer");
+      fixture.exerciseIdleDrawer();
     }
     for (int trial = 0; trial < 2; ++trial) {
       Fixture fixture(true);

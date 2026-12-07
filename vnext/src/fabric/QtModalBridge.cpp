@@ -1,5 +1,8 @@
 #include "react-native-qnx/fabric/QtModalBridge.h"
 
+#include <QFocusEvent>
+#include <QSet>
+
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -68,6 +71,7 @@ void QtModalBridge::enter(QQuickWindow& window) {
 }
 
 void QtModalBridge::leave() {
+  watchFocus(nullptr);
   QQuickWindow* window = window_;
   const bool wasTop = window != nullptr && topModal(window) == this;
   auto previousFocus = previousFocus_;
@@ -101,12 +105,54 @@ void QtModalBridge::leave() {
   }
 }
 
+void QtModalBridge::watchFocus(QQuickItem* item) {
+  if (watchedFocus_ == item) {
+    return;
+  }
+  if (watchedFocus_) {
+    watchedFocus_->removeEventFilter(this);
+  }
+  watchedFocus_ = item;
+  if (item) {
+    item->installEventFilter(this);
+  }
+}
+
+bool QtModalBridge::eventFilter(QObject* watched, QEvent* event) {
+  if (event->type() != QEvent::FocusOut || watched != watchedFocus_ || !window_ ||
+      topModal(window_) != this) {
+    return false;
+  }
+  auto reason = static_cast<QFocusEvent*>(event)->reason();
+  auto* target = window_->activeFocusItem();
+  if (target == nullptr || contains(target) ||
+      (reason != Qt::TabFocusReason && reason != Qt::BacktabFocusReason)) {
+    return false;
+  }
+
+  // Qt has selected a covered item but has not delivered its FocusIn yet.
+  // Continue the normal focus chain in the same direction until it re-enters
+  // the overlay. Child controls still handle their own Tab keys first.
+  QSet<QQuickItem*> visited;
+  while (target != nullptr && !visited.contains(target)) {
+    visited.insert(target);
+    target = target->nextItemInFocusChain(reason == Qt::TabFocusReason);
+    if (target != nullptr && contains(target) && target->activeFocusOnTab()) {
+      target->forceActiveFocus(reason);
+      break;
+    }
+  }
+  return false;
+}
+
 void QtModalBridge::activeFocusChanged() {
-  if (reclaiming_ || window_ == nullptr || topModal(window_) != this) {
+  if (window_ == nullptr || topModal(window_) != this) {
+    watchFocus(nullptr);
     return;
   }
   QQuickItem* focused = window_->activeFocusItem();
-  if (focused == nullptr || contains(focused)) {
+  watchFocus(contains(focused) ? focused : nullptr);
+  if (reclaiming_ || focused == nullptr || contains(focused)) {
     return;
   }
   reclaiming_ = true;

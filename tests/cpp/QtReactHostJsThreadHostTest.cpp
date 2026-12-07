@@ -28,6 +28,7 @@
  * Arguments: --only <case> (repeatable) runs just those cases.
  */
 
+#include "../../vnext/probes/playground/SurfaceGeometry.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
@@ -186,10 +187,14 @@ void mustRun(QtReactHost& host, const char* name) {
 
 class Fixture {
  public:
+#if RNQNX_ENABLE_WINDOW_CHROME
+  explicit Fixture(bool jsThread = true, rnqnx::window::WindowChromeConfig config = {})
+#else
   explicit Fixture(bool jsThread = true)
+#endif
       : window_(),
 #if RNQNX_ENABLE_WINDOW_CHROME
-        chrome_(window_, engine_, rnqnx::window::WindowChromeConfig{},
+        chrome_(window_, engine_, config,
                 rnqnx::window::capabilitiesForPlatform(
                     chromePlatform(), {}, rnqnx::window::SurfaceResize::FollowsWindow)),
         factory_(engine_),
@@ -451,11 +456,65 @@ void timersAndCompletionsRunOnTheJsThread() {
   EXPECT(onJs.load());
 }
 
+// Mount a subscribed child and immediately resize twice, before its first
+// layout event must have reached JS. Qt, Dimensions and onLayout must agree
+// on the final geometry even if the intermediate notifications coalesce.
+void resizeDeliversFinalLayout(bool jsThread) {
+#if RNQNX_ENABLE_WINDOW_CHROME
+  rnqnx::window::WindowChromeConfig config;
+  config.titleBarStyle = rnqnx::window::TitleBarStyle::Hidden;
+  Fixture fixture(jsThread, config);
+  auto& root = fixture.chrome().contentRoot();
+  const int inset = static_cast<int>(rnqnx::window::kBarHeight);
+#else
+  Fixture fixture(jsThread);
+  auto& root = *fixture.window().contentItem();
+  const int inset = 0;
+#endif
+  auto& host = fixture.host();
+  QTimer surfaceResize;
+#if RNQNX_ENABLE_WINDOW_CHROME
+  rnqnx::playground::bindTitleBarInset(fixture.chrome(), host, surfaceResize);
+#endif
+  fixture.start();
+  EXPECT(installDimensionsRecorder(host));
+  rnqnx::playground::followSurfaceSize(fixture.window(), root, host, fixture.adapter(),
+                                       kSurfaceId, surfaceResize);
+  mustRun(host, "resize-layout");
+  // A loaded bundle or an empty surface is insufficient. Check the same
+  // mounted Qt item before and after callbacks from the resized surface.
+  auto* child = fixture.layer().itemForTag(651);
+  EXPECT(child != nullptr);
+  EXPECT(child->isVisible());
+  EXPECT(child->y() == inset);
+  EXPECT(child->size() == QSizeF(640, 480 - inset));
+  fixture.window().resize(733, 509);
+  fixture.window().resize(777, 533);
+  const auto expectedLayout = "0," + std::to_string(inset) + ",777," + std::to_string(533 - inset);
+  waitUntil([&] { return readString(host, "lastLayout") == expectedLayout; },
+            5000, "onLayout for the final resized child reached Hermes");
+  EXPECT(fixture.layer().itemForTag(651) == child);
+  EXPECT(child->isVisible());
+  EXPECT(child->position() == QPointF(0, inset));
+  EXPECT(child->size() == QSizeF(777, 533 - inset));
+  waitUntil([&] { return readNumber(host, "dimsWidth") == 777 &&
+                         readNumber(host, "dimsHeight") == 533; },
+            5000, "Dimensions matches the resized surface");
+#if RNQNX_ENABLE_WINDOW_CHROME
+  EXPECT(readNumber(host, "layoutInsetEvents") > 0);
+  EXPECT(readString(host, "lastInset") == std::to_string(inset) + ",0,0,0");
+#endif
+}
+
 void resizeAndWindowSizeDoNotWaitForJavaScript() {
   Fixture fixture;
   fixture.start();
   auto& host = fixture.host();
   EXPECT(installDimensionsRecorder(host));
+#if RNQNX_ENABLE_WINDOW_CHROME
+  QObject insetLifetime;
+  rnqnx::playground::bindTitleBarInset(fixture.chrome(), host, insetLifetime);
+#endif
   const std::string spin = scriptSource("spin-short");
   std::atomic<bool> done{false};
   host.postToJsThread([&] {
@@ -466,6 +525,9 @@ void resizeAndWindowSizeDoNotWaitForJavaScript() {
   EXPECT(!done.load());
   QElapsedTimer timer;
   timer.start();
+#if RNQNX_ENABLE_WINDOW_CHROME
+  EXPECT(fixture.chrome().setControlsLayout(QStringLiteral("windows")));
+#endif
   host.resizeSurface(kSurfaceId, 800.0F, 600.0F);
   host.setWindowSize(800.0F, 600.0F, 1.0F);
   EXPECT(timer.elapsed() < kResponsiveMs);
@@ -1123,6 +1185,8 @@ int main(int argc, char** argv) {
       {"jsRunsOnItsOwnThread", jsRunsOnItsOwnThread},
       {"mountsAreAppliedOnTheGuiThread", mountsAreAppliedOnTheGuiThread},
       {"timersAndCompletionsRunOnTheJsThread", timersAndCompletionsRunOnTheJsThread},
+      {"resizeDeliversFinalLayoutOnGuiThread", [] { resizeDeliversFinalLayout(false); }},
+      {"resizeDeliversFinalLayoutOnJsThread", [] { resizeDeliversFinalLayout(true); }},
       {"resizeAndWindowSizeDoNotWaitForJavaScript", resizeAndWindowSizeDoNotWaitForJavaScript},
       {"blockedJavaScriptLeavesTheGuiThreadResponsive",
        blockedJavaScriptLeavesTheGuiThreadResponsive},
