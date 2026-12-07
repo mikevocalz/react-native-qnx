@@ -12,7 +12,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const temporary = await fs.mkdtemp(
   path.join(process.env.RNQNX_EVIDENCE_ROOT || os.tmpdir(), 'expo-probe-lifecycle-')
 );
-const source = path.resolve('apps/expo-router-example/app/index.js');
+const source = path.resolve('apps/expo-router-example/app/notes/index.js');
 const original = await fs.readFile(source, 'utf8');
 const processes = [];
 const exec = promisify(execFile);

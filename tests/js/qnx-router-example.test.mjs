@@ -58,9 +58,9 @@ Module._extensions['.js'] = function (module, filename) {
 
 try {
   const { ExampleProvider } = require(path.join(root, 'components/example-store.js'));
-  const Draft = require(path.join(root, 'app/index.js')).default;
-  const Review = require(path.join(root, 'app/review.js')).default;
-  const Layout = require(path.join(root, 'app/_layout.js')).default;
+  const Draft = require(path.join(root, 'app/notes/index.js')).default;
+  const Review = require(path.join(root, 'app/notes/review.js')).default;
+  const Layout = require(path.join(root, 'app/notes/_layout.js')).default;
   const h = React.createElement;
   let renderer;
   const tree = (page) => h(ExampleProvider, null, h(page));
@@ -75,13 +75,13 @@ try {
     byId('add-visit').props.onPress();
   });
   assert.equal(byId('draft-note').props.value, 'A note kept across routes');
-  assert.equal(renderer.root.findByType('Link').props.href, '/review');
+  assert.equal(renderer.root.findByType('Link').props.href, '/notes/review');
   act(() => {
     renderer.update(tree(Review));
   });
   assert.equal(byId('review-note').props.children, 'A note kept across routes');
   assert.deepEqual(byId('review-visits').props.children, ['Visits: ', 2]);
-  assert.equal(renderer.root.findByType('Link').props.href, '/');
+  assert.equal(renderer.root.findByType('Link').props.href, '/notes');
   act(() => {
     byId('reset-draft').props.onPress();
   });

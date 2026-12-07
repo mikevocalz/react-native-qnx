@@ -11,7 +11,7 @@ assert.equal(metadata.version, '58.1.0', 're-audit the SDK integration before mo
 const { getSupportPackageForPlatform, getLinkingImplementationForPlatform } = expoRequire(
   'expo/internal/unstable-autolinking-exports'
 );
-assert.equal(getSupportPackageForPlatform('qnx'), '@rn-qnx/react-native-qnx');
+assert.equal(getSupportPackageForPlatform('qnx'), 'react-native');
 assert.equal(getSupportPackageForPlatform('ios'), 'react-native');
 assert.equal(getSupportPackageForPlatform('android'), 'react-native');
 assert.equal(getSupportPackageForPlatform('windows'), 'react-native-windows');

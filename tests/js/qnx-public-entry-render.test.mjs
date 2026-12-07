@@ -180,8 +180,8 @@ const texts = (renderer) =>
   findAll(renderer, 'Text').map((node) => [node.props.children].flat().join(''));
 
 // 1. Every export is the default export of the module behind it. ImageBackground
-// has a QNX override (packages/react-native-qnx/Libraries/Image/ImageBackground.js);
-// the other four are upstream react-native@0.88.1 files.
+// and Button have QNX overrides (packages/react-native-qnx/Libraries/Image/ImageBackground.js,
+// Libraries/Components/Button.js); the other three are upstream react-native@0.88.1 files.
 const cases = {
   VirtualizedList: 'Lists/VirtualizedList',
   VirtualizedSectionList: 'Lists/VirtualizedSectionList',
@@ -255,6 +255,25 @@ for (const [name, modulePath] of Object.entries(cases)) {
   const disabledTouchable = findAll(disabled, 'TouchableOpacity')[0];
   assert.equal(disabledTouchable.props.disabled, true);
   assert.equal(disabledTouchable.props.accessibilityState?.disabled, true);
+
+  // Colors. Upstream styles Button only for ios and android, so on qnx the title
+  // had no color (black, unreadable on a dark background) and `color` painted
+  // the button background instead of the title. The QNX override uses the iOS
+  // look: a blue title, and `color` sets the title color.
+  const titleStyle = (renderer) => flatten(findAll(renderer, 'Text')[0].props.style);
+  const buttonStyle = (renderer) => flatten(findAll(renderer, 'View')[0].props.style);
+  const plain = render(h(api.Button, { title: 'Plain', onPress() {} }));
+  assert.equal(titleStyle(plain).color, '#007AFF', 'no color prop: readable default title color');
+  assert.equal(titleStyle(plain).fontSize, 18);
+  assert.equal(buttonStyle(plain).backgroundColor, undefined);
+  assert.equal(titleStyle(press).color, '#1b8f96', 'color prop colors the title');
+  assert.equal(buttonStyle(press).backgroundColor, undefined, 'color prop is not a background');
+  assert.equal(titleStyle(disabled).color, '#cdcdcd', 'disabled title is dimmed');
+  const disabledColored = render(
+    h(api.Button, { title: 'Off', onPress() {}, color: '#1b8f96', disabled: true })
+  );
+  assert.equal(titleStyle(disabledColored).color, '#cdcdcd', 'disabled wins over color');
+  assert.equal(titleStyle(plain).textAlign, 'center');
 }
 
 // 5. ImageBackground (QNX override) paints the image first, sized by the
@@ -277,12 +296,13 @@ for (const [name, modulePath] of Object.entries(cases)) {
   assert.deepEqual(texts(renderer), ['over']);
 }
 
-// 6. SafeAreaView is the plain View off iOS; props and children pass through.
+// 6. SafeAreaView is the QNX override (Libraries/Components/SafeAreaView): a View
+// that also pads for the title bar inset; props and children pass through.
 {
-  assert.equal(
+  assert.notEqual(
     api.SafeAreaView,
     nativeLeaves['Components/View/View'].default,
-    'SafeAreaView is View off iOS'
+    'SafeAreaView is the title-bar-aware override'
   );
   const renderer = render(
     h(api.SafeAreaView, { testID: 'safe', style: { flex: 1 } }, h('Text', null, 'inside'))
@@ -291,6 +311,20 @@ for (const [name, modulePath] of Object.entries(cases)) {
   assert.equal(json.type, 'View');
   assert.equal(json.props.testID, 'safe');
   assert.deepEqual(texts(renderer), ['inside']);
+}
+
+// 7. The title bar inset the host publishes reaches SafeAreaView's padding.
+{
+  globalThis.__RNQNX_TITLE_BAR_INSET__ = { top: 36, right: 0, bottom: 0, left: 8 };
+  try {
+    const renderer = render(h(api.SafeAreaView, { testID: 'inset' }, h('Text', null, 'x')));
+    const style = Object.assign({}, ...[renderer.toJSON().props.style].flat());
+    assert.equal(style.paddingTop, 36);
+    assert.equal(style.paddingLeft, 8);
+    assert.equal(style.paddingRight, 0);
+  } finally {
+    delete globalThis.__RNQNX_TITLE_BAR_INSET__;
+  }
 }
 
 console.log(

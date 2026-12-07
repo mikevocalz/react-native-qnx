@@ -1,15 +1,22 @@
 {
   "expo": {
-    "name": "QNX Router Example",
-    "slug": "qnx-router-example",
+    "name": "Router Example",
+    "slug": "router-example",
+    "icon": "./assets/icon.png",
     "scheme": "rnqnx-router-example",
-    "orientation": "default",
     "extra": {
       "rnqnx": {
         "appId": "org.rnqnx.routerexample",
-        "shortName": "QNX Router",
-        "componentName": "RNQnxRouterExample",
-        "platforms": ["qnx"]
+        "componentName": "RNQnxPlayground",
+        "platforms": ["qnx"],
+        "window": {
+          "controls": "macos",
+          "titleBarStyle": "default",
+          "initialSize": {
+            "width": 1280,
+            "height": 800
+          }
+        }
       }
     }
   }

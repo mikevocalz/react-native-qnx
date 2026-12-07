@@ -31,7 +31,7 @@ const project = await realpath(
 const projectRequire = createRequire(path.join(project, 'package.json'));
 const expo = path.dirname(projectRequire.resolve('expo/package.json'));
 const cli = path.join(expo, 'bin/cli');
-const relativeSource = values.source ?? 'app/index.js';
+const relativeSource = values.source ?? 'app/notes/index.js';
 if (
   path.isAbsolute(relativeSource) ||
   relativeSource.split(/[\\/]/).some((part) => !part || part === '.' || part === '..')

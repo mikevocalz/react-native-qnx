@@ -1,47 +1,24 @@
-# QNX Router example
+# Expo Router example
 
-A small Expo Router application using the existing QNX tab adapter and normal
-public imports. The Draft screen edits a note and increments a counter. Review
-shows the same state and can reset it. A per-application Zustand store retains
-state across screen remounts and is released when the application root closes.
-The tab bar follows the measured window width: bottom on narrow windows and a
-left rail on wider windows.
+The expo-router example app for QNX: a left drawer (Home, Settings, About) around three tabs (Home, Explore, Controls). `pnpm qnx init expo-router-example` created the app shell, and the routes come from `template/qnx-router`, the same starter that `project create` writes for a QNX-only project. `apps/component-gallery` is the larger Router app; this one stays at the starter's size.
 
-## Build the JavaScript bundle
+```text
+app/_layout.js         Drawer (navigation only)
+app/(tabs)/_layout.js  Tabs: bottom bar under 700 px, left rail from 700 px
+app-ctx.js             require.context of ./app (replaces expo-router/_ctx)
+index.js               registers RNQnxPlayground, the surface the host starts
+app.json               name, scheme and extra.rnqnx identity and window settings
+```
 
-From the repository root, with Node 26+ and the pinned pnpm installed:
+From the repository root:
 
-```sh
+```bash
 pnpm install --frozen-lockfile
-node packages/react-native-qnx-cli/src/bin.mjs project inspect --project apps/expo-router-example
-node packages/react-native-qnx-cli/src/bin.mjs project bundle --project apps/expo-router-example
+pnpm qnx bundle-qnx --app expo-router-example
 ```
 
-The output is `apps/expo-router-example/build/qnx/app.bundle.js`. Bundling does
-not launch an app. The app registers `RNQnxRouterExample` and configures its own
-identity, `org.rnqnx.routerexample`, in `app.json`. Use that configuration with
-[the native app workflow](../../docs/getting-started/expo-native-build.md) and a
-matching runner/build. The default native window contract is retained; changing
-the tab bar does not resize or rotate the app window.
+Host checks (macOS or Linux, no QNX SDP): `tests/js/expo-router-example.test.mjs` bundles the app for `qnx`, and `pnpm validate:expo-sdk58-support` checks the support list.
 
-## Host checks
+Not shown by anything in this directory: the app running on the Pi 400, the QNX VM or a release board, and Fast Refresh on a device. The `expo` gate keeps those as pending.
 
-```sh
-node tests/js/qnx-router-example.test.mjs
-```
-
-This check mounts the actual screen components with native leaf and Router host
-stand-ins. It exercises edit/reset handlers, state across route remounts,
-separate-root isolation, root teardown and narrow/wide tab options. It does not
-prove navigation event delivery, native rendering, keyboard input or hardware
-behavior. A production Metro bundle checks the real Router and QNX resolver
-module graph separately.
-
-## Scope
-
-This is a source-checkout example. The workspace packages have not been
-published as part of this change. It uses the supported Tabs and Link APIs;
-native Stack, native tabs, OS deep-link activation, modal navigation and
-persistent storage are outside this example. The scheme is application
-configuration, not proof of OS deep-link delivery. Physical QNX acceptance is
-still required before this app can close the Expo release gate.
+Open Notes in the drawer to edit a draft and review it in the adjacent tab. The draft is scoped to the mounted Notes navigator.

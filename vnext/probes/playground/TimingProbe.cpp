@@ -11,6 +11,7 @@
 #include <QSGRendererInterface>
 #include <QTemporaryFile>
 #include <QTimer>
+#include <QMouseEvent>
 #include <QWheelEvent>
 
 #include <algorithm>
@@ -23,6 +24,8 @@
 #include <sys/resource.h>
 #elif defined(__linux__)
 #include <QFile>
+#elif defined(__QNX__)
+#include "QnxProcessMemory.h"
 #endif
 #include <unistd.h>
 
@@ -37,6 +40,10 @@ struct TimingProbe::State {
   std::atomic<bool> stopped{false};
   std::atomic<bool> surfaceStarted{false};
   std::atomic<std::int64_t> firstFrameNs{-1};
+#if defined(__QNX__)
+  // GUI thread only. QNX has no OS peak, so the peak is the highest sample.
+  PeakTracker residentPeak;
+#endif
 
   std::int64_t nowNs() const noexcept {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -48,6 +55,8 @@ struct TimingProbe::State {
 namespace {
 
 constexpr int kWatchdogMs = 30000;
+// QNX only: how often the resident set is sampled while the workload runs.
+[[maybe_unused]] constexpr int kMemorySampleMs = 100;
 
 std::optional<int> parseRange(const QString& text, int fallback, int low, int high,
                               const char* name, QString* error) {
@@ -109,6 +118,13 @@ Memory readMemory() {
   memory.peakKiB = field("VmHWM:");
   return memory;
 }
+#elif defined(__QNX__)
+// Resident set only: the peak comes from the samples TimingProbe takes while it runs.
+Memory readMemory() {
+  Memory memory;
+  memory.rssKiB = readOwnResidentKiB();
+  return memory;
+}
 #else
 Memory readMemory() { return {}; }
 #endif
@@ -118,6 +134,8 @@ QString osName() {
   return QStringLiteral("darwin");
 #elif defined(__linux__)
   return QStringLiteral("linux");
+#elif defined(__QNX__)
+  return QStringLiteral("qnx");
 #else
   return QStringLiteral("unsupported");
 #endif
@@ -142,7 +160,8 @@ QString backendName(const QQuickWindow& window) {
 
 std::optional<TimingConfig> TimingConfig::fromStrings(
     const QString& settleMs, const QString& wheelNotches, const QString& wheelGapMs,
-    QString* error) {
+    QString* error, const QString& dragSteps, const QString& dragStepGapMs,
+    const QString& observeMs) {
   TimingConfig config;
   const auto settle = parseRange(settleMs, config.settleMs, 0, 60000, "--timing-settle-ms", error);
   if (!settle) return std::nullopt;
@@ -151,9 +170,27 @@ std::optional<TimingConfig> TimingConfig::fromStrings(
   if (!notches) return std::nullopt;
   const auto gap = parseRange(wheelGapMs, config.wheelGapMs, 1, 5000, "--timing-wheel-gap-ms", error);
   if (!gap) return std::nullopt;
+  const auto drag = parseRange(dragSteps, config.dragSteps, 0, 500, "--timing-drag-steps", error);
+  if (!drag) return std::nullopt;
+  const auto dragGap =
+      parseRange(dragStepGapMs, config.dragStepGapMs, 1, 1000, "--timing-drag-gap-ms", error);
+  if (!dragGap) return std::nullopt;
+  const auto observe = parseRange(observeMs, config.observeMs, 0, 120000, "--timing-observe-ms", error);
+  if (!observe) return std::nullopt;
+  if (*drag > 0 && *observe > 0) {
+    *error = QStringLiteral("--timing-drag-steps and --timing-observe-ms cannot be combined");
+    return std::nullopt;
+  }
+  if (*notches > 0 && (*drag > 0 || *observe > 0)) {
+    *error = QStringLiteral("the wheel script cannot be combined with a drag or observe run");
+    return std::nullopt;
+  }
   config.settleMs = *settle;
   config.wheelNotches = *notches;
   config.wheelGapMs = *gap;
+  config.dragSteps = *drag;
+  config.dragStepGapMs = *dragGap;
+  config.observeMs = *observe;
   return config;
 }
 
@@ -199,6 +236,9 @@ void TimingProbe::markSurfaceStarted() noexcept {
 void TimingProbe::start(std::function<void(bool)> done) {
   done_ = std::move(done);
   phase_ = Phase::WaitingFirstFrame;
+#if defined(__QNX__)
+  startMemorySampling();
+#endif
   QTimer::singleShot(kWatchdogMs, this, [this]() {
     if (phase_ == Phase::WaitingFirstFrame) finish(false);
   });
@@ -206,13 +246,36 @@ void TimingProbe::start(std::function<void(bool)> done) {
   onFrameControl();
 }
 
+#if defined(__QNX__)
+void TimingProbe::startMemorySampling() {
+  sampleMemory();
+  memoryTimer_ = new QTimer(this);
+  memoryTimer_->setInterval(kMemorySampleMs);
+  QObject::connect(memoryTimer_, &QTimer::timeout, this, [this]() { sampleMemory(); });
+  memoryTimer_->start();
+}
+
+void TimingProbe::sampleMemory() {
+  if (const auto kib = readOwnResidentKiB()) state_->residentPeak.record(*kib);
+}
+#endif
+
 void TimingProbe::onFrameControl() {
   if (phase_ != Phase::WaitingFirstFrame) return;
   if (state_->firstFrameNs.load(std::memory_order_acquire) < 0) return;
   phase_ = Phase::Settling;
   QTimer::singleShot(config_.settleMs, this, [this]() {
-    phase_ = Phase::Wheel;
-    postNotch();
+    if (config_.dragSteps > 0) {
+      phase_ = Phase::Drag;
+      postDragEvent();
+    } else if (config_.observeMs > 0) {
+      phase_ = Phase::Observe;
+      window_.installEventFilter(this);
+      QTimer::singleShot(config_.observeMs, this, [this]() { finishObserve(); });
+    } else {
+      phase_ = Phase::Wheel;
+      postNotch();
+    }
   });
 }
 
@@ -235,6 +298,83 @@ void TimingProbe::postNotch() {
   QTimer::singleShot(config_.wheelGapMs, this, [this]() { postNotch(); });
 }
 
+bool TimingProbe::eventFilter(QObject* watched, QEvent* event) {
+  if (phase_ == Phase::Observe && watched == &window_) {
+    switch (event->type()) {
+      case QEvent::MouseButtonPress:
+      case QEvent::MouseMove:
+      case QEvent::MouseButtonRelease:
+      case QEvent::TouchBegin:
+      case QEvent::TouchUpdate:
+      case QEvent::TouchEnd: {
+        const std::int64_t ns = state_->nowNs();
+        if (inputFirstNs_ < 0) inputFirstNs_ = ns;
+        inputLastNs_ = ns;
+        ++inputEvents_;
+        break;
+      }
+      default: break;
+    }
+  }
+  return false;
+}
+
+void TimingProbe::finishObserve() {
+  if (phase_ != Phase::Observe) return;
+  window_.removeEventFilter(this);
+  // No pointer events means nothing moved: the run has no animated window.
+  finish(inputEvents_ > 0);
+}
+
+// One drag script: press on the left edge, move right across 60 % of the
+// window in dragSteps moves, release; then the same path back. Events are
+// posted, so they take the platform-independent mouse route the real device
+// route ends in. Index 0 is the press and the last index is the release.
+void TimingProbe::postDragEvent() {
+  if (phase_ != Phase::Drag) return;
+  const int steps = config_.dragSteps;
+  const int perLeg = steps + 2;  // press, steps moves, release
+  const int total = perLeg * 2;
+  if (dragEventsSent_ >= total) {
+    finish(true);
+    return;
+  }
+  const int leg = dragEventsSent_ / perLeg;  // 0 open, 1 close
+  const int index = dragEventsSent_ % perLeg;
+  const double span = window_.width() * 0.6;
+  const double y = window_.height() / 2.0;
+  const double edge = 6.0;
+  const double start = leg == 0 ? edge : edge + span;
+  const double end = leg == 0 ? edge + span : edge;
+  QEvent::Type type = QEvent::MouseMove;
+  Qt::MouseButton button = Qt::NoButton;
+  Qt::MouseButtons buttons = Qt::LeftButton;
+  double x = start;
+  if (index == 0) {
+    type = QEvent::MouseButtonPress;
+    button = Qt::LeftButton;
+  } else if (index == perLeg - 1) {
+    type = QEvent::MouseButtonRelease;
+    button = Qt::LeftButton;
+    buttons = Qt::NoButton;
+    x = end;
+  } else {
+    x = start + (end - start) * index / static_cast<double>(steps);
+  }
+  const QPointF position(x, y);
+  QCoreApplication::postEvent(
+      &window_, new QMouseEvent(type, position, window_.mapToGlobal(position), button, buttons,
+                                Qt::NoModifier));
+  const std::int64_t postedNs = state_->nowNs();
+  if (inputFirstNs_ < 0) inputFirstNs_ = postedNs;
+  inputLastNs_ = postedNs;
+  ++inputEvents_;
+  ++dragEventsSent_;
+  // Hold 300 ms between the open leg and the close leg so the drawer settles.
+  const int gap = (index == perLeg - 1 && leg == 0) ? 300 : config_.dragStepGapMs;
+  QTimer::singleShot(gap, this, [this]() { postDragEvent(); });
+}
+
 void TimingProbe::finish(bool ok) {
   if (phase_ == Phase::Done) return;
   phase_ = Phase::Done;
@@ -246,8 +386,15 @@ void TimingProbe::finish(bool ok) {
     const Memory memory = readMemory();
     rssKiB_ = memory.rssKiB;
     peakRssKiB_ = memory.peakKiB;
+#if defined(__QNX__)
+    sampleMemory();
+    peakRssKiB_ = state_->residentPeak.peak();
+#endif
   }
   state_->stopped.store(true, std::memory_order_release);
+#if defined(__QNX__)
+  if (memoryTimer_ != nullptr) memoryTimer_->stop();
+#endif
   if (done_) {
     auto done = std::move(done_);
     done(ok);
@@ -279,12 +426,26 @@ QString TimingProbe::writeJson(const QString& path) const {
               wheelFirstNs_ >= 0 ? QJsonValue(toMs(wheelFirstNs_)) : QJsonValue(QJsonValue::Null));
   root.insert(QStringLiteral("wheelLastMs"),
               wheelLastNs_ >= 0 ? QJsonValue(toMs(wheelLastNs_)) : QJsonValue(QJsonValue::Null));
+  const QString inputKind = config_.dragSteps > 0 ? QStringLiteral("posted-drag")
+                            : config_.observeMs > 0 ? QStringLiteral("observed-pointer")
+                            : notchesSent_ > 0      ? QStringLiteral("posted-wheel")
+                                                    : QStringLiteral("none");
+  root.insert(QStringLiteral("inputKind"), inputKind);
+  root.insert(QStringLiteral("inputEvents"), inputEvents_);
+  root.insert(QStringLiteral("inputFirstMs"),
+              inputFirstNs_ >= 0 ? QJsonValue(toMs(inputFirstNs_)) : QJsonValue(QJsonValue::Null));
+  root.insert(QStringLiteral("inputLastMs"),
+              inputLastNs_ >= 0 ? QJsonValue(toMs(inputLastNs_)) : QJsonValue(QJsonValue::Null));
   root.insert(QStringLiteral("rssKiB"),
               rssKiB_ ? QJsonValue(static_cast<double>(*rssKiB_)) : QJsonValue(QJsonValue::Null));
   root.insert(QStringLiteral("peakRssKiB"),
               peakRssKiB_ ? QJsonValue(static_cast<double>(*peakRssKiB_)) : QJsonValue(QJsonValue::Null));
-  root.insert(QStringLiteral("rssSource"),
-              rssKiB_ ? QStringLiteral("os") : QStringLiteral("unavailable"));
+#if defined(__QNX__)
+  const QString rssSource = rssKiB_ ? QStringLiteral("sampled-procfs") : QStringLiteral("unavailable");
+#else
+  const QString rssSource = rssKiB_ ? QStringLiteral("os") : QStringLiteral("unavailable");
+#endif
+  root.insert(QStringLiteral("rssSource"), rssSource);
   const QByteArray bytes = QJsonDocument(root).toJson(QJsonDocument::Indented);
 
   const QFileInfo target(path);

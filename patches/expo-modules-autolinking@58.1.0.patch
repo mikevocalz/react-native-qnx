@@ -1,35 +1,16 @@
 diff --git a/build/platforms/index.js b/build/platforms/index.js
+index 2b0bd9714f5e32e38fb85697b3e45b8d3ba2047b..488a6b5c4c45e80f692ded290e225ba05d3c6bea 100644
 --- a/build/platforms/index.js
 +++ b/build/platforms/index.js
-@@ -49,6 +49,9 @@
- }
- function getSupportPackageForPlatform(platform) {
-     switch(platform){
+@@ -60,6 +60,11 @@ function getSupportPackageForPlatform(platform) {
+         case 'web':
+         case 'devtools':
+             return null;
 +        case 'qnx':
-+            // Host identity only; QNX native linking remains the separate platform adapter.
-+            return '@rn-qnx/react-native-qnx';
-         case 'ios':
-         case 'android':
-         case 'tvos':
-diff --git a/src/platforms/index.ts b/src/platforms/index.ts
---- a/src/platforms/index.ts
-+++ b/src/platforms/index.ts
-@@ -57,5 +57,8 @@
--export function getSupportPackageForPlatform(platform: SupportedPlatform): string | null {
-+export function getSupportPackageForPlatform(platform: SupportedPlatform | 'qnx'): string | null {
-   switch (platform) {
-+    case 'qnx':
-+      // Host identity only; QNX native linking remains the separate platform adapter.
-+      return '@rn-qnx/react-native-qnx';
-     case 'ios':
-     case 'android':
-     case 'tvos':
-diff --git a/build/platforms/index.d.ts b/build/platforms/index.d.ts
---- a/build/platforms/index.d.ts
-+++ b/build/platforms/index.d.ts
-@@ -15,4 +15,4 @@
- declare function getLinkingImplementationForPlatform(platform: 'web'): PlatformImplementations['web'];
- declare function getLinkingImplementationForPlatform(platform: SupportedPlatform): PlatformImplementations[keyof PlatformImplementations];
- export { getLinkingImplementationForPlatform };
--export declare function getSupportPackageForPlatform(platform: SupportedPlatform): string | null;
-+export declare function getSupportPackageForPlatform(platform: SupportedPlatform | 'qnx'): string | null;
++        case 'marathon':
++            // React Native QNX: out-of-tree platforms that run on the stock `react-native` host
++            // package (the platform layer is @rn-qnx/react-native-qnx), so there is no fork to redirect to.
++            return 'react-native';
+         default:
+             throw new Error(`No support package is known for platform "${platform}"`);
+     }
