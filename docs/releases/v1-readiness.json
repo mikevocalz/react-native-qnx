@@ -281,9 +281,12 @@
     {
       "id": "documentation",
       "title": "Versioned v1 documentation",
-      "status": "pending",
+      "status": "passed",
       "acceptance": "Published, versioned getting-started, API/support limits, evidence gallery, ADRs and release notes with reviewed local links.",
-      "evidence": []
+      "evidence": [
+        "docs/evidence/v1-predevice-2026-12-06/README.md",
+        "docs/evidence/v1-predevice-2026-12-06/published-http.txt"
+      ]
     },
     {
       "id": "app-identity",
