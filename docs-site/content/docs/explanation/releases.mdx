@@ -32,13 +32,13 @@ The acceptance text in the record is the authority. In summary, from `docs/relea
 | `distribution`                                          | A qualified public-source Qt build with notices, hashes, library and plugin closure, kept apart from evaluation artifacts and QNX SDK payloads |
 | `ci`                                                    | Required checks passing on the exact candidate commit, on runners the owner authorizes                                                         |
 | `cold-boot`                                             | 20 consecutive supervised cold boots on the named board and image. Application relaunches do not count                                         |
-| `device-parity`                                         | A device disposition for every component on stock Pi 4 QSTI, plus keyboard and touch proof. Pi 400 results stay separate                       |
+| `device-parity`                                         | A disposition and tested limits for each component on the Pi 400, including the selected input scope (ADR-0023)                                |
 | `performance`                                           | Startup-to-first-frame, presented-frame intervals and RSS for Hello World, a 1000-row list and a drawer drag                                   |
 | `developer-path`                                        | A new licensed developer creates, builds, deploys and runs an app from the documented prerequisites                                            |
 | `documentation`                                         | Versioned getting-started, support limits, evidence gallery, ADRs and release notes with reviewed local links                                  |
 | `app-identity`, `window-chrome`, `expo`, `dependencies` | Icon and name handling, a native QML title bar, Expo create and prebuild behaviour, and updated or held packages                               |
 
-The record's `evidenceBaseline` block says the stock-target result is pending, the Pi 400 image is experimental and hosted checks "have run since" an earlier block by billing and spending limits. It describes performance as "unmeasured on QNX".
+The Pi 400 is the release board under ADR-0023. Keyboard and pointer work on QNX. Existing board receipts cover focus, key repeat, pointer presses and drawer dragging. Physical touch remains unverified. The performance receipt contains 20 runs per workload and records Qt swap times. Physical display presentation remains open. See the [architecture decisions](/docs/explanation/adr-index).
 
 ## Required checks and three result categories
 
@@ -51,7 +51,7 @@ See also [CI checks](/docs/reference/ci-checks).
 
 A local run never substitutes for a hosted check, and a hosted pass says nothing about QNX or a device. A run on an earlier commit does not count for a later one, "even when only documentation changed after it".
 
-The document lists 18 required workflows. Most filter on paths, so a pull request touching other files does not start them. The document therefore gives a dispatch loop that runs every required workflow on the candidate branch with `gh workflow run "$w.yml" --ref <candidate-branch>`. The workflows are `sdk58-validation`, `host-renderer`, `image-loader`, `nitro-v1-host`, `nitro-qnx-source-check`, `expo-modules-qnx-source-check`, `expo-qnx-autolinking`, `hermes-qnx-source-check`, `react-qnx-source-check`, `pi-tooling-quality`, `runtime-appstate`, `qnx-create-app`, `qnx-native-consumer-build`, `phase6-doctor`, `phase7-release-dossier`, `phase-public-host`, `app-identity` and `phase4-lifecycle`.
+The v1 candidate workflow runs all 19 required hosted workflows on one revision. It also requests the licensed QNX cross-build and QEMU lanes. The aggregate reports skipped prerequisites. See [CI checks](/docs/reference/ci-checks).
 
 Several workflows in `.github/workflows/` are not required: the one that builds against the separately licensed Forge engine, the informational workflows for the Linux/Wayland target, and `websocket-host.yml`, whose backend is OFF by default. `docs-site.yml` checks the documentation site (`npm run data:check` confirms generated pages are current), and `runner-release.yml` attests prebuilt runners.
 
@@ -65,7 +65,7 @@ Workflows set `permissions: contents: read` at the top level, and each action is
 
 ## Evidence and the gallery
 
-Gate evidence lives under `docs/evidence/` as receipts, and `docs/v1/evidence-gallery.md` lists them by target. The draft release notes list the Hello World, Nitro dispatcher, Pressable and CLI receipts as "dated results from earlier candidates" and state that a release candidate "needs its own". Device receipts exist only for a Raspberry Pi 400 on a custom image. `docs/handoff/CURRENT_STATE.md` repeats that rule for open pull requests. Its recent sections say to keep feature defaults OFF, keep all eleven gates pending and keep each pull request draft until hosted checks and current device acceptance exist for its head.
+Gate evidence lives under `docs/evidence/` as receipts, and `docs/v1/evidence-gallery.md` lists them by target. The draft release notes list the Hello World, Nitro dispatcher, Pressable and CLI receipts as "dated results from earlier candidates" and state that a release candidate "needs its own". Device receipts exist only for a Raspberry Pi 400 on a custom image. The generated [release gates](/docs/reference/release-gates) table records the current decisions.
 
 ## Publishing a runner
 

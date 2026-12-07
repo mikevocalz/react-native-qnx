@@ -1,0 +1,15 @@
+@rn-qnx/expo-constants-qnx|public|0.1.0|4 files|2297 packed|6061 unpacked|a912b209e9ccad8d4320d754d92280fdb11afded|flagged=[]
+@rn-qnx/expo-image-qnx|public|0.1.0|8 files|8756 packed|38362 unpacked|d867b63566d7d803b51ee6c5a11ef663a6ad5929|flagged=[]
+@rn-qnx/expo-modules-core-qnx|public|0.1.0|10 files|6492 packed|19576 unpacked|253eb9ac29731c56a13e5db58fd1e4419edfd326|flagged=[]
+expo-qnx|no package.json (not a package)
+@rn-qnx/expo-qnx-autolinking|public|0.1.0|4 files|3041 packed|9171 unpacked|ffb2ac0fa21087c7c675690bf1e3bea0f8044aa3|flagged=[]
+@rn-qnx/expo-qnx-config-plugins|public|0.1.0|4 files|2818 packed|8013 unpacked|0a3ade35405b2b4d587a3521a6c6f9053d7249d4|flagged=[]
+@rn-qnx/expo-router-qnx|public|0.1.0|25 files|19781 packed|64529 unpacked|3ffa47f4605ca5e60814b48ddabf02165cdeb253|flagged=[]
+@rn-qnx/metro-config-marathon|public|0.1.0|4 files|3009 packed|8267 unpacked|be7db3d1286f8b20a7cba0863497ec81f9cab29a|flagged=[]
+@rn-qnx/metro-config-qnx|public|0.1.0|5 files|3451 packed|9800 unpacked|4d445f6ad703d500380957dcdb84e4da07dad942|flagged=[]
+qnx-devtools|no package.json (not a package)
+@rn-qnx/qnx-nitro-runtime|public|0.1.0|35 files|20857 packed|97279 unpacked|def7b82ab758dd1cf9e7360470d9613f3f882cc2|flagged=[]
+@rn-qnx/react-native-marathon|public|0.1.0|9 files|5325 packed|14681 unpacked|d09ef37fc92de063ec50fc16132310546d5489b1|flagged=[]
+@rn-qnx/react-native-qnx|public|0.1.0|83 files|47567 packed|186996 unpacked|6dcf300e4b91aac5d72ce8d51f3a7f6f22c64922|flagged=[]
+@rn-qnx/react-native-qnx-cli|private|0.1.0|28 files|79743 packed|285584 unpacked|feecab08e0bab1a1d86f76300281b9d66f9fee6a|flagged=[]
+react-native-qnx-codegen|no package.json (not a package)

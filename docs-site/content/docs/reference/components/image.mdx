@@ -19,7 +19,7 @@ Overall: **Device-verified (Pi 400, scoped)**.
 
 ## Behavior and limits
 
-Data URIs, Metro assets and HTTP(S) loading; load events and a header-aware bounded memory cache. See [image loading](image-loader.md). Pi 400: the gallery Image card renders a bundled PNG ("PNG decoded by the image backend"; tile-layout window-1280x800.png, build revision unrecorded). The "Image from a URL" card logged `Image.getSize` 640x427 over HTTPS in run 2 (commit 240dc08), with an unexplained 154149 ms load time. Image events, resizeMode and the memory cache were not exercised on the device.
+Data URIs, Metro assets and HTTP(S) loading; load events and a header-aware bounded memory cache. See [image loading](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/image-loader.md). Pi 400: the gallery Image card renders a bundled PNG ("PNG decoded by the image backend"; tile-layout window-1280x800.png, build revision unrecorded). The "Image from a URL" card logged `Image.getSize` 640x427 over HTTPS in run 2 (commit 240dc08), with an unexplained 154149 ms load time. Image events, resizeMode and the memory cache were not exercised on the device.
 
 ## Props
 
@@ -87,7 +87,7 @@ export default function App() {
 
 ## Known gaps
 
-- No Pi 400 receipt exists for `Image`. The 2026-11-13 loader receipts in `docs/image-loader.md` cover the loader statics on a Pi 400, and that file says the later worker and cache-clear changes still need their own target receipt.
+- The Pi 400 gallery rendered a bundled PNG and reported HTTPS image dimensions. The linked receipts identify which loader and cache paths ran.
 - Host tests cover `data:` URIs, `defaultSource`, `loadingIndicatorSource`, bundler assets and the load events on one fixed source. None changes `source`, sets `tintColor`, `blurRadius` or `fadeDuration`, or omits `resizeMode`.
 - Pi 4 QSTI has no run.
 - `docs/component-support.md` marks `http(s):` component sources as partial.

@@ -27,7 +27,22 @@ env:
   DOCS_SITE_URL: https://mikevocalz.github.io
 
 jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Preserve reviewed exports in the docs-snapshots branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash docs-site/scripts/archive-candidates.sh "$RUNNER_TEMP/docs-snapshots"
+
   build:
+    needs: archive
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -57,11 +72,19 @@ jobs:
       - name: Check links, front matter and build output
         run: npm run check:content
 
+      - name: Assemble versioned site from immutable archives
+        run: |
+          if jq -e '.snapshots | length > 0' versions.json >/dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/docs-snapshots
+            git worktree add --detach "$RUNNER_TEMP/docs-snapshots" FETCH_HEAD
+          fi
+          bash scripts/publish-candidates.sh out "$RUNNER_TEMP/docs-snapshots/archives" published
+
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: docs-site/out
+          path: docs-site/published
 
   deploy:
     needs: build
