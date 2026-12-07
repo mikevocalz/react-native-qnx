@@ -17,7 +17,6 @@ mkdir -p "$work/runner" "$evidence"
 python3 -m http.server 8765 --bind 127.0.0.1 --directory "$archive_dir" >"$evidence/download.log" 2>&1 &
 server_pid=$!
 for _ in {1..30}; do curl -fsS http://127.0.0.1:8765/rnqnx-runner-manifest.json -o /dev/null && break; sleep 1; done
-manifest="$archive_dir/rnqnx-runner-manifest.json"
 node "$cli" runner fetch --target linux-x86_64 --manifest http://127.0.0.1:8765/rnqnx-runner-manifest.json \
   --qt "$(qtpaths --qt-version)" --hermes "$(cat "$repo/node_modules/react-native/sdks/.hermesv1version")" \
   --sdp none --cache "$work/cache" >"$evidence/fetch.json"
@@ -62,4 +61,11 @@ grep -F 'RNQNX_DEV_BUNDLE_LOADED' "$evidence/runner.log"
 grep -F 'EXTERNAL_LINUX_RUNNER_LAYOUT' "$evidence/runner.log"
 grep -F 'RNQNX_PLAYGROUND_SCREENSHOT' "$evidence/runner.log"
 test -s "$evidence/external-app.png"
-sha256sum "$archive" "$manifest" "$evidence/external-app.png" > "$evidence/SHA256SUMS"
+(
+  cd "$archive_dir"
+  artifact_archive=$(node -p 'require("./rnqnx-runner-manifest.json").runners[0].url')
+  cmp "$archive" "$artifact_archive"
+  image=$(realpath --relative-to="$archive_dir" "$evidence/external-app.png")
+  sha256sum "$artifact_archive" rnqnx-runner-manifest.json "$image" > "$evidence/SHA256SUMS"
+  sha256sum --check "$evidence/SHA256SUMS"
+)

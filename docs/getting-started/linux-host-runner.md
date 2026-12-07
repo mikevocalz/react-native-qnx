@@ -7,6 +7,7 @@ The runner requires x86-64 Ubuntu 24.04 or a compatible Linux environment, the o
 From the unzipped artifact, verify and extract the runner in a new directory:
 
 ```bash
+sha256sum --check evidence/SHA256SUMS
 archive=$(node -p 'require("./rnqnx-runner-manifest.json").runners[0].url')
 hash=$(node -p 'require("./rnqnx-runner-manifest.json").runners[0].sha256')
 printf '%s  %s\n' "$hash" "$archive" | sha256sum --check
