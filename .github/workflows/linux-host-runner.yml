@@ -87,7 +87,7 @@ jobs:
           npm install --global pnpm@12.21.0
           pnpm install --frozen-lockfile
           sudo apt-get update
-          sudo apt-get install -y libgl1-mesa-dev libegl1 libxcb-cursor0 libxkbcommon0
+          sudo apt-get install -y libgl1-mesa-dev libegl1 libxcb-cursor0 libxkbcommon0 python3-venv
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: '6.11.1'
@@ -100,8 +100,9 @@ jobs:
           path: build/linux-runner
       - name: Install the screenshot reader for offline asset verification
         run: |
-          python3 -m venv "$RUNNER_TEMP/offline-assets-python"
-          "$RUNNER_TEMP/offline-assets-python/bin/python" -m pip install Pillow==12.2.0
+          # Ubuntu 24.04 ships Python 3.12, which has a published Pillow wheel.
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/offline-assets-python"
+          "$RUNNER_TEMP/offline-assets-python/bin/python" -m pip install --only-binary=:all: Pillow==12.2.0
           echo "$RUNNER_TEMP/offline-assets-python/bin" >> "$GITHUB_PATH"
       - name: Verify download, relocation and external Expo application on a fresh host
         run: bash scripts/verify-linux-host-runner.sh build/linux-runner build/linux-runner/evidence
