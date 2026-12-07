@@ -64,7 +64,7 @@ export default function App() {
 
 ## Known gaps
 
-- No Pi 400 receipt exists for `Image`. The 2026-11-13 loader receipts in `docs/image-loader.md` cover the loader statics on a Pi 400, and that file says the later worker and cache-clear changes still need their own target receipt.
+- The Pi 400 gallery rendered a bundled PNG and reported HTTPS image dimensions. The linked receipts identify which loader and cache paths ran.
 - Host tests cover `data:` URIs, `defaultSource`, `loadingIndicatorSource`, bundler assets and the load events on one fixed source. None changes `source`, sets `tintColor`, `blurRadius` or `fadeDuration`, or omits `resizeMode`.
 - Pi 4 QSTI has no run.
 - `docs/component-support.md` marks `http(s):` component sources as partial.

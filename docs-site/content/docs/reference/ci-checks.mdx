@@ -21,11 +21,11 @@ A local run of the same command never substitutes for a hosted check. A passing 
 
 ## Required for a v1 candidate
 
-The Candidate CI gate (`ci`) in [v1-readiness.json](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json) asks for successful required checks on the release candidate, on authorized runners, with local checks labeled separately. The gate is pending on `main`. The required hosted workflows, from required-checks.md, are these 18:
+The Candidate CI gate (`ci`) in [v1-readiness.json](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json) asks for successful required checks on the release candidate, on authorized runners, with local checks labeled separately. The gate is pending on `main`. The required hosted workflows, from required-checks.md, are these 19:
 
-`sdk58-validation`, `host-renderer`, `image-loader`, `nitro-v1-host`, `nitro-qnx-source-check`, `expo-modules-qnx-source-check`, `expo-qnx-autolinking`, `hermes-qnx-source-check`, `react-qnx-source-check`, `pi-tooling-quality`, `runtime-appstate`, `qnx-create-app`, `qnx-native-consumer-build`, `phase6-doctor`, `phase7-release-dossier`, `phase-public-host`, `app-identity`, `phase4-lifecycle`.
+`sdk58-validation`, `host-renderer`, `image-loader`, `nitro-v1-host`, `nitro-qnx-source-check`, `expo-modules-qnx-source-check`, `expo-qnx-autolinking`, `hermes-qnx-source-check`, `react-qnx-source-check`, `pi-tooling-quality`, `runtime-appstate`, `qnx-create-app`, `qnx-native-consumer-build`, `phase6-doctor`, `phase7-release-dossier`, `phase-public-host`, `app-identity`, `phase4-lifecycle`, `performance-budgets`.
 
-Most of them filter on paths, so a pull request that touches other files does not start them. The document gives a `gh workflow run` loop that dispatches all 18 on the candidate ref. Each run has to belong to the candidate's head commit.
+Most of them filter on paths, so a pull request that touches other files does not start them. Use `gh workflow run v1-candidate.yml --ref <candidate-branch>` for the full suite, or push the candidate commit to `release/v1-candidate`. Each run has to belong to the candidate's head commit.
 
 Separately, the document records a branch ruleset on `main` that requires a pull request and three checks on every pull request: `validate` (from SDK 58 validation), the two `Qt 6.11 / RN 0.88 / Hermes (input lifecycle ON|OFF)` jobs (from SDK 58 full host renderer) and `image-cache` (from Image loader HTTP and cache). Path-filtered workflows are left out of the ruleset because a skipped required check would wait forever.
 

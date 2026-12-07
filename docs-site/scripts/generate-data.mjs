@@ -226,7 +226,12 @@ for (const [i, c] of support.components.entries()) {
     '',
     '## Behavior and limits',
     '',
-    esc(c.notes),
+    // Notes originate in docs/component-support.json, outside the site route tree.
+    esc(c.notes).replace(/\]\(([\w./-]+\.md)(#[^)]+)?\)/g, (_, file, fragment = '') => {
+      if (!existsSync(join(repo, 'docs', file)))
+        throw new Error(`Missing component note link: ${file}`);
+      return `](${new URL(file + fragment, BLOB + 'docs/').href})`;
+    }),
     '',
     ...(partFor(c.name) ? [partFor(c.name), ''] : []),
     '## Evidence',
