@@ -124,7 +124,6 @@ try {
   }
   const workspaceYaml = await readFile(path.join(qnx, 'pnpm-workspace.yaml'), 'utf8');
   for (const patch of [
-    'braces@3.0.3.patch',
     'react-native@0.88.1.patch',
     'expo-modules-autolinking@58.1.0.patch',
     'nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d.patch',
@@ -135,6 +134,8 @@ try {
       await readFile(path.join(process.cwd(), 'patches', patch))
     );
   }
+  assert.doesNotMatch(workspaceYaml, /braces@3\.0\.3:|allowUnusedPatches:/);
+  await assert.rejects(lstat(path.join(qnx, 'patches', 'braces@3.0.3.patch')), { code: 'ENOENT' });
   assert.match(workspaceYaml, /'@rn-qnx\/expo-router-qnx': 'file:vendor\//);
   // Expo CLI needs the autolinking platform patch to serve platform=qnx.
   assert.match(

@@ -5,7 +5,7 @@ description: Use getQnxMetroConfig to register the qnx platform with Metro, what
 
 React Native QNX is an out-of-tree platform. Metro does not know about it until your `metro.config.js` registers it. `@rn-qnx/metro-config-qnx` does that registration in one call.
 
-Source: [packages/metro-config-qnx/src/index.js](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/metro-config-qnx/src/index.js). The package is a workspace package at version 0.1.0, with peer dependencies on `@react-native/metro-config` 0.88.1 and `metro-config` 0.87.1 ([package.json](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/metro-config-qnx/package.json)).
+Source: [packages/metro-config-qnx/src/index.js](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/metro-config-qnx/src/index.js). The package is a workspace package at version 0.1.0, with peer dependencies on `@react-native/metro-config` 0.88.1 and `metro-config` 0.88.1 ([package.json](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/metro-config-qnx/package.json)).
 
 ## The template config
 
@@ -62,7 +62,7 @@ It starts from `getDefaultConfig(projectRoot)` of `@react-native/metro-config`, 
 
 For any other platform the resolver returns Metro's result unchanged.
 
-**3. Wraps the resolver with the `react-native-svg` overlay.** `createSvgOverlayResolveRequest` swaps files of `react-native-svg` for overlay copies on `qnx` only. It does nothing when `react-native-svg` is not installed. The overlay is tied to one version: [svg/resolver.js](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/react-native-qnx/svg/resolver.js) sets `EXPECTED_VERSION` to `15.16.0`, and its header says another version or a second installed copy throws.
+**3. Wraps the resolver with the `react-native-svg` overlay.** `createSvgOverlayResolveRequest` swaps files of `react-native-svg` for overlay copies on `qnx` only. It does nothing when `react-native-svg` is not installed. The overlay is tied to one version: [svg/resolver.js](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/react-native-qnx/svg/resolver.js) sets `EXPECTED_VERSION` to `15.16.2`, and its header says another version or a second installed copy throws.
 
 **4. Asserts the `qnx` package export condition.** After merging your overrides, the function adds `qnx` to `resolver.unstable_conditionsByPlatform.qnx` and keeps any conditions already there. The source comment explains why: explicit package `exports` take precedence over platform file extensions. A package that provides both a QNX and a React Native implementation must list `qnx` before `react-native` in its `exports` object.
 
@@ -116,7 +116,7 @@ The repository also has Metro tests under `tests/js`, among them `qnx-external-p
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `react` does not resolve in a workspace app      | Missing `watchFolders` or `nodeModulesPaths` for the workspace root. The template comment describes this.                                                                                                                     |
 | `Platform` is undefined                          | The QNX `Platform.js` override was not applied, so the config is not coming from `getQnxMetroConfig` or the bundle is not built with `--platform qnx`. The header of `Libraries/Utilities/Platform.js` describes the failure. |
-| An error naming `react-native-svg` and a version | The SVG overlay supports `15.16.0` only.                                                                                                                                                                                      |
+| An error naming `react-native-svg` and a version | The SVG overlay supports `15.16.2` only.                                                                                                                                                                                      |
 
 ## Related
 

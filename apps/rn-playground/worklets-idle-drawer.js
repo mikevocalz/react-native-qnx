@@ -10,7 +10,7 @@ const {
 } = require('react-native-gesture-handler');
 const Animated = require('react-native-reanimated').default;
 const { useAnimatedStyle, useSharedValue, withTiming } = require('react-native-reanimated');
-const { scheduleOnRN } = require('react-native-worklets');
+const { scheduleOnRN, scheduleOnUI } = require('react-native-worklets');
 const { JsDrawer } = require('../../packages/expo-router-qnx/src/JsDrawer');
 
 const h = React.createElement;
@@ -32,6 +32,19 @@ function IdleDrawer() {
     offset.value = withTiming(open ? 40 : 0, { duration: 100 });
     proof.markerTag = findNodeHandle(marker.current);
   }, [open, offset]);
+  React.useEffect(() => {
+    function markDrained() {
+      proof.drawerMicrotaskDrained = true;
+    }
+    globalThis.__rnqnxIdleMicrotask = () =>
+      scheduleOnUI(() => {
+        'worklet';
+        queueMicrotask(() => scheduleOnRN(markDrained));
+      });
+    return () => {
+      delete globalThis.__rnqnxIdleMicrotask;
+    };
+  }, []);
   return h(
     GestureHandlerRootView,
     { style: { flex: 1 } },

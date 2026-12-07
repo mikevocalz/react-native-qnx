@@ -1,8 +1,7 @@
 # Render `react-native-svg` elements
 
 Stage 4 of the [v2 plan](README.md). With `RNQNX_ENABLE_QT_RNSVG=ON` the host
-mounts the unmodified `react-native-svg` 15.16.0 package, the version Expo SDK
-58 pins in `bundledNativeModules.json`. Its own Fabric components
+mounts Fabric elements from the pinned `react-native-svg` 15.16.2 package. Its own Fabric components
 (`RNSVGSvgView`, `RNSVGPath`, `RNSVGGroup` and the rest) reach a Qt Quick
 renderer, so an app imports `react-native-svg` as it does anywhere else:
 
@@ -27,7 +26,7 @@ static XML string and has no element tree, updates or touch targets.
 ## Enable it
 
 ```sh
-pnpm install --frozen-lockfile        # installs react-native-svg 15.16.0
+pnpm install --frozen-lockfile        # installs react-native-svg 15.16.2
 cmake --preset <preset> -DRNQNX_ENABLE_QT_RNSVG=ON
 ```
 
@@ -199,7 +198,7 @@ Limits that are part of the design:
 
 ## What the package never sends, and the overlay
 
-react-native-svg 15.16.0 does not forward several features to its host, and its
+react-native-svg 15.16.2 does not forward several features to its host, and its
 files cannot be edited in `node_modules`. The package itself returns `null` from
 ten filter elements and drops three props:
 

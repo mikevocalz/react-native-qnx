@@ -1,11 +1,11 @@
 ---
 title: react-native-svg
-description: How react-native-svg 15.16.0 elements render on Qt Quick, and what the Qt renderer leaves out.
+description: How react-native-svg 15.16.2 elements render on Qt Quick, and what the Qt renderer leaves out.
 ---
 
 ## Install
 
-The root `package.json` pins `react-native-svg` at `15.16.0`. `packages/react-native-qnx/package.json` lists it as an optional peer dependency. The app imports the unmodified package. Its Fabric components (`RNSVGSvgView`, `RNSVGPath`, `RNSVGGroup` and the rest) reach a Qt Quick renderer in `native/qt/rnsvg`.
+The root `package.json` pins `react-native-svg` at `15.16.2`. `packages/react-native-qnx/package.json` lists it as an optional peer dependency. The app imports the unmodified package. Its Fabric components (`RNSVGSvgView`, `RNSVGPath`, `RNSVGGroup` and the rest) reach a Qt Quick renderer in `native/qt/rnsvg`.
 
 That renderer is separate from `QtSvgDocument`, which draws one static XML string with no element tree (`docs/v2/react-native-svg.md`).
 
@@ -21,7 +21,7 @@ pnpm qt:rnsvg:check
 
 `pnpm qt:rnsvg:check` regenerates Fabric props and events from the package's TypeScript specs and fails on drift.
 
-Metro: `packages/metro-config-qnx/src/index.js` wraps the resolver with `createSvgOverlayResolveRequest`, for the `qnx` platform only. The overlay in `packages/react-native-qnx/svg/overlay` supplies what 15.16.0 never sends to a host: ten filter elements that return `null` upstream, `FeDropShadow` offsets, gradient `spreadMethod`, and `textLength` and `lengthAdjust`. Nothing in `node_modules` changes. See [Metro config](/docs/how-to/metro-config).
+Metro: `packages/metro-config-qnx/src/index.js` wraps the resolver with `createSvgOverlayResolveRequest`, for the `qnx` platform only. The overlay in `packages/react-native-qnx/svg/overlay` supplies what 15.16.2 never sends to a host: ten filter elements that return `null` upstream, `FeDropShadow` offsets, gradient `spreadMethod`, and `textLength` and `lengthAdjust`. Nothing in `node_modules` changes. See [Metro config](/docs/how-to/metro-config).
 
 An `<Image>` with an SVG source needs the `qsvg` image-format plugin, which the base public Qt build omits. `scripts/qt-public/build-svg-qnx.sh` builds it (`docs/v2/react-native-svg.md`).
 

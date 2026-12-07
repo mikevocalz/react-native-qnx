@@ -3,7 +3,7 @@ title: Metro config reference
 description: Exports, parameters, settings and defaults of the @rn-qnx/metro-config-qnx package and its public-entry helper, with the source file for each.
 ---
 
-This is the lookup page for `@rn-qnx/metro-config-qnx`. For a task-oriented walkthrough, see [Configure Metro for QNX](/docs/how-to/metro-config). Everything here was read from source on 2026-11-19. No Metro bundle was built for this page. Defaults below were read by installing `@react-native/metro-config@0.88.1` and `metro-config@0.87.1` (the peer versions in `packages/metro-config-qnx/package.json`) in a scratch directory and calling `getDefaultConfig` and `mergeConfig` on 2026-11-19.
+This is the lookup page for `@rn-qnx/metro-config-qnx`. For a task-oriented walkthrough, see [Configure Metro for QNX](/docs/how-to/metro-config). Everything here was read from source on 2026-11-19. No Metro bundle was built for this page. Defaults below were read by installing `@react-native/metro-config@0.88.1` and `metro-config@0.87.1` (the peer versions at that revision) in a scratch directory and calling `getDefaultConfig` and `mergeConfig` on 2026-11-19.
 
 ## Package
 
@@ -17,7 +17,7 @@ Source: `packages/metro-config-qnx/package.json`.
 | `types`            | `src/index.d.ts`                                               |
 | `files`            | `src`, `public-entry.js`, `public-entry.d.ts`                  |
 | `dependencies`     | `@rn-qnx/react-native-qnx` (`workspace:*`)                     |
-| `peerDependencies` | `@react-native/metro-config` `0.88.1`, `metro-config` `0.87.1` |
+| `peerDependencies` | `@react-native/metro-config` `0.88.1`, `metro-config` `0.88.1` |
 
 Import paths:
 
@@ -130,9 +130,9 @@ Files currently under `packages/react-native-qnx/Libraries`: `AppState/NativeApp
 | `options.platforms`      | default `['qnx']`. `getQnxMetroConfig` passes `['qnx']`.                                                                                                                                                                                                                                 |
 | `options.overlayRoot`    | default `packages/react-native-qnx/svg/overlay`.                                                                                                                                                                                                                                         |
 | `options.packageVersion` | default reads `package.json` of the package root. Exists for tests.                                                                                                                                                                                                                      |
-| Expected version         | `react-native-svg` `15.16.0` exactly.                                                                                                                                                                                                                                                    |
+| Expected version         | `react-native-svg` `15.16.2` exactly.                                                                                                                                                                                                                                                    |
 | Effect                   | A file resolved to `<root>/react-native-svg/src/<path>` is replaced by `overlay/<path>` with the same stem, when one exists. Overlay files themselves are never redirected. Files starting with `.` in the overlay directory are ignored.                                                |
-| Errors                   | Two installed copies: `Two copies of react-native-svg are installed (<a> and <b>). The QNX overlay supports one.` Another version: `The QNX react-native-svg overlay replaces whole files of 15.16.0, but <root> is <version>. Re-audit packages/react-native-qnx/svg before upgrading.` |
+| Errors                   | Two installed copies: `Two copies of react-native-svg are installed (<a> and <b>). The QNX overlay supports one.` Another version: `The QNX react-native-svg overlay replaces whole files of 15.16.2, but <root> is <version>. Re-audit packages/react-native-qnx/svg before upgrading.` |
 | When it applies          | Only after Metro resolves a file inside `react-native-svg`, so an app without that package is unaffected.                                                                                                                                                                                |
 
 ## Public entry
@@ -173,7 +173,7 @@ Source: `packages/react-native-qnx/Libraries/ReactNative/PublicAPI.js`. Each nam
 | --------------- | ------ | ------- | ------------------------------------------------------------------------------------------------ |
 | `routerContext` | string | none    | Path of the file that exports the route `require.context`. The router starter uses `app-ctx.js`. |
 
-For the `qnx` platform the resolver swaps `react-native-safe-area-context`, `react-native-screens`, `react-native-screens/experimental` and `react-native-drawer-layout` for files in `packages/expo-router-qnx/src`, and three file patterns (`expo/build/winter/fetch/index.js`, `expo-linking/build/ExpoLinking.js`, `expo-router/build/react-navigation/bottom-tabs/views/ScreenFallback.js`) for shims (`src/resolver.js`). Peer versions: `expo-router` 58.0.31, `react-native-screens` 4.30.1, `react-native-safe-area-context` 5.11.1, `react-native-drawer-layout` 4.2.12.
+For the `qnx` platform the resolver swaps `react-native-safe-area-context`, `react-native-screens`, `react-native-screens/experimental` and `react-native-drawer-layout` for files in `packages/expo-router-qnx/src`, and three file patterns (`expo/build/winter/fetch/index.js`, `expo-linking/build/ExpoLinking.js`, `expo-router/build/react-navigation/bottom-tabs/views/ScreenFallback.js`) for shims (`src/resolver.js`). Peer versions: `expo-router` 58.0.34, `react-native-screens` 4.31.0, `react-native-safe-area-context` 5.11.1, `react-native-drawer-layout` 4.2.14.
 
 ## Settings in generated configs
 

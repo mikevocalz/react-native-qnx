@@ -75,7 +75,7 @@ The pipeline has six steps, and the diagram covers steps 1 to 4:
 - A module author adds one `package.json` key, a CMake project and one registration function. Nothing in this repository changes per module.
 - Discovery and doctor never execute package code. The package's CMake and C++ do run at build time through `add_subdirectory`, as for any native dependency.
 - The initializer is the author's responsibility, since nitrogen generates no QNX initializer.
-- ABI agreement is not checked. A module must build against the same `react-native-nitro-modules` and `nitro-core` that the platform pins (`1.0.0-alpha.nightly.136.gdb81de61bd32`).
+- ABI agreement is not checked. A module must build against the same `react-native-nitro-modules` and `nitro-core` that the platform pins (`1.0.0-nightly.141.gd8c0fd3b1c0d`).
 - The declaration rejects any platform other than `qnx`, and the list form lets another value be added later without a shape change.
 - Only direct dependencies count. A transitive module must be listed in the app's `dependencies` to link.
 

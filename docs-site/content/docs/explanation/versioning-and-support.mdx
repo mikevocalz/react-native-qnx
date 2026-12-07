@@ -25,7 +25,7 @@ I read the 12 package versions with `node -e "require('./packages/<dir>/package.
 
 [The readiness record](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.md) calls v1 "a release milestone for the RN 0.88 line". It adds three limits:
 
-- v1 does not imply a stable Nitro ABI. The exact Nitro v1 alpha stays pinned (`1.0.0-alpha.nightly.136.gdb81de61bd32` in the [compatibility matrix](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/compatibility-matrix.md)).
+- v1 does not imply a stable Nitro ABI. The exact Nitro v1 nightly stays pinned (`1.0.0-nightly.141.gd8c0fd3b1c0d` in the [compatibility matrix](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/compatibility-matrix.md)).
 - Package versions stay at their existing values until package ownership, release units and publication are reviewed.
 - The preparation work does not tag or publish a release.
 
@@ -37,17 +37,17 @@ v1 is defined by eleven gates in [v1-readiness.json](https://github.com/mikevoca
 
 The project targets one line. The direct pins in the [compatibility matrix](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/compatibility-matrix.md) are:
 
-| Component       | Pinned version          |
-| --------------- | ----------------------- |
-| React Native    | `0.88.1`                |
-| React           | `19.3.0`                |
-| Expo            | `58.0.26` (Expo SDK 58) |
-| Metro           | `0.87.1`                |
-| Hermes compiler | `260318099.0.5`         |
-| Node            | `>=26.0.0`              |
-| pnpm            | `pnpm@12.21.0`          |
+| Component       | Pinned version         |
+| --------------- | ---------------------- |
+| React Native    | `0.88.1`               |
+| React           | `19.3.0`               |
+| Expo            | `58.1.1` (Expo SDK 58) |
+| Metro           | `0.88.1`               |
+| Hermes compiler | `260318099.0.5`        |
+| Node            | `>=26.0.0`             |
+| pnpm            | `pnpm@12.26.0`         |
 
-The matrix holds two upgrades on purpose. React stays at `19.3.0` because React Native 0.88.1 ships a renderer built from React `19.3.0`. Metro stays at `0.87.1` because React Native 0.88.1 depends on `^0.87.1`. The matrix also says these versions do not imply upstream QNX support. [ADR-0008](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0008-version-pinning.md) covers version pinning, and [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) requires exact direct pins and a frozen pnpm lockfile.
+React stays at `19.3.0` because React Native 0.88.1 ships a renderer built from React `19.3.0`. Expo and the workspace CLI use Metro 0.88.1. React Native resolves its own Metro configuration on its declared 0.87.x line. The matrix also says these versions do not imply upstream QNX support. [ADR-0008](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0008-version-pinning.md) covers version pinning, and [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) requires exact direct pins and a frozen pnpm lockfile.
 
 The Expo SDK 58 package support list is generated and checked by `pnpm validate:expo-sdk58-support` ([package.json](https://github.com/mikevocalz/react-native-qnx/blob/main/package.json)). Expo Go is not supported ([ADR-0006](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0006-expo-dev-builds.md)).
 

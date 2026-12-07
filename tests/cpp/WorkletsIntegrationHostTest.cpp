@@ -96,7 +96,7 @@ class Fixture {
     const auto failure = error();
     const auto message = failure.substr(0, failure.find('\n'));
     // Match the pinned package's actual failure, never its stack/source URL.
-    // 0.13.1 may dereference the missing proxy in installUnpackers before its
+    // Worklets may dereference the missing proxy in installUnpackers before its
     // explicit initialization diagnostic. Both paths require an absent proxy.
     return message.find("[Worklets] Native part of Worklets doesn't seem to be initialized.") != std::string::npos ||
         message.find("Cannot read property 'loadUnpackersWithCode' of undefined") != std::string::npos ||
@@ -233,6 +233,12 @@ class Fixture {
     waitForDrawer("open", 160, 0);
     require(pixel(30, 90, QColor(Qt::red)), "open drawer pixel mismatch");
     const auto settled = waitForIdle("open");
+    evaluate("globalThis.__rnqnxIdleMicrotask();");
+    QElapsedTimer deadline;
+    deadline.start();
+    while (!flag("drawerMicrotaskDrained") && deadline.elapsed() < 5000) pumpNaturally();
+    require(flag("drawerMicrotaskDrained"), "idle UI worklet failed to drain its microtask");
+    require(frameActivity() == settled, "idle UI microtask unexpectedly requested a display frame");
     clickDrawerControl(170);
     waitForDrawer("closed", 120, settled.swaps);
     const auto woke = frameActivity();

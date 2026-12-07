@@ -396,8 +396,7 @@ export async function createProjectMain(argv) {
     }
     await mkdir(path.join(destination, 'assets'));
     await copyFile(defaultIcon, path.join(destination, 'assets', 'icon.png'));
-    // Carry the reviewed pnpm overrides and patch inventory into the
-    // standalone consumer instead of silently dropping source/security fixes.
+    // Carry the reviewed pnpm overrides and applicable patches into the standalone app.
     const workspace = await smallSource(path.join(sourceRoot, 'pnpm-workspace.yaml'));
     const marker = '\noverrides:\n';
     if (workspace.split(marker).length !== 2 || !workspace.includes('\npatchedDependencies:\n')) {
@@ -407,11 +406,6 @@ export async function createProjectMain(argv) {
     const locals = Object.entries(artifacts)
       .map(([name, entry]) => "  '" + name + "': 'file:" + entry.file + "'")
       .join('\n');
-    await writeFile(
-      path.join(destination, 'pnpm-workspace.yaml'),
-      "packages:\n  - '.'\n\n" + policy.replace('overrides:\n', 'overrides:\n' + locals + '\n')
-    );
-    await mkdir(path.join(destination, 'patches'));
     const patches = [...policy.matchAll(/^  [^\n]+: (patches\/[A-Za-z0-9@._-]+\.patch)$/gm)];
     const reviewedPatches = new Set([
       'patches/braces@3.0.3.patch',
@@ -426,7 +420,21 @@ export async function createProjectMain(argv) {
     ) {
       throw new Error('Platform patch inventory drifted; review required.');
     }
+    // Only monorepo development tools pull in braces. pnpm rejects unused
+    // patches, so exclude that one entry from the generated app's policy.
+    const workspaceOnly = 'patches/braces@3.0.3.patch';
+    const consumerPolicy = policy
+      .split('\n')
+      .filter((line) => !line.endsWith(': ' + workspaceOnly))
+      .join('\n');
+    await writeFile(
+      path.join(destination, 'pnpm-workspace.yaml'),
+      "packages:\n  - '.'\n\n" +
+        consumerPolicy.replace('overrides:\n', 'overrides:\n' + locals + '\n')
+    );
+    await mkdir(path.join(destination, 'patches'));
     for (const match of patches) {
+      if (match[1] === workspaceOnly) continue;
       await writeFile(
         path.join(destination, match[1]),
         await smallSource(path.join(sourceRoot, match[1]))

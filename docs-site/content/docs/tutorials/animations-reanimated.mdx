@@ -28,7 +28,7 @@ Not shown by any receipt: an animation that keeps running while JavaScript is bl
 ## Prerequisites
 
 - A native build with the three switches below on. They default to OFF.
-- Versions: `react-native-worklets` 0.13.x, `react-native-reanimated` 4.7.1, `react-native-gesture-handler` 3.4.0. Each CMake step reads its package version and fails outside the supported range.
+- Versions: `react-native-worklets` 0.14.x, `react-native-reanimated` 4.8.1, `react-native-gesture-handler` 3.5.1. Each CMake step reads its package version and fails outside the supported range.
 - Worklets evaluates serialized function source on a second runtime, so it needs the full Hermes VM (`libhermesvm.so`) and not the lean one. A missing full VM stops configuration. Release apps without Worklets keep `libhermesvmlean.so`.
 - `babel-preset-expo` adds the Worklets Babel plugin when the package is installed. The app needs no Babel change.
 
@@ -148,7 +148,7 @@ const readFrames = () => {
 | What you see                                             | Cause and fix                                                                                                                                                                                                               |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The card says `This build has no native Worklets module` | The build was configured with `RNQNX_ENABLE_WORKLETS=OFF`. Reconfigure with the switch on.                                                                                                                                  |
-| Configure stops on a version                             | The installed package is outside the supported range. Pin Reanimated 4.7.1, Worklets 0.13.x and Gesture Handler 3.4.0. Expo SDK 58's own table lists Gesture Handler `~3.3.0`, so `expo install` can choose the older line. |
+| Configure stops on a version                             | The installed package is outside the supported range. Pin Reanimated 4.8.1, Worklets 0.14.x and Gesture Handler 3.5.1. Expo SDK 58's own table lists Gesture Handler `~3.3.0`, so `expo install` can choose the older line. |
 | Configure stops on a missing full Hermes VM              | Build `hermesvm jsi` in the Hermes tree. Do not rename the lean library.                                                                                                                                                    |
 | An animation freezes while a button's handler loops      | JavaScript and the Qt GUI thread are the same thread. The screen catches up afterwards. Keep JS work short.                                                                                                                 |
 | Sensor or keyboard hooks log and return -1               | Not provided on QNX.                                                                                                                                                                                                        |
