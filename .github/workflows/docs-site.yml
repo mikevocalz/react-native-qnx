@@ -5,13 +5,13 @@ on:
     branches: [main]
     paths:
       - 'docs-site/**'
-      # The generated native API index cites CMake source lines.
+      # generate-api.mjs scans tracked headers, Nitro specs, and CMake evidence.
       - 'CMakeLists.txt'
       - '**/CMakeLists.txt'
       - '**/*.cmake'
-      - 'vnext/**/*.h'
-      - 'vnext/**/*.hpp'
-      - 'packages/**/*.nitro.ts'
+      - '**/*.h'
+      - '**/*.hpp'
+      - '**/*.nitro.ts'
       - 'docs/component-support.json'
       - 'docs/expo-delivery/sdk58-support.json'
       - 'scripts/expo-capability-table.mjs'
