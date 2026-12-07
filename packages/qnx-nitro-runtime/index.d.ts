@@ -23,6 +23,9 @@ export interface QnxPlatformInfo {
  */
 export function createQnxPlatformInfo(): QnxPlatformInfo;
 
+export { getCurrentWindow } from './window';
+export type { Window, WindowSubscription, WindowSnapshot, WindowInsets } from './window';
+
 // ---------------------------------------------------------------------------
 // Windows API (S8, gate `window-chrome`), slice 1. See
 // docs/nitro/API_CONTRACTS.md for the contract, the close sources and the

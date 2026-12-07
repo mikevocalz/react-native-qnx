@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "evidenceBaseline": {
-    "snapshotNote": "Per-PR entries below are snapshots taken at their own reviewedAt dates. PRs 149, 159 and 161 merged on 2026-11-19 and are no longer drafts. All eleven gates remain pending.",
+    "snapshotNote": "Per-PR entries below are snapshots taken at their own reviewedAt dates. PRs 149, 159 and 161 merged on 2026-11-19 and are no longer drafts. All eleven gates were pending at the reviewed baseline; the gates array below records their current status.",
     "reviewedAt": "2026-11-07",
     "sourceCommit": "be71bc9",
     "qnxSdp": "8.0.5",
@@ -255,7 +255,10 @@
       "title": "Device component and input results",
       "status": "pending",
       "acceptance": "Every component has a device disposition and tested limits on the Pi 400 (ADR-0023, owner Mike, 2026-11-23); prove keyboard/touch and the selected interaction scope. Receipts name the board as Pi 400, never as a stock Pi 4 QSTI.",
-      "evidence": ["docs/evidence/pi400-v1-gates-2026-11-24/README.md"]
+      "evidence": [
+        "docs/evidence/pi400-v1-gates-2026-11-24/README.md",
+        "docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md"
+      ]
     },
     {
       "id": "performance",

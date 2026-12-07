@@ -6,7 +6,11 @@
 // SafeAreaProvider reads it from the windows API and follows changes. Metro
 // points `react-native-safe-area-context` here for the qnx platform only.
 const React = require('react');
-const { View, useWindowDimensions } = require('react-native');
+const {
+  View,
+  useWindowDimensions,
+  __unstableQnxWindowMetrics: nativeMetrics,
+} = require('react-native');
 
 const ZERO_INSETS = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 
@@ -69,21 +73,25 @@ function SafeAreaProvider({ children, style, initialMetrics, ...rest }) {
     setNativeInsets(insetsOf(windows.getTitleBarInset()));
     return windows.addOnInsetChangedListener((inset) => setNativeInsets(insetsOf(inset)));
   }, []);
-  const insets = nativeInsets ?? initialMetrics?.insets ?? ZERO_INSETS;
+  const fallback = { frame, insets: nativeInsets ?? initialMetrics?.insets ?? ZERO_INSETS };
+  const snapshot = nativeMetrics ? nativeMetrics.useWindowMetrics(fallback) : fallback;
+  const active = globalThis.__rnqnxWindowHost ? snapshot : fallback;
   return React.createElement(
     SafeAreaFrameContext.Provider,
-    { value: frame },
+    { value: active.frame },
     React.createElement(
       SafeAreaInsetsContext.Provider,
-      { value: insets },
+      { value: active.insets },
       React.createElement(View, { style: [{ flex: 1 }, style], ...rest }, children)
     )
   );
 }
 
-function SafeAreaView(props) {
-  return React.createElement(View, props);
-}
+const SafeAreaView = React.forwardRef(function SafeAreaView({ style, edges, mode, ...props }, ref) {
+  const insets = useSafeAreaInsets();
+  const resolved = nativeMetrics ? nativeMetrics.insetStyle(style, insets, edges, mode) : {};
+  return React.createElement(View, { ...props, ref, style: [style, resolved] });
+});
 
 function useSafeAreaInsets() {
   return React.useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;

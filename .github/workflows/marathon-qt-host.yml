@@ -108,7 +108,7 @@ jobs:
             -DRNQNX_MARATHON_HOST_NITRO=ON \
             -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON
           cmake --build build/marathon-host --target rnqnx_marathon_host rnqnx_nitro_qt_test \
-            rnqnx_marathon_back_key_test rnqnx_marathon_main_stack_test -j 4
+            rnqnx_nitro_release_receiver_test rnqnx_marathon_back_key_test rnqnx_marathon_main_stack_test -j 4
       - name: Marathon host offscreen run with Nitro proof
         run: |
           ./build/marathon-host/bin/rnqnx_marathon_host -platform offscreen --nitro-proof \

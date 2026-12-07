@@ -20,6 +20,13 @@ const ITEMS = [
     href: '/settings',
     match: (p) => p === '/settings',
   },
+  {
+    id: 'notes',
+    label: 'Notes',
+    glyph: 'N',
+    href: '/notes',
+    match: (p) => p === '/notes' || p.startsWith('/notes/'),
+  },
   { id: 'about', label: 'About', glyph: '\u2139', href: '/about', match: (p) => p === '/about' },
 ];
 

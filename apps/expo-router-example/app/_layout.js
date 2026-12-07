@@ -28,6 +28,7 @@ export default function RootLayout() {
           name="settings"
           options={{ title: 'Settings', header: header('Settings') }}
         />
+        <Drawer.Screen name="notes" options={{ title: 'Notes', header: header('Notes') }} />
         <Drawer.Screen name="about" options={{ title: 'About', header: header('About') }} />
       </Drawer>
     </ThemeProvider>

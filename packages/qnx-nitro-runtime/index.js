@@ -200,4 +200,8 @@ function getQnxWindows() {
   return windows;
 }
 
-module.exports = { createQnxPlatformInfo, getQnxWindows };
+module.exports = {
+  createQnxPlatformInfo,
+  getQnxWindows,
+  getCurrentWindow: require('./window').getCurrentWindow,
+};

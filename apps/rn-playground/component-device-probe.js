@@ -176,7 +176,7 @@ function TouchPage() {
         <Text style={label}>SafeAreaView child</Text>
       </SafeAreaView>
       <Text style={label}>
-        RefreshControl: wheel up at the top; the log shows onRefresh if it fires.
+        RefreshControl: drag down from the top; the log shows onRefresh if it fires.
       </Text>
     </ScrollView>
   );

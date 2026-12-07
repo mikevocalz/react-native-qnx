@@ -3,8 +3,7 @@
 **Status: draft for the owner's review.** It states what the repository can
 supply today. It is not legal advice, and nobody has checked it against the
 license texts with counsel. A distribution that includes the Qt runtime must
-not ship this file as final until the owner has done that and filled in the
-contact line below.
+not ship this file as final until the owner has reviewed it for the release.
 
 The react-native-qnx Qt runtime contains Qt 6.12.0 libraries and plugins built
 from the public source archive. Qt is licensed here under
@@ -67,11 +66,8 @@ supplies it.
 
 ## How to ask
 
-Open an issue titled "Qt source request" at
-`https://github.com/mikevocalz/react-native-qnx/issues`, or write to the
-contact below. Say which release you received (its package manifest hash).
-
-Contact: **to be filled in by the owner before any distribution.**
+Open a [Qt source request on GitHub](https://github.com/mikevocalz/react-native-qnx/issues/new?title=Qt%20source%20request).
+Include the release version or package manifest hash so the maintainer can identify the matching source bundle.
 
 ## How long the offer stands
 
