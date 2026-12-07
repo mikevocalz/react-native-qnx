@@ -230,14 +230,17 @@ class Fixture {
   void exerciseIdleDrawer() {
     waitFor("drawer control mount", [&] { return value("markerTag").isNumber(); });
     clickDrawerControl(130);
-    waitForDrawer("open", 160, QColor(Qt::red));
+    waitForDrawer("open", 160, 0);
+    require(pixel(30, 90, QColor(Qt::red)), "open drawer pixel mismatch");
     const auto settled = waitForIdle();
     clickDrawerControl(170);
-    waitForDrawer("closed", 120, QColor(Qt::white));
+    waitForDrawer("closed", 120, settled.swaps);
     const auto woke = frameActivity();
     require(woke.requests > settled.requests && woke.callbacks > settled.callbacks &&
                 woke.swaps > settled.swaps,
             "drawer wake did not deliver worklet frames and swap the changed scene");
+    // A grab can itself render on the software backend. Sample woke first.
+    require(pixel(30, 90, QColor(Qt::white)), "closed drawer pixel mismatch");
     waitForIdle();
     std::cout << "RNQNX_DRAWER_IDLE_WAKE_OK wakeRequests=" << woke.requests - settled.requests
               << " wakeBatches=" << woke.callbacks - settled.callbacks
@@ -323,15 +326,14 @@ class Fixture {
     mouse(QEvent::MouseButtonRelease, x, 20, Qt::LeftButton, Qt::NoButton);
   }
 
-  void waitForDrawer(const char* state, int markerX, const QColor& drawerColor) {
+  void waitForDrawer(const char* state, int markerX, std::uint64_t initialSwaps) {
     QElapsedTimer deadline;
     deadline.start();
     while (deadline.elapsed() < 5000) {
       pumpNaturally();
       const auto current = value("drawerState");
       if (current.isString() && current.asString(host_.runtime()).utf8(host_.runtime()) == state &&
-          origin("markerTag", markerX, 10)) {
-        require(pixel(30, 90, drawerColor), std::string(state) + " drawer pixel mismatch");
+          origin("markerTag", markerX, 10) && swaps_.load() > initialSwaps) {
         return;
       }
     }

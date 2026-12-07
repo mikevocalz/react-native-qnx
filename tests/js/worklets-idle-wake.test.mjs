@@ -118,9 +118,11 @@ let drained = false;
 ui.queueMicrotask(() => {
   drained = true;
 });
-ui.requestAnimationFrame(() => ui.requestAnimationFrame(() => {}));
 flush();
 assert.equal(drained, true);
+assert.equal(native.length, 0);
+ui.requestAnimationFrame(() => ui.requestAnimationFrame(() => {}));
+flush();
 flush();
 assert.equal(native.length, 0, 'nested frame requests must eventually settle');
 stopMapper(id);
