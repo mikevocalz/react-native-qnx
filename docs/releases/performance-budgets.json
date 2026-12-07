@@ -39,7 +39,7 @@
     },
     "pi400": {
       "label": "Pi 400",
-      "description": "Raspberry Pi 400 custom image. Not measured.",
+      "description": "Pi 400 custom image. Twenty runs per workload establish six Hello World and 1,000-row list limits. Frame intervals use Qt swaps and peak RSS uses sampled procfs. See ADR-0025.",
       "enforced": false
     },
     "release-board": {
@@ -73,8 +73,15 @@
               "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
             },
             "pi400": {
-              "status": "unmeasured",
-              "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
+              "status": "measured",
+              "baseline": {
+                "runs": 20,
+                "min": 645.04,
+                "p50": 688.717,
+                "max": 836.427,
+                "source": "Pi 400: org.rnqnx.playground 279e300f, QNX 8.0.0 RaspberryPi400 aarch64le, Qt 6.12.0 QNX Screen opengl, Release -O2, Hermes interpreter (HERMESVM_ALLOW_JIT=0), 20 runs per workload, one process per run, docs/evidence/pi400-v1-gates-2026-11-24/perf"
+              },
+              "ceiling": 1255
             },
             "release-board": {
               "status": "unmeasured",
@@ -146,8 +153,15 @@
               "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
             },
             "pi400": {
-              "status": "unmeasured",
-              "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
+              "status": "measured",
+              "baseline": {
+                "runs": 20,
+                "min": 118596,
+                "p50": 118696,
+                "max": 118904,
+                "source": "Pi 400: org.rnqnx.playground 279e300f, QNX 8.0.0 RaspberryPi400 aarch64le, Qt 6.12.0 QNX Screen opengl, Release -O2, Hermes interpreter (HERMESVM_ALLOW_JIT=0), 20 runs per workload, one process per run, docs/evidence/pi400-v1-gates-2026-11-24/perf"
+              },
+              "ceiling": 178356
             },
             "release-board": {
               "status": "unmeasured",
@@ -188,8 +202,15 @@
               "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
             },
             "pi400": {
-              "status": "unmeasured",
-              "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
+              "status": "measured",
+              "baseline": {
+                "runs": 20,
+                "min": 700.469,
+                "p50": 752.921,
+                "max": 841.279,
+                "source": "Pi 400: org.rnqnx.playground 279e300f, QNX 8.0.0 RaspberryPi400 aarch64le, Qt 6.12.0 QNX Screen opengl, Release -O2, Hermes interpreter (HERMESVM_ALLOW_JIT=0), 20 runs per workload, one process per run, docs/evidence/pi400-v1-gates-2026-11-24/perf"
+              },
+              "ceiling": 1262
             },
             "release-board": {
               "status": "unmeasured",
@@ -217,8 +238,15 @@
               "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
             },
             "pi400": {
-              "status": "unmeasured",
-              "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
+              "status": "measured",
+              "baseline": {
+                "runs": 20,
+                "min": 43.54600000000028,
+                "p50": 44.835000000000036,
+                "max": 47.074000000000524,
+                "source": "Pi 400: org.rnqnx.playground 279e300f, QNX 8.0.0 RaspberryPi400 aarch64le, Qt 6.12.0 QNX Screen opengl, Release -O2, Hermes interpreter (HERMESVM_ALLOW_JIT=0), 20 runs per workload, one process per run, docs/evidence/pi400-v1-gates-2026-11-24/perf"
+              },
+              "ceiling": 71
             },
             "release-board": {
               "status": "unmeasured",
@@ -246,8 +274,15 @@
               "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
             },
             "pi400": {
-              "status": "unmeasured",
-              "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
+              "status": "measured",
+              "baseline": {
+                "runs": 20,
+                "min": 48.98000000000047,
+                "p50": 56.39900000000034,
+                "max": 75.43600000000015,
+                "source": "Pi 400: org.rnqnx.playground 279e300f, QNX 8.0.0 RaspberryPi400 aarch64le, Qt 6.12.0 QNX Screen opengl, Release -O2, Hermes interpreter (HERMESVM_ALLOW_JIT=0), 20 runs per workload, one process per run, docs/evidence/pi400-v1-gates-2026-11-24/perf"
+              },
+              "ceiling": 114
             },
             "release-board": {
               "status": "unmeasured",
@@ -275,8 +310,15 @@
               "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
             },
             "pi400": {
-              "status": "unmeasured",
-              "reason": "No QNX measurement exists. The timing probe is host only (docs/nitro/API_CONTRACTS.md); the QNX reader and clock mapping come with S9."
+              "status": "measured",
+              "baseline": {
+                "runs": 20,
+                "min": 139336,
+                "p50": 140620,
+                "max": 141728,
+                "source": "Pi 400: org.rnqnx.playground 279e300f, QNX 8.0.0 RaspberryPi400 aarch64le, Qt 6.12.0 QNX Screen opengl, Release -O2, Hermes interpreter (HERMESVM_ALLOW_JIT=0), 20 runs per workload, one process per run, docs/evidence/pi400-v1-gates-2026-11-24/perf"
+              },
+              "ceiling": 212592
             },
             "release-board": {
               "status": "unmeasured",
