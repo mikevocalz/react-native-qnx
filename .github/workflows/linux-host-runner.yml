@@ -1,0 +1,104 @@
+name: Linux Expo host development runner
+on:
+  pull_request:
+    paths:
+      - 'CMakeLists.txt'
+      - 'cmake/RnqnxDevSupport.cmake'
+      - 'packages/react-native-qnx-cli/src/runner*.mjs'
+      - 'vnext/probes/playground/main.cpp'
+      - 'vnext/src/runtime/QnxDevSupport.cpp'
+      - 'scripts/*-linux-host-runner.sh'
+      - 'docs/getting-started/linux-host-runner.md'
+      - '.github/workflows/linux-host-runner.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linux-runner-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  QT_QPA_PLATFORM: offscreen
+  QT_QUICK_BACKEND: software
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 26.13.1
+          package-manager-cache: false
+      - run: |
+          npm install --global pnpm@12.21.0
+          pnpm install --frozen-lockfile
+          sudo apt-get update
+          sudo apt-get install -y clang ninja-build patchelf libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libclang-dev libicu-dev
+          python3 -m pip install --user --break-system-packages cmake==3.31.10
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.11.1'
+          arch: linux_gcc_64
+          modules: qtwebsockets
+          cache: true
+      - name: Build the Release Linux host with Metro development support
+        run: |
+          mkdir -p build
+          cp -R "$(realpath node_modules/nitro-core)" build/runner-nitro-core
+          cmake --preset linux-host-renderer -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release \
+            -DRNQNX_ENABLE_HOST_SANITIZERS=OFF -DRNQNX_ENABLE_DEV_SUPPORT=ON \
+            -DRNQNX_ENABLE_WEBSOCKETS=ON -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON \
+            -DRNQNX_ENABLE_WINDOW_CHROME=ON -DRNQNX_ENABLE_WINDOW_API=ON \
+            -DRNQNX_ENABLE_NITRO_QT_DISPATCHER=ON -DRNQNX_NITRO_CORE_ROOT="$PWD/build/runner-nitro-core"
+          cmake --build build/linux-host-renderer --target rnqnx_playground_host --parallel 2
+          bash scripts/pack-linux-host-runner.sh build/linux-host-renderer build/linux-runner
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-host-build-${{ github.event.pull_request.head.sha || github.sha }}
+          path: build/linux-runner/
+          if-no-files-found: error
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 26.13.1
+          package-manager-cache: false
+      - run: |
+          npm install --global pnpm@12.21.0
+          pnpm install --frozen-lockfile
+          sudo apt-get update
+          sudo apt-get install -y libgl1 libegl1 libxcb-cursor0 libxkbcommon0
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.11.1'
+          arch: linux_gcc_64
+          modules: qtwebsockets
+          cache: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: linux-host-build-${{ github.event.pull_request.head.sha || github.sha }}
+          path: build/linux-runner
+      - name: Verify download, relocation and external Expo application on a fresh host
+        run: bash scripts/verify-linux-host-runner.sh build/linux-runner build/linux-runner/evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: success()
+        with:
+          name: linux-x86_64-expo-runner-${{ github.event.pull_request.head.sha || github.sha }}
+          path: build/linux-runner/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: linux-runner-failure-${{ github.event.pull_request.head.sha || github.sha }}
+          path: build/linux-runner/evidence/
