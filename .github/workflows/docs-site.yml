@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - 'docs-site/**'
+      # The generated native API index cites CMake source lines.
+      - 'CMakeLists.txt'
+      - '**/CMakeLists.txt'
+      - '**/*.cmake'
+      - 'vnext/**/*.h'
+      - 'vnext/**/*.hpp'
+      - 'packages/**/*.nitro.ts'
       - 'docs/component-support.json'
       - 'docs/expo-delivery/sdk58-support.json'
       - 'scripts/expo-capability-table.mjs'
