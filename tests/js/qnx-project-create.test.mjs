@@ -50,8 +50,8 @@ try {
   const qnxManifest = JSON.parse(await readFile(path.join(qnx, 'package.json'), 'utf8'));
   assert.equal(qnxManifest.private, true);
   assert.equal((await lstat(path.join(qnx, 'build', 'qnx'))).isDirectory(), true);
-  assert.equal(qnxManifest.dependencies.expo, '58.0.26');
-  assert.equal(qnxManifest.dependencies['nitro-core'], '1.0.0-alpha.nightly.136.gdb81de61bd32');
+  assert.equal(qnxManifest.dependencies.expo, '58.1.1');
+  assert.equal(qnxManifest.dependencies['nitro-core'], '1.0.0-nightly.141.gd8c0fd3b1c0d');
   assert.ok(qnxManifest.dependencies['@rn-qnx/react-native-qnx'].startsWith('file:vendor/'));
   assert.equal(qnxManifest.dependencies['@rn-qnx/react-native-marathon'], undefined);
   assert.equal(
@@ -75,11 +75,11 @@ try {
     assert.equal(createHash('sha256').update(data).digest('hex'), artifact.sha256);
   }
   // The qnx-only project is the expo-router drawer and tabs starter.
-  assert.equal(qnxManifest.dependencies['expo-router'], '58.0.31');
-  assert.equal(qnxManifest.dependencies['react-native-screens'], '4.30.1');
-  assert.equal(qnxManifest.dependencies['react-native-reanimated'], '4.7.1');
-  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.13.1');
-  assert.equal(qnxManifest.dependencies['react-native-gesture-handler'], '3.4.0');
+  assert.equal(qnxManifest.dependencies['expo-router'], '58.0.34');
+  assert.equal(qnxManifest.dependencies['react-native-screens'], '4.31.0');
+  assert.equal(qnxManifest.dependencies['react-native-reanimated'], '4.8.1');
+  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.14.1');
+  assert.equal(qnxManifest.dependencies['react-native-gesture-handler'], '3.5.1');
   const layout = await readFile(path.join(qnx, 'app', '_layout.js'), 'utf8');
   assert.match(layout, /expo-router\/drawer/);
   assert.match(layout, /header\("Notes"\)/);
@@ -127,7 +127,7 @@ try {
     'braces@3.0.3.patch',
     'react-native@0.88.1.patch',
     'expo-modules-autolinking@58.1.0.patch',
-    'nitro-core@1.0.0-alpha.nightly.136.gdb81de61bd32.patch',
+    'nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d.patch',
   ]) {
     assert.ok(workspaceYaml.includes(`patches/${patch}`));
     assert.deepEqual(
@@ -194,7 +194,7 @@ try {
   );
   assert.equal(dual.status, 0, dual.stderr);
   const dualManifest = JSON.parse(await readFile(path.join(marathon, 'package.json'), 'utf8'));
-  assert.equal(dualManifest.dependencies['nitro-core'], '1.0.0-alpha.nightly.136.gdb81de61bd32');
+  assert.equal(dualManifest.dependencies['nitro-core'], '1.0.0-nightly.141.gd8c0fd3b1c0d');
   assert.equal((await lstat(path.join(marathon, 'build', 'qnx'))).isDirectory(), true);
   assert.equal((await lstat(path.join(marathon, 'build', 'marathon'))).isDirectory(), true);
   assert.ok(dualManifest.dependencies['@rn-qnx/react-native-marathon']);

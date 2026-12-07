@@ -119,10 +119,10 @@ for (const filePath of [
 // pnpm and Windows path shapes.
 {
   const pnpm =
-    '/app/node_modules/.pnpm/react-native-svg@15.16.0_react-native@0.88.1/node_modules/react-native-svg/src/xmlTags.ts';
+    '/app/node_modules/.pnpm/react-native-svg@15.16.2_react-native@0.88.1/node_modules/react-native-svg/src/xmlTags.ts';
   const windows = 'C:\\app\\node_modules\\react-native-svg\\src\\lib\\extract\\extractGradient.ts';
   assert.equal(
-    createSvgOverlayResolveRequest(returning(pnpm), { packageVersion: () => '15.16.0' })(
+    createSvgOverlayResolveRequest(returning(pnpm), { packageVersion: () => '15.16.2' })(
       context,
       './xmlTags',
       'qnx'
@@ -130,7 +130,7 @@ for (const filePath of [
     overlay.get('xmlTags')
   );
   assert.equal(
-    createSvgOverlayResolveRequest(returning(windows), { packageVersion: () => '15.16.0' })(
+    createSvgOverlayResolveRequest(returning(windows), { packageVersion: () => '15.16.2' })(
       context,
       './x',
       'qnx'
@@ -202,7 +202,7 @@ for (const filePath of [
   const wrongVersion = createSvgOverlayResolveRequest(returning(original), {
     packageVersion: () => '15.15.0',
   });
-  assert.throws(() => wrongVersion(context, './xmlTags', 'qnx'), /15\.16\.0.*15\.15\.0/s);
+  assert.throws(() => wrongVersion(context, './xmlTags', 'qnx'), /15\.16\.2.*15\.15\.0/s);
   const unreadable = createSvgOverlayResolveRequest(returning(original), {
     packageVersion: () => null,
   });
@@ -212,7 +212,7 @@ for (const filePath of [
   const twoCopies = createSvgOverlayResolveRequest(
     () => ({ type: 'sourceFile', filePath: current }),
     {
-      packageVersion: () => '15.16.0',
+      packageVersion: () => '15.16.2',
     }
   );
   twoCopies(context, './xmlTags', 'qnx');
@@ -225,7 +225,7 @@ for (const filePath of [
   const manifest = JSON.parse(
     fs.readFileSync(path.join(root, 'packages/react-native-qnx/package.json'), 'utf8')
   );
-  assert.equal(manifest.peerDependencies['react-native-svg'], '15.16.0');
+  assert.equal(manifest.peerDependencies['react-native-svg'], '15.16.2');
   assert.equal(manifest.peerDependenciesMeta['react-native-svg'].optional, true);
 }
 

@@ -417,7 +417,7 @@ export async function createProjectMain(argv) {
       'patches/braces@3.0.3.patch',
       'patches/react-native@0.88.1.patch',
       'patches/expo-modules-autolinking@58.1.0.patch',
-      'patches/nitro-core@1.0.0-alpha.nightly.136.gdb81de61bd32.patch',
+      'patches/nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d.patch',
     ]);
     if (
       patches.length !== reviewedPatches.size ||

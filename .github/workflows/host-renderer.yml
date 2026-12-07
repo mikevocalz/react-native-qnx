@@ -17,11 +17,14 @@ concurrency:
 
 jobs:
   renderer:
-    name: Qt 6.11 / RN 0.88 / Hermes (input lifecycle ${{ matrix.input-lifecycle }})
+    name: Qt ${{ matrix.series }} / RN 0.88 / Hermes (input lifecycle ${{ matrix.input-lifecycle }})
     strategy:
       fail-fast: false
       matrix:
-        input-lifecycle: ['OFF', 'ON']
+        include:
+          - { input-lifecycle: 'OFF', qt: '6.11.1', series: '6.11' }
+          - { input-lifecycle: 'ON', qt: '6.11.1', series: '6.11' }
+          - { input-lifecycle: 'ON', qt: '6.12.1', series: '6.12' }
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -36,9 +39,9 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          node-version: 26.13.1
+          node-version: 26.14.0
           package-manager-cache: false
-      - run: npm install --global pnpm@12.21.0
+      - run: npm install --global pnpm@12.26.0
       - run: pnpm install --frozen-lockfile
       - name: Install native build dependencies
         run: |
@@ -49,7 +52,7 @@ jobs:
       - name: Install exact host Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          version: '6.11.1'
+          version: ${{ matrix.qt }}
           host: linux
           target: desktop
           arch: linux_gcc_64
@@ -182,7 +185,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: host-renderer-${{ github.event.pull_request.head.sha || github.sha }}-input-${{ matrix.input-lifecycle }}
+          name: host-renderer-${{ github.event.pull_request.head.sha || github.sha }}-input-${{ matrix.input-lifecycle }}-qt-${{ matrix.qt }}
           path: |
             build/linux-host-renderer/evidence/
             build/linux-host-renderer/Testing/Temporary/

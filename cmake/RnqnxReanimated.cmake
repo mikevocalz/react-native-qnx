@@ -29,8 +29,8 @@ function(rnqnx_add_reanimated_target)
   file(READ "${pkg}/package.json" pkg_json)
   string(JSON pkg_name GET "${pkg_json}" name)
   string(JSON pkg_version GET "${pkg_json}" version)
-  if(NOT pkg_name STREQUAL "react-native-reanimated" OR NOT pkg_version MATCHES "^4\\.7\\.[0-9]+$")
-    message(FATAL_ERROR "react-native-reanimated 4.7.x is required (found ${pkg_name} ${pkg_version})")
+  if(NOT pkg_name STREQUAL "react-native-reanimated" OR NOT pkg_version MATCHES "^4\\.8\\.[0-9]+$")
+    message(FATAL_ERROR "react-native-reanimated 4.8.x is required (found ${pkg_name} ${pkg_version})")
   endif()
   set(common "${pkg}/Common/cpp")
 
@@ -45,7 +45,7 @@ function(rnqnx_add_reanimated_target)
   string(REPLACE "${holder_from}" "#else\nusing SynchronouslyUpdateUIPropsFunction" holder "${holder}")
   file(WRITE "${patched}/reanimated/Tools/PlatformDepMethodsHolder.h" "${holder}")
 
-  # These 4.7.1 enum headers use uint8_t without including its definition.
+  # These upstream enum headers use uint8_t without including its definition.
   # Prefix generated copies so every consumer sees the missing standard header.
   foreach(enum_header IN ITEMS
       "CSS/common/filters/FilterOp.h" "CSS/common/transforms/TransformOp.h")

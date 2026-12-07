@@ -1,4 +1,4 @@
-// react-native-svg 15.16.0 <Image> elements, mounted through the production
+// react-native-svg 15.16.2 <Image> elements, mounted through the production
 // Fabric -> Qt path, for tests/native/qt-rnsvg-fabric/RnsvgImageFabricTest.cpp.
 // No JSX: this file sits outside apps/rn-playground, whose Babel config the
 // Metro build picks by working directory.

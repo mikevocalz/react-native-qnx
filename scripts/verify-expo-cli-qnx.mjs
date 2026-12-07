@@ -3,7 +3,7 @@
 // install it, start it with Expo CLI (`expo start --offline`) and request the QNX bundle.
 // Exits 0 only when Expo CLI answers HTTP 200 for platform=qnx. Host only; needs the network
 // for `pnpm install`. Usage: node scripts/verify-expo-cli-qnx.mjs [--keep] [--log-dir <dir>]
-// Set RNQNX_PNPM (for example "npx -y pnpm@12.21.0") when `pnpm` on PATH is not the pinned one.
+// Set RNQNX_PNPM (for example "npx -y pnpm@12.26.0") when `pnpm` on PATH is not the pinned one.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import net from 'node:net';

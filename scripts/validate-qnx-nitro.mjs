@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
-const expected = '1.0.0-alpha.nightly.136.gdb81de61bd32';
+const expected = '1.0.0-nightly.141.gd8c0fd3b1c0d';
 /** @param {string} p */
 const read = (p) => readFile(p, 'utf8');
 const coreManifestPath = require.resolve('nitro-core/package.json');
@@ -24,7 +24,7 @@ for (const [name, manifest] of [
   ['react-native-nitro-modules', nitro],
   ['nitrogen', nitrogen],
 ]) {
-  assert.equal(manifest.version, expected, `${name} must be pinned to exact same Nitro alpha`);
+  assert.equal(manifest.version, expected, `${name} must be pinned to exact same Nitro build`);
 }
 assert.equal(nitro.dependencies['nitro-core'], expected);
 assert.equal(nitrogen.dependencies['nitro-core'], expected);

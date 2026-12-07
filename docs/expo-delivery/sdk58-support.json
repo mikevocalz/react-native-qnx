@@ -1,7 +1,7 @@
 {
   "schema": "rnqnx-expo-sdk-support/v1",
   "sdk": 58,
-  "expoVersion": "58.0.26",
+  "expoVersion": "58.1.1",
   "generatedBy": "scripts/expo-sdk58-support.mjs --write",
   "evidenceScope": "Published package contents via jsDelivr. No status is a device run.",
   "counts": {
@@ -50,8 +50,8 @@
     },
     {
       "name": "@expo/fingerprint",
-      "range": "~0.21.10",
-      "resolved": "0.21.10",
+      "range": "~0.22.0",
+      "resolved": "0.22.0",
       "status": "host-tooling",
       "reason": "Build fingerprinting on the development host.",
       "evidence": {
@@ -61,8 +61,8 @@
     },
     {
       "name": "@expo/metro-runtime",
-      "range": "~58.0.17",
-      "resolved": "58.0.17",
+      "range": "~58.0.18",
+      "resolved": "58.0.18",
       "status": "js-only",
       "reason": "No native code published; bundles as JavaScript.",
       "evidence": {
@@ -72,8 +72,8 @@
     },
     {
       "name": "@expo/ui",
-      "range": "~58.0.29",
-      "resolved": "58.0.29",
+      "range": "~58.1.0",
+      "resolved": "58.1.0",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -265,6 +265,7 @@
           "/ios/Modifiers/PresentationModifiers.swift",
           "/ios/Modifiers/ProgressViewStyleModifier.swift",
           "/ios/Modifiers/RefreshableModifier.swift",
+          "/ios/Modifiers/RenderingModeModifier.swift",
           "/ios/Modifiers/ResizableModifier.swift",
           "/ios/Modifiers/Rotation3DEffectModifier.swift",
           "/ios/Modifiers/ScrollClipDisabledModifier.swift",
@@ -692,7 +693,7 @@
     },
     {
       "name": "@sentry/react-native",
-      "range": "~8.28.0",
+      "range": "~8.28.1",
       "resolved": "8.28.1",
       "status": "unsupported",
       "reason": "Native code for android only; no qnx implementation.",
@@ -841,8 +842,8 @@
     },
     {
       "name": "@shopify/flash-list",
-      "range": "2.3.2",
-      "resolved": "2.3.2",
+      "range": "~2.3.2",
+      "resolved": "2.3.3",
       "status": "js-only",
       "reason": "No native code published; bundles as JavaScript.",
       "evidence": {
@@ -1829,8 +1830,8 @@
     },
     {
       "name": "expo-app-intents",
-      "range": "~0.5.18",
-      "resolved": "0.5.18",
+      "range": "~0.5.20",
+      "resolved": "0.5.20",
       "status": "unsupported",
       "reason": "Native code for apple only; no qnx implementation.",
       "evidence": {
@@ -1877,8 +1878,8 @@
     },
     {
       "name": "expo-app-metrics",
-      "range": "~58.0.15",
-      "resolved": "58.0.15",
+      "range": "~58.1.0",
+      "resolved": "58.1.0",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -1912,6 +1913,7 @@
           "/android/src/main/java/expo/modules/appmetrics/logevents/DisplayNameValidation.kt",
           "/android/src/main/java/expo/modules/appmetrics/logevents/EventBodyValidation.kt",
           "/android/src/main/java/expo/modules/appmetrics/logevents/EventNameValidation.kt",
+          "/android/src/main/java/expo/modules/appmetrics/logevents/FeedbackReport.kt",
           "/android/src/main/java/expo/modules/appmetrics/logevents/LogEventOptions.kt",
           "/android/src/main/java/expo/modules/appmetrics/logevents/Severity.kt",
           "/android/src/main/java/expo/modules/appmetrics/logevents/Truncation.kt",
@@ -1926,6 +1928,7 @@
           "/android/src/main/java/expo/modules/appmetrics/networkrequests/NetworkRequestSummary.kt",
           "/android/src/main/java/expo/modules/appmetrics/networkrequests/NetworkTracesConfiguration.kt",
           "/android/src/main/java/expo/modules/appmetrics/networkrequests/OkHttpClientProviderHook.kt",
+          "/android/src/main/java/expo/modules/appmetrics/ObserveConsent.kt",
           "/android/src/main/java/expo/modules/appmetrics/spans/SpanHandle.kt",
           "/android/src/main/java/expo/modules/appmetrics/spans/SpanRecorder.kt",
           "/android/src/main/java/expo/modules/appmetrics/spans/SpanWriter.kt",
@@ -1977,6 +1980,7 @@
           "/ios/LogEvents/ErrorReport.swift",
           "/ios/LogEvents/EventBodyValidation.swift",
           "/ios/LogEvents/EventNameValidation.swift",
+          "/ios/LogEvents/FeedbackReport.swift",
           "/ios/LogEvents/LogEventOptions.swift",
           "/ios/LogEvents/LogRecord.swift",
           "/ios/LogEvents/PendingErrorStore.swift",
@@ -2000,6 +2004,7 @@
           "/ios/NetworkRequests/NetworkRequestSummary.swift",
           "/ios/NetworkRequests/NetworkRequestTaskSwizzling.swift",
           "/ios/NetworkRequests/NetworkTracesConfiguration.swift",
+          "/ios/ObserveConsent.swift",
           "/ios/PrivacyInfo.xcprivacy",
           "/ios/Sessions/ForegroundSession.swift",
           "/ios/Sessions/JsMetric.swift",
@@ -2014,12 +2019,14 @@
           "/ios/Tests/AnyCodableTests.swift",
           "/ios/Tests/AppStartupMonitoringTests.swift",
           "/ios/Tests/AttributeValidationTests.swift",
+          "/ios/Tests/ColdStart/ObserveConsentColdStartTests.swift",
           "/ios/Tests/CrashReportSymbolicatorTests.swift",
           "/ios/Tests/CrashReportTests.swift",
           "/ios/Tests/DisplayNameValidationTests.swift",
           "/ios/Tests/ErrorReportTests.swift",
           "/ios/Tests/EventBodyValidationTests.swift",
           "/ios/Tests/EventNameValidationTests.swift",
+          "/ios/Tests/FeedbackReportTests.swift",
           "/ios/Tests/ForegroundSessionTests.swift",
           "/ios/Tests/FrameMetricsRecorderTests.swift",
           "/ios/Tests/FrameRateMetricsTests.swift",
@@ -2034,6 +2041,7 @@
           "/ios/Tests/NetworkRequestPersistenceTests.swift",
           "/ios/Tests/NetworkRequestTests.swift",
           "/ios/Tests/NetworkTracesConfigurationTests.swift",
+          "/ios/Tests/ObserveConsentTests.swift",
           "/ios/Tests/PendingErrorStoreTests.swift",
           "/ios/Tests/SessionMetricInputTests.swift",
           "/ios/Tests/SpanClassTests.swift",
@@ -2188,8 +2196,8 @@
     },
     {
       "name": "expo-auth-session",
-      "range": "~58.0.19",
-      "resolved": "58.0.19",
+      "range": "~58.0.20",
+      "resolved": "58.0.20",
       "status": "js-only",
       "reason": "No native code published; bundles as JavaScript.",
       "evidence": {
@@ -2199,8 +2207,8 @@
     },
     {
       "name": "expo-background-fetch",
-      "range": "~58.0.13",
-      "resolved": "58.0.13",
+      "range": "~58.0.14",
+      "resolved": "58.0.14",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -2224,8 +2232,8 @@
     },
     {
       "name": "expo-background-task",
-      "range": "~58.0.13",
-      "resolved": "58.0.13",
+      "range": "~58.0.14",
+      "resolved": "58.0.14",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -2709,8 +2717,8 @@
     },
     {
       "name": "expo-contacts",
-      "range": "~58.0.11",
-      "resolved": "58.0.11",
+      "range": "~58.0.12",
+      "resolved": "58.0.12",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -2978,8 +2986,8 @@
     },
     {
       "name": "expo-crypto",
-      "range": "~58.0.8",
-      "resolved": "58.0.8",
+      "range": "~58.0.9",
+      "resolved": "58.0.9",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -3021,8 +3029,8 @@
     },
     {
       "name": "expo-dev-client",
-      "range": "~58.0.21",
-      "resolved": "58.0.21",
+      "range": "~58.0.22",
+      "resolved": "58.0.22",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -3113,8 +3121,8 @@
     },
     {
       "name": "expo-file-system",
-      "range": "~58.0.14",
-      "resolved": "58.0.14",
+      "range": "~58.0.16",
+      "resolved": "58.0.16",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -3284,8 +3292,8 @@
     },
     {
       "name": "expo-glass-effect",
-      "range": "~58.0.5",
-      "resolved": "58.0.5",
+      "range": "~58.0.6",
+      "resolved": "58.0.6",
       "status": "unsupported",
       "reason": "Native code for apple only; no qnx implementation.",
       "evidence": {
@@ -3361,8 +3369,8 @@
     },
     {
       "name": "expo-image",
-      "range": "~58.0.18",
-      "resolved": "58.0.18",
+      "range": "~58.0.19",
+      "resolved": "58.0.19",
       "status": "partial",
       "reason": "Upstream native code is iOS/Android; packages/expo-image-qnx registers the ExpoImage module and view, drawn by ExpoImageItem. Device evidence is the Pi 400 runs listed in docs/component-support.md.",
       "evidence": {
@@ -3777,8 +3785,8 @@
     },
     {
       "name": "expo-location",
-      "range": "~58.0.22",
-      "resolved": "58.0.22",
+      "range": "~58.0.24",
+      "resolved": "58.0.24",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -4200,8 +4208,8 @@
     },
     {
       "name": "expo-modules-core",
-      "range": "~58.1.0",
-      "resolved": "58.1.0",
+      "range": "~58.2.1",
+      "resolved": "58.2.1",
       "status": "partial",
       "reason": "Upstream native core is iOS/Android; packages/expo-modules-core-qnx supplies the QNX JSI host contract, covered by host tests only.",
       "evidence": {
@@ -4627,6 +4635,7 @@
           "/android/src/main/java/expo/modules/kotlin/views/ViewManagerWrapperDelegate.kt",
           "/android/src/main/java/expo/modules/kotlin/views/ViewTypeConverter.kt",
           "/android/src/main/java/expo/modules/kotlin/views/ViewWrapperDelegateHolder.kt",
+          "/android/src/main/java/expo/modules/v2/AppExpoContext.kt",
           "/android/src/main/java/expo/modules/v2/ExpoModulesV2Host.kt",
           "/android/src/main/java/expo/modules/v2/ExpoModulesV2Provider.kt",
           "/android/src/withoutCompose/expo/modules/kotlin/views/ModuleDefinitionBuilderComposeExtension.kt",
@@ -4991,8 +5000,8 @@
     },
     {
       "name": "expo-network",
-      "range": "~58.0.5",
-      "resolved": "58.0.5",
+      "range": "~58.0.6",
+      "resolved": "58.0.6",
       "status": "unsupported",
       "reason": "Native code for apple, android, web only; no qnx implementation.",
       "evidence": {
@@ -5015,8 +5024,8 @@
     },
     {
       "name": "expo-notifications",
-      "range": "~58.1.9",
-      "resolved": "58.1.9",
+      "range": "~58.1.11",
+      "resolved": "58.1.11",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5142,8 +5151,8 @@
     },
     {
       "name": "expo-observe",
-      "range": "~58.0.19",
-      "resolved": "58.0.19",
+      "range": "~58.1.0",
+      "resolved": "58.1.0",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5193,6 +5202,7 @@
           "/ios/Tests/OpenTelemetryTests.swift",
           "/ios/Tests/OTAnyValueTests.swift",
           "/ios/Tests/OTSpanTests.swift",
+          "/ios/Tests/PrivacyManifestTests.swift",
           "/ios/Tests/SpanDispatchLoopTests.swift"
         ],
         "moduleConfig": {
@@ -5238,8 +5248,8 @@
     },
     {
       "name": "expo-router",
-      "range": "~58.0.32",
-      "resolved": "58.0.32",
+      "range": "~58.0.34",
+      "resolved": "58.0.34",
       "status": "partial",
       "reason": "Upstream native code is iOS/Android/web; packages/expo-router-qnx provides Tabs and Drawer. No stack navigator is provided.",
       "evidence": {
@@ -5247,6 +5257,7 @@
           "/android/build.gradle",
           "/android/src/main/java/expo/modules/router/ExpoRouterModule.kt",
           "/expo-module.config.json",
+          "/ios/DisplayContentsView.swift",
           "/ios/ExpoHeadAppDelegateSubscriber.swift",
           "/ios/ExpoHeadModule.swift",
           "/ios/ExpoRouter.podspec",
@@ -5259,10 +5270,13 @@
           "/ios/LinkPreview/LinkZoomTransition.swift",
           "/ios/LinkPreview/RNScreensTabCompat.swift",
           "/ios/RouterViewWithLogger.swift",
+          "/ios/Tests/DisplayContentsViewTests.swift",
           "/ios/Tests/LinkPreviewActivationTests.swift",
+          "/ios/Tests/LinkPreviewChildTests.swift",
           "/ios/Tests/LinkPreviewMemoryTests.swift",
           "/ios/Tests/LinkPreviewPathWalkerTests.swift",
           "/ios/Tests/RNScreensTabCompatTests.swift",
+          "/ios/Tests/ToolbarItemAccessibilityTests.swift",
           "/ios/Tests/ToolbarMemoryTests.swift",
           "/ios/Toolbar/RouterFontUtils.swift",
           "/ios/Toolbar/RouterToolbarHostView.swift",
@@ -5402,8 +5416,8 @@
     },
     {
       "name": "expo-server",
-      "range": "~58.1.0",
-      "resolved": "58.1.0",
+      "range": "~58.1.1",
+      "resolved": "58.1.1",
       "status": "host-tooling",
       "reason": "Server API for Expo Router API routes; runs on the server or development host, not in a QNX app bundle.",
       "evidence": {
@@ -5413,8 +5427,8 @@
     },
     {
       "name": "expo-sharing",
-      "range": "~58.0.23",
-      "resolved": "58.0.23",
+      "range": "~58.0.24",
+      "resolved": "58.0.24",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5504,8 +5518,8 @@
     },
     {
       "name": "expo-splash-screen",
-      "range": "~58.0.14",
-      "resolved": "58.0.14",
+      "range": "~58.0.15",
+      "resolved": "58.0.15",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5692,8 +5706,8 @@
     },
     {
       "name": "expo-task-manager",
-      "range": "~58.0.14",
-      "resolved": "58.0.14",
+      "range": "~58.0.15",
+      "resolved": "58.0.15",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5758,8 +5772,8 @@
     },
     {
       "name": "expo-updates",
-      "range": "~58.0.22",
-      "resolved": "58.0.22",
+      "range": "~58.0.23",
+      "resolved": "58.0.23",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -6241,8 +6255,8 @@
     },
     {
       "name": "expo-widgets",
-      "range": "~58.0.29",
-      "resolved": "58.0.29",
+      "range": "~58.0.31",
+      "resolved": "58.0.31",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -6317,8 +6331,8 @@
     },
     {
       "name": "jest-expo",
-      "range": "~58.0.15",
-      "resolved": "58.0.15",
+      "range": "~58.0.16",
+      "resolved": "58.0.16",
       "status": "host-tooling",
       "reason": "Test preset; runs on the development host.",
       "evidence": {

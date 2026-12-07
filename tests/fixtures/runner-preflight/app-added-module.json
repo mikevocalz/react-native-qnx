@@ -1,7 +1,7 @@
 {
   "schema": "rnqnx-app/v1",
   "reactNative": "0.88.1",
-  "nitroAbi": "1.0.0-alpha.nightly.136.gdb81de61bd32",
+  "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d",
   "requires": {
     "nitroModules": [
       { "package": "fixture-added-nitro", "version": "2.0.0" },

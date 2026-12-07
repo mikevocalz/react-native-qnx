@@ -1,5 +1,5 @@
 // The react-native-svg fixture corpus through the production path: Metro,
-// Hermes, react-native-svg 15.16.0's SvgXml, Fabric, the Qt mounting layer and
+// Hermes, react-native-svg 15.16.2's SvgXml, Fabric, the Qt mounting layer and
 // the real window. Each batch of cells (apps/rn-playground/rnsvg-corpus.js) is
 // grabbed from the window, every cell is cropped out and compared with its resvg
 // golden by the same diff and thresholds the host runner uses

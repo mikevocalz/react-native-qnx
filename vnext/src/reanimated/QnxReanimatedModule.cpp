@@ -102,6 +102,7 @@ void QnxReanimatedModule::install(Runtime& rt) {
     host->delegate().schedulerShouldSynchronouslyUpdateViewOnUIThread(tag, props);
   };
   holder.getAnimationTimestamp = [platform]() { return platform->animationTimestampMs(); };
+  holder.isSensorAvailable = [](int) { return false; };
   holder.registerSensor = [](int, int, int, std::function<void(double[], int)>) {
     std::fprintf(stderr, "[Reanimated] useAnimatedSensor is not supported on QNX\n");
     return -1;

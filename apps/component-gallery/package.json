@@ -5,17 +5,17 @@
   "description": "Expo Router component gallery (drawer + tabs) for QNX, run on the Pi 400",
   "main": "index.js",
   "dependencies": {
-    "@expo/metro-runtime": "58.0.17",
+    "@expo/metro-runtime": "58.0.18",
     "@rn-qnx/expo-constants-qnx": "workspace:*",
     "@rn-qnx/expo-image-qnx": "workspace:*",
     "@rn-qnx/expo-router-qnx": "workspace:*",
     "expo-constants": "58.0.16",
-    "expo-image": "58.0.18",
+    "expo-image": "58.0.19",
     "expo-linking": "58.0.17",
-    "expo-router": "58.0.31",
+    "expo-router": "58.0.34",
     "expo-status-bar": "58.0.5",
     "react-dom": "19.3.0",
     "react-native-safe-area-context": "5.11.1",
-    "react-native-screens": "4.30.1"
+    "react-native-screens": "4.31.0"
   }
 }

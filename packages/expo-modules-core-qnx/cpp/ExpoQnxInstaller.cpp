@@ -55,7 +55,7 @@ jsi::Object coreVersion(jsi::Runtime& runtime) {
   // The version of the expo-modules-core JavaScript this host implements; the
   // package's peerDependencies pin the same version.
   jsi::Object version(runtime);
-  version.setProperty(runtime, "version", "58.1.0");
+  version.setProperty(runtime, "version", "58.2.1");
   version.setProperty(runtime, "major", 58);
   version.setProperty(runtime, "minor", 1);
   version.setProperty(runtime, "patch", 0);

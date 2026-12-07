@@ -79,14 +79,14 @@ void testRuntimeFields() {
   const auto app = fixture("app-added-module.json");
   const auto rn = checkRuntimePreflight(custom, replaced(app, "\"reactNative\": \"0.88.1\"", "\"reactNative\": \"0.87.0\""), 99u);
   CHECK(as<PreflightIncompatible>(rn) && as<PreflightIncompatible>(rn)->rows[0].subject == QStringLiteral("React Native"));
-  const auto abi = checkRuntimePreflight(custom, replaced(app, "nightly.136", "nightly.137"), 99u);
+  const auto abi = checkRuntimePreflight(custom, replaced(app, "nightly.141", "nightly.142"), 99u);
   CHECK(as<PreflightIncompatible>(abi) && as<PreflightIncompatible>(abi)->rows[0].subject == QStringLiteral("Nitro ABI"));
   const auto hbc = checkRuntimePreflight(custom, app, 98u);
   CHECK(as<PreflightIncompatible>(hbc) && as<PreflightIncompatible>(hbc)->rows[0].subject == QStringLiteral("Hermes bytecode"));
   // null means the app does not use Nitro or React Native metadata: not compared.
   const auto nulls = checkRuntimePreflight(
       custom, replaced(replaced(app, "\"reactNative\": \"0.88.1\"", "\"reactNative\": null"),
-                       "\"nitroAbi\": \"1.0.0-alpha.nightly.136.gdb81de61bd32\"", "\"nitroAbi\": null"), std::nullopt);
+                       "\"nitroAbi\": \"1.0.0-nightly.141.gd8c0fd3b1c0d\"", "\"nitroAbi\": null"), std::nullopt);
   CHECK(as<PreflightCompatible>(nulls));
 }
 

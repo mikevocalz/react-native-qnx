@@ -64,7 +64,7 @@ const hermesc = path.join(
 // hermes-compiler 260318099.0.5 writes bytecode version 99 (measured by
 // reading the header of a hermesc-compiled file, 2026-11-20, macOS host).
 const PINNED_BYTECODE_VERSION = 99;
-const NITRO = '1.0.0-alpha.nightly.136.gdb81de61bd32';
+const NITRO = '1.0.0-nightly.141.gd8c0fd3b1c0d';
 
 /** @param {string} file @param {string} source */
 const compile = (file, source) => {
@@ -381,7 +381,7 @@ try {
   });
   await rejects(
     launchCheck({ runtime: descriptorFile, project: oldNitro, bundle: hbc }),
-    /Nitro ABI\s+runner 1\.0\.0-alpha\.nightly\.136\.gdb81de61bd32\s+app 1\.0\.0-alpha\.nightly\.105/
+    /Nitro ABI\s+runner 1\.0\.0-nightly\.141\.gd8c0fd3b1c0d\s+app 1\.0\.0-alpha\.nightly\.105/
   );
   const staleHbc = path.join(temporary, 'stale.hbc');
   const header = Buffer.from(await readFile(hbc));

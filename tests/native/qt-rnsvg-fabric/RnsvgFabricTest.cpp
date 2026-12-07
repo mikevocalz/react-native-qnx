@@ -1,4 +1,4 @@
-// react-native-svg 15.16.0, unmodified, through Metro, Hermes, Fabric, the Qt
+// react-native-svg 15.16.2, unmodified, through Metro, Hermes, Fabric, the Qt
 // mounting layer and the touch dispatcher. Pixels come from the real window.
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"

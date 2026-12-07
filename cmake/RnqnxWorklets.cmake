@@ -5,8 +5,8 @@ include_guard(GLOBAL)
 # The upstream C++ is not vendored. RNQNX_WORKLETS_SOURCE_DIR points at an
 # installed react-native-worklets package (the one the app's JavaScript uses),
 # and its Common/cpp tree is compiled here next to the QNX platform layer in
-# vnext/src/worklets. The version must be the 0.13 line that Expo SDK 58 and
-# React Native 0.88 select (see docs/worklets-qnx.md).
+# vnext/src/worklets. The version must match Reanimated 4.8 and the version the
+# app installs (see docs/worklets-qnx.md).
 
 option(RNQNX_ENABLE_WORKLETS "Build react-native-worklets with the Qt UI-worklet platform layer" OFF)
 set(RNQNX_WORKLETS_SOURCE_DIR "" CACHE PATH "Installed react-native-worklets package root")
@@ -28,8 +28,8 @@ function(rnqnx_add_worklets_target)
   file(READ "${pkg}/package.json" pkg_json)
   string(JSON pkg_name GET "${pkg_json}" name)
   string(JSON pkg_version GET "${pkg_json}" version)
-  if(NOT pkg_name STREQUAL "react-native-worklets" OR NOT pkg_version MATCHES "^0\\.13\\.[0-9]+$")
-    message(FATAL_ERROR "react-native-worklets 0.13.x is required (found ${pkg_name} ${pkg_version})")
+  if(NOT pkg_name STREQUAL "react-native-worklets" OR NOT pkg_version MATCHES "^0\\.14\\.[0-9]+$")
+    message(FATAL_ERROR "react-native-worklets 0.14.x is required (found ${pkg_name} ${pkg_version})")
   endif()
 
   set(common "${pkg}/Common/cpp")
@@ -62,7 +62,7 @@ function(rnqnx_add_worklets_target)
   )
   # Upstream stays exactly as published; only our platform files get strict flags.
   set_source_files_properties(${upstream_sources} "${patched}" PROPERTIES COMPILE_OPTIONS "-w")
-  # Worklets 0.13.1 uses standard algorithms in these files without including
+  # Worklets uses standard algorithms in these files without including
   # <algorithm>. Supply the header only to the affected upstream sources.
   set_property(SOURCE
     "${common}/worklets/RunLoop/EventLoop.cpp"
