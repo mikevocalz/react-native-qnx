@@ -2,6 +2,10 @@ name: Linux Expo host development runner
 on:
   pull_request:
     paths:
+      - 'apps/expo-router-example/**'
+      - 'packages/expo-router-qnx/**'
+      - 'tests/native/router-notes/**'
+      - 'scripts/verify-router-notes.sh'
       - 'CMakeLists.txt'
       - 'cmake/RnqnxDevSupport.cmake'
       - 'packages/react-native-qnx-cli/src/runner*.mjs'
@@ -78,7 +82,7 @@ jobs:
           npm install --global pnpm@12.21.0
           pnpm install --frozen-lockfile
           sudo apt-get update
-          sudo apt-get install -y libgl1 libegl1 libxcb-cursor0 libxkbcommon0
+          sudo apt-get install -y libgl1-mesa-dev libegl1 libxcb-cursor0 libxkbcommon0
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: '6.11.1'

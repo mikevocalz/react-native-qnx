@@ -2,6 +2,10 @@ name: macOS Expo host development runner
 on:
   pull_request:
     paths:
+      - 'apps/expo-router-example/**'
+      - 'packages/expo-router-qnx/**'
+      - 'tests/native/router-notes/**'
+      - 'scripts/verify-router-notes.sh'
       - 'CMakeLists.txt'
       - 'cmake/RnqnxDevSupport.cmake'
       - 'packages/react-native-qnx-cli/src/runner*.mjs'
