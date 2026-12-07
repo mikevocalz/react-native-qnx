@@ -74,8 +74,10 @@ jobs:
 
       - name: Assemble versioned site from immutable archives
         run: |
-          git fetch --no-tags --depth=1 origin refs/heads/docs-snapshots
-          git worktree add --detach "$RUNNER_TEMP/docs-snapshots" FETCH_HEAD
+          if jq -e '.snapshots | length > 0' versions.json >/dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/docs-snapshots
+            git worktree add --detach "$RUNNER_TEMP/docs-snapshots" FETCH_HEAD
+          fi
           bash scripts/publish-candidates.sh out "$RUNNER_TEMP/docs-snapshots/archives" published
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

@@ -3,6 +3,9 @@
 # separately from the source tree so they survive Actions artifact expiry.
 set -euo pipefail
 archive=$1
+# An empty registry is a valid live-only deployment.
+count=$(jq -er '.snapshots | arrays | length' docs-site/versions.json)
+if [[ $count = 0 ]]; then exit 0; fi
 ref=refs/heads/docs-snapshots
 if git ls-remote --exit-code origin "$ref" >/dev/null; then
   git fetch --no-tags --depth=1 origin "$ref"
