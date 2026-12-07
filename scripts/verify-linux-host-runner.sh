@@ -6,7 +6,7 @@ archive_dir=$(realpath "${1:?runner artifact directory}")
 evidence=$(realpath -m "${2:?evidence directory}")
 repo=$(cd "$(dirname "$0")/.." && pwd)
 cli="$repo/packages/react-native-qnx-cli/src/bin.mjs"
-work=$(mktemp -d)
+work=$(realpath "$(mktemp -d)")
 server_pid='' expo_pid=''
 cleanup() {
   if [[ -n $expo_pid ]]; then kill -- "-$expo_pid" 2>/dev/null || true; fi
@@ -41,7 +41,7 @@ case "$target" in
     ;;
   *) exit 2 ;;
 esac
-node "$cli" project create --project "$work/app" --app-id org.example.linuxrunner --name 'Linux Runner' --component-name ExternalApp
+node "$cli" project create --project "$work/app" --app-id org.example.hostrunner --name 'Host Runner' --component-name ExternalApp
 cd "$work/app"
 pnpm install --ignore-scripts
 # Exercise a third-party app with its own AppRegistry key and content. The native
@@ -52,8 +52,8 @@ import { AppRegistry, Text, View } from 'react-native';
 function ExternalApp() {
   return React.createElement(View, { style: { flex: 1, backgroundColor: '#194366' },
     onLayout: ({nativeEvent: {layout}}) => {
-      if (layout.width > 0 && layout.height > 0) console.log('EXTERNAL_LINUX_RUNNER_LAYOUT');
-    } }, React.createElement(Text, { style: { color: 'white' } }, 'Linux host runner'));
+      if (layout.width > 0 && layout.height > 0) console.log('EXTERNAL_HOST_RUNNER_LAYOUT');
+    } }, React.createElement(Text, { style: { color: 'white' } }, 'Expo host runner'));
 }
 AppRegistry.registerComponent('ExternalApp', () => ExternalApp);
 JS
@@ -68,7 +68,7 @@ grep -q 'Waiting on' "$evidence/expo.log"
 # Start only from the relocated binary. Its immutable descriptor is next to it.
 trace=()
 if [[ $target = macos-arm64 ]]; then trace=(env DYLD_PRINT_LIBRARIES=1); fi
-timeout 150s "${trace[@]}" "$work/runner/rnqnx-host" --app-id org.example.linuxrunner --app-name 'Linux Runner' \
+timeout 150s "${trace[@]}" "$work/runner/rnqnx-host" --app-id org.example.hostrunner --app-name 'Host Runner' \
   --component-name ExternalApp --dev-server http://127.0.0.1:8766 --screenshot "$evidence/external-app.png" \
   2>&1 | tee "$evidence/runner.log"
 if [[ $target = macos-arm64 ]]; then
@@ -77,7 +77,7 @@ if [[ $target = macos-arm64 ]]; then
   done
 fi
 grep -F 'RNQNX_DEV_BUNDLE_LOADED' "$evidence/runner.log"
-grep -F 'EXTERNAL_LINUX_RUNNER_LAYOUT' "$evidence/runner.log"
+grep -F 'EXTERNAL_HOST_RUNNER_LAYOUT' "$evidence/runner.log"
 grep -F 'RNQNX_PLAYGROUND_SCREENSHOT' "$evidence/runner.log"
 test -s "$evidence/external-app.png"
 (
