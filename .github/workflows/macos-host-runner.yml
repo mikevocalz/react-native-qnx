@@ -10,6 +10,7 @@ on:
       - 'cmake/RnqnxDevSupport.cmake'
       - 'packages/react-native-qnx-cli/src/runner*.mjs'
       - 'vnext/probes/playground/main.cpp'
+      - 'vnext/probes/playground/SurfaceGeometry.h'
       - 'vnext/src/runtime/QnxDevSupport.cpp'
       - 'scripts/*-macos-host-runner.sh'
       - 'scripts/verify-linux-host-runner.sh'

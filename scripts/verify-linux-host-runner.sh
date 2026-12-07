@@ -95,6 +95,7 @@ bash "$repo/scripts/verify-router-notes.sh" "$work/runner/rnqnx-host" "$evidence
   cmp "$archive" "$artifact_archive"
   rendered=$(realpath --relative-to="$archive_dir" "$evidence")
   sha256sum "$artifact_archive" rnqnx-runner-manifest.json "$rendered/external-app.png" \
-    "$rendered/offline-packaged.png" "$rendered/offline-fallback.png" > "$evidence/SHA256SUMS"
+    "$rendered/offline-packaged.png" "$rendered/offline-fallback.png" \
+    "$rendered/notes-positive.png" "$rendered/notes-cleared.png" > "$evidence/SHA256SUMS"
   sha256sum --check "$evidence/SHA256SUMS"
 )
