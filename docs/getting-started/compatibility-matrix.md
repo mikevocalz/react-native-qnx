@@ -82,7 +82,7 @@ Qt 6.12.1 is available from the [public Qt release archive](https://download.qt.
 
 ### Held: Babel 8
 
-`@babel/core`, `@babel/runtime` and the two Babel plugins stay at `7.29.7`.
+`@babel/core`, `@babel/runtime` and the two Babel plugins stay at `7.29.17`.
 `@react-native/babel-preset` 0.88.1 depends on `@babel/core` `^7.25.2`, and
 Babel 8 is outside that range.
 
