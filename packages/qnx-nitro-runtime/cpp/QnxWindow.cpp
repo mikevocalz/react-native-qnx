@@ -72,7 +72,7 @@ class Window final : public WindowSpec {
       if (!active->load()) { promise.reject(closedError()); return; }
       try {
         owner.requestClose([promise, active](std::optional<bool> accepted) {
-          if (accepted && active->load()) promise.resolve(*accepted);
+          if (accepted && active->load()) promise.resolve(bool{*accepted});
           else promise.reject(closedError());
         });
       } catch (...) { promise.reject(std::current_exception()); }
