@@ -232,7 +232,7 @@ class Fixture {
     clickDrawerControl(130);
     waitForDrawer("open", 160, 0);
     require(pixel(30, 90, QColor(Qt::red)), "open drawer pixel mismatch");
-    const auto settled = waitForIdle();
+    const auto settled = waitForIdle("open");
     clickDrawerControl(170);
     waitForDrawer("closed", 120, settled.swaps);
     const auto woke = frameActivity();
@@ -241,7 +241,7 @@ class Fixture {
             "drawer wake did not deliver worklet frames and swap the changed scene");
     // A grab can itself render on the software backend. Sample woke first.
     require(pixel(30, 90, QColor(Qt::white)), "closed drawer pixel mismatch");
-    waitForIdle();
+    waitForIdle("closed");
     std::cout << "RNQNX_DRAWER_IDLE_WAKE_OK wakeRequests=" << woke.requests - settled.requests
               << " wakeBatches=" << woke.callbacks - settled.callbacks
               << " wakeSwaps=" << woke.swaps - settled.swaps << '\n';
@@ -301,24 +301,34 @@ class Fixture {
   // Polls counters only. update() and grabWindow() would generate exactly the
   // work this check must detect. Give pending paints time to drain, then hold
   // a second independent quiet interval to catch periodic rescheduling.
-  FrameActivity waitForIdle() {
+  FrameActivity waitForIdle(const char* state) {
     QElapsedTimer deadline, quiet;
     deadline.start();
     quiet.start();
-    auto previous = frameActivity();
+    const auto first = frameActivity();
+    auto previous = first;
     while (quiet.elapsed() < 200) {
-      require(deadline.elapsed() < 5000, "drawer never settled: Worklets or Qt kept producing frames");
+      if (deadline.elapsed() >= 5000) {
+        std::cerr << "RNQNX_DRAWER_SETTLE_TIMEOUT state=" << state
+                  << " requests=" << previous.requests - first.requests
+                  << " batches=" << previous.callbacks - first.callbacks
+                  << " swaps=" << previous.swaps - first.swaps << '\n';
+        throw std::runtime_error("drawer never settled");
+      }
       pumpNaturally();
       const auto current = frameActivity();
       if (!(current == previous)) quiet.restart();
       previous = current;
     }
     quiet.restart();
-    while (quiet.elapsed() < 500) {
-      pumpNaturally();
-      require(frameActivity() == previous, "idle drawer requested or delivered a frame, or swapped");
-    }
-    return previous;
+    while (quiet.elapsed() < 500) pumpNaturally();
+    const auto last = frameActivity();
+    std::cout << "RNQNX_DRAWER_IDLE state=" << state << " observedMs=" << quiet.elapsed()
+              << " requests=" << last.requests - previous.requests
+              << " batches=" << last.callbacks - previous.callbacks
+              << " swaps=" << last.swaps - previous.swaps << '\n';
+    require(last == previous, "idle drawer requested or delivered a frame, or swapped");
+    return last;
   }
 
   void clickDrawerControl(int x) {
