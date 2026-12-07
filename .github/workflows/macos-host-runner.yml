@@ -24,7 +24,7 @@ env:
   QT_QUICK_BACKEND: software
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -48,6 +48,9 @@ jobs:
           cache: true
       - name: Build the Release macOS host with Metro development support
         run: |
+          # Nitro InlineCallback uses the current Swift C++ interop annotations.
+          xcodebuild -version
+          printf '%s\n' '#include <swift/bridging>' '#if !defined(SWIFT_NONCOPYABLE) || !defined(SWIFT_NONESCAPABLE)' '#error Unsupported Swift bridging header for the pinned Nitro version' '#endif' | xcrun clang++ -x c++ -fsyntax-only -
           mkdir -p build
           cp -R "$(realpath node_modules/nitro-core)" build/runner-nitro-core
           cmake --preset macos-host-release -DBUILD_TESTING=ON -DRNQNX_BUILD_HERMES=ON -DRNQNX_REQUIRE_FULL_HOST_RENDERER=ON -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON -DCMAKE_BUILD_TYPE=Release \
@@ -64,7 +67,7 @@ jobs:
           if-no-files-found: error
   verify:
     needs: build
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
