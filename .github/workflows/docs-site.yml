@@ -39,7 +39,14 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Generated pages are current
+        id: generated
         run: npm run data:check
+
+      - name: Show the changes needed to refresh stale pages
+        if: failure() && steps.generated.outcome == 'failure'
+        run: |
+          npm run data
+          git diff --no-color -- content src/generated
 
       - name: Lint
         run: npm run lint

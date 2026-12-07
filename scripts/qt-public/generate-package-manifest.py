@@ -223,7 +223,7 @@ def main(argv=None):
     manifest = {
         'schema': 1, 'unit': 'qt-runtime-qnx-aarch64le', 'qt': '6.12.0',
         'target': 'QNX SDP 8.0.5, aarch64le', 'status': 'provisional', 'releaseEligible': False,
-        'notEligibleBecause': ['Owner source-offer approval and contact are still required.', 'Release units and corresponding source must be published.', 'Independent Verifier reproduction is still required.', 'A stage table verifies sequence and completion; it does not attest a pristine starting tree or compiled-source provenance.', 'The named target/plugin still requires its own qualification.'],
+        'notEligibleBecause': ['Owner review of the source offer for this release is still required.', 'Release units and corresponding source must be published.', 'Independent Verifier reproduction is still required.', 'A stage table verifies sequence and completion; it does not attest a pristine starting tree or compiled-source provenance.', 'The named target/plugin still requires its own qualification.'],
         'sourceCommit': source['recipe']['commit'], 'softwareGrab': source['rnQnxPatches']['softwareGrab'],
         'patchesApplied': applied, 'patchesNotApplied': absent, 'pluginSha256': plugin_hash,
         'sourceManifestSha256': source_hashes[str(source_manifest)], 'patchStampSha256': source_hashes[str(stamp)],
