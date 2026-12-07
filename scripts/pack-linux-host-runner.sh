@@ -21,19 +21,7 @@ for name in libhermesvm.so libjsi.so; do
   patchelf --set-rpath '$ORIGIN' "$stage/lib/$name"
 done
 patchelf --set-rpath '$ORIGIN/lib' "$stage/rnqnx-host"
-# Preserve upstream license files for the sources linked into the host.
-cp LICENSE "$stage/licenses/react-native-qnx.txt"
-cp THIRD_PARTY_NOTICES.md "$stage/licenses/"
-cp node_modules/react-native/LICENSE "$stage/licenses/react-native.txt"
-cp node_modules/nitro-core/LICENSE "$stage/licenses/nitro-core.txt"
-for dep in "$build"/_deps/*-src; do
-  [[ -d $dep ]] || continue
-  while IFS= read -r -d '' notice; do
-    dest="$stage/licenses/${dep##*/}/${notice#"$dep"/}"
-    mkdir -p "$(dirname "$dest")"
-    cp "$notice" "$dest"
-  done < <(find "$dep" -type f \( -iname LICENSE -o -iname LICENSE.txt -o -iname COPYING -o -iname NOTICE -o -iname 'third-party-notices*' \) -print0)
-done
+bash scripts/host-runner-notices.sh "$build" "$stage"
 cp docs/getting-started/linux-host-runner.md "$stage/README.md"
 compiler=$(node -p "require('path').dirname(require('module').createRequire(require.resolve('react-native/package.json')).resolve('hermes-compiler/package.json'))")
 printf '%s\n' '{"expoModules":[],"fabricComponents":[],"nitroModules":[]}' > "$stage.builtins"
