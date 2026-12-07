@@ -179,3 +179,5 @@ function WorkletsIntegration() {
 }
 
 AppRegistry.registerComponent('RnqnxWorkletsIntegration', () => WorkletsIntegration);
+
+require('./worklets-idle-drawer');

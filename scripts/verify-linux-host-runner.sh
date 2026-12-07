@@ -80,11 +80,22 @@ grep -F 'RNQNX_DEV_BUNDLE_LOADED' "$evidence/runner.log"
 grep -F 'EXTERNAL_HOST_RUNNER_LAYOUT' "$evidence/runner.log"
 grep -F 'RNQNX_PLAYGROUND_SCREENSHOT' "$evidence/runner.log"
 test -s "$evidence/external-app.png"
+kill -- "-$expo_pid"
+wait "$expo_pid" || true
+expo_pid=''
+if curl -fsS --max-time 2 http://127.0.0.1:8766/status >/dev/null 2>&1; then
+  echo 'Metro still serves requests during offline qualification' >&2
+  exit 1
+fi
+bash "$repo/scripts/verify-offline-host-assets.sh" "$work/app" "$work/runner" "$evidence"
+bash "$repo/scripts/verify-router-notes.sh" "$work/runner/rnqnx-host" "$evidence"
 (
   cd "$archive_dir"
   artifact_archive=$(node -p 'require("./rnqnx-runner-manifest.json").runners[0].url')
   cmp "$archive" "$artifact_archive"
-  image=$(realpath --relative-to="$archive_dir" "$evidence/external-app.png")
-  sha256sum "$artifact_archive" rnqnx-runner-manifest.json "$image" > "$evidence/SHA256SUMS"
+  rendered=$(realpath --relative-to="$archive_dir" "$evidence")
+  sha256sum "$artifact_archive" rnqnx-runner-manifest.json "$rendered/external-app.png" \
+    "$rendered/offline-packaged.png" "$rendered/offline-fallback.png" \
+    "$rendered/notes-positive.png" "$rendered/notes-cleared.png" > "$evidence/SHA256SUMS"
   sha256sum --check "$evidence/SHA256SUMS"
 )

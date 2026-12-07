@@ -18,7 +18,7 @@ Item {
   signal requestClose()
   Keys.onEscapePressed: function(event) {
     event.accepted = true
-    root.requestClose()
+    if (!event.isAutoRepeat) root.requestClose()
   }
 
   Rectangle {
@@ -26,6 +26,14 @@ Item {
     z: -1
     color: root.backgroundColor
     radius: root.radius
+
+    // Content gets the wheel first. Scrolling the scrim must stop here,
+    // even when another modal or a scrollable application is underneath.
+    MouseArea {
+      anchors.fill: parent
+      acceptedButtons: Qt.NoButton
+      onWheel: function(event) { event.accepted = true }
+    }
   }
 }
 )MODAL";
