@@ -299,13 +299,15 @@ export async function runProject(options) {
     steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
   }
 
-  if (!options.device)
+  const device = options.device;
+  const launcher = options.launcher;
+  if (!device)
     return stop({
       step: 'deploy',
       status: 'needs device',
       detail: 'No --device given. Connect the board and pass --device <host>.',
     });
-  if (!options.launcher)
+  if (!launcher)
     return stop({
       step: 'deploy',
       status: 'needs device',
@@ -314,7 +316,7 @@ export async function runProject(options) {
         "the script's directory, which is where the guarded run-app.sh looks for it.",
     });
 
-  const remoteDir = path.posix.dirname(options.launcher);
+  const remoteDir = path.posix.dirname(launcher);
   if (remoteDir === '/' || remoteDir === '.')
     return stop({
       step: 'deploy',
@@ -335,7 +337,7 @@ export async function runProject(options) {
         : undefined,
       descriptorPath,
     });
-    await pushPayload(options, staging, remoteDir);
+    await pushPayload({ ...options, device }, staging, remoteDir);
   } catch (error) {
     steps.push({
       step: 'deploy',
@@ -350,11 +352,11 @@ export async function runProject(options) {
   steps.push({
     step: 'deploy',
     status: 'done',
-    detail: `payload copied to ${options.device}:${remoteDir}`,
+    detail: `payload copied to ${device}:${remoteDir}`,
   });
 
   try {
-    await runLaunch({ ...options, device: options.device, launcher: options.launcher });
+    await runLaunch({ ...options, device, launcher });
   } catch (error) {
     steps.push({
       step: 'launch',
@@ -366,7 +368,7 @@ export async function runProject(options) {
   steps.push({
     step: 'launch',
     status: 'done',
-    detail: launchStepDetail({ ...options, device: options.device, launcher: options.launcher }),
+    detail: launchStepDetail({ ...options, device, launcher }),
   });
   return { steps, exitCode: 0 };
 }
