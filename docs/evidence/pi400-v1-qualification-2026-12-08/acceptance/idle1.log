@@ -1,0 +1,33 @@
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "RNQnxPlayground"
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=900x600 mode=native-moved
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+RNQNX_JS_LOG [gui] IDLESTATS transition-close {"requested":0,"delivered":0,"signalled":5,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t1 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t2 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t3 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t4 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t5 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t6 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t7 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t8 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t9 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t10 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t11 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t12 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t13 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t14 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t15 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t16 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t17 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t18 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS t19 {"requested":1,"delivered":1,"signalled":7,"uiJobs":5} drawer=closed
+RNQNX_JS_LOG [gui] IDLESTATS transition-open {"requested":9,"delivered":9,"signalled":21,"uiJobs":12} drawer=open
+RNQNX_JS_LOG [gui] IDLESTATS t20 {"requested":9,"delivered":9,"signalled":22,"uiJobs":12} drawer=open
+RNQNX_JS_LOG [gui] IDLESTATS t21 {"requested":9,"delivered":9,"signalled":23,"uiJobs":12} drawer=open
+RNQNX_JS_LOG [gui] IDLESTATS t22 {"requested":9,"delivered":9,"signalled":23,"uiJobs":12} drawer=open
+RNQNX_JS_LOG [gui] IDLESTATS t23 {"requested":9,"delivered":9,"signalled":23,"uiJobs":12} drawer=open
+RNQNX_JS_LOG [gui] IDLESTATS t24 {"requested":9,"delivered":9,"signalled":23,"uiJobs":12} drawer=open
+RNQNX_JS_LOG [gui] IDLESTATS final {"requested":9,"delivered":9,"signalled":23,"uiJobs":12} drawer=open
+RNQNX_JS_LOG [gui] IDLESTATS transition-close {"requested":17,"delivered":17,"signalled":37,"uiJobs":19} drawer=closed

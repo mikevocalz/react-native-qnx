@@ -40,7 +40,7 @@ try {
   assert.equal(baseline.gates, 11);
   await assert.rejects(
     syncDocs(temporary, false, true),
-    /v1 is not release-ready:[\s\S]*distribution[\s\S]*cold-boot[\s\S]*performance/
+    /v1 is not release-ready:[\s\S]*distribution[\s\S]*cold-boot[\s\S]*developer-path/
   );
   const stateFile = path.join(temporary, '.project-state.json');
   const state = await readFile(stateFile, 'utf8');

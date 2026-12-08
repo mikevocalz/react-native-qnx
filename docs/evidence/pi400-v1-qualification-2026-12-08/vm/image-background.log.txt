@@ -1,0 +1,10 @@
+QQnxIntegration: no EGL display (3008), continuing without OpenGL
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "RNQnxPlayground"
+qrc:/react-native-qnx/Image.qml:2:1: QML Image: Cannot open: file:///data/vm/stage-20261208T154025Z-38779/bundles/assets/assets/icon.png
+qrc:/react-native-qnx/Image.qml:2:1: QML Image: Cannot open: file:///data/vm/stage-20261208T154025Z-38779/bundles/assets/assets/icon.png
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1208 15:40:58.982563     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 46de008618).
+W1208 15:40:58.986631     6 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 46de056dd8).
+W1208 15:40:58.987246     6 UIManager.cpp:57] UIManager::~UIManager() was called (address: 46de0215c8).
+RNQNX_PLAYGROUND_SCREENSHOT /data/vm/validate/20261208T154025Z-38779/shots/image-background.png 1280x800

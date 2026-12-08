@@ -1,0 +1,15 @@
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "RNQnxPlayground"
+NESTEDMODAL app mounted
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=900x600 mode=native-moved
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+NESTEDMODAL press open-outer
+NESTEDMODAL press open-inner
+NESTEDMODAL focus inner-field
+qt.qml.context: qrc:/react-native-qnx/TextInput.qml:86:5 Parameter "event" is not declared. Injection of parameters into signal handlers is deprecated. Use JavaScript functions with formal parameters instead.
+NESTEDMODAL inner onRequestClose
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1208 15:34:14.785593     1 UIManagerBinding.cpp:150] instanceHandle is null, event of type topBlur will be dropped
+NESTEDMODAL outer onRequestClose
+NESTEDMODAL press open-outer
