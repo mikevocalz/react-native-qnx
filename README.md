@@ -28,6 +28,8 @@ the eleven release gates in [`v1-readiness.json`](docs/releases/v1-readiness.jso
 It is not published to npm, it does not run Expo Go, and no stock Raspberry Pi 4 or Pi 5 result is
 recorded here.
 
+[Rabbit R1 bring-up](tools/rabbit-r1/README.md) tracks stock firmware findings and the first native boot milestone.
+
 ## Quick start (host preview)
 
 This path runs on a Mac or Linux machine and needs no QNX SDP and no board. It builds the host

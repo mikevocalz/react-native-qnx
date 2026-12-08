@@ -1,0 +1,100 @@
+{
+  "boot_header": {
+    "dt_table_bytes": 103829,
+    "dt_table_offset": 24805376,
+    "kernel_bytes": 11154410,
+    "page_size": 2048,
+    "ramdisk_bytes": 13646904,
+    "version": 2
+  },
+  "release": "v0.8.293",
+  "stock_tree": {
+    "console_arguments": [
+      "console=tty0",
+      "console=ttyS0,921600n1"
+    ],
+    "devices": {
+      "interrupt-controller@0c000000": {
+        "compatible": "arm,gic-v3",
+        "interrupts": "1 9 4",
+        "reg": "0 c000000 0 40000 0 c100000 0 200000 0 10200a80 0 50"
+      },
+      "psci": {
+        "compatible": "arm,psci-1.0",
+        "method": "smc"
+      },
+      "serial@11020000": {
+        "compatible": "mediatek,mt6758-uart mediatek,mt6577-uart",
+        "interrupts": "0 5b 8",
+        "reg": "0 11002000 0 1000"
+      },
+      "serial@11030000": {
+        "compatible": "mediatek,mt6758-uart mediatek,mt6577-uart",
+        "interrupts": "0 5c 8",
+        "reg": "0 11003000 0 1000"
+      },
+      "timer": {
+        "clock-frequency": "13000000",
+        "compatible": "arm,armv8-timer",
+        "interrupts": "1 d 8 1 e 8 1 b 8 1 a 8"
+      },
+      "touch": {
+        "compatible": "goodix,touch",
+        "interrupts": "0 2 0 0",
+        "status": "okay",
+        "tpd-resolution": "480 640"
+      }
+    },
+    "header_reservations": [],
+    "memory": {
+      "memory": {
+        "reg": "0 40000000 0 20000000"
+      }
+    },
+    "reserved_nodes": {
+      "consys-reserve-memory": {
+        "alignment": "0 1000000",
+        "alloc-ranges": "0 40000000 0 80000000",
+        "no-map": "",
+        "size": "0 400000"
+      },
+      "ion-carveout-heap": {
+        "alignment": "0 1000",
+        "alloc-ranges": "0 c0000000 0 10000000",
+        "no-map": "",
+        "size": "0 5000"
+      },
+      "reserve-memory-scp_share": {
+        "alignment": "0 1000000",
+        "alloc-ranges": "0 40000000 0 50000000",
+        "no-map": "",
+        "size": "0 300000"
+      },
+      "reserve-memory-sspm_share": {
+        "alignment": "0 10000",
+        "alloc-ranges": "0 40000000 0 60000000",
+        "no-map": "",
+        "size": "0 510000",
+        "status": "okay"
+      },
+      "ssmr-reserved-cma_memory": {
+        "alignment": "0 1000000",
+        "alloc-range": "0 c0000000 0 10000000",
+        "reusable": "",
+        "size": "0 10000000"
+      },
+      "wifi-reserve-memory": {
+        "alignment": "0 1000000",
+        "alloc-ranges": "0 40000000 0 80000000",
+        "no-map": "",
+        "size": "0 300000"
+      }
+    },
+    "root": {
+      "#address-cells": "2",
+      "#size-cells": "2",
+      "compatible": "mediatek,MT6765",
+      "model": "MT6765"
+    }
+  }
+}
