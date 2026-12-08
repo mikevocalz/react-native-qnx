@@ -66,6 +66,13 @@ unresolved symbols before assembly.
 The actual SDK lacks ARM64 `uname`, so the recipe includes `ksh` and `pidin`.
 The IFS checker extracts and verifies the post-kernel script marker and checks
 included ELF library dependencies before atomically publishing a new output.
+A final verification run exposed a segmentation fault in this SDK's full
+`dumpifs -x` extraction. Selective `-f` extraction of the IFS payload succeeded.
+The checker now extracts only the listed payload entries and leaves bootstrap
+inspection to the earlier ELF/link gates; it still fails if payload extraction
+or dependency inspection fails. The final one-command build and IFS failure
+tests were rerun with this path.
+
 A configured candidate requires both numeric `R1_IMAGE_ADDRESS` and
 `R1_STARTUP_CONTRACT`; absent these, the output is explicitly assembly-only and
 named `minimal.unqualified.ifs` by the Mac wrapper. Neither form is an Android

@@ -42,7 +42,14 @@ MKIFS_PATH="$work" mkifs "${mkifs_args[@]}" "$recipe" candidate.ifs
 dumpifs -v candidate.ifs > contents
 # Verify the post-kernel marker in the compiled script, not only its filename.
 mkdir extracted
-dumpifs -x -d extracted candidate.ifs >/dev/null
+# Extract IFS payload entries explicitly. Full extraction also visits the
+# bootstrap and crashed dumpifs on an otherwise listable candidate in this SDK.
+extract_args=()
+while IFS= read -r name; do extract_args+=(-f "$name"); done < <(
+  awk '$4 ~ /^(proc\/boot\/|usr\/lib\/)/ {print $4}' contents
+)
+(( ${#extract_args[@]} > 0 )) || { echo 'No IFS payload entries.' >&2; exit 1; }
+dumpifs -x -d extracted "${extract_args[@]}" candidate.ifs >/dev/null
 # SDP 8 dumpifs reconstructs the compiled .script as proc/boot.script.
 script=extracted/proc/boot.script
 [[ -f "$script" ]] || script=extracted/proc/boot/.script
