@@ -86,3 +86,12 @@ The helper checks the IFS contents with `dumpifs` before publishing the local ou
 The OCH1970 wheel uses I²C address `0x0d`. Rabbit's Linux driver delivers an Up or Down key press followed by a release per reported step. The existing QNX Screen input tool already supports the corresponding up/down pairs. With PySide6-Essentials 6.11.1 installed, `python3 tools/rabbit-r1/tests/test_wheel.py` exercises the production Qt tab bar at 480 × 640 and 640 × 480. Each press moves focus once, each release leaves focus in place, and neither event selects the tab. Physical direction and the side button's push-to-talk semantics require a device capture. [Wheel driver](https://github.com/rabbit-hmi-oss/android_kernel_rabbit_mt6765/blob/8167c8c1087f057d2ef302fc93b47554291687ec/drivers/input/touchscreen/och1970.c#L362-L410) · [UART driver](https://github.com/rabbit-hmi-oss/android_kernel_rabbit_mt6765/blob/8167c8c1087f057d2ef302fc93b47554291687ec/drivers/tty/serial/8250/8250_mtk.c#L616-L620)
 
 The existing performance-lab Hello World and 1,000-row list both built as production QNX Metro bundles and compiled with the workspace Hermes compiler. Use the existing [performance-lab build commands](../../apps/performance-lab/README.md). To qualify the R1, launch both on QNX Screen and record focus, visible scrolling and input-to-frame timing on hardware.
+
+#### Linux host renders
+
+The repository's Linux x86-64 runner from commit `9e7c7f92a7d5987f5f771d1c73f815117d61e0ec` rendered both bundles offscreen with Qt 6.11.1. The runner archive SHA-256 was `f329ce678359b154fa79bbab98fb24d06e40ab2863fcbfa7c17969efa1fcc34e`. Each invocation used `--bundle`, `--window-size` and `--screenshot`; the renderer reported the exact requested dimensions. These are Linux host captures of the R1-sized viewport.
+
+| Workload       | Portrait                                                        | Landscape                                                       |
+| -------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Hello World    | [480 × 640](../evidence/rabbit-r1-host/hello-world-480x640.png) | [640 × 480](../evidence/rabbit-r1-host/hello-world-640x480.png) |
+| 1,000-row list | [480 × 640](../evidence/rabbit-r1-host/list-1000-480x640.png)   | [640 × 480](../evidence/rabbit-r1-host/list-1000-640x480.png)   |
