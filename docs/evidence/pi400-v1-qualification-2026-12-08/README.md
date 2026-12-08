@@ -126,8 +126,15 @@ Artifacts under `acceptance/` (BMP captures are 1024x768 RGBX screenshots;
     and 6×`tab`/2×SHIFT+TAB on the inner modal produced no RN `onFocus`/
     `onBlur` events on any focusable. Pointer focus works; keyboard
     traversal inside RN `Modal` is unproven on device (Qt-level
-    `ModalQuickTest` passes on host). Recorded as an open device gap, not a
-    modal-layering failure.
+    `ModalQuickTest` passes on host). Suspected root cause: the production
+    `TextInput.qml` embedded in `vnext/src/views/qt/QtTextInputQml.cpp`
+    never sets `activeFocusOnTab`, so its `FocusScope`/`TextInput` items
+    are not Qt focus-chain tab stops; the earlier physical Tab proof
+    (`docs/evidence/text-input-focus-qnx-2026-11-07.md`) used a dedicated
+    probe with `activeFocusOnTab: true`, not the shipping component.
+    Recorded as an open device gap and a likely real defect, not an
+    inject-tool artifact — the QNX platform plugin maps KEYCODE_TAB to
+    `Qt::Key_Tab` correctly (`qqnxkeytranslator.h`).
   - **Gap 2 — wheel:** injected wheel events produced no `onScroll` callback
     and zero pixel change in either modal's `ScrollView`
     (`modal/wheel-noop.txt`; before/after captures byte-identical). Likely
