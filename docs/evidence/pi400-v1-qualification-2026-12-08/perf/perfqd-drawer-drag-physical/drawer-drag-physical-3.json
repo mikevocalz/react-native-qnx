@@ -1,0 +1,33 @@
+{
+    "bundleEvaluatedMs": 493.456,
+    "clock": "steady_clock",
+    "droppedFrames": 0,
+    "firstFrameMs": 666.682,
+    "frameMs": [
+        666.682,
+        694.764,
+        711.347,
+        728.011,
+        744.68,
+        761.344,
+        778.012,
+        811.354
+    ],
+    "inputEvents": 103,
+    "inputFirstMs": 3187.336,
+    "inputKind": "observed-pointer",
+    "inputLastMs": 6530.192,
+    "os": "qnx",
+    "peakRssKiB": 138344,
+    "platform": "qnx",
+    "renderBackend": "opengl",
+    "rssKiB": 138344,
+    "rssSource": "sampled-procfs",
+    "schema": 1,
+    "scope": "steady_clock from the first statement of main() to the first QQuickWindow::frameSwapped after the surface started; excludes dynamic loading before main(); a swap is not a display presentation",
+    "surfaceStartedMs": 538.291,
+    "totalFrames": 8,
+    "wheelFirstMs": null,
+    "wheelLastMs": null,
+    "wheelNotchesSent": 0
+}

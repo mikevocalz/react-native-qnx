@@ -1,0 +1,12 @@
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "RNQnxPlayground"
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=900x600 mode=native-moved
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1208 05:29:37.811317     1 UIManagerBinding.cpp:150] instanceHandle is null, event of type topScroll will be dropped
+RNQNX_WORKLETS_SHUTDOWN_OK framesRequested=0 framesDelivered=0 uiJobs=0 jsPosts=0
+W1208 05:29:37.822184     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 101a408158).
+W1208 05:29:37.853283     9 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 101a5292a8).
+W1208 05:29:37.853462     9 UIManager.cpp:57] UIManager::~UIManager() was called (address: 101a421108).
+RNQNX_TIMING_EXPORTED /tmp/perfq-list-1000/list-1000-6.json
