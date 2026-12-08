@@ -108,6 +108,9 @@ int main(int argc, char **argv) {
   add_ram(ram_start, ram_bytes);
   alloc_ram(image, shdr->ram_size, 1);
   fdt_asinfo();
+  /* Match the SDK board sequence: disable hypervisor hosting and normalize
+   * execution to EL1 before MMU/GIC/kernel initialization. */
+  hypervisor_init(0);
   max_cpus = 1;
   init_smp();
   init_mmu();

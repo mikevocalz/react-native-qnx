@@ -51,8 +51,8 @@ the supplied RAM, nonvirtual images, a counter frequency other than the matched
 can still fault before C-level checks; the readable mapping is a loader obligation.
 
 Only the reservation-free RAM subrange is added to QNX's allocator. The FDT,
-original image and destination image are protected. The board initializes one
-CPU, the MMU, the matched GICv3 distributor/redistributor range, virtual timer,
+original image and destination image are protected. The board uses the SDK hypervisor setup with hosting disabled to normalize
+execution to EL1, then initializes one CPU, the MMU, the matched GICv3 distributor/redistributor range, virtual timer,
 cache/CPU/hardware metadata and system-private data before returning to the
 startup library for kernel handoff. No secondary CPU is released. UART output
 uses bounded 32-bit polling without changing clocks, pads or baud; an inherited
