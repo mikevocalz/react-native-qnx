@@ -82,8 +82,9 @@ What the check covers and what it does not:
   checked.
 - It runs on the development host. The native runner does not yet show a
   message on screen when a bundle does not match.
-- Copying to the board and launching are not implemented in `project run`; it
-  stops at `deploy` with `needs device`.
+- `project run --device <user@host> --launcher <remote script>` copies the
+  payload into the launcher's directory and runs it with `--replace`. The
+  runner itself must already be on the board.
 
 ## Tier 2: custom development build
 

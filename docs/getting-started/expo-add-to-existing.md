@@ -61,9 +61,10 @@ Steps marked `not run` did not happen. When two bundles exist, `project run`
 uses whichever of `app.bundle.hbc` and `app.bundle.js` is newer. After a
 rebundle it refreshes the `native-app.json` it generated if only the bundle
 path or hash changed; any other difference, such as a changed app ID, still
-stops with "Generated native configuration differs" so you can review it. Deploying a consumer app to the board
-from `project run` is not implemented yet, so a run with `--device` still
-stops before copying anything.
+stops with "Generated native configuration differs" so you can review it.
+With `--device <user@host> --launcher <remote script>`, `project run` copies
+the payload (executable, staged bundle, icons, Hermes library) into the
+launcher script's directory on the board and launches it with `--replace`.
 
 `tests/js/qnx-add-to-existing-expo.test.mjs` runs this against an Expo app
 fixture outside the checkout with `ios/`, `android/`, web settings and an

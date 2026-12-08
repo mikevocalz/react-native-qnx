@@ -451,6 +451,21 @@ function(rnqnx_add_consumer_app)
     target_compile_definitions(rnqnx_consumer_app PRIVATE RNQNX_CONSUMER_EXPO_HEADER="${expo_header}")
   endif()
   set_target_properties(rnqnx_consumer_app PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${output_dir}" OUTPUT_NAME "${appId}")
+  # The executable links the Hermes VM shared library, which lives outside
+  # this build tree. Stage the same library HermesQNX.cmake selected so the
+  # consumer output directory is a complete deploy payload.
+  if(CMAKE_SYSTEM_NAME STREQUAL "QNX" AND DEFINED RNQNX_HERMES_QNX_DIR)
+    if(RNQNX_ENABLE_DEV_SUPPORT OR RNQNX_ENABLE_WORKLETS)
+      set(_rnqnx_consumer_hermes_so "${RNQNX_HERMES_QNX_DIR}/lib/libhermesvm.so")
+    else()
+      set(_rnqnx_consumer_hermes_so "${RNQNX_HERMES_QNX_DIR}/lib/libhermesvmlean.so")
+    endif()
+    if(EXISTS "${_rnqnx_consumer_hermes_so}")
+      add_custom_command(TARGET rnqnx_consumer_app POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy "${_rnqnx_consumer_hermes_so}" "${output_dir}/"
+        VERBATIM)
+    endif()
+  endif()
   add_custom_command(TARGET rnqnx_consumer_app POST_BUILD
     COMMAND "${CMAKE_COMMAND}" "-DSOURCE=${bundle}" "-DDESTINATION=${output_dir}/app.bundle.js"
       "-DEXPECTED_SHA256=${bundleSha256}" -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/StageConsumerBundle.cmake" VERBATIM)
