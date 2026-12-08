@@ -146,7 +146,9 @@ async function pushPayload(options, staging, remoteDir) {
     new Promise((resolve) => ssh.on('close', (code) => resolve(code ?? 1))),
   ]);
   if (tarCode !== 0 || sshCode !== 0)
-    throw new Error(`deploy to ${options.device}:${remoteDir} failed (tar ${tarCode}, ssh ${sshCode})`);
+    throw new Error(
+      `deploy to ${options.device}:${remoteDir} failed (tar ${tarCode}, ssh ${sshCode})`
+    );
 }
 
 /** Run the launch command on the board and wait for ssh to return.
@@ -423,8 +425,7 @@ export async function runMain(argv) {
             'deploy',
             'launch',
           ],
-          deployDir:
-            values.device && values.launcher ? path.posix.dirname(values.launcher) : null,
+          deployDir: values.device && values.launcher ? path.posix.dirname(values.launcher) : null,
           launch,
         },
         null,
