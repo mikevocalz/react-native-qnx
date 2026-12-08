@@ -72,7 +72,7 @@ With the licensed QNX AArch64 compiler activated, build the objects using `make 
 
 #### Build on the existing Mac SDK host
 
-From the PR checkout, run `bash tools/rabbit-r1/build-on-mac.sh`. It starts the existing Colima profile and SDK container as needed, then builds as `qnxbuild` when that account exists, or as the container’s configured default user otherwise. Set `QNX_SDK_USER` to select an existing account explicitly. It resolves that account’s home directory and does not create users or change the container configuration. It stages only the helper sources in a temporary directory, so the checkout can live outside the SDK bind mount. Each run creates its own `build/rabbit-r1/sdk.*` directory with a transcript, repository revision and working-tree status. Successful builds also save the three relocatable objects and their ELF headers.
+From the PR checkout, run `bash tools/rabbit-r1/build-on-mac.sh`. It starts the existing Colima profile and SDK container as needed, then builds as `qnxbuild` when that account exists, or as the container’s configured default user otherwise. Set `QNX_SDK_USER` to select an existing account explicitly. It resolves that account’s home directory and does not create users or change the container configuration. It stages only the helper sources in a temporary directory, so the checkout can live outside the SDK bind mount. Each run creates its own `build/rabbit-r1/sdk.*` directory with a transcript, repository revision and working-tree status. Successful builds also save the helper objects and their ELF headers.
 
 The transcript lists installed AArch64 boot components and candidates in the SDP's BSP directory. Set `R1_BSP_ROOT` to an additional extracted BSP directory **inside the container** to inspect its startup sources. If the compiler reports a missing or incompatible libfdt header, set `R1_FDT_INCLUDE` to the container directory containing a compatible target header set and rerun. A successful compile still leaves the startup executable, BSP linkage and first hardware boot to qualify.
 
@@ -122,7 +122,7 @@ A firmware-compatible loader/transport remains a separate device qualification.
 
 ### Minimal QNX image recipe
 
-`tools/rabbit-r1/r1-minimal.build` names the future `startup-rabbit-r1` board executable, starts the QNX kernel and requests a second marker from its IFS startup script. It includes `ksh` and `pidin`. The installed ARM64 SDK has no `uname` binary. An interactive session requires an R1 serial resource manager and a console device. With a sourced QNX SDP and a built R1 startup, assemble and inspect the candidate locally:
+`tools/rabbit-r1/r1-minimal.build` names the experimental `startup-rabbit-r1` board bootstrap, starts the QNX kernel and requests a second marker from its IFS startup script. It includes `ksh` and `pidin`. The installed ARM64 SDK has no `uname` binary. An interactive session requires an R1 serial resource manager and a console device. With a sourced QNX SDP and a built R1 startup, assemble and inspect the candidate locally:
 
 ```sh
 mkdir -p build/rabbit-r1
