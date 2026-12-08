@@ -478,7 +478,7 @@ Command run: `node packages/react-native-qnx-cli/src/bin.mjs project run --help`
 
 ```text
 React Native QNX - build, deploy and launch an Expo app on QNX
-  project run --project <directory> [--platform qnx|marathon] [--device <user@host>]
+  project run --project <directory> [--platform qnx] [--device <user@host>]
               [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
               [--runtime <rnqnx-runtime.json>] [--dry-run]
 
@@ -501,16 +501,16 @@ names the command), 1 on failure.
 --dry-run lists the steps and the launch command as JSON and runs none of them.
 ```
 
-| Option                       | Default     | Meaning                                                                        |
-| ---------------------------- | ----------- | ------------------------------------------------------------------------------ |
-| `--project <dir>`            | `.`         | Project root.                                                                  |
-| `--platform <qnx\|marathon>` | `qnx`       | Target platform.                                                               |
-| `--runtime <file>`           | none        | Prebuilt runner compatibility descriptor. Skips the native build.              |
-| `--device <user@host>`       | none        | SSH target. Without it, the deploy step stops.                                 |
-| `--launcher <path>`          | none        | Absolute path to an existing executable launcher in a dedicated app directory. |
-| `--identity <key>`           | SSH default | SSH key for both deploy and launch.                                            |
-| `--known-hosts <file>`       | SSH default | SSH host key file for both deploy and launch.                                  |
-| `--dry-run`                  | off         | Print the plan as JSON without performing any steps.                           |
+| Option                 | Default     | Meaning                                                                        |
+| ---------------------- | ----------- | ------------------------------------------------------------------------------ |
+| `--project <dir>`      | `.`         | Project root.                                                                  |
+| `--platform qnx`       | `qnx`       | Target platform.                                                               |
+| `--runtime <file>`     | none        | Prebuilt runner compatibility descriptor. Skips the native build.              |
+| `--device <user@host>` | none        | SSH target. Without it, the deploy step stops.                                 |
+| `--launcher <path>`    | none        | Absolute path to an existing executable launcher in a dedicated app directory. |
+| `--identity <key>`     | SSH default | SSH key for both deploy and launch.                                            |
+| `--known-hosts <file>` | SSH default | SSH host key file for both deploy and launch.                                  |
+| `--dry-run`            | off         | Print the plan as JSON without performing any steps.                           |
 
 The command uses the newer of `build/<platform>/app.bundle.hbc` and `app.bundle.js`. It prepares the native descriptor and icons, builds the consumer when no `--runtime` is supplied, and deploys over SSH to the launcher directory. Install the launcher and target Qt runtime first.
 
