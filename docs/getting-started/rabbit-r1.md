@@ -51,7 +51,7 @@ The inspector performs local file reads and uses a temporary directory for the c
 
 ## Pre-device startup work
 
-The stand-alone C helpers under `tools/rabbit-r1/startup` use the original DTB bytes. They can be compiled independently of the Qt or React Native runtime. The callable surface is in `board.h`. A future board startup must supply its own mapping, entry code, libfdt linkage and memory occupied by executing firmware and the image.
+The stand-alone C helpers under `tools/rabbit-r1/startup` use the original DTB bytes. They can be compiled independently of the Qt or React Native runtime. An opt-in single-core QNX startup and IFS now cross-build on the Mac; see the [December 8 receipt](../evidence/rabbit-r1-startup-mac-2026-12-08.md). Physical handoff and serial qualification remain open. The callable surface is in `board.h`. The experimental board entry requires a qualified loader contract, live FDT and already configured UART. It links the installed QNX startup and libfdt libraries.
 
 | Helper            | Verified off device                                                                                                                                                                                                                                                 | R1 qualification still required                                                                                                                                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,16 +97,39 @@ into a board startup. No IFS build or physical R1 run was performed. This
 receipt qualifies helper compilation only; firmware handoff and first serial
 output remain open.
 
+### Build the experimental board startup
+
+```sh
+R1_BUILD_STARTUP=1 bash tools/rabbit-r1/build-on-mac.sh
+```
+
+This opt-in build extracts only the installed BSP's public startup headers into
+container scratch space, links a fully resolved AArch64 bootstrap, and builds
+`minimal.unqualified.ifs` with the licensed SDP. It checks the bootstrap ELF
+header and symbols, IFS payload, compiled script marker and library dependencies.
+The archive and linked library/header hashes are retained in the build record.
+If several BSP archives are installed, set `R1_STARTUP_HEADERS` to the desired
+extracted `startup/lib/public` directory inside the container.
+
+The default output has no qualified R1 load address or RAM/UART contract. Do not
+load it onto an R1. The board entry accepts `-B start,size,uart` only after those
+values have been established from that device. It expects the live FDT in `x0`,
+parked secondary CPUs, and an inherited, usable UART. It rejects unresolved
+reservations and mismatched GIC/timer/UART descriptions. To configure a candidate,
+set both `R1_IMAGE_ADDRESS` and `R1_STARTUP_CONTRACT` to the measured values;
+the Mac wrapper passes these to the IFS builder and names its output `minimal.ifs`.
+A firmware-compatible loader/transport remains a separate device qualification.
+
 ### Minimal QNX image recipe
 
-`tools/rabbit-r1/r1-minimal.build` names the future `startup-rabbit-r1` board executable, starts the QNX kernel and requests a second marker from its IFS startup script. It includes `ksh`, `uname` and `pidin`. An interactive session requires an R1 serial resource manager and a console device. With a sourced QNX SDP and a built R1 startup, assemble and inspect the candidate locally:
+`tools/rabbit-r1/r1-minimal.build` names the future `startup-rabbit-r1` board executable, starts the QNX kernel and requests a second marker from its IFS startup script. It includes `ksh` and `pidin`. The installed ARM64 SDK has no `uname` binary. An interactive session requires an R1 serial resource manager and a console device. With a sourced QNX SDP and a built R1 startup, assemble and inspect the candidate locally:
 
 ```sh
 mkdir -p build/rabbit-r1
 bash tools/rabbit-r1/build-ifs.sh /path/to/startup-rabbit-r1 build/rabbit-r1/minimal.ifs
 ```
 
-The helper checks the IFS contents with `dumpifs` before publishing the local output. The hardware-specific executable, procnto handoff, MediaTek initialization and firmware-compatible loader are outstanding. The ELF IFS produced by this recipe would still need a verified handoff from firmware. The stock kernel payload is a gzip Linux ARM64 Image. [QNX bootstrap format](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_bootstrap.html)
+The helper checks the IFS contents, script marker and library dependencies with `dumpifs` and `readelf` before publishing the local output. The experimental board executable now links, but its procnto handoff, inherited MediaTek state and firmware-compatible loader still require device qualification. The ELF IFS produced by this recipe would still need a verified handoff from firmware. The stock kernel payload is a gzip Linux ARM64 Image. [QNX bootstrap format](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_bootstrap.html)
 
 ### Physical controls and app acceptance
 

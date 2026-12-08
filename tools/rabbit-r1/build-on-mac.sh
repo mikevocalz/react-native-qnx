@@ -27,11 +27,15 @@ mkdir -p "$dest"
 out=$(mktemp -d "$dest/sdk.XXXXXXXX")
 printf 'Local build record: %s\n' "$out"
 # Transfer just the candidate sources. The checkout need not be bind-mounted.
-tar -C "$root/tools/rabbit-r1/startup" -cf - Makefile board.h memory.c marker.c timer.c sdk-build.sh |
+tar -C "$root/tools/rabbit-r1/startup" -cf - Makefile board.h memory.c marker.c timer.c platform.c contract.c bsp_main.c link-startup.sh sdk-build.sh |
+  "${run[@]}" -i "$container" tar -C "$stage" -xf -
+tar -C "$root/tools/rabbit-r1" -cf - build-ifs.sh r1-minimal.build |
   "${run[@]}" -i "$container" tar -C "$stage" -xf -
 git -C "$root" rev-parse HEAD >"$out/revision.txt"
 git -C "$root" status --porcelain -- tools/rabbit-r1 scripts/qnx-sdk-container.sh >"$out/working-tree.txt"
-"${run[@]}" -w "$stage" "$container" bash sdk-build.sh \
+"${run[@]}" -e "R1_BUILD_STARTUP=${R1_BUILD_STARTUP:-0}"   -e "R1_STARTUP_HEADERS=${R1_STARTUP_HEADERS:-}" \
+  -e "R1_IMAGE_ADDRESS=${R1_IMAGE_ADDRESS:-}" \
+  -e "R1_STARTUP_CONTRACT=${R1_STARTUP_CONTRACT:-}" -w "$stage" "$container" bash sdk-build.sh \
   "${QNX_SDK_ENV_FILE:-/work/qnx800/qnxsdp-env.sh}" "${R1_FDT_INCLUDE:-}" "${R1_BSP_ROOT:-}" \
   2>&1 | tee "$out/build.log"
 docker cp "$container:$stage/objects/." "$out/"

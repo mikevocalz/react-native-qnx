@@ -15,6 +15,15 @@ enum r1_span_result {
 enum r1_span_result r1_check_span(const void *fdt, size_t fdt_bytes,
                                   uint64_t start, uint64_t size);
 
+struct r1_boot_contract {
+  uint64_t ram_start, ram_bytes, uart_base;
+};
+/* Failure leaves out unchanged. Input is decimal or 0x-prefixed hex. */
+int r1_parse_boot_contract(const char *text, struct r1_boot_contract *out);
+
+/* Exact first-boot GIC/timer/UART description; this does not probe hardware. */
+int r1_check_platform(const void *fdt, size_t fdt_bytes, uint64_t uart_base);
+
 /* The BSP caller must have mapped and configured the UART, including normal
  * register bank selection, pins, baud rate, and clocks. poll_limit is per byte.
  */

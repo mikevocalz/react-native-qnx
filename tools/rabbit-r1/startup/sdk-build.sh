@@ -4,6 +4,7 @@ set -eo pipefail
 source "${1:?Expected a QNX SDP environment file}"
 set -u
 export LC_ALL=C
+case "${R1_BUILD_STARTUP:-0}" in 0|1) ;; *) echo 'R1_BUILD_STARTUP must be 0 or 1' >&2; exit 1;; esac
 target=${QNX_TARGET:?Missing QNX_TARGET after sourcing SDP}
 compiler=${QNX_HOST:?Missing QNX_HOST after sourcing SDP}/usr/bin/qcc
 include=${2:-}
@@ -47,10 +48,31 @@ fi
 
 printf 'libfdt include directory: %s\n' "${include:-compiler default}"
 make -k target-objects OUT=objects TARGET_CC="$compiler" FDT_INCLUDE="$include"
-for object in objects/{marker,timer,memory}.o; do
+for object in objects/{marker,timer,memory,platform,contract}.o; do
   readelf -h "$object" > "$object.header"
   for field in 'Class:.*ELF64' 'Data:.*little endian' 'Type:.*REL ' 'Machine:.*AArch64'; do
     grep -Eq "$field" "$object.header" || { echo "Unexpected ELF header: $object ($field)" >&2; exit 1; }
   done
   printf 'Verified %s\n' "$object"
 done
+
+if [[ "${R1_BUILD_STARTUP:-0}" == 1 ]]; then
+  if [[ -z "${R1_STARTUP_HEADERS:-}" ]]; then
+    # Extract headers only; keep the licensed BSP tree outside the checkout.
+    shopt -s nullglob
+    archives=("$(dirname "$1")"/bsp/*.zip)
+    (( ${#archives[@]} == 1 )) || {
+      echo 'Set R1_STARTUP_HEADERS: expected exactly one installed BSP archive.' >&2; exit 1;
+    }
+    unzip -q "${archives[0]}" 'src/hardware/startup/lib/public/*' -d bsp-headers
+    export R1_STARTUP_HEADERS="$PWD/bsp-headers/src/hardware/startup/lib/public"
+    sha256sum "${archives[0]}" > objects/bsp-archive.sha256
+  fi
+  sha256sum "$QNX_TARGET/aarch64le/usr/lib/libstartup.a" \
+    "$R1_STARTUP_HEADERS/startup.h" > objects/startup-inputs.sha256
+  bash link-startup.sh
+  image=objects/minimal.unqualified.ifs
+  if [[ -n "${R1_IMAGE_ADDRESS:-}${R1_STARTUP_CONTRACT:-}" ]]; then image=objects/minimal.ifs; fi
+  bash build-ifs.sh objects/startup-rabbit-r1 "$image" > objects/ifs-contents.txt
+  cat objects/ifs-contents.txt
+fi
