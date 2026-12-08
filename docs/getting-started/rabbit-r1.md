@@ -72,9 +72,30 @@ With the licensed QNX AArch64 compiler activated, build the objects using `make 
 
 #### Build on the existing Mac SDK host
 
-From the PR checkout, run `bash tools/rabbit-r1/build-on-mac.sh`. It starts the existing Colima profile and SDK container as needed, then builds as the licensed `qnxbuild` user. It stages only the helper sources in a temporary directory, so the checkout can live outside the SDK bind mount. Each run creates its own `build/rabbit-r1/sdk.*` directory with a transcript, repository revision and working-tree status. Successful builds also save the three relocatable objects and their ELF headers.
+From the PR checkout, run `bash tools/rabbit-r1/build-on-mac.sh`. It starts the existing Colima profile and SDK container as needed, then builds as `qnxbuild` when that account exists, or as the container’s configured default user otherwise. Set `QNX_SDK_USER` to select an existing account explicitly. It resolves that account’s home directory and does not create users or change the container configuration. It stages only the helper sources in a temporary directory, so the checkout can live outside the SDK bind mount. Each run creates its own `build/rabbit-r1/sdk.*` directory with a transcript, repository revision and working-tree status. Successful builds also save the three relocatable objects and their ELF headers.
 
 The transcript lists installed AArch64 boot components and candidates in the SDP's BSP directory. Set `R1_BSP_ROOT` to an additional extracted BSP directory **inside the container** to inspect its startup sources. If the compiler reports a missing or incompatible libfdt header, set `R1_FDT_INCLUDE` to the container directory containing a compatible target header set and rerun. A successful compile still leaves the startup executable, BSP linkage and first hardware boot to qualify.
+
+#### Mac QNX compiler receipt, December 7, 2026
+
+On the owner's Mac, the existing `qnx805-build` container had no `qnxbuild`
+account. The original command stopped before compilation. The wrapper now
+prefers that account when present and otherwise uses the configured container
+user; this container selected `root`. No accounts or container settings changed.
+
+With that fix, `bash tools/rabbit-r1/build-on-mac.sh` passed using the installed
+QNX GCC 12.2.0 `gcc_ntoaarch64le` variant, default SDP libfdt headers,
+`-std=c11 -Wall -Wextra -Werror -O2 -ffreestanding`, and the QNX/AArch64
+preprocessor check. Memory, serial and timer each passed ELF64, little-endian,
+relocatable AArch64 checks. The local transcript and objects were retained in
+`build/rabbit-r1/sdk.aPnVuwfF`; licensed SDK material is not committed.
+
+The scanned SDP roots contained `startup-armv8_fm`, `startup-qemu-virt` and a
+Raspberry Pi BCM2711 BSP archive. A separate SDK search found `libstartup.a`
+and `sys/startup.h`, but no `startup-rabbit-r1`. The helpers have not been linked
+into a board startup. No IFS build or physical R1 run was performed. This
+receipt qualifies helper compilation only; firmware handoff and first serial
+output remain open.
 
 ### Minimal QNX image recipe
 

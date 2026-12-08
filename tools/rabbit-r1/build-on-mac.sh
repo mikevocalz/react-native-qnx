@@ -6,7 +6,19 @@ bash "$root/scripts/qnx-sdk-container.sh" start
 unset DOCKER_CONTEXT
 export DOCKER_HOST="unix://$HOME/.colima/${COLIMA_PROFILE:-default}/docker.sock"
 container=${QNX_SDK_CONTAINER:-qnx805-build}
-run=(docker exec --user qnxbuild -e HOME=/home/qnxbuild)
+# Prefer the documented SDK account when present. Restored containers can
+# instead use their configured default account; never create or alter users.
+run=(docker exec)
+if [[ -n "${QNX_SDK_USER:-}" ]]; then
+  run+=(--user "$QNX_SDK_USER")
+elif docker exec "$container" id qnxbuild >/dev/null 2>&1; then
+  run+=(--user qnxbuild)
+fi
+# Resolve HOME for the selected account rather than inheriting root's HOME.
+selected_home=$("${run[@]}" "$container" sh -c 'getent passwd "$(id -u)" | cut -d: -f6')
+[[ -n "$selected_home" ]] || { echo 'Selected SDK user has no home directory.' >&2; exit 1; }
+run+=(-e "HOME=$selected_home")
+printf 'SDK build user: %s\n' "$("${run[@]}" "$container" id -un)"
 stage=$("${run[@]}" "$container" mktemp -d /tmp/rabbit-r1.XXXXXXXX)
 [[ "$stage" =~ ^/tmp/rabbit-r1\.[a-zA-Z0-9]+$ ]]
 trap '"${run[@]}" "$container" rm -rf -- "$stage"' EXIT
