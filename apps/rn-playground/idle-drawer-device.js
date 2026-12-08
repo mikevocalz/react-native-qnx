@@ -21,8 +21,12 @@ function logStats(tag) {
   try {
     const s = globalThis.__rnqnxFrameStats ? globalThis.__rnqnxFrameStats() : null;
     const line =
-      'IDLESTATS ' + tag + ' ' + (s ? JSON.stringify(s) : 'unavailable') +
-      ' drawer=' + (proof.drawerState || 'unknown');
+      'IDLESTATS ' +
+      tag +
+      ' ' +
+      (s ? JSON.stringify(s) : 'unavailable') +
+      ' drawer=' +
+      (proof.drawerState || 'unknown');
     if (globalThis.__rnqnxLog) globalThis.__rnqnxLog(line);
     else console.log(line);
   } catch (e) {

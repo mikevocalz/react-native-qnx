@@ -49,14 +49,14 @@ Perf/acceptance bundles (`qual-20261207/bundles`):
 `QQuickWindow::frameSwapped` instants inside the posted-input window; a swap
 is not a display presentation.
 
-| Metric | Ceiling | Measured (10 runs) | Verdict |
-| --- | --- | --- | --- |
-| hello-world startup→first frame | 1255 ms | 437.2–695.6 ms, median 596.9 | PASS |
-| hello-world peak RSS | 178356 KiB | 136232–136468 KiB | PASS |
-| list-1000 startup→first frame | 1262 ms | 666.4–742.0 ms, median 685.4 | PASS |
-| list-1000 frame interval p95 (per-run median) | 71 ms | per-run 50.0–66.7 ms, median 66.6 | PASS |
-| list-1000 frame interval max (per-run median) | 114 ms | per-run median 66.7 ms | PASS |
-| list-1000 peak RSS | 212592 KiB | 155512–157120 KiB | PASS |
+| Metric                                        | Ceiling    | Measured (10 runs)                | Verdict |
+| --------------------------------------------- | ---------- | --------------------------------- | ------- |
+| hello-world startup→first frame               | 1255 ms    | 437.2–695.6 ms, median 596.9      | PASS    |
+| hello-world peak RSS                          | 178356 KiB | 136232–136468 KiB                 | PASS    |
+| list-1000 startup→first frame                 | 1262 ms    | 666.4–742.0 ms, median 685.4      | PASS    |
+| list-1000 frame interval p95 (per-run median) | 71 ms      | per-run 50.0–66.7 ms, median 66.6 | PASS    |
+| list-1000 frame interval max (per-run median) | 114 ms     | per-run median 66.7 ms            | PASS    |
+| list-1000 peak RSS                            | 212592 KiB | 155512–157120 KiB                 | PASS    |
 
 Notes:
 
