@@ -25,6 +25,10 @@ The inspector checks the size and SHA-256 of both images it consumes. It locates
 
 The [community Android board configuration](https://github.com/techyminati/android_device_rabbit_r1/blob/a012580bc5fe1781d7718d0567ce8fea753d9595/BoardConfig.mk) supplies a second reference for the image format. Its prebuilt DT table and overlay have different digests from this stock release. Use the matched stock pair above. Register and driver behavior can be traced in [Rabbit's published MT6765 kernel](https://github.com/rabbit-hmi-oss/android_kernel_rabbit_mt6765/tree/8167c8c1087f057d2ef302fc93b47554291687ec). Hardware capacity comes from [Rabbit's specifications](https://www.rabbit.tech/support/article/what-is-rabbit-r1).
 
+### Stock kernel driver selection
+
+The v0.8.293 boot image contains a gzip-compressed ARM64 kernel with an embedded Linux configuration (the gzip payload between `IKCFG_ST` and `IKCFG_ED`). The configuration selects `ili9883_boe_mipi_hd`, the MediaTek GT1151 touchscreen, MS35774 stepper motor, and MT6577-family serial driver. The selected [panel driver](https://github.com/rabbit-hmi-oss/android_kernel_rabbit_mt6765/blob/8167c8c1087f057d2ef302fc93b47554291687ec/drivers/misc/mediatek/lcm/ili9883_boe_mipi_hd/ili9883_boe_mipi_hd.c#L242-L280) sets a 480 × 640 active frame, two MIPI DSI lanes and sync-pulse video mode. These give the display work a concrete starting point. The built kernel's generic LCM width and height settings and the device tree's chosen panel-name hint disagree with the selected driver. Live panel identification, orientation and first scanout remain hardware tests.
+
 ## Compare with an R1
 
 If an already authorized Android debugging session exposes the live flattened tree, the following reads it into a local file. Record the device's software build separately. File availability and permission depend on the installed OS. A stock retail device may lack this interface. A tree from a LineageOS R1 is evidence for that installed build.
