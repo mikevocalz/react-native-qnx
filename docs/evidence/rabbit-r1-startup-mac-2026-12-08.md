@@ -80,16 +80,16 @@ boot image or a firmware-qualified transport artifact. No flashing is attempted.
 
 ## Executed checks
 
-| Lane | Command or check | Result |
-| --- | --- | --- |
-| Mac host | `make -C tools/rabbit-r1/startup test OUT=../../../build/rabbit-r1/asan CPPFLAGS=-I/opt/homebrew/include CFLAGS=-fsanitize=address,undefined LDFLAGS='-L/opt/homebrew/lib -fsanitize=address,undefined'` | 20 memory DTB cases, 25 platform DTB cases, 20 boot-contract cases and UART fixture passed. Repository C code instrumented; Homebrew libfdt itself is not sanitizer-instrumented. |
-| Licensed QNX cross-build | `R1_BUILD_STARTUP=1 bash tools/rabbit-r1/build-on-mac.sh` | Helpers compiled, bootstrap linked, ELF/symbol checks passed, `mkifs` and `dumpifs` passed. |
-| Licensed IFS failures | `bash tools/rabbit-r1/tests/test_ifs.sh /path/to/startup-rabbit-r1` inside the sourced SDK | All 7 checks passed: assembly, overwrite refusal, incomplete/injected contract rejection, missing marker, missing pidin and missing dependency rejection. |
-| Dependency graph | `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm validate:dependencies` | Passed with pnpm 12.26.0 and Node 26.13.0. No manifest or lockfile change. |
-| Documentation | `pnpm validate:docs` | Passed with this receipt included: 24 components and 11 release gates. |
-| QNX/QEMU control | QNX `startup-qemu-virt`, same IFS payload/script, raw image, QEMU `virt,gic-version=3,highmem=off`, Cortex-A53, TCG, 512 MiB, one CPU | Kernel reached; `R1-QNX: IFS script entered` observed. QEMU terminated by the test's own watchdog. No R1 hardware or R1 bootstrap runtime claim. |
-| Physical R1 | Not run | Requires the R1 for live handoff/FDT, UART routing and first serial capture. |
-| Pi/QNX Screen and Marathon | Not run | No shared runtime, renderer, bundle or deployment behavior changed. |
+| Lane                       | Command or check                                                                                                                                                                                         | Result                                                                                                                                                                            |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mac host                   | `make -C tools/rabbit-r1/startup test OUT=../../../build/rabbit-r1/asan CPPFLAGS=-I/opt/homebrew/include CFLAGS=-fsanitize=address,undefined LDFLAGS='-L/opt/homebrew/lib -fsanitize=address,undefined'` | 20 memory DTB cases, 25 platform DTB cases, 20 boot-contract cases and UART fixture passed. Repository C code instrumented; Homebrew libfdt itself is not sanitizer-instrumented. |
+| Licensed QNX cross-build   | `R1_BUILD_STARTUP=1 bash tools/rabbit-r1/build-on-mac.sh`                                                                                                                                                | Helpers compiled, bootstrap linked, ELF/symbol checks passed, `mkifs` and `dumpifs` passed.                                                                                       |
+| Licensed IFS failures      | `bash tools/rabbit-r1/tests/test_ifs.sh /path/to/startup-rabbit-r1` inside the sourced SDK                                                                                                               | All 7 checks passed: assembly, overwrite refusal, incomplete/injected contract rejection, missing marker, missing pidin and missing dependency rejection.                         |
+| Dependency graph           | `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm validate:dependencies`                                                                                                                       | Passed with pnpm 12.26.0 and Node 26.13.0. No manifest or lockfile change.                                                                                                        |
+| Documentation              | `pnpm validate:docs`                                                                                                                                                                                     | Passed with this receipt included: 24 components and 11 release gates.                                                                                                            |
+| QNX/QEMU control           | QNX `startup-qemu-virt`, same IFS payload/script, raw image, QEMU `virt,gic-version=3,highmem=off`, Cortex-A53, TCG, 512 MiB, one CPU                                                                    | Kernel reached; `R1-QNX: IFS script entered` observed. QEMU terminated by the test's own watchdog. No R1 hardware or R1 bootstrap runtime claim.                                  |
+| Physical R1                | Not run                                                                                                                                                                                                  | Requires the R1 for live handoff/FDT, UART routing and first serial capture.                                                                                                      |
+| Pi/QNX Screen and Marathon | Not run                                                                                                                                                                                                  | No shared runtime, renderer, bundle or deployment behavior changed.                                                                                                               |
 
 The lockfile SHA-256 is
 `88f1738f0a9245abdab89220361c794e3aee600494aa14214eca35a77937a07d`.
@@ -127,10 +127,10 @@ assert b"R1-QNX: IFS script entered" in output
 
 ## Skills and decisions
 
-| Skill | Read evidence | Applied decision |
-| --- | --- | --- |
-| Repository `qnx-native-api` | `.agents/skills/qnx-native-api/SKILL.md` at PR base `7f959fd2` | Inspected installed native interfaces before implementation; kept this freestanding C startup separate from RN/JSI APIs. No Nitro module or generated binding is introduced. |
-| Repository `qnx-platform-validation` | `.agents/skills/qnx-platform-validation/SKILL.md` | Separate host, cross-build, QEMU control and physical R1 evidence; test rejection and publication failure paths. |
+| Skill                                | Read evidence                                                  | Applied decision                                                                                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository `qnx-native-api`          | `.agents/skills/qnx-native-api/SKILL.md` at PR base `7f959fd2` | Inspected installed native interfaces before implementation; kept this freestanding C startup separate from RN/JSI APIs. No Nitro module or generated binding is introduced. |
+| Repository `qnx-platform-validation` | `.agents/skills/qnx-platform-validation/SKILL.md`              | Separate host, cross-build, QEMU control and physical R1 evidence; test rejection and publication failure paths.                                                             |
 
 No upstream skill installation or Nitro migration is claimed for this slice.
 
