@@ -1,0 +1,12 @@
+Wheel-scroll check, 2026-12-08 (rnqnx-inject5 wheel -12 over the outer modal
+ScrollView at display 512,480):
+
+outer-scroll-before.bmp  sha256 067ad34733ae7147288ee11be0fd285b47283ab72da4f2eda41627d21ff6e47e
+outer-scroll-after-wheel.bmp sha256 067ad34733ae7147288ee11be0fd285b47283ab72da4f2eda41627d21ff6e47e
+
+The two full-screen captures are byte-identical and no 'outer-scroll' or
+'inner-scroll' onScroll event reached JavaScript in either run. Injected
+wheel events did not scroll the RN ScrollView inside the modal on device.
+This may be an rnqnx-inject5/QNX Screen wheel-delivery limitation rather than
+an app bug; the Qt-level ModalQuickTest wheel case passed on host. Recorded
+as UNVERIFIED for device wheel input, not as a modal-layering failure.

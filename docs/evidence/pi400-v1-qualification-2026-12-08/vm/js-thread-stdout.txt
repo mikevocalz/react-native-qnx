@@ -1,0 +1,80 @@
+exit=0
+QQnxIntegration: no EGL display (3008), continuing without OpenGL
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1208 15:41:04.010782     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2159b95028).
+W1208 15:41:04.018115     9 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 215a812e88).
+W1208 15:41:04.019222     9 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2159b95398).
+W1208 15:41:04.070299     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2159004fe8).
+W1208 15:41:04.072193     7 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 21590537a8).
+W1208 15:41:04.072845     7 UIManager.cpp:57] UIManager::~UIManager() was called (address: 215901df98).
+[PASS] jsRunsOnItsOwnThread
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:04.421720     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2159b8dcc8).
+W1208 15:41:04.424015     7 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 21582a3768).
+W1208 15:41:04.424955     7 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2159b8e038).
+[PASS] mountsAreAppliedOnTheGuiThread
+W1208 15:41:04.757513     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 215a802a18).
+W1208 15:41:04.760468     7 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 215908fdb8).
+W1208 15:41:04.761217     7 UIManager.cpp:57] UIManager::~UIManager() was called (address: 215a802d88).
+[PASS] timersAndCompletionsRunOnTheJsThread
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:05.130703     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 215903d9a8).
+W1208 15:41:05.132155     6 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 215828c808).
+W1208 15:41:05.132863     6 UIManager.cpp:57] UIManager::~UIManager() was called (address: 215903dd18).
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:05.458271     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2159b7c9b8).
+W1208 15:41:05.460757     7 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 215908d608).
+W1208 15:41:05.461691     7 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2159b2f4c8).
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:07.207350     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 21582822a8).
+W1208 15:41:07.209417     7 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 2159b907d8).
+W1208 15:41:07.210448     7 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2158282618).
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[RESULT] grab flag-on-after-pan-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-pan-mid-block.png
+[RESULT] grab flag-on-after-restore-first-frame-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-restore-first-frame-mid-block.png
+[RESULT] grab flag-on-after-restore-400ms-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-restore-400ms-mid-block.png
+[RESULT] item grab flag-on-after-restore-item-tree-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-restore-item-tree-mid-block.png exposed=yes
+[RESULT] flag=on blockMs=5000 blocked=5022ms heartbeats@2501ms=187 total=437 panMs=116 contentY=-0->48 minimizeMs=16 closeMs=11 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+blocked=5026ms beats@2501ms=187 total=437
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:12.522660     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2159b73728).
+W1208 15:41:12.525219     7 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 2158048568).
+W1208 15:41:12.526497     7 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2159b73a98).
+[PASS] blockedJavaScriptLeavesTheGuiThreadResponsive
+[RESULT] flag=off blockMs=5000 blocked=5001ms heartbeatsDuringBlock=0 firstHeartbeatAt=5015ms lastHeartbeatAt=5015ms contentYAtBlockEnd=-0 closeActionAt=5007ms (queued click ran only after the block)
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:17.820374     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2158023798).
+W1208 15:41:17.822517     6 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 2159088228).
+W1208 15:41:17.823527     6 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2158023b08).
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:18.136101     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2158279878).
+W1208 15:41:18.139230     8 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 21582935b8).
+W1208 15:41:18.139861     8 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2159020cc8).
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:18.477069     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 215908b1e8).
+W1208 15:41:18.480171     8 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 2158295838).
+W1208 15:41:18.480665     8 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2158048c08).
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:18.797159     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2158048c08).
+W1208 15:41:18.800789     8 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 2158295838).
+W1208 15:41:18.802469     8 UIManager.cpp:57] UIManager::~UIManager() was called (address: 215908b1e8).
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:19.047554     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 21582a59b8).
+W1208 15:41:19.048959     7 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 215823f278).
+W1208 15:41:19.049361     7 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2159b5c498).
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[js task error] Non-JS exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+W1208 15:41:19.442039     5 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 215901dfb8).
+W1208 15:41:19.443747     8 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 215902b998).
+W1208 15:41:19.444273     8 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2158048c88).
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+All 11 JS-thread tests passed.

@@ -96,21 +96,59 @@ Artifacts under `acceptance/` (BMP captures are 1024x768 RGBX screenshots;
 - **Lifecycle: PASS.** Five consecutive relaunches of `org.rnqnx.playground`
   all reached ALIVE with clean `RNQNX_WORKLETS_SHUTDOWN_OK` shutdowns; no
   crashes, hangs or stale-callback errors in the run logs.
-- **Fabric resize and insets: PARTIAL.** The window was resized to 640x480
-  and 900x600 (`qtresizefix-check.png`, `qtresizefix-check2.png`); both
-  rendered correctly with the 44 px title-bar inset
-  (`RNQNX_WINDOW_CHROME ... inset=44` in the logs). The JS-side `onLayout`
-  dimension dump was not captured for this run — the fixture exists at
-  `tests/fixtures/js-thread/resize-layout.js` and the numbers are still
-  owed.
-- **Nested modals: BLOCKED, build in progress.** The test needs the
-  component-gallery consumer (`org.rnqnx.showcase`). Its cross-build was
-  failing on a CMake include-path bug (fixed in `5cb30812`) and is compiling
-  in `qnx805-build` at the time of writing. Results will be appended or a
-  follow-up evidence directory will record them.
-- **Media players (Video/Audio cards): BLOCKED.** The Qt 6.12 runtime has no
-  Qt Multimedia module (`RNQNX_ENABLE_QT_VIDEO` path unbuilt). This remains
-  an open v1 gap, unchanged by this run.
+- **Fabric resize and insets: PASS.** Two layers of evidence. (a) Window
+  resizes to 640x480 and 900x600 rendered correctly with the 44 px title-bar
+  inset (`qtresizefix-check.png`, `qtresizefix-check2.png`;
+  `RNQNX_WINDOW_CHROME ... inset=44` in the logs). (b) The ADR-0021
+  JS-thread suite ran on the physical board: **all 11 tests passed**,
+  including `resizeDeliversFinalLayoutOnGuiThread`,
+  `resizeDeliversFinalLayoutOnJsThread` and
+  `resizeAndWindowSizeDoNotWaitForJavaScript` (`js-thread/js-thread-pi2.log`,
+  `js-thread/shots/`). The test binary is
+  `qt_react_host_js_thread_qnx_test` sha256
+  `ddabad4b98b4586e54276a8a6284e1ebfa842d781bd67821a8033138382284d8`, run
+  with `RNQNX_JS_THREAD_SCRIPTS` pointing at the 23 hermesc fixtures.
+- **Nested modals: PASS with two recorded gaps.** A dedicated fixture
+  (`apps/performance-lab/nested-modal.js`, bundle `nested-modal.hbc` sha256
+  `ffb04476c5a5ad1f8a7d946cc8aa5b2db8e3cdcb6371037ac580256158c328aa`)
+  stacks two transparent RN `Modal`s over a counting background and logs
+  every press/focus/close event. Driven on device with `rnqnx-inject5`:
+  - Pointer: open outer → open inner both logged; a click on the covered
+    outer modal's button coordinates produced **no** press event (input did
+    not leak through the top modal); the disabled control produced no event.
+  - Keyboard: `esc` closed only the inner modal (`inner onRequestClose`),
+    the outer modal remained visible pixel-for-pixel
+    (`inner-closed-outer-open.bmp` vs `inner-open.bmp` layout restored);
+    a second `esc` closed the outer modal; the background button then
+    accepted input again.
+  - Focus: clicking the inner `TextInput` logged `focus inner-field`.
+  - **Gap 1 — Tab traversal:** 8×`tab` and 3×`tab`+SHIFT on the outer modal
+    and 6×`tab`/2×SHIFT+TAB on the inner modal produced no RN `onFocus`/
+    `onBlur` events on any focusable. Pointer focus works; keyboard
+    traversal inside RN `Modal` is unproven on device (Qt-level
+    `ModalQuickTest` passes on host). Recorded as an open device gap, not a
+    modal-layering failure.
+  - **Gap 2 — wheel:** injected wheel events produced no `onScroll` callback
+    and zero pixel change in either modal's `ScrollView`
+    (`modal/wheel-noop.txt`; before/after captures byte-identical). Likely
+    an `rnqnx-inject5`/Screen wheel-delivery limitation rather than an app
+    bug; recorded UNVERIFIED.
+  - Minor: `TextInput.qml:86` logs a QML deprecation warning
+    ("Parameter \"event\" is not declared") on focus; and
+    `UIManagerBinding.cpp:150` logs a dropped `topBlur` event during modal
+    teardown. Non-fatal, recorded for follow-up.
+    Logs: `modal/nested-modal-run1.log`, `modal/nested-modal-run2.log`;
+    captures `modal/outer-open.bmp`, `modal/inner-open.bmp`,
+    `modal/inner-closed-outer-open.bmp`.
+- **Media players (Video/Audio cards): resolved as already-qualified.** Qt
+  Multimedia is not in the base Qt 6.12 build, but the documented add-on
+  path (`scripts/qt-media/build-qtmultimedia.sh`,
+  `docs/getting-started/media.md`) is already built on the board at
+  `/data/home/qnxuser/qt612-media` and was exercised on 2026-11-13 —
+  H.264+AAC playback through the gallery's QtVideo card plus the
+  `rnqnx_media_probe` binary; see `docs/evidence/media-2026-11-13.md`.
+  No new run was needed; the gallery build here was configured without
+  `RNQNX_ENABLE_QT_VIDEO`, matching the shipped default.
 
 ## Environment notes
 
@@ -121,7 +159,16 @@ Artifacts under `acceptance/` (BMP captures are 1024x768 RGBX screenshots;
   not block evidence capture. The Pi side is documented in the session
   history; `vncserv --display=1` was added to `full_startup.sh` for remote
   viewing.
-- The QNX VM lane (`scripts/validate-qnx-vm.sh`) is queued behind the same
-  component-gallery build, which also produces the VM showcase binary and
-  the ADR-0021 JS-thread test (`RNQNX_BUILD_JS_THREAD_QNX_TEST=ON`,
-  `RNQNX_ENABLE_WINDOW_CHROME=ON` in the gallery configure).
+- The component-gallery consumer (`org.rnqnx.showcase`, sha256
+  `ff69788a0c4c2f405724a9b75817c02d5a65caaeb851e68ffce6d168ca3ced47`)
+  cross-built cleanly after the `5cb30812` include-path fix and runs on the
+  board from `qual-20261207/showcase` (window chrome `inset=44`,
+  RemoteImageCard first paint ~624–738 ms). Its build also produced the
+  ADR-0021 JS-thread test binary used above.
+- **QNX VM lane: PASS.** `scripts/validate-qnx-vm.sh --stage
+/Volumes/QNX/qual-scratch/vm-stage` against the running QEMU VM
+  (qnxvm 8.0.0, TCG, software render): 5 component captures rendered at
+  1280x800 with distinct PNGs and app exit 0, and the JS-thread suite passed
+  11/11 (`vm/result.json`, `vm/js-thread-stdout.txt`, `vm/*.png`). Guest
+  file hashes are in `vm/guest-sha256.txt`; the staged app binary is the
+  same `ff69788a` build deployed to the Pi.

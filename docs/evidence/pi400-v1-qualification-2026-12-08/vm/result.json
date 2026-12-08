@@ -1,0 +1,158 @@
+{
+  "schema": "rnqnx.qnx-vm-validation/1",
+  "label": "QNX VM (QEMU, TCG, software render)",
+  "notEvidenceFor": ["Pi 400", "release board", "performance"],
+  "timingNote": "TCG timings are not performance evidence.",
+  "status": "pass",
+  "exitCode": 0,
+  "runId": "20261208T154025Z-38779",
+  "startedUtc": "2026-12-08T15:40:25Z",
+  "finishedUtc": "2026-12-08T15:41:22Z",
+  "repoCommit": "20efb02dee78109d16a895e3539546ebce1b91e8",
+  "repoDirty": false,
+  "guest": {
+    "uname": "QNX qnxvm 8.0.0 2026/06/05-16:21:14EDT QEMU_virt aarch64le",
+    "attached": true,
+    "bootedByThisRun": false,
+    "bootSeconds": 0,
+    "staged": true
+  },
+  "steps": [
+    { "name": "attach", "status": "pass", "seconds": 0, "detail": "attached to a running VM" },
+    {
+      "name": "identity",
+      "status": "pass",
+      "seconds": 0,
+      "detail": "QNX qnxvm 8.0.0 2026/06/05-16:21:14EDT QEMU_virt aarch64le"
+    },
+    {
+      "name": "deploy",
+      "status": "pass",
+      "seconds": 18,
+      "detail": "runners copied; 11 guest files hashed; staged artifacts verified"
+    },
+    {
+      "name": "captures",
+      "status": "pass",
+      "seconds": 16,
+      "detail": "5 cards rendered at 1280x800, distinct PNGs, app exit 0"
+    },
+    {
+      "name": "js-thread",
+      "status": "pass",
+      "seconds": 20,
+      "detail": "All 11 JS-thread tests passed. 11 [PASS], 0 [FAIL]"
+    }
+  ],
+  "captures": [
+    {
+      "card": "virtualized-list",
+      "status": "pass",
+      "appExit": "0",
+      "bytes": 32969,
+      "size": "1280x800",
+      "sha256": "51c12dc8c504dee33d47ab0a1a7d872a103092f53aa41fed5cab79ed29e84d1c",
+      "png": "captures/virtualized-list.png"
+    },
+    {
+      "card": "virtualized-section-list",
+      "status": "pass",
+      "appExit": "0",
+      "bytes": 29318,
+      "size": "1280x800",
+      "sha256": "1818fb367b4c5881a5e6860daea547d6dfad2a0f287f6ca2f255a6b11b277cb4",
+      "png": "captures/virtualized-section-list.png"
+    },
+    {
+      "card": "button",
+      "status": "pass",
+      "appExit": "0",
+      "bytes": 23830,
+      "size": "1280x800",
+      "sha256": "d0ef1fd1108fe1c48d147cddee1d3bdd9a548926c955a44ed61d55f08643d27e",
+      "png": "captures/button.png"
+    },
+    {
+      "card": "safe-area-view",
+      "status": "pass",
+      "appExit": "0",
+      "bytes": 30308,
+      "size": "1280x800",
+      "sha256": "b7d359805b33fd5e64a021403ed7eb9a86760c3563edaff1e38d83d984be4d04",
+      "png": "captures/safe-area-view.png"
+    },
+    {
+      "card": "image-background",
+      "status": "pass",
+      "appExit": "0",
+      "bytes": 28851,
+      "size": "1280x800",
+      "sha256": "586126e29ff1b90f863714cda66b8530c18562d27b2d7f0d3f9fa1e6feb987f2",
+      "png": "captures/image-background.png"
+    }
+  ],
+  "jsThread": {
+    "status": "pass",
+    "passLines": 11,
+    "failLines": 0,
+    "expectedAtLeast": 11,
+    "summary": "All 11 JS-thread tests passed."
+  },
+  "jsThreadResults": [
+    "grab flag-on-after-pan-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-pan-mid-block.png",
+    "grab flag-on-after-restore-first-frame-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-restore-first-frame-mid-block.png",
+    "grab flag-on-after-restore-400ms-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-restore-400ms-mid-block.png",
+    "item grab flag-on-after-restore-item-tree-mid-block 640x480 /data/vm/validate/20261208T154025Z-38779/js-thread/shots/flag-on-after-restore-item-tree-mid-block.png exposed=yes",
+    "flag=on blockMs=5000 blocked=5022ms heartbeats@2501ms=187 total=437 panMs=116 contentY=-0->48 minimizeMs=16 closeMs=11 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500",
+    "flag=off blockMs=5000 blocked=5001ms heartbeatsDuringBlock=0 firstHeartbeatAt=5015ms lastHeartbeatAt=5015ms contentYAtBlockEnd=-0 closeActionAt=5007ms (queued click ran only after the block)",
+    "no refusing library is compiled into this build",
+    "FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform",
+    "ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread"
+  ],
+  "guestSha256": [
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/app/org.rnqnx.showcase",
+      "sha256": "ff69788a0c4c2f405724a9b75817c02d5a65caaeb851e68ffce6d168ca3ced47"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/app/libhermesvm.so",
+      "sha256": "139b6995cecb9ac24bfc725a3a51864e1daa4f55c9947ca5c7ac1344ae47a229"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/js-thread/qt_react_host_js_thread_qnx_test",
+      "sha256": "ddabad4b98b4586e54276a8a6284e1ebfa842d781bd67821a8033138382284d8"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/js-thread/libhermesvm.so",
+      "sha256": "d34b389e2c705a96a721815e4af024bc82291ad6ff03c808288bbf08fafeffcc"
+    },
+    {
+      "path": "/data/vm/capture.sh",
+      "sha256": "5941f9470fb058c6fb9ab28240e6ee3a380def969dac9dd386a02d0369186866"
+    },
+    {
+      "path": "/data/vm/js-thread.sh",
+      "sha256": "05421f2adbe04b528c490d83a4dea6267c9f2695b030f1d74e7a779266a9b53c"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/bundles/proof-virtualized-list.hbc",
+      "sha256": "6e0d139bdfea53b8cf8a2d1bb5c3243ef34c6aaada73f2d56ebbbebf2b40ff0a"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/bundles/proof-virtualized-section-list.hbc",
+      "sha256": "417f77efedfd30ff8486c0f7847349aba1e18fbeb3ba8b6bff1d53b60903f07c"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/bundles/proof-button.hbc",
+      "sha256": "5778dbd23b0cb7044ec7d834a8e77824e635923ac355f754513a6aeec6bef6dc"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/bundles/proof-safe-area-view.hbc",
+      "sha256": "8acb18a38d7e1741bbb4a823ad38a0a6900e476083c241cd2b1c8ceba6de5b7a"
+    },
+    {
+      "path": "/data/vm/stage-20261208T154025Z-38779/bundles/proof-image-background.hbc",
+      "sha256": "b4a1ed5e3b12f743a28ab0502fb03c16b3b94d199f998fff0b49469e36b792d1"
+    }
+  ]
+}
