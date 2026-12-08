@@ -256,7 +256,7 @@
     { "id": "ci", "status": "pending" },
     { "id": "cold-boot", "status": "pending" },
     { "id": "device-parity", "status": "pending" },
-    { "id": "performance", "status": "pending" },
+    { "id": "performance", "status": "passed" },
     { "id": "developer-path", "status": "pending" },
     { "id": "documentation", "status": "passed" },
     { "id": "app-identity", "status": "pending" },

@@ -118,6 +118,23 @@ function(rnqnx_add_qt_views_target)
   # Qt's keyword macros collide with React Native's EventEmitter::emit.
   target_compile_definitions(rnqnx_views_qt PUBLIC QT_NO_KEYWORDS)
   rnqnx_enable_strict_warnings(rnqnx_views_qt)
+
+  # Qt's FindGLESv2/FindEGL export the QNX C sysroot include dir on their
+  # imported targets, and Qt6::Gui links GLESv2::GLESv2. qcc already searches
+  # that directory through -isysroot, and injecting it again as -isystem lands
+  # it ahead of libc++'s headers, which breaks every C++ compile that links
+  # Qt6::Gui. Drop sysroot dirs from the interface; keep any others.
+  foreach(_rnqnx_qt3rd IN ITEMS EGL::EGL GLESv2::GLESv2)
+    if(TARGET ${_rnqnx_qt3rd})
+      get_target_property(_rnqnx_qt3rd_incs ${_rnqnx_qt3rd} INTERFACE_INCLUDE_DIRECTORIES)
+      if(_rnqnx_qt3rd_incs)
+        list(FILTER _rnqnx_qt3rd_incs EXCLUDE REGEX "/target/qnx/usr/include$")
+        set_target_properties(${_rnqnx_qt3rd} PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${_rnqnx_qt3rd_incs}")
+      endif()
+      unset(_rnqnx_qt3rd_incs)
+    endif()
+  endforeach()
+  unset(_rnqnx_qt3rd)
 endfunction()
 
 function(rnqnx_add_fabric_adapter_target)

@@ -1,0 +1,11 @@
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "RNQnxPlayground"
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=900x600 mode=native-moved
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+RNQNX_WORKLETS_SHUTDOWN_OK framesRequested=0 framesDelivered=0 uiJobs=0 jsPosts=0
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1208 05:33:41.744673     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 44220084b8).
+W1208 05:33:41.745644     6 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 4422129608).
+W1208 05:33:41.746155     6 UIManager.cpp:57] UIManager::~UIManager() was called (address: 4422021468).
+RNQNX_TIMING_EXPORTED /tmp/perfqd-drawer-drag-physical/drawer-drag-physical-1.json

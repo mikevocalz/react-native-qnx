@@ -1,0 +1,8 @@
+QQnxIntegration: no EGL display (3008), continuing without OpenGL
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "RNQnxPlayground"
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1208 15:40:50.018005     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 14744080f8).
+W1208 15:40:50.052865     6 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 14744568b8).
+W1208 15:40:50.054005     6 UIManager.cpp:57] UIManager::~UIManager() was called (address: 14744210a8).
+RNQNX_PLAYGROUND_SCREENSHOT /data/vm/validate/20261208T154025Z-38779/shots/virtualized-list.png 1280x800
