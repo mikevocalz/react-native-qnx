@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import zlib
 from pathlib import Path
 
 PREFIX = "rabbit_OS_v0.8.293_20250516110545/"
@@ -41,11 +42,29 @@ def table_entry(table):
     return blob
 
 
+def arm64_kernel_metadata(payload):
+    # This payload comes from the digest-checked release image.
+    image = zlib.decompress(payload, wbits=31)
+    if image[56:60] != b"ARM\x64":
+        raise ValueError("expected the Linux arm64 Image header")
+    offset, memory_bytes, flags = struct.unpack_from("<3Q", image, 8)
+    begin = image.index(b"IKCFG_ST") + 8
+    end = image.index(b"IKCFG_ED", begin)
+    config = zlib.decompress(image[begin:end], wbits=31).decode()
+    keys = {"CONFIG_CUSTOM_KERNEL_LCM", "CONFIG_TOUCHSCREEN_MTK_GT1151", "CONFIG_OCH1970",
+            "CONFIG_STEP_MOTOR_MS35774", "CONFIG_SERIAL_8250_MT6577"}
+    selected = dict(line.split("=", 1) for line in config.splitlines()
+                    if line.partition("=")[0] in keys)
+    return {"format": "gzip-linux-arm64-Image", "uncompressed_bytes": len(image),
+            "text_offset": hex(offset), "image_size": memory_bytes, "flags": hex(flags),
+            "selected_config": selected}
+
+
 def unpack_stock(archive_path, work):
     with zipfile.ZipFile(archive_path) as archive:
         boot = read_image(archive, "boot.img")
         overlay = read_image(archive, "dtbo.img")
-    kernel, _, ramdisk, _, second, _, _, page, version = struct.unpack_from("<9I", boot, 8)
+    kernel, kernel_address, ramdisk, _, second, _, _, page, version = struct.unpack_from("<9I", boot, 8)
     recovery, _, header, dt_size = struct.unpack_from("<IQII", boot, 1632)
     if boot[:8] != b"ANDROID!" or (version, page, header, recovery) != (2, 2048, 1660, 0):
         raise ValueError("unexpected stock boot header")
@@ -55,7 +74,9 @@ def unpack_stock(archive_path, work):
     overlay_path.write_bytes(table_entry(overlay))
     subprocess.run(["fdtoverlay", "-i", base_path, "-o", merged, overlay_path], check=True)
     return merged, {"version": version, "page_size": page, "dt_table_offset": start,
-                    "dt_table_bytes": dt_size, "kernel_bytes": kernel, "ramdisk_bytes": ramdisk}
+                    "dt_table_bytes": dt_size, "kernel_bytes": kernel, "ramdisk_bytes": ramdisk,
+                    "stock_kernel_load_address": hex(kernel_address),
+                    "stock_kernel": arm64_kernel_metadata(boot[page:page + kernel])}
 
 
 def header_reservations(path):
@@ -125,5 +146,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, struct.error, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, struct.error, zlib.error, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
         sys.exit(f"R1 inspection failed: {exc}")

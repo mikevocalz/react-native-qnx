@@ -48,3 +48,41 @@ Compare `stock_tree` with `supplied_tree`, especially `memory`, `header_reservat
 3. Build with the QNX SDP, then capture an identifiable startup message, shell and `pidin` output on the R1. Track screen, touch, scroll wheel, side button and React Native Hello World as subsequent tests.
 
 The inspector performs local file reads and uses a temporary directory for the combined tree. It has no device-write, packaging, or flashing commands. Firmware, licensed QNX software and device captures are excluded from the repository.
+
+## Pre-device startup work
+
+The stand-alone C helpers under `tools/rabbit-r1/startup` use the original DTB bytes. They can be compiled independently of the Qt or React Native runtime. The callable surface is in `board.h`. A future board startup must supply its own mapping, entry code, libfdt linkage and memory occupied by executing firmware and the image.
+
+| Helper            | Verified off device                                                                                                                                                                                                                                                 | R1 qualification still required                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `r1_check_span`   | Checks full FDT structure, memory banks, both reservation mechanisms, cell widths, range boundaries and integer overflow. A size-only reservation returns `unplaced-reservation`. The stock tree produces that result for a 4 KiB test at the stock kernel address. | Actual firmware handoff tree, running firmware allocations, image and FDT locations. Even `clear-relative-to-tree` describes only the supplied tree.                                      |
+| `r1_write_marker` | A bounded poll emits `R1-QNX: startup entered` through a caller-supplied UART mapping. Rabbit's serial driver selects 32-bit MMIO with four-byte register spacing. Host and ARM64 emulated register fixtures cover ready and stalled transmitters.                  | Correct mapped device address, memory attributes, UART register bank, enabled clocks, pad routing and physically received bytes.                                                          |
+| `r1_sample_timer` | Reads the ARM64 counter frequency and virtual count. A QEMU user-mode test observed an advancing counter.                                                                                                                                                           | Counter access at the actual handoff exception level, the R1's frequency and interrupt delivery. The stock description reports 13 MHz; QEMU's reported rate is specific to that emulator. |
+
+The memory checker supports up to 16 one- or two-cell RAM banks under the root and identity-mapped reservations. It rejects unsupported confinement properties and translated reservation buses. Its host CLI returns zero for a span clear relative to the tree, one for a rejected span or tree, and two for invocation or file errors. Install a C compiler, libfdt development headers and library, Python 3, and `dtc`. These commands run from the repository root:
+
+```sh
+make -C tools/rabbit-r1/startup test
+build/rabbit-r1/startup/r1-check-span r1-live.dtb 0x40080000 4096
+```
+
+The address above reproduces a stock observation. It comes from the Android v2 header and has no qualification as a QNX load address. The stock inspector now also decodes the embedded gzip Linux ARM64 Image, its text offset and image size, and its selected kernel drivers.
+
+With the licensed QNX AArch64 compiler activated, build the objects using `make -C tools/rabbit-r1/startup target-objects CPPFLAGS=-I/path/to/libfdt-headers`. The target BSP must link a target-compatible libfdt. Host validation used libfdt 1.7.2; AArch64 compile and emulation here used a Linux ABI.
+
+### Minimal QNX image recipe
+
+`tools/rabbit-r1/r1-minimal.build` names the future `startup-rabbit-r1` board executable, starts the QNX kernel and requests a second marker from its IFS startup script. It includes `ksh`, `uname` and `pidin`. An interactive session requires an R1 serial resource manager and a console device. With a sourced QNX SDP and a built R1 startup, assemble and inspect the candidate locally:
+
+```sh
+mkdir -p build/rabbit-r1
+bash tools/rabbit-r1/build-ifs.sh /path/to/startup-rabbit-r1 build/rabbit-r1/minimal.ifs
+```
+
+The helper checks the IFS contents with `dumpifs` before publishing the local output. The hardware-specific executable, procnto handoff, MediaTek initialization and firmware-compatible loader are outstanding. The ELF IFS produced by this recipe would still need a verified handoff from firmware. The stock kernel payload is a gzip Linux ARM64 Image. [QNX bootstrap format](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_bootstrap.html)
+
+### Physical controls and app acceptance
+
+The OCH1970 wheel uses I²C address `0x0d`. Rabbit's Linux driver delivers an Up or Down key press followed by a release per reported step. The existing QNX Screen input tool already supports the corresponding up/down pairs. With PySide6-Essentials 6.11.1 installed, `python3 tools/rabbit-r1/tests/test_wheel.py` exercises the production Qt tab bar at 480 × 640 and 640 × 480. Each press moves focus once, each release leaves focus in place, and neither event selects the tab. Physical direction and the side button's push-to-talk semantics require a device capture. [Wheel driver](https://github.com/rabbit-hmi-oss/android_kernel_rabbit_mt6765/blob/8167c8c1087f057d2ef302fc93b47554291687ec/drivers/input/touchscreen/och1970.c#L362-L410) · [UART driver](https://github.com/rabbit-hmi-oss/android_kernel_rabbit_mt6765/blob/8167c8c1087f057d2ef302fc93b47554291687ec/drivers/tty/serial/8250/8250_mtk.c#L616-L620)
+
+The existing performance-lab Hello World and 1,000-row list both built as production QNX Metro bundles and compiled with the workspace Hermes compiler. Use the existing [performance-lab build commands](../../apps/performance-lab/README.md). To qualify the R1, launch both on QNX Screen and record focus, visible scrolling and input-to-frame timing on hardware.

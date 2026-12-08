@@ -1,0 +1,21 @@
+# First milestone: kernel reaches the IFS script and emits a second marker
+# through the BSP's debug output. Interactive serial needs a qualified driver.
+[virtual=aarch64le,elf] .boot = {
+    startup-rabbit-r1 -v
+    PATH=/proc/boot LD_LIBRARY_PATH=/proc/boot:/usr/lib procnto-smp-instr
+}
+
+[+script] .script = {
+    display_msg R1-QNX: IFS script entered
+}
+
+libc.so
+libgcc_s.so.1
+libm.so
+libz.so
+libtracelog.so.1
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+[type=link] /bin/sh=/proc/boot/ksh
+ksh
+uname
+pidin
