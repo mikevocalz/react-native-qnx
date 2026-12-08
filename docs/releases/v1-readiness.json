@@ -257,7 +257,8 @@
       "acceptance": "Every component has a device disposition and tested limits on the Pi 400 (ADR-0023, owner Mike, 2026-11-23); prove keyboard/touch and the selected interaction scope. Receipts name the board as Pi 400, never as a stock Pi 4 QSTI.",
       "evidence": [
         "docs/evidence/pi400-v1-gates-2026-11-24/README.md",
-        "docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md"
+        "docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md",
+        "docs/evidence/pi400-v1-qualification-2026-12-08/README.md"
       ]
     },
     {
@@ -268,7 +269,8 @@
       "evidence": [
         "docs/evidence/performance-host-baseline-2026-11-22/README.md",
         "docs/evidence/s4-budgets-2026-11-20/README.md",
-        "docs/evidence/pi400-v1-gates-2026-11-24/README.md"
+        "docs/evidence/pi400-v1-gates-2026-11-24/README.md",
+        "docs/evidence/pi400-v1-qualification-2026-12-08/README.md"
       ]
     },
     {
@@ -318,7 +320,8 @@
         "docs/evidence/pi400-v1-gates-2026-11-24/README.md",
         "docs/evidence/expo-runner-pack-2026-11-24/README.md",
         "docs/evidence/expo-cli-qnx-platform-2026-11-24/README.md",
-        "docs/evidence/host-runner-release-2026-11-24/README.md"
+        "docs/evidence/host-runner-release-2026-11-24/README.md",
+        "docs/evidence/pi400-v1-qualification-2026-12-08/README.md"
       ]
     },
     {
