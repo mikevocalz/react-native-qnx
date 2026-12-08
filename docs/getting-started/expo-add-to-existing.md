@@ -64,7 +64,10 @@ path or hash changed; any other difference, such as a changed app ID, still
 stops with "Generated native configuration differs" so you can review it.
 With `--device <user@host> --launcher <remote script>`, `project run` copies
 the payload (executable, staged bundle, icons, Hermes library) into the
-launcher script's directory on the board and launches it with `--replace`.
+dedicated app directory of an existing executable launcher and requests a
+detached `--replace` launch. Exit code 0 confirms delivery and launch
+submission over SSH, not that the app rendered or stayed running. Check the
+launcher log on the board for startup errors.
 
 `tests/js/qnx-add-to-existing-expo.test.mjs` runs this against an Expo app
 fixture outside the checkout with `ios/`, `android/`, web settings and an

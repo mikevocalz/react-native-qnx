@@ -83,8 +83,9 @@ What the check covers and what it does not:
 - It runs on the development host. The native runner does not yet show a
   message on screen when a bundle does not match.
 - `project run --device <user@host> --launcher <remote script>` copies the
-  payload into the launcher's directory and runs it with `--replace`. The
-  runner itself must already be on the board.
+  payload into the directory of an existing executable launcher and requests
+  a detached launch with `--replace`. The runner must already be on the board.
+  Check the launcher log for runtime startup, which SSH submission does not verify.
 
 ## Tier 2: custom development build
 

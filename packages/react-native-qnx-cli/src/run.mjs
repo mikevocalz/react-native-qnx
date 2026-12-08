@@ -1,12 +1,14 @@
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { lstat, readFile, realpath, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildNativeMain } from './build-native.mjs';
-import { launchCommand } from './dev-server.mjs';
+import {
+  deployProjectPayload,
+  launchDeployedProject,
+  planProjectDeployment,
+} from './run-deploy.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { nativeConfiguration, prepareNativeMain } from './prepare-native.mjs';
 import { writeAppRequirements } from './analyze.mjs';
@@ -34,14 +36,12 @@ With --runtime the native-build step is skipped: the runner is already built.
 Without it the app's own native build is used and no comparison is needed.
 
 Steps: config -> bundle -> native-descriptor -> native-build -> deploy -> launch.
-Deploy copies the app payload (executable, staged bundle, icons, the Hermes
-library, or for --runtime the bundle and rnqnx-app.json) into the directory
-that holds --launcher, then the launch step runs <launcher> --replace on the
-board: the app quits any running copy of itself first, so a run never leaves
-two windows.
+Deploy copies the app payload into the directory of an existing executable
+--launcher, then requests a detached <launcher> --replace on the board.
+Exit 0 confirms deploy and SSH launch submission, not app startup.
 Fast Refresh: build with RNQNX_ENABLE_DEV_SUPPORT=ON, then project dev (or project start).
-Exit 0 when every step ran, 3 when a step needs the board, the SDP or a
-bundle first (the output names the command), 1 on failure.
+Exit 3 when a step needs the board, the SDP or a bundle first (the output
+names the command), 1 on failure.
 --dry-run lists the steps and the launch command as JSON and runs none of them.
 `;
 
@@ -68,102 +68,6 @@ async function quietly(/** @type {() => Promise<number>} */ run) {
   }
 }
 
-/** What the launch step runs on the board: the launcher with --replace, so the
- * app quits any running copy of itself first.
- * @param {{device: string, launcher: string, identity?: string, knownHosts?: string}} options */
-export function launchStepDetail(options) {
-  const args = launchCommand(options).map((arg) => (/[\s<>&]/.test(arg) ? `'${arg}'` : arg));
-  return `The launch step will run: ssh ${args.join(' ')}`;
-}
-
-const DEVICE = /^[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9_[][A-Za-z0-9.:_[\]-]*$/;
-
-/** ssh arguments shared by the deploy push and the launch, minus the remote
- * command. The device string is validated the same way launchCommand does.
- * @param {{device: string, identity?: string, knownHosts?: string}} options */
-function sshBaseArgs(options) {
-  if (!DEVICE.test(options.device)) throw new Error('--device must be user@host.');
-  const args = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10'];
-  if (options.identity) args.push('-i', options.identity);
-  if (options.knownHosts) args.push('-o', `UserKnownHostsFile=${options.knownHosts}`);
-  return args;
-}
-
-/** Copy the deploy payload into a fresh staging directory.
- * @param {{root: string, platform: string, appId: string, runtime: boolean,
- *   bundle: string, requirementsFile?: string, descriptorPath: string}} plan */
-async function stageDeployPayload(plan) {
-  const staging = await mkdtemp(path.join(os.tmpdir(), 'rnqnx-deploy-'));
-  try {
-    if (plan.runtime) {
-      // The prebuilt runner is already on the board; it reads the staged
-      // bundle and the module requirements next to its executable.
-      await writeFile(path.join(staging, 'app.bundle.js'), await readFile(plan.bundle));
-      if (plan.requirementsFile)
-        await cp(plan.requirementsFile, path.join(staging, 'rnqnx-app.json'));
-      if (await isFile(plan.descriptorPath))
-        await cp(plan.descriptorPath, path.join(staging, 'native-app.json'));
-    } else {
-      // The consumer build stages executable, app.bundle.js, icons/ and the
-      // Hermes library the binary links into build/<platform>/native/consumer/.
-      const consumerDir = path.join(
-        plan.root,
-        'build',
-        plan.platform,
-        'native',
-        'consumer',
-        plan.platform,
-        plan.appId
-      );
-      const stat = await lstat(consumerDir).catch(() => null);
-      if (!stat?.isDirectory())
-        throw new Error(`Consumer payload missing at ${path.relative(plan.root, consumerDir)}.`);
-      await cp(consumerDir, staging, { recursive: true });
-    }
-    return staging;
-  } catch (error) {
-    await rm(staging, { recursive: true, force: true });
-    throw error;
-  }
-}
-
-/** Push the staged payload into the launcher's directory on the board.
- * @param {{device: string, identity?: string, knownHosts?: string}} options
- * @param {string} staging @param {string} remoteDir */
-async function pushPayload(options, staging, remoteDir) {
-  const remote = `mkdir -p '${remoteDir}' && tar -xzf - -C '${remoteDir}'`;
-  const tar = spawn('tar', ['-czf', '-', '-C', staging, '.'], {
-    stdio: ['ignore', 'pipe', 'inherit'],
-    // bsdtar on macOS otherwise adds AppleDouble ._ entries the board cannot use.
-    env: { ...process.env, COPYFILE_DISABLE: '1' },
-  });
-  const ssh = spawn('ssh', [...sshBaseArgs(options), '--', options.device, remote], {
-    stdio: ['pipe', 'inherit', 'inherit'],
-  });
-  tar.stdout.pipe(ssh.stdin);
-  const [tarCode, sshCode] = await Promise.all([
-    new Promise((resolve) => tar.on('close', (code) => resolve(code ?? 1))),
-    new Promise((resolve) => ssh.on('close', (code) => resolve(code ?? 1))),
-  ]);
-  if (tarCode !== 0 || sshCode !== 0)
-    throw new Error(
-      `deploy to ${options.device}:${remoteDir} failed (tar ${tarCode}, ssh ${sshCode})`
-    );
-}
-
-/** Run the launch command on the board and wait for ssh to return.
- * @param {{device: string, launcher: string, identity?: string, knownHosts?: string}} options */
-async function runLaunch(options) {
-  const code = await new Promise((resolve, reject) => {
-    const child = spawn('ssh', launchCommand(options), {
-      stdio: ['ignore', 'inherit', 'inherit'],
-    });
-    child.on('error', reject);
-    child.on('close', (c) => resolve(c ?? 1));
-  });
-  if (code !== 0) throw new Error(`launch on ${options.device} failed (ssh exit ${code})`);
-}
-
 /**
  * @param {{project: string, platform?: string, runtime?: string, device?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
  * @returns {Promise<{steps: RunStep[], exitCode: number}>}
@@ -171,6 +75,10 @@ async function runLaunch(options) {
 export async function runProject(options) {
   const platform = options.platform ?? 'qnx';
   if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
+  const deployment =
+    options.device !== undefined && options.launcher !== undefined
+      ? planProjectDeployment({ ...options, device: options.device, launcher: options.launcher })
+      : null;
   const env = options.env ?? process.env;
   const root = await realpath(path.resolve(options.project));
   /** @type {RunStep[]} */
@@ -299,45 +207,24 @@ export async function runProject(options) {
     steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
   }
 
-  const device = options.device;
-  const launcher = options.launcher;
-  if (!device)
+  if (!deployment)
     return stop({
       step: 'deploy',
       status: 'needs device',
-      detail: 'No --device given. Connect the board and pass --device <host>.',
-    });
-  if (!launcher)
-    return stop({
-      step: 'deploy',
-      status: 'needs device',
-      detail:
-        'Deploy needs --launcher <remote script>; the payload is copied into ' +
-        "the script's directory, which is where the guarded run-app.sh looks for it.",
+      detail: 'Pass --device <user@host> and --launcher <existing remote script> to deploy.',
     });
 
-  const remoteDir = path.posix.dirname(launcher);
-  if (remoteDir === '/' || remoteDir === '.')
-    return stop({
-      step: 'deploy',
-      status: 'needs device',
-      detail: `--launcher must sit inside the app directory on the board, not ${options.launcher}.`,
-    });
-
-  let staging;
   try {
-    staging = await stageDeployPayload({
+    await deployProjectPayload(deployment, {
       root,
       platform,
       appId: configuration.appId,
-      runtime: Boolean(options.runtime),
       bundle,
       requirementsFile: options.runtime
         ? path.join(root, `build/${platform}/rnqnx-app.json`)
         : undefined,
       descriptorPath,
     });
-    await pushPayload({ ...options, device }, staging, remoteDir);
   } catch (error) {
     steps.push({
       step: 'deploy',
@@ -346,17 +233,15 @@ export async function runProject(options) {
     });
     steps.push({ step: 'launch', status: 'not run', detail: 'deploy failed' });
     return { steps, exitCode: 1 };
-  } finally {
-    if (staging) await rm(staging, { recursive: true, force: true });
   }
   steps.push({
     step: 'deploy',
     status: 'done',
-    detail: `payload copied to ${device}:${remoteDir}`,
+    detail: `payload copied to ${deployment.device}:${deployment.remoteDir}`,
   });
 
   try {
-    await runLaunch({ ...options, device, launcher });
+    await launchDeployedProject(deployment);
   } catch (error) {
     steps.push({
       step: 'launch',
@@ -368,7 +253,7 @@ export async function runProject(options) {
   steps.push({
     step: 'launch',
     status: 'done',
-    detail: launchStepDetail({ ...options, device, launcher }),
+    detail: `sent ${options.launcher} --replace to ${deployment.device}; startup not checked`,
   });
   return { steps, exitCode: 0 };
 }
@@ -399,17 +284,14 @@ export async function runMain(argv) {
   if (values['dry-run']) {
     const platform = values.platform ?? 'qnx';
     if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
-    const launch =
-      values.device && values.launcher
-        ? {
-            executable: 'ssh',
-            args: launchCommand({
-              device: values.device,
-              launcher: values.launcher,
-              identity: values.identity,
-              knownHosts: values['known-hosts'],
-            }),
-          }
+    const deployment =
+      values.device !== undefined && values.launcher !== undefined
+        ? planProjectDeployment({
+            device: values.device,
+            launcher: values.launcher,
+            identity: values.identity,
+            knownHosts: values['known-hosts'],
+          })
         : null;
     console.log(
       JSON.stringify(
@@ -427,8 +309,8 @@ export async function runMain(argv) {
             'deploy',
             'launch',
           ],
-          deployDir: values.device && values.launcher ? path.posix.dirname(values.launcher) : null,
-          launch,
+          deployDir: deployment?.remoteDir ?? null,
+          launch: deployment ? { executable: 'ssh', args: deployment.launch } : null,
         },
         null,
         2
