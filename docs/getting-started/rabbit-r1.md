@@ -70,6 +70,12 @@ The address above reproduces a stock observation. It comes from the Android v2 h
 
 With the licensed QNX AArch64 compiler activated, build the objects using `make -C tools/rabbit-r1/startup target-objects CPPFLAGS=-I/path/to/libfdt-headers`. The target BSP must link a target-compatible libfdt. Host validation used libfdt 1.7.2; AArch64 compile and emulation here used a Linux ABI.
 
+#### Build on the existing Mac SDK host
+
+From the PR checkout, run `bash tools/rabbit-r1/build-on-mac.sh`. It starts the existing Colima profile and SDK container as needed, then builds as the licensed `qnxbuild` user. It stages only the helper sources in a temporary directory, so the checkout can live outside the SDK bind mount. Each run creates its own `build/rabbit-r1/sdk.*` directory with a transcript, repository revision and working-tree status. Successful builds also save the three relocatable objects and their ELF headers.
+
+The transcript lists installed AArch64 boot components and candidates in the SDP's BSP directory. Set `R1_BSP_ROOT` to an additional extracted BSP directory **inside the container** to inspect its startup sources. If the compiler reports a missing or incompatible libfdt header, set `R1_FDT_INCLUDE` to the container directory containing a compatible target header set and rerun. A successful compile still leaves the startup executable, BSP linkage and first hardware boot to qualify.
+
 ### Minimal QNX image recipe
 
 `tools/rabbit-r1/r1-minimal.build` names the future `startup-rabbit-r1` board executable, starts the QNX kernel and requests a second marker from its IFS startup script. It includes `ksh`, `uname` and `pidin`. An interactive session requires an R1 serial resource manager and a console device. With a sourced QNX SDP and a built R1 startup, assemble and inspect the candidate locally:

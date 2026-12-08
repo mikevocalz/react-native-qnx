@@ -18,7 +18,8 @@ $(OUT)/marker-test: marker_test.c marker.c board.h | $(OUT)
 test: host $(OUT)/marker-test
 	"$(OUT)/marker-test"
 	python3 test_spans.py "$(OUT)/r1-check-span"
-target-objects: | $(OUT)
-	$(TARGET_CC) $(TARGET_FLAGS) $(CPPFLAGS) $(WARN) -ffreestanding -c memory.c -o "$(OUT)/memory.o"
-	$(TARGET_CC) $(TARGET_FLAGS) $(CPPFLAGS) $(WARN) -ffreestanding -c marker.c -o "$(OUT)/marker.o"
-	$(TARGET_CC) $(TARGET_FLAGS) $(CPPFLAGS) $(WARN) -ffreestanding -c timer.c -o "$(OUT)/timer.o"
+target-objects: $(addprefix $(OUT)/,marker.o timer.o memory.o)
+# Rebuild for each invocation, as callers can switch compiler and sysroot.
+.PHONY: force-target
+$(OUT)/%.o: %.c board.h force-target | $(OUT)
+	$(TARGET_CC) $(TARGET_FLAGS) $(CPPFLAGS) $(if $(FDT_INCLUDE),-I"$(FDT_INCLUDE)") $(WARN) -ffreestanding -c "$<" -o "$@"

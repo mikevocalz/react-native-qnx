@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Cross-compile from any checkout using the existing Colima build host.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+bash "$root/scripts/qnx-sdk-container.sh" start
+unset DOCKER_CONTEXT
+export DOCKER_HOST="unix://$HOME/.colima/${COLIMA_PROFILE:-default}/docker.sock"
+container=${QNX_SDK_CONTAINER:-qnx805-build}
+run=(docker exec --user qnxbuild -e HOME=/home/qnxbuild)
+stage=$("${run[@]}" "$container" mktemp -d /tmp/rabbit-r1.XXXXXXXX)
+[[ "$stage" =~ ^/tmp/rabbit-r1\.[a-zA-Z0-9]+$ ]]
+trap '"${run[@]}" "$container" rm -rf -- "$stage"' EXIT
+dest="$root/build/rabbit-r1"
+mkdir -p "$dest"
+out=$(mktemp -d "$dest/sdk.XXXXXXXX")
+printf 'Local build record: %s\n' "$out"
+# Transfer just the candidate sources. The checkout need not be bind-mounted.
+tar -C "$root/tools/rabbit-r1/startup" -cf - Makefile board.h memory.c marker.c timer.c sdk-build.sh |
+  "${run[@]}" -i "$container" tar -C "$stage" -xf -
+git -C "$root" rev-parse HEAD >"$out/revision.txt"
+git -C "$root" status --porcelain -- tools/rabbit-r1 scripts/qnx-sdk-container.sh >"$out/working-tree.txt"
+"${run[@]}" -w "$stage" "$container" bash sdk-build.sh \
+  "${QNX_SDK_ENV_FILE:-/work/qnx800/qnxsdp-env.sh}" "${R1_FDT_INCLUDE:-}" "${R1_BSP_ROOT:-}" \
+  2>&1 | tee "$out/build.log"
+docker cp "$container:$stage/objects/." "$out/"
+printf 'QNX ARM64 startup objects and build record: %s\n' "$out"
