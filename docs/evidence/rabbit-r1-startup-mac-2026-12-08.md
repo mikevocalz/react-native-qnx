@@ -73,6 +73,12 @@ inspection to the earlier ELF/link gates; it still fails if payload extraction
 or dependency inspection fails. The final one-command build and IFS failure
 tests were rerun with this path.
 
+One later clean build also encountered `cc1 caught signal 11` while compiling
+the unchanged serial helper. The command failed without publishing artifacts;
+an unchanged rerun passed. This is retained as build-host/tool instability,
+not a source diagnostic or a silent retry in the build command. The final
+successful build record identifies implementation commit `412022a3`.
+
 A configured candidate requires both numeric `R1_IMAGE_ADDRESS` and
 `R1_STARTUP_CONTRACT`; absent these, the output is explicitly assembly-only and
 named `minimal.unqualified.ifs` by the Mac wrapper. Neither form is an Android
