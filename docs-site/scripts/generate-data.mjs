@@ -17,7 +17,7 @@ const BLOB = `https://github.com/mikevocalz/react-native-qnx/blob/${process.env.
 const banned = new RegExp(['mara', 'thon'].join(''), 'i');
 
 const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
-const shaFor = (paths) => {
+const latestFor = (paths) => {
   // Newest commit that touched any listed path.
   let best = null;
   for (const p of paths) {
@@ -25,11 +25,12 @@ const shaFor = (paths) => {
     const line = git('log', '-1', '--abbrev=7', '--format=%ct %h', '--', p);
     if (!line) continue;
     const [ts, sha] = line.split(' ');
-    if (!best || Number(ts) > best.ts) best = { ts: Number(ts), sha };
+    if (!best || Number(ts) > best.ts) best = { ts: Number(ts), sha, path: p };
   }
   if (!best) throw new Error(`no git history for ${paths.join(', ')}`);
-  return best.sha;
+  return best;
 };
+const shaFor = (paths) => latestFor(paths).sha;
 const esc = (s) => s.replace(/\|/g, '\\|').replace(/[<>{}]/g, (c) => `\\${c}`);
 const firstSentence = (s) => {
   const m = s.match(/^(.+?[.!?])(\s|$)/);
@@ -50,16 +51,19 @@ function statusOf(c) {
   return 'Untested';
 }
 
+const matrixEvidence = new Map();
 const rows = support.components.map((c) => {
   const ev = [...c.evidence.pi400, ...c.evidence.pi4Qsti];
   const paths = ev.length ? ev : [supportPath];
+  const latest = latestFor(paths);
+  if (ev.length) matrixEvidence.set(c.name, latest.path);
   const row = {
     name: c.name,
     status: statusOf(c),
     host: c.host,
     pi400: c.pi400,
     pi4Qsti: c.pi4Qsti === 'unverified' ? 'untested' : c.pi4Qsti,
-    sha: shaFor(paths),
+    sha: latest.sha,
     shaSource: ev.length ? 'evidence' : 'component-support.json',
     evidence: ev,
     note: firstSentence(c.notes),
@@ -86,7 +90,7 @@ const matrix = [
   '',
   '| Status | Meaning |',
   '| --- | --- |',
-  '| Device-verified (Pi 400, scoped) | A linked receipt shows the scenario running on the custom BCM2711 Pi 400 image. Scoped means only that scenario ran. |',
+  '| Device-verified (Pi 400, scoped) | A linked receipt shows the scenario running on the custom BCM2711 Pi 400 image. Scoped can include rendering or an observed no-op, not full API support. |',
   '| Host-tested | The host Qt Quick renderer tests cover it. No device receipt. |',
   '| Untested | No claim either way. |',
   '| Not supported | Not implemented. No component has this status today. |',
@@ -103,7 +107,7 @@ const matrix = [
   '| --- | --- | --- | --- | --- | --- | --- |',
   ...rows.map((r) => {
     const sha = r.evidence.length
-      ? `[\`${r.sha}\`](${BLOB}${r.evidence[0]})`
+      ? `[\`${r.sha}\`](${BLOB}${matrixEvidence.get(r.name)})`
       : `\`${r.sha}\` (${r.shaSource})`;
     return `| [\`${r.name}\`](/docs/reference/components/${slug(r.name)}) | ${r.status} | ${r.host} | ${r.pi400} | ${r.pi4Qsti} | ${sha} | ${esc(r.note)} |`;
   }),

@@ -22,8 +22,8 @@
 
 react-native-qnx is an out-of-tree React Native platform for QNX. JavaScript runs on Hermes, Fabric
 and Yoga lay out the views, and a Qt Quick mounting layer draws them through QNX Screen. It is
-v1 preparation software: one Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 image runs it, and ten of
-the eleven release gates in [`v1-readiness.json`](docs/releases/v1-readiness.json) are still pending. The `dependencies` gate passed on 2026-11-21 (host and hosted evidence only).
+v1 preparation software: one Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 image runs it. The
+[release gates](docs/releases/v1-readiness.md) track what is still needed for v1.
 
 It is not published to npm, it does not run Expo Go, and no stock Raspberry Pi 4 or Pi 5 result is
 recorded here.
@@ -67,37 +67,41 @@ are not part of the verified quick start above. For a stock Pi 4 or Pi 5 on QSTI
 
 ## Status
 
-Each row comes from [`docs/component-support.json`](docs/component-support.json). The SHA is the
-last commit that changed that row. Host means the host renderer tests. Pi 400 means scoped proof on
-the one board described above. No row has Pi 4 QSTI evidence. The longer notes, with partial APIs
-and no-ops, are in [component support](docs/component-support.md).
+Each row comes from [`docs/component-support.json`](docs/component-support.json). Host means the host
+renderer tests. Pi 400 means a linked receipt for a specific scenario, which can include rendering or
+confirming an intentional no-op. No row has Pi 4 QSTI evidence. See [component support](docs/component-support.md)
+for the behavior and limits of each row.
 
-| Component                  | Host       | Pi 400     | Row last changed |
-| -------------------------- | ---------- | ---------- | ---------------- |
-| `View`                     | partial    | scoped     | `c50ce32`        |
-| `Text`                     | partial    | scoped     | `c50ce32`        |
-| `Image`                    | supported  | scoped     | `c50ce32`        |
-| `ScrollView`               | supported  | scoped     | `c50ce32`        |
-| `TextInput`                | partial    | scoped     | `5aba848`        |
-| `Pressable`                | supported  | scoped     | `6e4882a`        |
-| `FlatList`                 | supported  | scoped     | `c50ce32`        |
-| `VirtualizedList`          | supported  | unverified | `0e87951`        |
-| `SectionList`              | supported  | unverified | `0e87951`        |
-| `VirtualizedSectionList`   | unverified | unverified | `0e87951`        |
-| `Button`                   | supported  | unverified | `0e87951`        |
-| `TouchableOpacity`         | supported  | unverified | `0e87951`        |
-| `TouchableHighlight`       | unverified | unverified | `0e87951`        |
-| `TouchableWithoutFeedback` | unverified | unverified | `0e87951`        |
-| `ImageBackground`          | supported  | unverified | `0e87951`        |
-| `KeyboardAvoidingView`     | no-op      | unverified | `0e87951`        |
-| `ActivityIndicator`        | supported  | scoped     | `c50ce32`        |
-| `RefreshControl`           | no-op      | unverified | `0e87951`        |
-| `Modal`                    | partial    | scoped     | `79a4279`        |
-| `SafeAreaView`             | partial    | unverified | `0e87951`        |
-| `Switch`                   | supported  | scoped     | `c50ce32`        |
-| `StatusBar`                | no-op      | unverified | `73ff82a`        |
-| `QtVideo`                  | unverified | scoped     | `79a4279`        |
-| `QtAudio`                  | unverified | scoped     | `79a4279`        |
+<!-- generated:component-summary:start -->
+
+| Component                  | Host       | Pi 400 |
+| -------------------------- | ---------- | ------ |
+| `View`                     | partial    | scoped |
+| `Text`                     | partial    | scoped |
+| `Image`                    | supported  | scoped |
+| `ScrollView`               | supported  | scoped |
+| `TextInput`                | partial    | scoped |
+| `Pressable`                | supported  | scoped |
+| `FlatList`                 | supported  | scoped |
+| `VirtualizedList`          | supported  | scoped |
+| `SectionList`              | supported  | scoped |
+| `VirtualizedSectionList`   | unverified | scoped |
+| `Button`                   | supported  | scoped |
+| `TouchableOpacity`         | supported  | scoped |
+| `TouchableHighlight`       | unverified | scoped |
+| `TouchableWithoutFeedback` | unverified | scoped |
+| `ImageBackground`          | supported  | scoped |
+| `KeyboardAvoidingView`     | no-op      | scoped |
+| `ActivityIndicator`        | supported  | scoped |
+| `RefreshControl`           | partial    | scoped |
+| `Modal`                    | partial    | scoped |
+| `SafeAreaView`             | partial    | scoped |
+| `Switch`                   | supported  | scoped |
+| `StatusBar`                | no-op      | scoped |
+| `QtVideo`                  | unverified | scoped |
+| `QtAudio`                  | unverified | scoped |
+
+<!-- generated:component-summary:end -->
 
 Modules outside that table, with their device evidence. Run 2 used a build with Worklets,
 Reanimated, Gesture Handler, Qt SVG and RNSVG on.
@@ -151,13 +155,12 @@ Read the [architecture decisions](docs/adr/index.md) and the
 
 ## Known gaps
 
-- Ten of the 11 gates in `v1-readiness.json` are pending. Only `dependencies` has passed, on host
-  and hosted evidence; it says nothing about the device.
+- v1 is not released. See the current [release gates](docs/releases/v1-readiness.md).
 - Every device result comes from one Pi 400. Stock Pi 4 and Pi 5 are unproven.
 - 1920x1080 is unproven on current builds. The Pi ran at 1024x768 because its monitor EDID is
   unreadable. An earlier 2026-11-07 Hello World capture is 1920x1080.
-- Pinch, rotation and multi-pointer gestures are unproven. JavaScript still runs on the GUI thread,
-  so a gesture that keeps running while JS is blocked is unproven too.
+- Pinch, rotation and multi-pointer gestures are unproven. The opt-in JS-thread suite passed on the
+  Pi 400, including resize while JS was blocked. That does not qualify every gesture under JS load.
 - A real USB keyboard held down is unproven. IME and software keyboards are unqualified.
 - Video and Audio cards do not run in the current showcase build, because QtVideo was off in it.
   The Pi 400 image has no HDMI audio driver.
@@ -167,7 +170,8 @@ Read the [architecture decisions](docs/adr/index.md) and the
   ceilings pass for Hello World and the 1,000-row list. Host timings still do not predict
   QNX numbers.
 - `RemoteImageCard` load times of 154149 ms and 618203 ms in run 2 are unexplained.
-- Per-key repeat counts and whether Modal `onRequestClose` fired on Escape rest on screenshots only.
+- The December Pi 400 run logged Modal `onRequestClose` for injected Escape on nested modals.
+  Tab traversal and wheel scrolling inside those modals did not respond to the injected input.
 - Hosted CI covers Linux host builds and source checks. It does not cross-build for QNX or run on a
   device ([required checks](docs/releases/required-checks.md)).
 

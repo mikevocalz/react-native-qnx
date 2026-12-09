@@ -45,6 +45,6 @@ export default function Example() {
 
 ## Known gaps
 
-- Host, Pi 400 and Pi 4 QSTI are all unverified. No host test, device receipt or physical HID run exists for this component.
+- The November 24 Pi 400 probe logged press-in, press-out and press under injected pointer input. Direct host, stock Pi 4 QSTI and physical HID results remain unverified.
 - The keyboard-dismiss use case (wrapping a screen to dismiss a keyboard) has no meaning here as no Keyboard module is wired (see `KeyboardAvoidingView`).
 - Use `Pressable` if you need documented behavior.

@@ -50,6 +50,6 @@ export default function Example() {
 
 ## Known gaps
 
-- Host, Pi 400 and Pi 4 QSTI are all unverified. Evidence is missing at every level: no host test, no Pi 400 receipt, no physical HID run.
+- The November 24 Pi 400 probe logged presses and underlay callbacks under injected pointer input. Direct host, stock Pi 4 QSTI and physical HID runs remain unverified.
 - Prefer `Pressable`, which has host support and a scoped Pi 400 receipt (`docs/evidence/pressable-qnx-2026-11-07.md`).
-- The underlay rendering path (style changes on press) has no recorded check.
+- The underlay callbacks do not verify the pixels of the pressed state.

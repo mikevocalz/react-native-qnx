@@ -80,4 +80,4 @@ export default function App() {
 ## Known gaps
 
 - Host tests drive `contentY` and invoke `dragStarted`, `dragEnded`, `flickStarted` and `flickEnded` directly (`tests/cpp/QtReactHostHostTest.cpp`). Real touch or wheel input into a ScrollView was not part of those tests.
-- No Pi 400 or Pi 4 QSTI run; the generated status shows no device receipt.
+- The Pi 400 gallery scrolled under injected wheel input. In the separate nested-modal fixture, neither modal produced a scroll callback or a visible move from injected wheel input. Physical mouse-wheel, touch and stock Pi 4 QSTI results are not established.

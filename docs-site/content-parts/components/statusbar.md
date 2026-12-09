@@ -45,4 +45,4 @@ Both the element and the static call compile and run, and neither changes what i
 ## Known gaps
 
 - No status bar exists on the QNX target, and nothing in the repository implements one.
-- No device receipt covers this module.
+- The November 24 Pi 400 probe observed the no-op calls returning without error, `currentHeight === 0` and no status bar. It did not verify any platform status-bar behavior.

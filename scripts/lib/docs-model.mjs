@@ -144,6 +144,7 @@ export async function syncDocs(root, write = false, release = false) {
   const names = new Set();
   const counts = new Map();
   const rows = [];
+  const summaryRows = [];
   for (const component of support.components) {
     if (
       typeof component.name !== 'string' ||
@@ -197,6 +198,7 @@ export async function syncDocs(root, write = false, release = false) {
         .join(', ');
       vmNote = ` QEMU VM evidence, not a board (${component.vm.status}): ${component.vm.summary} (${links})`;
     }
+    summaryRows.push(`| \`${component.name}\` | ${component.host} | ${component.pi400} |`);
     counts.set(component.host, (counts.get(component.host) ?? 0) + 1);
     rows.push(
       `| \`${component.name}\` | ${component.host} | ${devices.join(' | ')} | ${cell(component.notes + vmNote)} |`
@@ -275,13 +277,18 @@ export async function syncDocs(root, write = false, release = false) {
     ],
   ]);
   for (const [file, key, block] of [
+    [
+      'README.md',
+      'component-summary',
+      '| Component | Host | Pi 400 |\n| --- | --- | --- |\n' + summaryRows.join('\n'),
+    ],
     ['README.md', 'dependencies', dependencies],
     ['docs/getting-started/compatibility-matrix.md', 'dependencies', dependencies],
     ['docs/v1/release-notes.md', 'dependencies', dependencies],
     ['docs/component-support.md', 'components', components],
     ['docs/releases/v1-readiness.md', 'gates', gates],
   ]) {
-    const source = await readFile(path.join(root, file), 'utf8');
+    const source = outputs.get(file) ?? (await readFile(path.join(root, file), 'utf8'));
     const start = `<!-- generated:${key}:start -->`;
     const end = `<!-- generated:${key}:end -->`;
     if (

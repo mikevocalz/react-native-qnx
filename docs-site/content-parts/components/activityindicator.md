@@ -40,6 +40,6 @@ export default function Loading() {
 
 ## Known gaps
 
-- Rendering is checked only by the host Qt Quick test above. No receipt shows the spinner animating on a board, so speed and smoothness there are unknown.
+- The Pi 400 gallery shows the spinner at two different angles. This does not measure animation speed or smoothness or verify `hidesWhenStopped` on the board.
 - The QML `size` property is dead. Only layout size changes the look.
 - Numeric `size` is traced from code, not tested.

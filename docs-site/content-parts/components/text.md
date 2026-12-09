@@ -78,5 +78,5 @@ export default function App() {
 - Inline attachments have zero size.
 - `textAlign`, `lineHeight`, `letterSpacing`, `textDecorationLine`, `selectable`, `allowFontScaling` and `onTextLayout` have no effect. They are verified as dropped in the adapter and the layout manager, not just unfound.
 - Per-span `onPress` on nested Text, and `onPress` on a Text at all, have no recorded test.
-- Pi 400 evidence is the hello-world receipt only. Wrapping, ellipsis and mixed styling on device are not separately evidenced.
+- The Pi 400 receipts cover simple text rendering and packaged-font selection with Metro stopped. Wrapping, ellipsis and mixed styling are not separately evidenced on device.
 - Pi 4 QSTI has no run.
