@@ -51,5 +51,5 @@ export default function App() {
 ## Known gaps
 
 - One host test covers it: `imageBackgroundMounts` (`tests/cpp/QtReactHostHostTest.cpp:2473-2505`) renders the `RNQnxImageBackground` app (`apps/rn-playground/index.js:342-353`) and asserts that the root has two children, that the first (the image) is 64 by 64, and that its `fillMode` is Cover. It is recorded as `[PASS] imageBackgroundMounts` in `docs/evidence/pr149-on-native-build-2026-11-14/host-test.log:278`. The app passes explicit `style` and `imageStyle`, so the case with only `style`, and the child `Text` content, are not asserted.
-- The generated status rests on that test and the override source. No Pi 400 receipt. Pi 4 QSTI has no run.
+- The November 24 Pi 400 probe exercised `onLoad` on a data URI and laid out the child over the image. It did not retest remote or animated sources. Stock Pi 4 QSTI has no run.
 - A container that relies on content size rather than explicit width and height, and array styles, were not tested.

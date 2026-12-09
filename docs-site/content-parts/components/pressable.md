@@ -54,8 +54,8 @@ export default function Counter() {
 
 ## Known gaps
 
-- Pi 400 evidence uses synthetic Qt input. Physical HID delivery is unverified.
-- RNGH and Worklets are unverified (`docs/reanimated-gesture-handler-qnx.md` covers their separate audit).
+- Pi 400 evidence uses synthetic Qt and Screen input. The nested-modal fixture verifies press isolation for the covered and disabled controls it exercises. Physical HID delivery remains unverified.
+- These Pressable receipts do not test composition with Gesture Handler and Worklets. See their separate audit in `docs/reanimated-gesture-handler-qnx.md`.
 - The input lifecycle is default OFF; with it off, no evidence covers cancel and remount recovery.
 - Long press, retention offset and `hitSlop` regions have no test on QNX.
 - Pi 4 QSTI is untested.

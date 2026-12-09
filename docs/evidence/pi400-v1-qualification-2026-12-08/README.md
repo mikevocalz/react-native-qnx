@@ -78,11 +78,14 @@ Notes:
 Artifacts under `acceptance/` (BMP captures are 1024x768 RGBX screenshots;
 `*.log` are the app run logs).
 
-- **Expo Notes type → review → reset: PASS.** Typed `QUAL-NOTE-7X2K` with the
-  physical keyboard (`expo-typed.bmp`), navigated to Review (`expo-review.bmp`),
+- **Expo Notes type → review → reset: PASS.** Entered `QUAL-NOTE-7X2K`
+  (`expo-typed.bmp`), navigated to Review (`expo-review.bmp`),
   verified the exact text region by glyph IoU 0.95 against the reference
   render, cleared the draft and confirmed the empty state was pixel-identical
-  to the pre-typing capture. `expo-run.log` records the session.
+  to the pre-typing capture. `expo-run.log` records the app session. The original Notes description said
+  physical keyboard, while the environment notes describe key injection. The
+  retained artifacts do not distinguish those paths for Notes, so this result
+  qualifies the app flow, not physical HID input.
 - **Drawer idle/wake (Worklets frame counters): PASS.**
   `idle-drawer-device.hbc` logs `IDLESTATS` lines (`idle1.log`): with the
   drawer closed and idle, `requested`/`delivered` stayed at 1 across 19
@@ -108,7 +111,8 @@ Artifacts under `acceptance/` (BMP captures are 1024x768 RGBX screenshots;
   `qt_react_host_js_thread_qnx_test` sha256
   `ddabad4b98b4586e54276a8a6284e1ebfa842d781bd67821a8033138382284d8`, run
   with `RNQNX_JS_THREAD_SCRIPTS` pointing at the 23 hermesc fixtures.
-- **Nested modals: PASS with two recorded gaps.** A dedicated fixture
+- **Nested modals: Escape and pointer isolation passed.** Tab traversal and
+  wheel scrolling were not demonstrated. A dedicated fixture
   (`apps/performance-lab/nested-modal.js`, bundle `nested-modal.hbc` sha256
   `ffb04476c5a5ad1f8a7d946cc8aa5b2db8e3cdcb6371037ac580256158c328aa`)
   stacks two transparent RN `Modal`s over a counting background and logs
@@ -129,7 +133,7 @@ Artifacts under `acceptance/` (BMP captures are 1024x768 RGBX screenshots;
     `ModalQuickTest` passes on host). Suspected root cause: the production
     `TextInput.qml` embedded in `vnext/src/views/qt/QtTextInputQml.cpp`
     never sets `activeFocusOnTab`, so its `FocusScope`/`TextInput` items
-    are not Qt focus-chain tab stops; the earlier physical Tab proof
+    are not Qt focus-chain tab stops; the earlier opt-in Tab test on the physical board
     (`docs/evidence/text-input-focus-qnx-2026-11-07.md`) used a dedicated
     probe with `activeFocusOnTab: true`, not the shipping component.
     Recorded as an open device gap and a likely real defect, not an
@@ -161,9 +165,9 @@ Artifacts under `acceptance/` (BMP captures are 1024x768 RGBX screenshots;
 
 - The board's HDMI output produced no signal to the attached TV during this
   window (hardware suspected; the desktop composites and VNC serves the
-  framebuffer correctly). All tests above ran over SSH plus `rnqnx-inject5`
-  pointer/key injection and `screenshot` captures, so the missing display did
-  not block evidence capture. The Pi side is documented in the session
+  framebuffer correctly). The session used SSH, `rnqnx-inject5` pointer/key injection and `screenshot`
+  captures. The nested-modal probe explicitly used injected input. The missing
+  HDMI output did not block framebuffer capture. The Pi side is documented in the session
   history; `vncserv --display=1` was added to `full_startup.sh` for remote
   viewing.
 - The component-gallery consumer (`org.rnqnx.showcase`, sha256

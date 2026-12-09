@@ -11,9 +11,9 @@
 
 ## Events
 
-| Event       | Status      | Note                                                                                                                                                                                         |
-| ----------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onRefresh` | host-tested | Fires from `onTouchStart`, `onTouchMove` and `onScroll` events the host already delivers, through `tests/js/pull-to-refresh.test.mjs`. Not run on the Pi 400 or the QNX VM since the change. |
+| Event       | Status                        | Note                                                                                                                                                                                                                   |
+| ----------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onRefresh` | host-tested and Pi 400 scoped | Fires from `onTouchStart`, `onTouchMove` and `onScroll` events the host already delivers, through `tests/js/pull-to-refresh.test.mjs`. The November 24 Pi 400 rerun also exercised the callback with an injected drag. |
 
 ## Platform behavior on QNX
 
@@ -62,5 +62,5 @@ On QNX a 72 point downward pull at the top also calls `reload`. The `refreshCont
 
 ## Known gaps
 
-- Pull-to-refresh is detected in JavaScript from touch events and is covered by a host test only. No Pi 400 or QNX VM receipt exercises it, so the support row stays at its previous device evidence, which predates the change and recorded no refresh.
+- The host test drives the JavaScript touch handler. In the Pi 400 rerun, a 140 px injected drag fired one callback in each of two runs. A 40 px drag and wheel notches did not. Physical touch and QNX VM coverage are not established.
 - No native overscroll, spring-back or indicator.

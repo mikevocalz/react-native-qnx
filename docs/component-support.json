@@ -6,9 +6,10 @@
       "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Yoga layout, background, corner radius and opacity. Border, clipping and transform limits are listed below. With the default-OFF accessibility bridge enabled, Pi400 evidence covers native generic View semantic queries and actual React registered activate delivery with semantic-label updates. Qt action-list/custom-label parity, RN disabled semantic state, values and reader output remain unqualified. Pi 400 gallery capture (1280x800 window, build feat/expo-image-painted-view merged with main #157, exact revision unrecorded): the View + Text card shows three coloured Views laid out by Yoga. Render only; no interaction.",
+      "notes": "Yoga layout, background, corner radius and opacity. Border, clipping and transform limits are listed below. With the default-OFF accessibility bridge enabled, Pi400 evidence covers native generic View semantic queries and actual React registered activate delivery with semantic-label updates. Qt action-list/custom-label parity, RN disabled semantic state, values and reader output remain unqualified. Pi 400 gallery capture (1280x800 window, build feat/expo-image-painted-view merged with main #157, exact revision unrecorded): the View + Text card shows three coloured Views laid out by Yoga. Render only; no interaction. On the same Pi 400 in December, the resize fixture rendered 640x480 and 900x600 windows, and the dedicated JS-thread suite verified final child layout, JS dimensions and the 44 px title-bar inset. This is layout evidence, not additional accessibility coverage.",
       "evidence": {
         "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
           "docs/evidence/pi400-hello-world-2026-11-07.txt",
           "docs/evidence/accessibility-view-qnx-2026-11-07.md",
           "docs/evidence/accessibility-action-qnx-2026-11-07.md",
@@ -22,9 +23,10 @@
       "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Styled, wrapped text and numberOfLines ellipsis. Inline attachments have zero size. The same gallery capture shows styled Text in many cards. Wrapping and numberOfLines are not shown on the device.",
+      "notes": "Styled, wrapped text and numberOfLines ellipsis. Inline attachments have zero size. The same gallery capture shows styled Text in many cards. Wrapping and numberOfLines are not shown on the device. The 2026-12-08 offline-asset fixture also rendered a packaged font with Metro stopped, with 117 px glyph advance versus 130 px for fallback. That does not cover text selection or mixed styles.",
       "evidence": {
         "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
           "docs/evidence/pi400-hello-world-2026-11-07.txt",
           "docs/evidence/tile-layout-pi400-2026-11-13/window-1280x800.png"
         ],
@@ -36,9 +38,10 @@
       "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Data URIs, Metro assets and HTTP(S) loading; load events and a header-aware bounded memory cache. See [image loading](image-loader.md). Pi 400: the gallery Image card renders a bundled PNG (\"PNG decoded by the image backend\"; tile-layout window-1280x800.png, build revision unrecorded). The \"Image from a URL\" card logged `Image.getSize` 640x427 over HTTPS in run 2 (commit 240dc08), with an unexplained 154149 ms load time. Image events, resizeMode and the memory cache were not exercised on the device.",
+      "notes": "Data URIs, Metro assets and HTTP(S) loading; load events and a header-aware bounded memory cache. See [image loading](image-loader.md). Pi 400: the gallery Image card renders a bundled PNG (\"PNG decoded by the image backend\"; tile-layout window-1280x800.png, build revision unrecorded). The \"Image from a URL\" card logged `Image.getSize` 640x427 over HTTPS in run 2 (commit 240dc08), with an unexplained 154149 ms load time. Image events, resizeMode and the memory cache were not exercised on the device. The 2026-12-08 offline-asset fixture also painted a 36x36 bundled PNG with Metro stopped. It did not rerun remote loading, resize modes or cache behavior.",
       "evidence": {
         "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
           "docs/evidence/tile-layout-pi400-2026-11-13/window-1280x800.png",
           "docs/evidence/pr149-pi400-run2-2026-11-19/run.txt"
         ],
@@ -50,9 +53,10 @@
       "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Qt Flickable scrolling, lifecycle events and scrollTo/scrollToEnd. zoomScale is reported in metrics; visible content scale stays 1. Pi 400, run 2 (commit 240dc08): the Components tab is a ScrollView. gallery-first-screen.png shows it at offset 0 and modal-after-escape.png shows it scrolled down to the Switch and Modal cards after injected `wheel` events (run.txt). run.txt does not map each wheel command to a screenshot. Drag scrolling, scrollTo and lifecycle events were not exercised.",
+      "notes": "Qt Flickable scrolling, lifecycle events and scrollTo/scrollToEnd. zoomScale is reported in metrics; visible content scale stays 1. Pi 400, run 2 (commit 240dc08): the Components tab is a ScrollView. gallery-first-screen.png shows it at offset 0 and modal-after-escape.png shows it scrolled down to the Switch and Modal cards after injected `wheel` events (run.txt). run.txt does not map each wheel command to a screenshot. Drag scrolling, scrollTo and lifecycle events were not exercised. In the 2026-12-08 nested-modal fixture, injected wheel input produced neither onScroll nor a visible move in either modal. The input or delivery cause was not isolated. This does not invalidate the earlier gallery scrolling result or establish a physical mouse-wheel result.",
       "evidence": {
         "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
           "docs/evidence/pr149-pi400-run2-2026-11-19/gallery-first-screen.png",
           "docs/evidence/pr149-pi400-run2-2026-11-19/modal-after-escape.png",
           "docs/evidence/pr149-pi400-run2-2026-11-19/run.txt"
@@ -65,9 +69,10 @@
       "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Controlled/default text, focus/blur, edit/selection/key/submit events and basic styling. Pi400 proof uses synthetic Qt input through actual React with the default-OFF TextInput contract enabled: edit counts, UTF-16 selection and Tab/Backtab focus traversal. Physical HID, software keyboard, IME provider and assistive technology remain unqualified.",
+      "notes": "Controlled/default text, focus/blur, edit/selection/key/submit events and basic styling. Pi400 proof uses synthetic Qt input through actual React with the default-OFF TextInput contract enabled: edit counts, UTF-16 selection and Tab/Backtab focus traversal. Physical HID, software keyboard, IME provider and assistive technology remain unqualified. In the 2026-12-08 Expo Notes flow, a note was entered, reviewed and cleared on the board. The input method is not established by the retained artifacts. In the separate nested-modal fixture, injected pointer input focused the inner field, but Tab and Shift+Tab produced no focus/blur callbacks. The earlier Tab result is for the opt-in fixture, not nested modals.",
       "evidence": {
         "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
           "docs/evidence/text-input-qnx-2026-11-07.md",
           "docs/evidence/text-input-focus-qnx-2026-11-07.md"
         ],
@@ -79,9 +84,12 @@
       "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Host pointer press delivers onPress. Pi 400 synthetic Qt input exercises real React Pressable/responder dispatch and remount recovery; physical HID, RNGH and Worklets remain unverified.",
+      "notes": "Host pointer press delivers onPress. Pi 400 synthetic Qt input exercises real React Pressable/responder dispatch and remount recovery. The 2026-12-08 nested-modal fixture logged injected presses on the exposed controls and none on a covered or disabled control. The background button accepted presses after both modals closed. Physical HID and integration with gesture or Worklets handlers are not established by this fixture.",
       "evidence": {
-        "pi400": ["docs/evidence/pressable-qnx-2026-11-07.md"],
+        "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
+          "docs/evidence/pressable-qnx-2026-11-07.md"
+        ],
         "pi4Qsti": []
       }
     },
@@ -90,9 +98,10 @@
       "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Scroll-following virtualization, off-window cell release, onLayout and onContentSizeChange are host-tested. Pi 400: the gallery Advanced tab is a FlatList of cards. In run 2 (commit 240dc08) injected `wheel` events moved it from the Image and Xml cards to the Filters and Video cards (svg-filters.png, svg-video-card-qtvideo-absent.png; the command-to-screenshot mapping is inferred from run.txt). drawer-route-2026-11-13/documents.png shows the Documents tab (1,000 rows) rendering rows 001 to 010 behind an open drawer. Scrolling the Documents list, onEndReached, recycling and keyboard scrolling were not exercised.",
+      "notes": "Scroll-following virtualization, off-window cell release, onLayout and onContentSizeChange are host-tested. Pi 400: the gallery Advanced tab is a FlatList of cards. In run 2 (commit 240dc08) injected `wheel` events moved it from the Image and Xml cards to the Filters and Video cards (svg-filters.png, svg-video-card-qtvideo-absent.png; the command-to-screenshot mapping is inferred from run.txt). drawer-route-2026-11-13/documents.png shows the Documents tab (1,000 rows) rendering rows 001 to 010 behind an open drawer. Scrolling the Documents list, onEndReached, recycling and keyboard scrolling were not exercised. The separate 1,000-row performance fixture ran ten times on the Pi 400 on 2026-12-08 and met the FlatList workload ceilings for startup, frame intervals and memory. It was not the Documents list and did not exercise onEndReached or keyboard scrolling.",
       "evidence": {
         "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
           "docs/evidence/pr149-pi400-run2-2026-11-19/svg-filters.png",
           "docs/evidence/pr149-pi400-run2-2026-11-19/svg-video-card-qtvideo-absent.png",
           "docs/evidence/drawer-route-2026-11-13/documents.png"
@@ -151,7 +160,7 @@
       "host": "unverified",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Mounted directly through the public entry in the host render test (headers and rows). Scrolling, viewability and sticky headers are unverified. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: mounted directly from the public entry; 33 viewable-item changes and onScroll offsets logged while scrolling by wheel in both directions. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
+      "notes": "Mounted directly through the public entry in the host render test (headers and rows). That host render test does not qualify scrolling, viewability or sticky headers. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: mounted directly from the public entry; 33 viewable-item changes and onScroll offsets logged while scrolling by wheel in both directions. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-v1-gates-2026-11-24/board/component-probe.txt",
@@ -346,9 +355,12 @@
       "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Full-screen overlay; onShow and onDismiss are unwired. Escape raises the Qt `requestClose()` signal and QtModalBridge sends onRequestClose to JavaScript (host-tested in tests/native/qt-native-ui/ModalQuickTest.cpp). Pi 400, run 2 (commit 240dc08, synthetic key input through Screen): the gallery's Modal, whose onRequestClose handler closes it, closed after `key esc`; this rests on screenshots and the app log has no line for it. Not tested with a physical keyboard.",
+      "notes": "Full-screen overlay; onShow and onDismiss are unwired. The 2026-12-08 nested-modal fixture logs onRequestClose for the inner modal on the first injected Escape and the outer modal on the second. The covered and disabled controls did not receive presses, and pointer focus reached the inner TextInput. Injected Tab and Shift+Tab produced no focus or blur callbacks, and injected wheel events did not scroll either modal. Physical keyboard and wheel input were not established by this fixture.",
       "evidence": {
-        "pi400": ["docs/evidence/pr149-pi400-run2-2026-11-19/README.md"],
+        "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
+          "docs/evidence/pr149-pi400-run2-2026-11-19/README.md"
+        ],
         "pi4Qsti": []
       }
     },
@@ -357,9 +369,10 @@
       "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Mounts as a View with zero insets. System safe-area integration is absent. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: pads by the title bar inset the host publishes. With titleBarStyle default it adds no padding (layout height 19); with hidden it adds 44 (height 63). No other system insets exist. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
+      "notes": "Mounts as a View and can apply the QNX title-bar top inset. System safe-area integration is absent. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: pads by the title bar inset the host publishes. With titleBarStyle default it adds no padding (layout height 19); with hidden it adds 44 (height 63). No other system insets exist. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). The 2026-12-08 resize suite also verified publication of a 44 px title-bar inset as the window changed size. It is app chrome, not a hardware display inset.",
       "evidence": {
         "pi400": [
+          "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
           "docs/evidence/pi400-v1-gates-2026-11-24/board/component-probe.txt",
           "docs/evidence/pi400-v1-gates-2026-11-24/board/component-probe-hidden-style.txt",
           "docs/evidence/pi400-v1-gates-2026-11-24/frames/inset-hidden-style.png"

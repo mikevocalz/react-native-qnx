@@ -1,8 +1,6 @@
 ## Props
 
-On QNX, React Native's `SafeAreaView` is a plain `View`. In 0.88.1, `Libraries/Components/SafeAreaView/SafeAreaView.js` is `Platform.select({ios: RCTSafeAreaViewNativeComponent, default: View})`, and `Platform.OS` is `'qnx'` (`packages/react-native-qnx/Libraries/Utilities/Platform.js:32`). The `default` branch applies, so every View prop is handled exactly as on `View` (see [View](/docs/reference/components/view)): Yoga layout, then `toViewStyle` and `updateStyle` (`vnext/src/fabric/ShadowViewMutationAdapter.cpp:202`, `vnext/src/fabric/QtQuickMountingLayer.cpp:419`).
-
-The host also registers `SafeAreaViewComponentDescriptor` (`vnext/src/runtime/QtReactHost.cpp:410-414`) with a comment that insets are zero on QNX. Only a host component named `SafeAreaView` would reach it, and the JavaScript above never creates one. The test fixture maps that name to the `View` QML item (`tests/cpp/QtReactHostHostTest.cpp:289`).
+On QNX, React Native's `SafeAreaView` is a `View` with top padding for the window title bar. The [QNX override](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/react-native-qnx/Libraries/Components/SafeAreaView/SafeAreaView.js) subscribes to inset changes and appends the current top padding to the supplied style. Other props follow the [View](/docs/reference/components/view) path. It does not reach the iOS native safe-area component.
 
 | Prop                                                      | Status      | Traced finding                                                                                                                                                                                                              |
 | --------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,13 +15,13 @@ The host also registers `SafeAreaViewComponentDescriptor` (`vnext/src/runtime/Qt
 
 ## Platform behavior on QNX
 
-It adds no padding. The host test `safeAreaViewMounts` (`tests/cpp/QtReactHostHostTest.cpp:2117-2150`) mounts `RNQnxSafeAreaView` and checks that it mounts without failures as one child item. It does not measure geometry.
+It adds the host-published top title-bar inset when one is exposed. The host test `safeAreaViewMounts` (`tests/cpp/QtReactHostHostTest.cpp:2117-2150`) mounts `RNQnxSafeAreaView` and checks that it mounts without failures as one child item. It does not measure geometry.
 
-Insets come from nowhere on this target. The router package's `react-native-safe-area-context` replacement, `packages/expo-router-qnx/src/shims/safe-area-context.js`, says the native half does not exist and the window has no notch or system bars. Its `SafeAreaProvider` supplies `{top: 0, right: 0, bottom: 0, left: 0}` (`:9, :22`), `useSafeAreaInsets` returns them (`:38-40`), `initialWindowMetrics` is a 1280 by 800 frame with zero insets (`:11-14`), and its `SafeAreaView` is `View` (`:34-36`). Metro points the package name at this shim for the `qnx` platform only. `tests/js/expo-router-qnx.test.mjs` loads it. If the window-chrome title bar is on, the host places the surface root below it (comment at `QtQuickMountingLayer.cpp:873-876`), so content already clears the bar.
+System display insets and title-bar padding are separate. The QNX shim for `react-native-safe-area-context` also reads the host title-bar inset and applies it by edge and mode. Side and bottom system display insets are zero. The host publishes only the space the content must clear, so a bar already consumed by the surface layout is not applied a second time.
 
 ## Unsupported or partial props
 
-System safe-area integration is absent. Zero insets are hard-coded in the shim and assumed in the host comment. No code reads display overscan or a bezel mask.
+System safe-area integration is absent. The QNX title-bar inset is window chrome, not display overscan or a bezel mask.
 
 ## Minimal example
 
@@ -34,7 +32,7 @@ import { SafeAreaView, Text } from 'react-native';
 export default function App() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#101820' }}>
-      <Text style={{ color: 'white' }}>Zero insets on QNX</Text>
+      <Text style={{ color: 'white' }}>Content clears the QNX window chrome</Text>
     </SafeAreaView>
   );
 }
@@ -42,6 +40,6 @@ export default function App() {
 
 ## Known gaps
 
-- Insets are always zero. Displays with overscan are not compensated.
+- The November 24 Pi 400 trial measured zero extra padding when the title bar consumed the inset and 44 px when the host exposed it. Displays with overscan are not compensated.
 - The host test checks that the node mounts, not geometry or styling.
-- No Pi 400 or Pi 4 QSTI receipt exists for this component.
+- Stock Pi 4 QSTI remains untested.

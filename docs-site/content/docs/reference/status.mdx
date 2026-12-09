@@ -41,7 +41,9 @@ The QNX VM runs QNX SDP 8.0.5 under QEMU with software rendering. It shows that 
 
 ## Not proven
 
-Pinch, rotation, multi-pointer, 1920x1080 output beyond the Hello World capture (the 2026-11-19 runs used 1024x768), Video and audio beyond the single 2026-11-13 QtVideo run (see [known gaps](/docs/reference/known-gaps)), a real USB keyboard hold, a stock Pi 4, and ten of the 11 release gates (only `dependencies` has passed). See [known gaps](/docs/reference/known-gaps) and [release gates](/docs/reference/release-gates).
+The December Pi 400 application run verifies the Notes type, review and reset flow, offline bundled assets, resize and title-bar insets, and Escape and pointer isolation in nested modals. The [qualification receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-v1-qualification-2026-12-08/README.md) identifies the exact candidate.
+
+The nested-modal run did not demonstrate Tab traversal or wheel scrolling with injected events. The Notes input method is not confirmed by its retained artifacts. See the [known gaps](/docs/reference/known-gaps) for input, display and component limits, and [release gates](/docs/reference/release-gates) for v1 status.
 
 ## Commit SHAs
 

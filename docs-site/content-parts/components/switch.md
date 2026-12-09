@@ -58,6 +58,6 @@ export default function Example() {
 
 ## Known gaps
 
-- The note in `docs/component-support.json` says value, disabled, tint props and `onValueChange` are host-tested. No Pi 400 receipt exists, so device behavior is unverified.
+- The Pi 400 gallery shows the Switch in the off state. Toggling, `onValueChange` and the on state remain unverified on the board.
 - Physical HID activation, keyboard focus and assistive technology are unverified.
 - Pi 4 QSTI is untested.

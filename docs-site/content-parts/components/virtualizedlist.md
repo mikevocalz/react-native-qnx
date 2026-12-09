@@ -73,8 +73,8 @@ export default function App() {
 ## Known gaps
 
 - Direct host coverage is the render test in `tests/js/qnx-public-entry-render.test.mjs`, plus the transitive FlatList host test (offscreen Qt platform, 2026-08-14) and the SectionList test for `onViewableItemsChanged`.
-- No Pi 400 or Pi 4 QSTI receipt.
-- Scroll in the test was produced by writing `contentY`, so real touch or wheel scrolling of a virtualized list has no recorded run.
-- The public entry export has host test coverage only. No VM or device run of `import { VirtualizedList } from 'react-native'` exists; the 2026-11-20 VM capture predates the export.
+- The November 24 Pi 400 probe logged scrolling and viewability through the public export. Stock Pi 4 QSTI remains untested.
+- The host test wrote `contentY`. The device run used injected wheel and drag input, not physical touch or kinetic flick.
+- The 2026-11-20 VM capture predates this public export and does not cover it.
 
 Tracked in [issue 178](https://github.com/mikevocalz/react-native-qnx/issues/178).

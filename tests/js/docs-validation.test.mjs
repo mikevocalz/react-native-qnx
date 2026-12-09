@@ -88,6 +88,14 @@ try {
   await writeFile(gateFile, gates);
   const readmeFile = path.join(temporary, 'README.md');
   const readme = await readFile(readmeFile, 'utf8');
+  const staleSummary = readme.replace(
+    /(<!-- generated:component-summary:start -->[\s\S]*?\| `View` +\|) partial/,
+    '$1 unverified'
+  );
+  assert.notEqual(staleSummary, readme, 'the fixture must change the generated summary');
+  await writeFile(readmeFile, staleSummary);
+  await assert.rejects(syncDocs(temporary), /README.md is stale/);
+  await writeFile(readmeFile, readme);
   await writeFile(readmeFile, readme.replace('generated:dependencies:end', 'missing-marker'));
   await assert.rejects(syncDocs(temporary), /Missing or duplicate generated markers/);
   await writeFile(readmeFile, readme);

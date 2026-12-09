@@ -66,5 +66,5 @@ export default function App() {
 
 ## Known gaps
 
-- Host-only status, offscreen Qt platform. No Pi 400 or Pi 4 QSTI receipt.
-- The one test mounts the list and checks the first viewability report. Evidence missing: scrolling a `SectionList`, header and footer content, sticky headers, `scrollToLocation`, `onEndReached`.
+- The Pi 400 probe logged viewability and scroll offsets during injected wheel scrolling and exercised `scrollToLocation`. Stock Pi 4 QSTI is untested.
+- The host test checks the first viewability report. The Pi 400 receipt does not establish rendered header and footer content, sticky-header pinning or `onEndReached`.

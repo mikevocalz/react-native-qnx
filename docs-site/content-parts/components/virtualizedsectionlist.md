@@ -57,8 +57,8 @@ export default function App() {
 
 ## Known gaps
 
-- Direct host coverage is a render check of two sections. Evidence missing: a test that scrolls a `SectionList` or exercises sticky headers, on host and on a device.
-- No Pi 400 or Pi 4 QSTI receipt.
-- The public entry export has host test coverage only. No VM or device run of `import { VirtualizedSectionList } from 'react-native'` exists; the 2026-11-20 VM capture predates the export.
+- Direct host coverage is a render check of two sections. The Pi 400 public-export probe logged scrolling and viewability, not sticky-header pinning.
+- Stock Pi 4 QSTI is untested.
+- The 2026-11-20 VM capture predates the export and does not cover it.
 
 Tracked in [issue 178](https://github.com/mikevocalz/react-native-qnx/issues/178).

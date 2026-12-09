@@ -51,8 +51,8 @@ On QNX this lays out exactly as a plain `View` with `flex: 1`.
 ## Known gaps
 
 - No Keyboard module exists, so avoidance cannot be implemented from JS. A Qt virtual keyboard or input-panel geometry hook would be needed; No evidence found that one is planned or present.
-- The override is selected by the resolver (verified by a Metro bundle for `qnx`); it has not been run on a device.
+- The November 24 Pi 400 probe rendered the children and observed `onLayout`. No software keyboard was present, so that run does not establish avoidance.
 - Software keyboard geometry is explicitly unclaimed in `docs/evidence/text-input-qnx-2026-11-07.md`.
-- Pi 400 and Pi 4 QSTI status is unverified or untested.
+- Stock Pi 4 QSTI remains untested.
 
 Tracked in [issue 179](https://github.com/mikevocalz/react-native-qnx/issues/179).

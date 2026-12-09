@@ -69,7 +69,7 @@ export default function App() {
 
 ## Known gaps
 
-- Host-only evidence, offscreen Qt platform, from the 2026-08-14 entry in `docs/handoff/TEST_STATUS.md`. The FlatList and SectionList cases also pass in `docs/evidence/drawer-route-2026-11-13/drawer-input-host-test.txt`. No Pi 400 or Pi 4 QSTI receipt.
+- Host virtualization tests used offscreen Qt. The Pi 400 evidence separately covers the gallery list and the December fixed-height, 1,000-row performance lab. Stock Pi 4 QSTI is untested.
 - The test used fixed 30pt rows with a playground bundle, not a real app list. Variable-height rows, `numColumns`, `horizontal`, `inverted`, `onEndReached` and `getItemLayout` have no recorded test.
 - `inverted` on a vertical list is a verified code-level mismatch, not just an untested prop.
-- Scrolling in the test is set by writing `contentY`, not by touch or wheel input.
+- The host test writes `contentY`; the Pi 400 workload used posted input. Neither establishes physical touch scrolling.

@@ -50,7 +50,7 @@ export default function Example() {
 
 ## Known gaps
 
-- Pi 400 status is unverified; no device evidence is attached.
-- Responder coverage is inherited from `Pressable`, not tested on this component.
+- The November 24 Pi 400 probe logged press-in, press-out and press, and an injected hold triggered long press. The opacity change was not measured.
+- The Pi 400 probe covers this component directly. Broader responder cancellation coverage comes from the Pressable fixture.
 - Physical HID is unverified.
 - Pi 4 QSTI is untested.
