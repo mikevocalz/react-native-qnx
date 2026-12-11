@@ -4,7 +4,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildNativeMain } from './build-native.mjs';
-import { launchCommand } from './dev-server.mjs';
+import {
+  deployProjectPayload,
+  launchDeployedProject,
+  planProjectDeployment,
+} from './run-deploy.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { nativeConfiguration, prepareNativeMain } from './prepare-native.mjs';
 import { writeAppRequirements } from './analyze.mjs';
@@ -32,15 +36,16 @@ With --runtime the native-build step is skipped: the runner is already built.
 Without it the app's own native build is used and no comparison is needed.
 
 Steps: config -> bundle -> native-descriptor -> native-build -> deploy -> launch.
-The launch step runs <launcher> --replace on the board: the app quits any
-running copy of itself first, so a run never leaves two windows.
+Deploy copies the app payload into the directory of an existing executable
+--launcher, then requests a detached <launcher> --replace on the board.
+Exit 0 confirms deploy and SSH launch submission, not app startup.
 Fast Refresh: build with RNQNX_ENABLE_DEV_SUPPORT=ON, then project dev (or project start).
-Exit 0 when every step ran, 3 when a step needs the board, the SDP or a
-bundle first (the output names the command), 1 on failure.
+Exit 3 when a step needs the board, the SDP or a bundle first (the output
+names the command), 1 on failure.
 --dry-run lists the steps and the launch command as JSON and runs none of them.
 `;
 
-/** @typedef {{step: string, status: 'done'|'needs bundle'|'needs SDP'|'needs device'|'not run', detail: string}} RunStep */
+/** @typedef {{step: string, status: 'done'|'needs bundle'|'needs SDP'|'needs device'|'not run'|'failed', detail: string}} RunStep */
 
 /** @param {string} file */
 async function isFile(file) {
@@ -63,14 +68,6 @@ async function quietly(/** @type {() => Promise<number>} */ run) {
   }
 }
 
-/** What the launch step runs on the board: the launcher with --replace, so the
- * app quits any running copy of itself first.
- * @param {{device: string, launcher: string, identity?: string, knownHosts?: string}} options */
-export function launchStepDetail(options) {
-  const args = launchCommand(options).map((arg) => (/[\s<>&]/.test(arg) ? `'${arg}'` : arg));
-  return `The launch step will run: ssh ${args.join(' ')}`;
-}
-
 /**
  * @param {{project: string, platform?: string, runtime?: string, device?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
  * @returns {Promise<{steps: RunStep[], exitCode: number}>}
@@ -78,6 +75,10 @@ export function launchStepDetail(options) {
 export async function runProject(options) {
   const platform = options.platform ?? 'qnx';
   if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
+  const deployment =
+    options.device !== undefined && options.launcher !== undefined
+      ? planProjectDeployment({ ...options, device: options.device, launcher: options.launcher })
+      : null;
   const env = options.env ?? process.env;
   const root = await realpath(path.resolve(options.project));
   /** @type {RunStep[]} */
@@ -191,39 +192,70 @@ export async function runProject(options) {
       status: 'not run',
       detail: 'a prebuilt runner was given with --runtime; there is nothing to build',
     });
-    return stop({
-      step: 'deploy',
-      status: 'needs device',
-      detail: `Deploying to ${options.device ?? 'a board'} is not implemented in project run yet; nothing was copied or launched.`,
-    });
+  } else {
+    if (platform === 'qnx' && (!env.QNX_HOST || !env.QNX_TARGET))
+      return stop({
+        step: 'native-build',
+        status: 'needs SDP',
+        detail:
+          'QNX_HOST and QNX_TARGET are not set. Source the SDP environment' +
+          (existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'runner.mjs'))
+            ? ', or download a prebuilt development runner: rnqnx runner fetch --help.'
+            : '.'),
+      });
+    await quietly(() => buildNativeMain(['--project', root, '--platform', platform]));
+    steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
   }
-  if (platform === 'qnx' && (!env.QNX_HOST || !env.QNX_TARGET))
-    return stop({
-      step: 'native-build',
-      status: 'needs SDP',
-      detail:
-        'QNX_HOST and QNX_TARGET are not set. Source the SDP environment' +
-        (existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'runner.mjs'))
-          ? ', or download a prebuilt development runner: rnqnx runner fetch --help.'
-          : '.'),
-    });
-  await quietly(() => buildNativeMain(['--project', root, '--platform', platform]));
-  steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
 
-  if (!options.device)
+  if (!deployment)
     return stop({
       step: 'deploy',
       status: 'needs device',
-      detail: 'No --device given. Connect the board and pass --device <host>.',
+      detail: 'Pass --device <user@host> and --launcher <existing remote script> to deploy.',
     });
-  const launch = options.launcher
-    ? ` ${launchStepDetail({ ...options, device: options.device, launcher: options.launcher })}`
-    : '';
-  return stop({
+
+  try {
+    await deployProjectPayload(deployment, {
+      root,
+      platform,
+      appId: configuration.appId,
+      bundle,
+      requirementsFile: options.runtime
+        ? path.join(root, `build/${platform}/rnqnx-app.json`)
+        : undefined,
+      descriptorPath,
+    });
+  } catch (error) {
+    steps.push({
+      step: 'deploy',
+      status: 'failed',
+      detail: error instanceof Error ? error.message : String(error),
+    });
+    steps.push({ step: 'launch', status: 'not run', detail: 'deploy failed' });
+    return { steps, exitCode: 1 };
+  }
+  steps.push({
     step: 'deploy',
-    status: 'needs device',
-    detail: `Deploying consumer apps to ${options.device} is not implemented in project run yet; nothing was copied or launched.${launch}`,
+    status: 'done',
+    detail: `payload copied to ${deployment.device}:${deployment.remoteDir}`,
   });
+
+  try {
+    await launchDeployedProject(deployment);
+  } catch (error) {
+    steps.push({
+      step: 'launch',
+      status: 'failed',
+      detail: error instanceof Error ? error.message : String(error),
+    });
+    return { steps, exitCode: 1 };
+  }
+  steps.push({
+    step: 'launch',
+    status: 'done',
+    detail: `sent ${options.launcher} --replace to ${deployment.device}; startup not checked`,
+  });
+  return { steps, exitCode: 0 };
 }
 
 /** @param {string[]} argv */
@@ -252,17 +284,14 @@ export async function runMain(argv) {
   if (values['dry-run']) {
     const platform = values.platform ?? 'qnx';
     if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
-    const launch =
-      values.device && values.launcher
-        ? {
-            executable: 'ssh',
-            args: launchCommand({
-              device: values.device,
-              launcher: values.launcher,
-              identity: values.identity,
-              knownHosts: values['known-hosts'],
-            }),
-          }
+    const deployment =
+      values.device !== undefined && values.launcher !== undefined
+        ? planProjectDeployment({
+            device: values.device,
+            launcher: values.launcher,
+            identity: values.identity,
+            knownHosts: values['known-hosts'],
+          })
         : null;
     console.log(
       JSON.stringify(
@@ -280,7 +309,8 @@ export async function runMain(argv) {
             'deploy',
             'launch',
           ],
-          launch,
+          deployDir: deployment?.remoteDir ?? null,
+          launch: deployment ? { executable: 'ssh', args: deployment.launch } : null,
         },
         null,
         2
