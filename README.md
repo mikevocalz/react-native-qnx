@@ -28,6 +28,8 @@ v1 preparation software: one Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 imag
 It is not published to npm, it does not run Expo Go, and no stock Raspberry Pi 4 or Pi 5 result is
 recorded here.
 
+[Rabbit R1 bring-up](docs/getting-started/rabbit-r1.md) tracks stock firmware findings and the first native boot milestone.
+
 ## Quick start (host preview)
 
 This path runs on a Mac or Linux machine and needs no QNX SDP and no board. It builds the host
