@@ -48,13 +48,7 @@ A portable API should be a source-generated, QNX/Marathon-capability-aware Hybri
 ```ts
 type NativePlatform = 'qnx' | 'marathon';
 type NativeFeature =
-  | 'text-input'
-  | 'safe-area'
-  | 'notifications'
-  | 'background-tasks'
-  | 'media'
-  | 'bluetooth'
-  | 'gpu';
+  'text-input' | 'safe-area' | 'notifications' | 'background-tasks' | 'media' | 'bluetooth' | 'gpu';
 
 interface NativePlatformCapabilities {
   readonly platform: NativePlatform;
