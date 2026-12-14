@@ -432,6 +432,55 @@ try {
   equal(status.deploy, 'needs device', 'project run still stops before the board');
   equal(status.launch, 'not run', 'nothing was launched');
 
+  // Exercise the actual CLI with a compiled Hermes bundle and local SSH stand-in.
+  if (process.platform !== 'win32') {
+    const target = path.join(temporary, 'deployed');
+    const launcher = path.join(temporary, 'runner');
+    await writeFile(
+      path.join(temporary, 'ssh'),
+      '#!/bin/sh\nfor command do :; done\nexec sh -c "$command"\n',
+      { mode: 0o700 }
+    );
+    await writeFile(
+      launcher,
+      '#!/bin/sh\ntest "$1" = --replace && test -s "$3" && test -s "$5" || exit 1\nexec sleep 3\n',
+      { mode: 0o700 }
+    );
+    const launched = spawnSync(
+      process.execPath,
+      [
+        path.resolve('packages/react-native-qnx-cli/src/bin.mjs'),
+        'project',
+        'run',
+        '--project',
+        good,
+        '--runtime',
+        descriptorFile,
+        '--device',
+        'fixture@localhost',
+        '--remote-dir',
+        target,
+        '--launcher',
+        launcher,
+      ],
+      {
+        encoding: 'utf8',
+        timeout: 30000,
+        env: { ...process.env, PATH: temporary + path.delimiter + process.env.PATH },
+      }
+    );
+    equal(launched.status, 0, launched.stderr);
+    ok(
+      /deploy\s+done/.test(launched.stdout) && /launch\s+done/.test(launched.stdout),
+      'both final steps ran'
+    );
+    assert.deepEqual(await readFile(path.join(target, 'app.bundle.js')), await readFile(hbc));
+    assert.deepEqual(
+      await readFile(path.join(target, 'rnqnx-app.json')),
+      await readFile(path.join(good, 'build/qnx/rnqnx-app.json'))
+    );
+  }
+
   // --- rnqnx-app.json: what the native runner checks before it runs the bundle.
   // The native test reads the same fixture files, so the writer and the reader
   // cannot drift apart without one of the two tests failing.

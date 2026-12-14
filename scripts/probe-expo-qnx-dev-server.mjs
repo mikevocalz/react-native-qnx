@@ -55,8 +55,10 @@ const port = address.port;
 await new Promise((resolve, reject) =>
   server.close((error) => (error ? reject(error) : resolve(undefined)))
 );
+// This offline watcher uses loopback. Bonjour would advertise the fixture
+// on the LAN and fails on hosts without network-interface enumeration.
 /** @type {NodeJS.ProcessEnv} */
-const env = { ...process.env, EXPO_NO_TELEMETRY: '1' };
+const env = { ...process.env, EXPO_NO_TELEMETRY: '1', EXPO_UNSTABLE_BONJOUR: '0' };
 // Expo CLI documents that CI=1 disables its file watcher. This probe specifically
 // tests file watching; only the child server receives the adjusted environment.
 delete env.CI;
