@@ -100,6 +100,51 @@ try {
     sha256: createHash('sha256').update(data).digest('hex'),
   };
   await writeFile(path.join(root, 'build/candidate/artifacts/host.log'), data);
+  const capture = {
+    schemaVersion: 1,
+    kind: 'cold-boot',
+    provenance: {
+      sourceCommit: created.candidate,
+      lockfileSha256: createHash('sha256')
+        .update(await readFile(path.join(root, 'pnpm-lock.yaml')))
+        .digest('hex'),
+      binarySha256: 'a'.repeat(64),
+      bundleSha256: 'b'.repeat(64),
+      lane: 'host',
+      board: 'fixture',
+      image: 'fixture',
+      runtime: 'fixture',
+      captureMethod: 'synthetic',
+      limitations: 'No hardware',
+    },
+    artifacts: [artifact],
+    recoveryProcedure: 'fixture',
+    attempts: [],
+  };
+  const qualify = async () => {
+    const input = path.join(root, 'build/candidate/capture.json');
+    await writeFile(input, JSON.stringify(capture));
+    return spawnSync(
+      process.execPath,
+      [
+        path.resolve('scripts/qualify-qnx-evidence.mjs'),
+        input,
+        '--match-checkout',
+        '--require-complete',
+      ],
+      { cwd: root, encoding: 'utf8', timeout: 10000 }
+    );
+  };
+  const matched = await qualify();
+  check(matched.status === 2 && JSON.parse(matched.stdout).checkoutMatched === true);
+  capture.provenance.sourceCommit = 'f'.repeat(40);
+  const stale = await qualify();
+  check(stale.status === 1 && stale.stderr.includes('sourceCommit'));
+  capture.provenance.sourceCommit = created.candidate;
+  capture.provenance.lockfileSha256 = 'e'.repeat(64);
+  const drift = await qualify();
+  check(drift.status === 1 && drift.stderr.includes('lockfileSha256'));
+  await rm(path.join(root, 'build/candidate/capture.json'));
   const receipt = {
     id: 'synthetic-host-1',
     gate: 'cold-boot',

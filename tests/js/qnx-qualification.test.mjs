@@ -146,6 +146,14 @@ try {
     input.provenance.sourceCommit = 'abc1234';
     assert.throws(() => qualify(input), /full 40-character/);
   });
+  await check('reject arrays masquerading as enum strings', () => {
+    const input = boots();
+    Object.assign(input.attempts[0], { reset: ['power-cycle'] });
+    assert.throws(() => qualify(input), /nonempty string/);
+    const sample = performance();
+    Object.assign(sample.provenance, { lane: ['host'] });
+    assert.throws(() => qualify(sample), /nonempty string/);
+  });
   await check('20 power cycles complete; 19 do not', () => {
     assert.equal(qualify(boots()).captureComplete, true);
     assert.equal(qualify(boots(19)).captureComplete, false);
