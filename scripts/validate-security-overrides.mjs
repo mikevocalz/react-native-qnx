@@ -3,17 +3,18 @@ import { readFile } from 'node:fs/promises';
 
 const workspace = await readFile('pnpm-workspace.yaml', 'utf8');
 const expected = {
+  'css-select>css-what': '8.1.0',
   'source-map-js': '1.2.2',
   '@expo/cli>compression': '1.8.2',
   'react-devtools-core>shell-quote': '1.12.0',
   'nitrogen>zod': '4.6.6',
-  'glob>minimatch': '11.0.8',
+  'glob>minimatch': '11.0.10',
   'cross-spawn@7': '7.1.1',
   'terser@5': '5.51.3',
   'ws@7': '7.5.14',
   'ws@8': '8.23.0',
   glob: '14.0.3',
-  'node-forge': '1.4.3',
+  'node-forge': '1.4.4',
 };
 for (const [name, version] of Object.entries(expected)) {
   assert.ok(
