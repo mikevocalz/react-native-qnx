@@ -451,15 +451,15 @@ identity fields). `rnqnx runner pack` writes both from the same values.
   `rnqnx project run --runtime`, before the bundle is copied. That command
   also writes `build/<platform>/rnqnx-app.json` (the modules, React Native
   version and Nitro ABI the app needs). The native runner reads that file and
-  this one from its own directory and refuses the app before any JavaScript
+  the runtime descriptor from its own directory and refuses the app before any JavaScript
   runs when a module is missing or at another version, or React Native, Nitro
   or Hermes bytecode differ. Contract and states:
   [S6 native runner preflight](nitro/API_CONTRACTS.md#s6-native-runner-preflight-internal-no-javascript-api).
 - Not done: the dedicated preflight screen (copy-command button, close button;
   gate item G4), a source signature so a same-version native edit is detected
   (A2), a custom development build that writes its own `rnqnx-runtime.json`
-  (A1; until then a build without that file is not checked), and the
-  copy of `rnqnx-app.json` to the board (`project run` stops at `deploy`).
+  (A1; until then a build without that file is not checked).
+  SSH deployment passes the staged `rnqnx-app.json` via `--app-requirements`.
   No run on a device or the VM has exercised the native check yet.
 
 Commands:

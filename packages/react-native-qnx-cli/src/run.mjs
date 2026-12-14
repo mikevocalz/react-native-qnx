@@ -3,7 +3,8 @@ import { lstat, readFile, realpath, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { buildNativeMain } from './build-native.mjs';
+import { deploymentPlan, deployProject } from './project-deploy.mjs';
+import { buildNativeMain, planNativeBuild } from './build-native.mjs';
 import { launchCommand } from './dev-server.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { nativeConfiguration, prepareNativeMain } from './prepare-native.mjs';
@@ -19,7 +20,7 @@ export const NEEDS_DEVICE_EXIT = 3;
 
 const help = `React Native QNX - build, deploy and launch an Expo app on QNX
   project run --project <directory> [--platform qnx|marathon] [--device <user@host>]
-              [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
+              [--remote-dir <new absolute directory>] [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
               [--runtime <rnqnx-runtime.json>] [--dry-run]
 
 --runtime names the prebuilt runner you launch on. Before anything is built or
@@ -32,10 +33,12 @@ With --runtime the native-build step is skipped: the runner is already built.
 Without it the app's own native build is used and no comparison is needed.
 
 Steps: config -> bundle -> native-descriptor -> native-build -> deploy -> launch.
-The launch step runs <launcher> --replace on the board: the app quits any
-running copy of itself first, so a run never leaves two windows.
+Pass --device and --remote-dir to deploy over SSH into a NEW private directory.
+With --runtime, --launcher is the installed runner or its forwarding script.
+Otherwise the staged consumer runs directly or via <launcher> <binary> --replace.
+Exit 0 on deployment means the process survived a one-second check, not UI readiness.
 Fast Refresh: build with RNQNX_ENABLE_DEV_SUPPORT=ON, then project dev (or project start).
-Exit 0 when every step ran, 3 when a step needs the board, the SDP or a
+Exit 0 after launch, 3 when a step needs the board, the SDP or a
 bundle first (the output names the command), 1 on failure.
 --dry-run lists the steps and the launch command as JSON and runs none of them.
 `;
@@ -72,7 +75,7 @@ export function launchStepDetail(options) {
 }
 
 /**
- * @param {{project: string, platform?: string, runtime?: string, device?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
+ * @param {{project: string, platform?: string, runtime?: string, device?: string, remoteDir?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
  * @returns {Promise<{steps: RunStep[], exitCode: number}>}
  */
 export async function runProject(options) {
@@ -177,53 +180,61 @@ export async function runProject(options) {
   });
 
   if (options.runtime) {
-    // The prebuilt runner reads this next to its executable and refuses the
+    // The prebuilt runner reads this via --app-requirements and refuses the
     // app, before running it, when it lacks a module the app needs.
     const requirementsFile = path.join(root, `build/${platform}/rnqnx-app.json`);
     await writeAppRequirements(root, platform, requirementsFile);
     steps.push({
       step: 'runner-requirements',
       status: 'done',
-      detail: `${path.relative(root, requirementsFile)}; deploy copies it next to the runner executable`,
+      detail: `${path.relative(root, requirementsFile)}; deploy stages it with the bundle`,
     });
     steps.push({
       step: 'native-build',
       status: 'not run',
       detail: 'a prebuilt runner was given with --runtime; there is nothing to build',
     });
-    return stop({
-      step: 'deploy',
-      status: 'needs device',
-      detail: `Deploying to ${options.device ?? 'a board'} is not implemented in project run yet; nothing was copied or launched.`,
-    });
+  } else {
+    if (platform === 'qnx' && (!env.QNX_HOST || !env.QNX_TARGET))
+      return stop({
+        step: 'native-build',
+        status: 'needs SDP',
+        detail:
+          'QNX_HOST and QNX_TARGET are not set. Source the SDP environment' +
+          (existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'runner.mjs'))
+            ? ', or download a prebuilt development runner: rnqnx runner fetch --help.'
+            : '.'),
+      });
+    await quietly(() => buildNativeMain(['--project', root, '--platform', platform]));
+    steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
   }
-  if (platform === 'qnx' && (!env.QNX_HOST || !env.QNX_TARGET))
-    return stop({
-      step: 'native-build',
-      status: 'needs SDP',
-      detail:
-        'QNX_HOST and QNX_TARGET are not set. Source the SDP environment' +
-        (existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'runner.mjs'))
-          ? ', or download a prebuilt development runner: rnqnx runner fetch --help.'
-          : '.'),
-    });
-  await quietly(() => buildNativeMain(['--project', root, '--platform', platform]));
-  steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
-
-  if (!options.device)
+  const { device, remoteDir } = options;
+  if (!device || !remoteDir)
     return stop({
       step: 'deploy',
       status: 'needs device',
-      detail: 'No --device given. Connect the board and pass --device <host>.',
+      detail: 'Pass --device <user@host> and --remote-dir <new absolute directory> to deploy.',
     });
-  const launch = options.launcher
-    ? ` ${launchStepDetail({ ...options, device: options.device, launcher: options.launcher })}`
-    : '';
-  return stop({
-    step: 'deploy',
-    status: 'needs device',
-    detail: `Deploying consumer apps to ${options.device} is not implemented in project run yet; nothing was copied or launched.${launch}`,
-  });
+  const executable = options.runtime ? undefined : (await planNativeBuild(root, platform)).output;
+  await deployProject(
+    { ...options, device, remoteDir },
+    executable
+      ? {
+          root: path.dirname(executable),
+          executable,
+          bundle: path.join(path.dirname(executable), 'app.bundle.js'),
+        }
+      : { root: path.dirname(bundle), bundle }
+  );
+  steps.push(
+    { step: 'deploy', status: 'done', detail: device + ' ' + remoteDir },
+    {
+      step: 'launch',
+      status: 'done',
+      detail: 'Process alive after one second. See ' + remoteDir + '/launch.log on the target.',
+    }
+  );
+  return { steps, exitCode: 0 };
 }
 
 /** @param {string[]} argv */
@@ -238,6 +249,7 @@ export async function runMain(argv) {
       platform: { type: 'string' },
       runtime: { type: 'string' },
       device: { type: 'string' },
+      'remote-dir': { type: 'string' },
       launcher: { type: 'string' },
       identity: { type: 'string' },
       'known-hosts': { type: 'string' },
@@ -249,11 +261,23 @@ export async function runMain(argv) {
     return 0;
   }
   if (positionals.length) throw new Error('project run accepts no positional arguments.');
+  const remoteDir = values['remote-dir'];
+  if (remoteDir && !values.device) throw new Error('--remote-dir requires --device.');
+  const plan =
+    values.device && remoteDir
+      ? deploymentPlan({
+          ...values,
+          device: values.device,
+          remoteDir,
+          knownHosts: values['known-hosts'],
+        })
+      : null;
   if (values['dry-run']) {
     const platform = values.platform ?? 'qnx';
     if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
-    const launch =
-      values.device && values.launcher
+    const launch = plan
+      ? { executable: 'ssh', args: [...plan.ssh, plan.start] }
+      : values.device && values.launcher
         ? {
             executable: 'ssh',
             args: launchCommand({
@@ -276,10 +300,12 @@ export async function runMain(argv) {
             'bundle',
             ...(values.runtime ? ['runner-check'] : []),
             'native-descriptor',
+            ...(values.runtime ? ['runner-requirements'] : []),
             'native-build',
             'deploy',
             'launch',
           ],
+          deploy: plan ? { remoteDir, files: plan.files } : null,
           launch,
         },
         null,
@@ -289,6 +315,7 @@ export async function runMain(argv) {
     return 0;
   }
   const { steps, exitCode } = await runProject({
+    remoteDir,
     project: values.project ?? '.',
     platform: values.platform,
     runtime: values.runtime,

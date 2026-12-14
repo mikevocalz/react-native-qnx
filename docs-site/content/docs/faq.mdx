@@ -87,7 +87,7 @@ No. Expo runs through development builds, because QNX native code cannot ship in
 
 ### Can I add QNX to an existing Expo app?
 
-Yes, with `project add-qnx`, which targets Expo apps. `project run` walks config, bundle, native descriptor, native build, deploy and launch, and stops at the first step that needs something missing. Deploying a consumer app from `project run` is not implemented yet. See [Expo setup](/docs/how-to/expo-setup) and [`docs/getting-started/expo-add-to-existing.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/expo-add-to-existing.md).
+Yes, with `project add-qnx`, which targets Expo apps. `project run` walks config, bundle, native descriptor, native build, deploy and launch, and stops at the first step that needs something missing. Supply `--device` and a new `--remote-dir` for SSH deployment. See [Expo setup](/docs/how-to/expo-setup) and [`docs/getting-started/expo-add-to-existing.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/expo-add-to-existing.md).
 
 ### Does Fast Refresh work?
 

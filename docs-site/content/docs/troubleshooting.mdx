@@ -82,7 +82,7 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 ### `project run` stops at native-build with exit code 3
 
 - **Symptom:** The step table shows `native-build needs SDP` and the later steps read `not run`.
-- **Cause:** `project run` runs each step the host can do and stops at the first one that needs something missing. A run with `--device` also stops before copying anything, because deploying a consumer app from `project run` is not implemented.
+- **Cause:** `project run` runs each step the host can do and stops at the first one that needs something missing. Deployment requires both `--device` and a new `--remote-dir`.
 - **Fix:** Source the SDP on a Linux build host and rerun. Steps marked `not run` did not happen.
 - **Evidence:** `docs/getting-started/expo-add-to-existing.md`.
 

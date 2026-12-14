@@ -48,7 +48,13 @@ A portable API should be a source-generated, QNX/Marathon-capability-aware Hybri
 ```ts
 type NativePlatform = 'qnx' | 'marathon';
 type NativeFeature =
-  'text-input' | 'safe-area' | 'notifications' | 'background-tasks' | 'media' | 'bluetooth' | 'gpu';
+  | 'text-input'
+  | 'safe-area'
+  | 'notifications'
+  | 'background-tasks'
+  | 'media'
+  | 'bluetooth'
+  | 'gpu';
 
 interface NativePlatformCapabilities {
   readonly platform: NativePlatform;
@@ -309,10 +315,10 @@ surface is two JSON files, one C++ function and two playground options.
 
 ### The two files
 
-| File                 | Written by                                                                                     | Read by                            | Schema                                                                                                                                                                                      |
-| -------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rnqnx-runtime.json` | `rnqnx runner pack`, at the top of the runner archive (ADR-0018)                               | The runner, next to its executable | `rnqnx-runtime/v1`, defined in `docs/packaging.md#runner-runtime-descriptor`.                                                                                                               |
-| `rnqnx-app.json`     | `rnqnx project run --runtime`, in `build/<platform>/`; deploy copies it next to the executable | The runner, same directory         | `rnqnx-app/v1`: `reactNative` (string or null), `nitroAbi` (string or null), `requires.{nitroModules,expoModules,fabricComponents}`, each an array of `{package, version}` without repeats. |
+| File                 | Written by                                                                              | Read by                             | Schema                                                                                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rnqnx-runtime.json` | `rnqnx runner pack`, at the top of the runner archive (ADR-0018)                        | The runner, next to its executable  | `rnqnx-runtime/v1`, defined in `docs/packaging.md#runner-runtime-descriptor`.                                                                                                               |
+| `rnqnx-app.json`     | `rnqnx project run --runtime`, in `build/<platform>/`; deploy stages it with the bundle | The runner via `--app-requirements` | `rnqnx-app/v1`: `reactNative` (string or null), `nitroAbi` (string or null), `requires.{nitroModules,expoModules,fabricComponents}`, each an array of `{package, version}` without repeats. |
 
 `rnqnx-app.json` comes from the same discovery as `rnqnx analyze`
 (`appNative` in `analyze.mjs`), so the host verdict and the native screen name

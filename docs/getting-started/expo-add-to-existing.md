@@ -61,9 +61,34 @@ Steps marked `not run` did not happen. When two bundles exist, `project run`
 uses whichever of `app.bundle.hbc` and `app.bundle.js` is newer. After a
 rebundle it refreshes the `native-app.json` it generated if only the bundle
 path or hash changed; any other difference, such as a changed app ID, still
-stops with "Generated native configuration differs" so you can review it. Deploying a consumer app to the board
-from `project run` is not implemented yet, so a run with `--device` still
-stops before copying anything.
+stops with "Generated native configuration differs" so you can review it.
+
+## Deploy and launch over SSH
+
+Choose a **new** absolute directory under a private, writable parent on the
+target. Use letters, digits, dots, underscores and hyphens in each segment.
+Preview first, then remove `--dry-run` to transfer files and launch.
+
+```sh
+rnqnx project run --project . --device user@board --remote-dir /home/user/run-01 --dry-run
+```
+
+- For a native build, the CLI stages the executable as `consumer`, the bundle
+  and icons. If the board needs Qt or display environment setup, supply an
+  absolute `--launcher` script that sets it and ends with `exec "$@"`.
+- For a prebuilt runner, add `--runtime ./rnqnx-runtime.json` and
+  `--launcher /opt/my-runner/run`. Install the matching runner and its runtime
+  descriptor on the board first. The launcher must run the runner in the
+  foreground and forward all arguments, including `--replace`, `--bundle` and
+  `--app-requirements`. The CLI transfers only the bundle and requirements.
+- SSH uses batch authentication. Configure host trust first. Optional
+  `--identity` and `--known-hosts` apply to every connection. The target needs
+  a POSIX shell, mkdir, cat, wc, chmod, nohup, sleep and kill.
+- Missing prerequisites return 3. Transfer or launch errors return 1. A normal
+  run returns 0 if the process survives one second. Check `launch.log` in the
+  new directory and verify rendering and input on the device. Existing
+  directories are refused. Remove old or partial runs manually when unused.
+  These commands have been tested with a local shell simulator only.
 
 `tests/js/qnx-add-to-existing-expo.test.mjs` runs this against an Expo app
 fixture outside the checkout with `ios/`, `android/`, web settings and an
