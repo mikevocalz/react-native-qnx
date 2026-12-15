@@ -776,6 +776,9 @@ int main(int argc, char** argv) {
   }
 #endif
 
+#if defined(RNQNX_ENABLE_VULKAN)
+  QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
+#endif
   QQuickWindow window;
 #if RNQNX_ENABLE_TIMING_PROBE
   std::unique_ptr<rnqnx::probe::TimingProbe> timing;
