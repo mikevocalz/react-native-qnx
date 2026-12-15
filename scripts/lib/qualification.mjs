@@ -66,7 +66,7 @@ function provenance(input) {
   for (const key of ['lockfileSha256', 'binarySha256', 'bundleSha256']) {
     if (!SHA256.test(text(p[key], key))) throw new Error(`${key} must be SHA-256.`);
   }
-  if (!['host', 'qnx-physical', 'qnx-vm', 'marathon-physical'].includes(String(p.lane))) {
+  if (!['host', 'qnx-physical', 'qnx-vm', 'marathon-physical'].includes(text(p.lane, 'p.lane'))) {
     throw new Error('Unknown evidence lane.');
   }
   for (const key of ['board', 'image', 'runtime', 'captureMethod', 'limitations']) {
@@ -119,7 +119,9 @@ function performance(document, p) {
     if (w.clock !== 'monotonic') {
       throw new Error(`${id}: a monotonic measurement clock is required.`);
     }
-    if (!['presented', 'queued', 'js-callback'].includes(String(w.frameBoundary))) {
+    if (
+      !['presented', 'queued', 'js-callback'].includes(text(w.frameBoundary, 'w.frameBoundary'))
+    ) {
       throw new Error(`${id}: unknown frame boundary.`);
     }
     if (w.frameBoundary !== 'presented') {
@@ -199,10 +201,10 @@ function coldBoot(document, p) {
       throw new Error('Cold-boot timestamps overlap or run backwards.');
     }
     previousEnd = end;
-    if (!['power-cycle', 'reboot', 'app-relaunch'].includes(String(attempt.reset))) {
+    if (!['power-cycle', 'reboot', 'app-relaunch'].includes(text(attempt.reset, 'attempt.reset'))) {
       throw new Error('Unknown reset kind.');
     }
-    if (!['passed', 'failed', 'blocked'].includes(String(attempt.status))) {
+    if (!['passed', 'failed', 'blocked'].includes(text(attempt.status, 'attempt.status'))) {
       throw new Error('Unknown cold-boot status.');
     }
     for (const key of ['graphicsReady', 'appReady', 'recoveryAvailable']) {

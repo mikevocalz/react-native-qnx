@@ -1,79 +1,49 @@
-# Ordered work queue: v1 gates
+# QNX v1 work queue
 
-V1 has eleven gates. [v1-readiness.md](docs/releases/v1-readiness.md) holds the
-acceptance text and status, generated from
-[v1-readiness.json](docs/releases/v1-readiness.json). This file only orders the
-work and names an owner role for each gate. When the two disagree, the readiness
-record wins.
+Use [the readiness record](docs/releases/v1-readiness.md) for current status
+and acceptance criteria. The [source data](docs/releases/v1-readiness.json)
+links each gate to its reviewed evidence. Keep new captures tied to the
+candidate under review.
 
-Gates 1 to 7 are on `main`. Gates 8 to 11 (`app-identity`, `window-chrome`,
-`expo`, `dependencies`) arrive with
-[PR #115](https://github.com/mikevocalz/react-native-qnx/pull/115); until it
-merges, `pnpm validate:docs` reports seven gates.
+The [December 8 qualification](docs/evidence/pi400-v1-qualification-2026-12-08/README.md)
+covers the named Pi 400 build and a separate VM run. [ADR-0023](docs/adr/0023-pi400-stands-in-for-device-parity.md)
+selects the Pi 400 with the stock desktop. Label its custom image accurately.
+A stock Pi 4 QSTI run belongs in a separate record.
 
-Owner roles come from the [contributor roster](docs/marathon/ROSTER.md). Roles are
-responsibilities; each PR names its own DRI and an
-independent reviewer.
+## Before the board is available
 
-## Gates
+| Gate             | Owner                | Work                                                                                                                                                                                                                                                                                   |
+| ---------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci`             | QA                   | Freeze the candidate and run [all required workflows](docs/releases/required-checks.md). Record hosted, licensed cross-build and VM results separately.                                                                                                                                |
+| `distribution`   | Release engineering  | Verify the [Qt source bundle](docs/evidence/v1-predevice-2026-12-06/README.md), reproduce the runtime with the licensed toolchain, check [library and plugin closure](scripts/qt-public/README.md), notices and library replacement. Keep evaluation and SDK files out of the package. |
+| `developer-path` | Developer experience | Confirm npm scope control, release units and package contents before publication. Have an independent developer start from a clean host and record the steps through build.                                                                                                            |
+| `expo`           | Expo tooling         | Prepare the matching development runner, review compatibility and test the clean-host creation and add-to-existing flows.                                                                                                                                                              |
 
-`dependencies` passed on 2026-11-21 and the other ten are `pending`. "Device" means the gate cannot pass
-without a run on the named board; host work can still land first.
+Start a [candidate dossier](docs/getting-started/release-dossier.md) from a clean
+checkout. For a performance or cold-boot capture, run from that same revision:
 
-| #   | Gate id          | Title                              | Owner role                                                 | Needs a device | Next step                                                                                                                       |
-| --- | ---------------- | ---------------------------------- | ---------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `distribution`   | Open-source runtime packaging      | Release / dependency engineer                              | No             | Build Qt from the public source archive and record module/QPA notices, hashes and the library/plugin closure                    |
-| 2   | `ci`             | Candidate CI                       | Security / QA engineer                                     | No             | Define the required checks ([PR #116](https://github.com/mikevocalz/react-native-qnx/pull/116)), then run them on the candidate |
-| 3   | `cold-boot`      | Repeatable graphics cold boot      | QNX regression owner                                       | Yes            | 20 consecutive supervised cold boots on the named release board and image, with logs                                            |
-| 4   | `device-parity`  | Device component and input results | QNX regression owner, Qt Quick / Fabric engineer           | Yes            | A disposition for every component on stock Pi 4 QSTI; keyboard and touch proof                                                  |
-| 5   | `performance`    | QNX performance measurements       | Security / QA engineer                                     | Yes            | Startup-to-first-frame, presented-frame intervals and RSS for Hello World, the 1000-row list and drawer drag                    |
-| 6   | `developer-path` | Clean-host app workflow            | Documentation / DX engineer, Metro / Expo tools engineer   | Yes            | A new licensed developer creates, builds, deploys and runs an app from the docs alone                                           |
-| 7   | `documentation`  | Versioned v1 documentation         | Documentation / DX engineer                                | No             | Review the [v1 docs set](docs/v1/README.md) and publish it at a versioned location                                              |
-| 8   | `app-identity`   | App identity: icon and name        | Metro / Expo tools engineer, Qt Quick / Fabric engineer    | Yes            | Icon and short-name pipeline from Expo config, with measured tile-label fit                                                     |
-| 9   | `window-chrome`  | Window chrome and windows API      | Qt Quick / Fabric engineer, Nitro 1.x migration engineer   | Yes            | QML title bar outside the Fabric root, a minimize ADR for QNX Screen, and the Nitro v1 windows API                              |
-| 10  | `expo`           | Expo readiness                     | Metro / Expo tools engineer, Expo Modules API 2.0 engineer | Yes            | Prebuild from `expo-qnx-config-plugins`, a prebuilt runner, and Expo Router on device                                           |
-| 11  | `dependencies`   | Packages updated                   | Release / dependency engineer                              | No             | Land every Bump row in the dependency baseline that PR #115 adds, and attach `pnpm outdated -r`                                 |
+```sh
+node scripts/qualify-qnx-evidence.mjs artifacts/qualification/capture.json --match-checkout --require-complete
+```
 
-Gates 1, 2, 7 and 11 can pass on hosts and hosted runners. The other seven need
-the release board; for `device-parity` that is stock Pi 4 QSTI, kept separate
-from the custom Pi 400 image.
+Review the [raw evidence](docs/getting-started/release-evidence.md) before
+changing any gate. Passing the integrity checks alone cannot close a gate.
 
-## Order
+## With the Pi 400
 
-1. `ci` and `dependencies`. Every later receipt has to cite a candidate that
-   passed the required checks on the updated graph.
-2. `distribution`. The release candidate needs a public-source Qt build before
-   any device receipt can describe the shipped runtime. The evaluation Qt used by
-   the Pi 400 receipts expires on 2026-11-17.
-3. `cold-boot`, then `device-parity` and `performance` on the same board and
-   image.
-4. `app-identity`, `window-chrome` and `expo`. Host work can start now; their
-   device receipts follow step 3.
-5. `developer-path`, run by someone who did not write the docs.
-6. `documentation` last, so the published set describes the candidate that
-   passed the other gates.
+| Gate             | Owner                          | Evidence still needed                                                                                                                                                                                   |
+| ---------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cold-boot`      | QNX regression                 | Record 20 consecutive supervised power cycles to the stock desktop with recovery available, manual launches and logs. Leave startup unchanged.                                                          |
+| `device-parity`  | QNX regression and Qt Quick    | Check the [component matrix](docs/component-support.md) against the candidate. Preserve keyboard and pointer evidence and collect physical touch results using a touchscreen.                           |
+| `app-identity`   | Qt Quick and Expo tooling      | Follow the [launcher measurement procedure](docs/releases/app-identity-launcher-tile-procedure.md) for short and maximum-length labels. Capture custom icons across launcher, window and task switcher. |
+| `expo`           | Expo tooling                   | On the clean host without the SDP, edit name, icon and chrome in Expo config and verify the downloaded runner and Fast Refresh on the board. With the SDP, build and launch the standalone package.     |
+| `developer-path` | Independent licensed developer | Complete the documented build, deploy and launch journey, recording the exact candidate and target.                                                                                                     |
 
-## Carried over from the G0 queue
+## Regression checks
 
-These items predate the gate list and are still open. They feed the gates in
-brackets.
-
-- [ ] Run the C++20 probe binary on a stock Pi 4. The recorded run is on the
-      Pi 400 ([receipt](docs/evidence/pi400-hermes-2026-11-06.txt)).
-      [`device-parity`]
-- [ ] Record the QSTI image package/build and its SDP compatibility.
-      [`device-parity`]
-- [ ] Measure a rebuilt hello-world round trip below 30 seconds.
-      [`developer-path`]
-- [ ] Repeat the smoke path on the licensed QEMU QSTI environment. [`ci`]
-- [ ] Supply the permanent npm organization that replaces provisional
-      `@rn-qnx`. [`developer-path`]
-- [ ] Define package manifests and release units before enabling
-      release-please or per-package changelogs. [`distribution`]
-
-Dropped from the old queue because they are done: the named SSH user and key
-setup and the deploy/log scripts ([build and deploy](docs/getting-started/build-and-deploy.md)),
-CODEOWNERS (`.github/CODEOWNERS`), and the Nitro version conflict (ADR-0008).
-The Qt licensing questions are closed by
-[ADR-0013](docs/adr/0013-open-source-qt.md). The full G0 list is in this file's
-git history and in [the dated handoff history](docs/handoff/HISTORY_THROUGH_2026_11_07.md).
+Retain the reviewed `performance`, `window-chrome`, `documentation` and
+`dependencies` evidence. Recheck affected behavior when the candidate changes.
+Use the [Pi 400 performance limits](docs/adr/0025-pi400-performance-budgets-proposed.md)
+and distinguish measured swaps from physical presentation. Keep [versioned
+documentation](docs/v1/README.md) aligned with the candidate. Run
+`pnpm validate:docs` for consistency and `pnpm validate:v1` for the final gate review.

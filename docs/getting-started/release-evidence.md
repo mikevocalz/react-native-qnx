@@ -18,6 +18,13 @@ Add `--require-complete` to make incomplete captures fail a qualification job:
 node scripts/qualify-qnx-evidence.mjs artifacts/qualification/capture.json --require-complete
 ```
 
+For candidate review, run from the root of a clean tracked checkout and add
+`--match-checkout`. This compares the capture’s source commit and lockfile hash
+with the committed files using the [release dossier](release-dossier.md)
+snapshot. A mismatch exits 1. The JSON field `checkoutMatched` is true after
+a match and null when the flag is omitted. A matching checkout alone does
+not verify the binary, observations or build origin.
+
 Exit status is `0` for a valid report, `1` for invalid data or failed file
 verification, and `2` for an incomplete capture with `--require-complete`.
 The command only reads files. Redirect stdout to a **different** filename when
