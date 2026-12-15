@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const source = fileURLToPath(new URL('../../tools/qnx-winmgr/appkey-test.c', import.meta.url));
+const source = fileURLToPath(new URL('../../tools/qnx-winmgr/', import.meta.url));
 const compiler = ['cc', 'clang', 'gcc'].find(
   (name) => spawnSync(name, ['--version'], { stdio: 'ignore' }).status === 0
 );
@@ -16,7 +16,8 @@ const dir = await mkdtemp(path.join(tmpdir(), 'rnqnx-appkey-'));
 try {
   for (const name of ['appkey', 'taskbar']) {
     const exe = path.join(dir, name + '-test');
-    const testSource = path.join(path.dirname(source), name + '-test.c');
+    const testSource = path.join(source, name + '-test.c');
+    /** @type {import('node:child_process').SpawnSyncReturns<string>} */
     const build = spawnSync(
       compiler,
       ['-std=c11', '-Wall', '-Wextra', '-Werror', '-o', exe, testSource],
