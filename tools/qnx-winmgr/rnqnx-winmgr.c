@@ -469,7 +469,7 @@ static void update_dock(void) {
   int selected = dock_page.start;
   for (int i = 0; i < n; ++i) {
     entries[i]->dock_x = entries[i]->dock_w = 0;
-    if (entry_is_front(entries[i], front) && front->win != dock_front) selected = i;
+    if (front && front->win != dock_front && entry_is_front(entries[i], front)) selected = i;
   }
   dock_front = front ? front->win : NULL;
   dock_page = rnqnx_bar_layout(width, n, selected);
@@ -493,13 +493,21 @@ static void update_dock(void) {
   int stride = stride_bytes / 4;
   fill_round_rect(px, stride, width, height, 0, 0, width, height, 0, 0xff101b29);
   fill_round_rect(px, stride, width, height, 0, 0, width, 1, 0, 0xff41566c);
+  /* Short labels leave space for longer names. Limit all entries only
+   * when the complete row would overflow. */
+  int desired[MAX_WINDOWS], needed = DOCK_PAD;
+  for (int i = dock_page.start; i < dock_page.start + dock_page.count; ++i) {
+    int tw = text_width(entries[i]->title);
+    if (tw > ITEM_MAX_TEXT) tw = ITEM_MAX_TEXT;
+    desired[i] = 8 + ITEM_ICON + 10 + tw + 14;
+    needed += desired[i] + DOCK_PAD;
+  }
+  const int room = dock_page.more_x >= 0 ? dock_page.more_x : width;
   int x = DOCK_PAD;
   for (int i = dock_page.start; i < dock_page.start + dock_page.count; ++i) {
     managed_t* m = entries[i];
-    int tw = text_width(m->title);
-    if (tw > ITEM_MAX_TEXT) tw = ITEM_MAX_TEXT;
-    int w = 8 + ITEM_ICON + 10 + tw + 14;
-    if (w > dock_page.share) w = dock_page.share;
+    int w = desired[i];
+    if (needed > room && w > dock_page.share) w = dock_page.share;
     uint32_t bg = entry_is_front(m, front) ? 0xff304961 : 0xff1b2a3b;
     fill_round_rect(px, stride, width, height, x, DOCK_PAD, w, height - 2 * DOCK_PAD, 7, bg);
     int iy = (height - ITEM_ICON) / 2;
