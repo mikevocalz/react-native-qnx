@@ -1,0 +1,256 @@
+## Default, trial 1
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+[RESULT] flag=off blockMs=5000 blocked=4999ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5000ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+1 JS-thread test(s) failed.
+
+## Default
+trial 2
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+[RESULT] flag=off blockMs=5000 blocked=5000ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5001ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+1 JS-thread test(s) failed.
+trial 2 exit=1
+trial 3
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+[RESULT] flag=off blockMs=5000 blocked=5000ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5001ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+1 JS-thread test(s) failed.
+trial 3 exit=1
+trial 4
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+[RESULT] flag=off blockMs=5000 blocked=4999ms heartbeatsDuringBlock=0 firstHeartbeatAt=5000ms lastHeartbeatAt=5000ms contentYAtBlockEnd=-0 closeActionAt=5000ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+1 JS-thread test(s) failed.
+trial 4 exit=1
+
+## Render-loop diagnostics
+trial threaded
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+[RESULT] flag=off blockMs=5000 blocked=5000ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5001ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+1 JS-thread test(s) failed.
+trial threaded exit=1
+trial basic
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+[RESULT] flag=off blockMs=5000 blocked=5000ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5000ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+1 JS-thread test(s) failed.
+trial basic exit=1
+Maximum swap 206 ms, maximum blockedForSync 205 ms
+
+## Single test diagnostics
+trial default
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[RESULT] grab flag-on-after-pan-mid-block 640x480 /tmp/rnqnx-JnUfWa-diag-default/flag-on-after-pan-mid-block.png
+[RESULT] grab flag-on-after-restore-first-frame-mid-block 640x480 /tmp/rnqnx-JnUfWa-diag-default/flag-on-after-restore-first-frame-mid-block.png
+[RESULT] grab flag-on-after-restore-400ms-mid-block 640x480 /tmp/rnqnx-JnUfWa-diag-default/flag-on-after-restore-400ms-mid-block.png
+[RESULT] item grab flag-on-after-restore-item-tree-mid-block 640x480 /tmp/rnqnx-JnUfWa-diag-default/flag-on-after-restore-item-tree-mid-block.png exposed=yes
+[RESULT] flag=on blockMs=5000 blocked=5002ms heartbeats@2500ms=184 total=434 panMs=69 contentY=-0->48 minimizeMs=1 closeMs=1 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+[PASS] blockedJavaScriptLeavesTheGuiThreadResponsive
+All 1 JS-thread tests passed.
+trial default exit=0
+trial software
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+1 JS-thread test(s) failed.
+trial software exit=1
+
+## QSG_NO_VSYNC=1 with timing logs
+trial threaded
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[RESULT] grab flag-on-after-pan-mid-block 640x480 /tmp/rnqnx-JnUfWa-novsync-threaded/flag-on-after-pan-mid-block.png
+[RESULT] grab flag-on-after-restore-first-frame-mid-block 640x480 /tmp/rnqnx-JnUfWa-novsync-threaded/flag-on-after-restore-first-frame-mid-block.png
+[RESULT] grab flag-on-after-restore-400ms-mid-block 640x480 /tmp/rnqnx-JnUfWa-novsync-threaded/flag-on-after-restore-400ms-mid-block.png
+[RESULT] item grab flag-on-after-restore-item-tree-mid-block 640x480 /tmp/rnqnx-JnUfWa-novsync-threaded/flag-on-after-restore-item-tree-mid-block.png exposed=yes
+[RESULT] flag=on blockMs=5000 blocked=5002ms heartbeats@2500ms=192 total=442 panMs=195 contentY=-0->48 minimizeMs=1 closeMs=1 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+[PASS] blockedJavaScriptLeavesTheGuiThreadResponsive
+[RESULT] flag=off blockMs=5000 blocked=4999ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5000ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+All 11 JS-thread tests passed.
+trial threaded exit=0
+
+## QSG_NO_VSYNC=1
+trial 5
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[RESULT] grab flag-on-after-pan-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-5/flag-on-after-pan-mid-block.png
+[RESULT] grab flag-on-after-restore-first-frame-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-5/flag-on-after-restore-first-frame-mid-block.png
+[RESULT] grab flag-on-after-restore-400ms-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-5/flag-on-after-restore-400ms-mid-block.png
+[RESULT] item grab flag-on-after-restore-item-tree-mid-block did not finish in 3 s
+[RESULT] flag=on blockMs=5000 blocked=5002ms heartbeats@3975ms=344 total=446 panMs=194 contentY=-0->48 minimizeMs=1 closeMs=0 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+[PASS] blockedJavaScriptLeavesTheGuiThreadResponsive
+[RESULT] flag=off blockMs=5000 blocked=5000ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5001ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+All 11 JS-thread tests passed.
+trial 5 exit=0
+trial 6
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[RESULT] grab flag-on-after-pan-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-6/flag-on-after-pan-mid-block.png
+[RESULT] grab flag-on-after-restore-first-frame-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-6/flag-on-after-restore-first-frame-mid-block.png
+[RESULT] grab flag-on-after-restore-400ms-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-6/flag-on-after-restore-400ms-mid-block.png
+[RESULT] item grab flag-on-after-restore-item-tree-mid-block did not finish in 3 s
+[RESULT] flag=on blockMs=5000 blocked=5001ms heartbeats@3970ms=344 total=447 panMs=196 contentY=-0->48 minimizeMs=1 closeMs=0 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+[PASS] blockedJavaScriptLeavesTheGuiThreadResponsive
+[RESULT] flag=off blockMs=5000 blocked=5000ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5001ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+All 11 JS-thread tests passed.
+trial 6 exit=0
+trial 7
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[RESULT] grab flag-on-after-pan-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-7/flag-on-after-pan-mid-block.png
+[RESULT] grab flag-on-after-restore-first-frame-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-7/flag-on-after-restore-first-frame-mid-block.png
+[RESULT] grab flag-on-after-restore-400ms-mid-block 640x480 /tmp/rnqnx-JnUfWa-js-shots-7/flag-on-after-restore-400ms-mid-block.png
+[RESULT] item grab flag-on-after-restore-item-tree-mid-block did not finish in 3 s
+[RESULT] flag=on blockMs=5000 blocked=5002ms heartbeats@3970ms=344 total=447 panMs=194 contentY=-0->48 minimizeMs=1 closeMs=1 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+[PASS] blockedJavaScriptLeavesTheGuiThreadResponsive
+[RESULT] flag=off blockMs=5000 blocked=4999ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5000ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+All 11 JS-thread tests passed.
+trial 7 exit=0
+
+## Default restored
+trial 8
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:645: check failed: panMs < kResponsiveMs
+[RESULT] flag=off blockMs=5000 blocked=4999ms heartbeatsDuringBlock=0 firstHeartbeatAt=5001ms lastHeartbeatAt=5001ms contentYAtBlockEnd=-0 closeActionAt=5000ms (queued click ran only after the block)
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] teardownWithQueuedWorkIsClean
+[RESULT] no refusing library is compiled into this build
+[PASS] unmovedLibrariesRefuseWithAClearError
+[RESULT] FileReader readAsText -> rejected: FileReaderModule is not implemented on this platform
+[RESULT] ImageLoader getSize(37x23 png) -> 37x23, settled on the JS thread
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+1 JS-thread test(s) failed.
+trial 8 exit=1

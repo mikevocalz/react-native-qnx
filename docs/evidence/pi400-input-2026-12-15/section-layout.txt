@@ -1,0 +1,13 @@
+RNQNX_COMPONENT_PROBE 9192 SectionList viewable first=undefined last=s0-8 count=10
+RNQNX_COMPONENT_PROBE 10885 SectionList scrollToLocation section 6 start
+RNQNX_COMPONENT_PROBE 10890 SectionList onScroll y=6816
+RNQNX_COMPONENT_PROBE 10892 SectionList viewable first=undefined last=undefined count=0
+RNQNX_COMPONENT_PROBE 11107 SectionList viewable first=undefined last=s6-8 count=10
+RNQNX_COMPONENT_PROBE 26593 SectionList onScroll y=6878
+RNQNX_COMPONENT_PROBE 26596 SectionList viewable first=s6-0 last=s6-9 count=10
+RNQNX_COMPONENT_PROBE 26800 SectionList onScroll y=6895
+RNQNX_COMPONENT_PROBE 26803 SectionList viewable first=s6-1 last=s6-9 count=9
+RNQNX_COMPONENT_PROBE 27074 SectionList onScroll y=6907
+RNQNX_COMPONENT_PROBE 27077 SectionList viewable first=s6-1 last=s6-10 count=10
+RNQNX_COMPONENT_PROBE 27430 SectionList onScroll y=7316
+RNQNX_COMPONENT_PROBE 27433 SectionList viewable first=s6-10 last=s6-19 count=10

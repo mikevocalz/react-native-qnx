@@ -1,0 +1,95 @@
+RNQNX_COMPONENT_PROBE 87 StatusBar static calls returned currentHeight=0
+RNQNX_COMPONENT_PROBE 88 probe page=touch
+RNQNX_COMPONENT_PROBE 91 ImageBackground child laid out over image
+RNQNX_COMPONENT_PROBE 91 KeyboardAvoidingView onLayout children rendered
+RNQNX_COMPONENT_PROBE 91 SafeAreaView onLayout w=616 h=19
+RNQNX_COMPONENT_PROBE 91 ImageBackground onLoad
+RNQNX_COMPONENT_PROBE 92 nav-touch layout x=0 y=0 w=160 h=43
+RNQNX_COMPONENT_PROBE 92 nav-vlist layout x=160 y=0 w=160 h=43
+RNQNX_COMPONENT_PROBE 92 nav-section layout x=320 y=0 w=160 h=43
+RNQNX_COMPONENT_PROBE 92 nav-vsection layout x=480 y=0 w=160 h=43
+RNQNX_COMPONENT_PROBE 92 Button layout x=12 y=55 w=93 h=39
+RNQNX_COMPONENT_PROBE 92 TouchableOpacity layout x=113 y=55 w=190 h=39
+RNQNX_COMPONENT_PROBE 92 TouchableHighlight layout x=311 y=55 w=190 h=39
+RNQNX_COMPONENT_PROBE 92 TouchableWithoutFeedback layout x=12 y=102 w=190 h=39
+RNQNX_COMPONENT_PROBE 92 ImageBackground layout x=12 y=149 w=360 h=90
+RNQNX_COMPONENT_PROBE 6781 Button onPress
+RNQNX_COMPONENT_PROBE 6866 Button layout x=12 y=55 w=93 h=39
+RNQNX_COMPONENT_PROBE 6867 TouchableOpacity layout x=113 y=55 w=190 h=39
+RNQNX_COMPONENT_PROBE 6867 TouchableHighlight layout x=311 y=55 w=190 h=39
+RNQNX_COMPONENT_PROBE 6867 TouchableWithoutFeedback layout x=12 y=102 w=190 h=39
+RNQNX_COMPONENT_PROBE 7487 TouchableOpacity onPressIn
+RNQNX_COMPONENT_PROBE 7488 TouchableOpacity onPressOut
+RNQNX_COMPONENT_PROBE 7488 TouchableOpacity onPress
+RNQNX_COMPONENT_PROBE 7693 TouchableHighlight onShowUnderlay
+RNQNX_COMPONENT_PROBE 7693 TouchableHighlight onPressIn
+RNQNX_COMPONENT_PROBE 7694 TouchableHighlight onHideUnderlay
+RNQNX_COMPONENT_PROBE 7694 TouchableHighlight onPressOut
+RNQNX_COMPONENT_PROBE 7694 TouchableHighlight onShowUnderlay
+RNQNX_COMPONENT_PROBE 7694 TouchableHighlight onPress
+RNQNX_COMPONENT_PROBE 7705 TouchableHighlight onHideUnderlay
+RNQNX_COMPONENT_PROBE 8053 TouchableWithoutFeedback onPressIn
+RNQNX_COMPONENT_PROBE 8113 TouchableWithoutFeedback onPressOut
+RNQNX_COMPONENT_PROBE 8113 TouchableWithoutFeedback onPress
+RNQNX_COMPONENT_PROBE 10300 TouchableOpacity onPressIn
+RNQNX_COMPONENT_PROBE 10804 TouchableOpacity onLongPress
+RNQNX_COMPONENT_PROBE 11181 TouchableOpacity onPressOut
+RNQNX_COMPONENT_PROBE 12079 RefreshControl onRefresh
+RNQNX_COMPONENT_PROBE 20280 probe page=vlist
+RNQNX_COMPONENT_PROBE 20345 VirtualizedList viewable first=r0 last=r8 count=9
+RNQNX_COMPONENT_PROBE 20417 VirtualizedList rendered up to 25
+RNQNX_COMPONENT_PROBE 21804 VirtualizedList scrollToIndex 150 start
+RNQNX_COMPONENT_PROBE 21805 VirtualizedList onScroll y=6600
+RNQNX_COMPONENT_PROBE 21806 VirtualizedList viewable first=undefined last=undefined count=0
+RNQNX_COMPONENT_PROBE 21810 VirtualizedList rendered up to 150
+RNQNX_COMPONENT_PROBE 21867 VirtualizedList viewable first=r150 last=r158 count=9
+RNQNX_COMPONENT_PROBE 22640 VirtualizedList rendered up to 175
+RNQNX_COMPONENT_PROBE 23585 VirtualizedList onScroll y=6662
+RNQNX_COMPONENT_PROBE 23585 VirtualizedList viewable first=r151 last=r160 count=10
+RNQNX_COMPONENT_PROBE 23792 VirtualizedList onScroll y=6679
+RNQNX_COMPONENT_PROBE 24409 VirtualizedList onScroll y=7300
+RNQNX_COMPONENT_PROBE 24410 VirtualizedList viewable first=r165 last=r174 count=10
+RNQNX_COMPONENT_PROBE 30544 VirtualizedList onScroll y=7400
+RNQNX_COMPONENT_PROBE 30544 VirtualizedList viewable first=r168 last=r177 count=10
+RNQNX_COMPONENT_PROBE 31574 VirtualizedList onScroll y=8900
+RNQNX_COMPONENT_PROBE 31575 VirtualizedList viewable first=undefined last=undefined count=0
+RNQNX_COMPONENT_PROBE 31782 VirtualizedList viewable first=r202 last=r211 count=10
+RNQNX_COMPONENT_PROBE 31987 VirtualizedList onScroll y=9900
+RNQNX_COMPONENT_PROBE 31988 VirtualizedList viewable first=undefined last=undefined count=0
+RNQNX_COMPONENT_PROBE 31992 VirtualizedList rendered up to 225
+RNQNX_COMPONENT_PROBE 32194 VirtualizedList viewable first=r225 last=r233 count=9
+RNQNX_COMPONENT_PROBE 33030 VirtualizedList rendered up to 250
+RNQNX_COMPONENT_PROBE 33230 VirtualizedList onScroll y=12807
+RNQNX_COMPONENT_PROBE 33231 VirtualizedList viewable first=undefined last=undefined count=0
+RNQNX_COMPONENT_PROBE 33243 VirtualizedList onEndReached
+RNQNX_COMPONENT_PROBE 33435 VirtualizedList viewable first=r291 last=r299 count=9
+RNQNX_COMPONENT_PROBE 35032 probe page=section
+RNQNX_COMPONENT_PROBE 35054 SectionList viewable first=undefined last=undefined count=1
+RNQNX_COMPONENT_PROBE 35054 SectionList viewable first=undefined last=s0-0 count=2
+RNQNX_COMPONENT_PROBE 35055 SectionList viewable first=undefined last=s0-1 count=3
+RNQNX_COMPONENT_PROBE 35056 SectionList viewable first=undefined last=s0-2 count=4
+RNQNX_COMPONENT_PROBE 35056 SectionList viewable first=undefined last=s0-3 count=5
+RNQNX_COMPONENT_PROBE 35057 SectionList viewable first=undefined last=s0-4 count=6
+RNQNX_COMPONENT_PROBE 35058 SectionList viewable first=undefined last=s0-5 count=7
+RNQNX_COMPONENT_PROBE 35058 SectionList viewable first=undefined last=s0-6 count=8
+RNQNX_COMPONENT_PROBE 35059 SectionList viewable first=undefined last=s0-7 count=9
+RNQNX_COMPONENT_PROBE 35060 SectionList viewable first=undefined last=s0-8 count=10
+RNQNX_COMPONENT_PROBE 36458 SectionList scrollToLocation section 6 start
+RNQNX_COMPONENT_PROBE 36458 SectionList scrollToLocation failed (needs getItemLayout)
+RNQNX_COMPONENT_PROBE 37637 SectionList onScroll y=100
+RNQNX_COMPONENT_PROBE 37638 SectionList viewable first=s0-1 last=s0-10 count=10
+RNQNX_COMPONENT_PROBE 38674 SectionList onScroll y=900
+RNQNX_COMPONENT_PROBE 38675 SectionList viewable first=s0-19 last=undefined count=7
+RNQNX_COMPONENT_PROBE 44007 probe page=vsection
+RNQNX_COMPONENT_PROBE 44042 VirtualizedSectionList viewable first=undefined last=undefined count=1
+RNQNX_COMPONENT_PROBE 44043 VirtualizedSectionList viewable first=undefined last=s0-0 count=2
+RNQNX_COMPONENT_PROBE 44043 VirtualizedSectionList viewable first=undefined last=s0-1 count=3
+RNQNX_COMPONENT_PROBE 44044 VirtualizedSectionList viewable first=undefined last=s0-2 count=4
+RNQNX_COMPONENT_PROBE 44045 VirtualizedSectionList viewable first=undefined last=s0-3 count=5
+RNQNX_COMPONENT_PROBE 44045 VirtualizedSectionList viewable first=undefined last=s0-4 count=6
+RNQNX_COMPONENT_PROBE 44046 VirtualizedSectionList viewable first=undefined last=s0-5 count=7
+RNQNX_COMPONENT_PROBE 44047 VirtualizedSectionList viewable first=undefined last=s0-6 count=8
+RNQNX_COMPONENT_PROBE 44048 VirtualizedSectionList viewable first=undefined last=s0-7 count=9
+RNQNX_COMPONENT_PROBE 44048 VirtualizedSectionList viewable first=undefined last=s0-8 count=10
+RNQNX_COMPONENT_PROBE 46543 VirtualizedSectionList onScroll y=2100
+RNQNX_COMPONENT_PROBE 46546 VirtualizedSectionList viewable first=s1-21 last=s2-4 count=11

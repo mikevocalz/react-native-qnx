@@ -63,6 +63,10 @@ try {
   await writeFile(manifestFile, manifest);
   const supportFile = path.join(temporary, 'docs/component-support.json');
   const support = await readFile(supportFile, 'utf8');
+  const matrix = await readFile(path.join(temporary, 'docs/component-support.md'), 'utf8');
+  assert.match(matrix, /Host tests report .*unverified/);
+  assert.match(matrix, /Pi 400 tests report 24 scoped/);
+  assert.match(matrix, /Stock Pi 4 QSTI tests report 24 unverified/);
   const invalid = JSON.parse(support);
   invalid.components[0].evidence.pi400 = [];
   await writeFile(supportFile, JSON.stringify(invalid));
@@ -78,8 +82,20 @@ try {
   await writeFile(supportFile, support);
   const gateFile = path.join(temporary, 'docs/releases/v1-readiness.json');
   const gates = await readFile(gateFile, 'utf8');
+  const notesFile = path.join(temporary, 'docs/v1/release-notes.md');
+  const currentNotes = await readFile(notesFile, 'utf8');
+  /** @type {{gates: {status: string}[]}} */
+  const { gates: entries } = JSON.parse(gates);
+  const passed = entries.filter((entry) => entry.status === 'passed').length;
+  assert.ok(currentNotes.includes(`${passed} of ${entries.length} release gates have passed`));
+  await writeFile(notesFile, currentNotes.replace('release gates have passed', 'gates are stale'));
+  await assert.rejects(syncDocs(temporary), /release-notes.md is stale/);
+  await syncDocs(temporary, true);
+  assert.equal(await readFile(notesFile, 'utf8'), currentNotes);
   const unproven = JSON.parse(gates);
+  // Pending gates can already have partial receipts. Exercise missing evidence explicitly.
   unproven.gates[0].status = 'passed';
+  unproven.gates[0].evidence = [];
   await writeFile(gateFile, JSON.stringify(unproven));
   await assert.rejects(syncDocs(temporary), /Passed release gate requires evidence/);
   const incomplete = JSON.parse(gates);

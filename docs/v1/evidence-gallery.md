@@ -1,17 +1,19 @@
 # Evidence gallery
 
-Every receipt in [`docs/evidence/`](../evidence/) is listed on this page, grouped by the machine it ran on:
-the development host, the QNX VM, the custom Pi 400 image and stock Pi 4 QSTI. The first set of tables
-covers the 2026-11-06 and 2026-11-07 receipts in detail. The sections under
-[Later receipts](#later-receipts-2026-11-12-to-2026-11-21) cover everything dated 2026-11-12 or later.
-A receipt that covers a host run and a device run appears in both tables; each row states only what ran
-on that table's target. A host result never counts toward a device column, and a QNX VM result never
-counts toward a Pi 400 or release-board column.
+This index groups selected [test records](../evidence/) by target. The
+[readiness record](../releases/v1-readiness.json) tracks which results count
+toward each gate. A host or VM test cannot establish a physical input result.
+The first Hello World and Nitro tests used an older Nitro alpha. See the
+[release notes](release-notes.md) for the current dependency versions.
 
-Each receipt records the revision it ran on. None was rerun for this page. [v1-readiness.json](../releases/v1-readiness.json)
-cites the `dependencies` receipt (gate passed) and two `window-chrome` receipts (gate still pending); no other receipt is attached to a gate. The 2026-11-06 and
-2026-11-07 Hello World and Nitro receipts ran Nitro `1.0.0-alpha.nightly.105.g69d365fc9b18`; the pin on `main`
-is `alpha.nightly.136.gdb81de61bd32`, and the Nitro device result was not rerun on it.
+## December 15 checks
+
+| Target                                                                       | Result                                                                                                                                                         |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Host](../evidence/pi400-input-2026-12-15/README.md#verify-installed-assets) | Matched the runtime to its build, checked the Qt source archive and staged the missing notices separately.                                                     |
+| [Pi 400](../evidence/pi400-input-2026-12-15/README.md)                       | Gallery interactions, component callbacks, Expo Router, Fast Refresh and a private Qt library override. The pan test exceeded its limit with default settings. |
+
+## Targets
 
 | Target                       | What that target means here                                                                                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -125,7 +127,7 @@ Several 2026-11-13 folders hold raw captures and logs and no README: `drawer-rou
 `worklets-frame-`, `rnsvg-corpus-` and `window-chrome-host-2026-11-12`. Read them through the write-ups in
 [`docs/validation/`](../validation/) (for example [drawer selection](../validation/pr159-drawer-selection-2026-11-13.md)
 and [SVG gallery](../validation/pr161-device-gallery-2026-11-13.md)). The folders themselves do not state a board,
-so this page does not assign them to a column. [`webgpu-qnx-2026-11-13`](../evidence/webgpu-qnx-2026-11-13/) belongs to the v2 research track and is outside v1.
+so this page does not assign them to a column. [`webgpu-qnx-2026-11-13`](../evidence/webgpu-qnx-2026-11-13/) has its own evidence directory. v2 research track and is outside v1.
 
 ## Stock Pi 4, QSTI
 
@@ -140,8 +142,8 @@ so this page does not assign them to a column. [`webgpu-qnx-2026-11-13`](../evid
 No receipt exists for this target. The
 [component support table](../component-support.md) shows `unverified` for every
 component in its Pi 4 QSTI column. Pi 400 results do not carry over: the board,
-image and graphics stack differ. The `device-parity`, `cold-boot` and
-`performance` gates need receipts here.
+image and graphics stack differ. The [release board decision](../adr/0023-pi400-stands-in-for-device-parity.md)
+selects the Pi 400. This stock-board column tracks a separate target.
 
 ## Add a receipt
 

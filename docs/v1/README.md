@@ -1,15 +1,10 @@
 # React Native QNX v1 documentation
 
-Draft. This is the documentation set for the v1 release of the React Native
-0.88 line. v1 is not released: ten of the eleven gates in the
-[readiness record](../releases/v1-readiness.md) are open. Until they pass, each
-page below describes the current `main` branch, and every device claim names
-the board it ran on. Results from the QNX VM are labelled as such and do not
-count as board results.
-
-Gates 8 to 11 came from
-[PR #115](https://github.com/mikevocalz/react-native-qnx/pull/115), merged on
-2026-11-12; the readiness record on `main` lists all eleven.
+These pages describe the React Native 0.88 line on QNX. v1 remains unreleased.
+See the [release notes](release-notes.md#release-gates) for current gate status.
+The [component table](../component-support.md#components) reports host, Pi 400
+and stock Pi 4 QSTI results separately. The Pi 400 is the release board under
+[ADR-0023](../adr/0023-pi400-stands-in-for-device-parity.md). QEMU results cover the VM only.
 
 ## Get started
 

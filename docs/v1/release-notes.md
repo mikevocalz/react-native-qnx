@@ -1,15 +1,13 @@
 # v1 release notes (draft)
 
-Not released. No tag, npm package or binary exists for v1. This draft collects
-what the notes will say once the eleven gates in the
-[readiness record](../releases/v1-readiness.md) pass. Anything in **Pending**
-blocks the release. Status below is as of `main` at `4a4c4818`.
+v1 remains unreleased. The [release gates](#release-gates) below come from the
+same record as the release check. Each pending or blocked gate prevents release.
 
 ## Scope
 
 v1 is a milestone for the React Native 0.88 line on QNX SDP 8.0.5. It renders
 through Fabric, Hermes, Yoga and a Qt Quick view backend. Nitro stays on an
-exact v1 alpha pin; v1 does not promise a stable Nitro ABI. Package versions
+exact v1 nightly pin. Its ABI may change. Package versions
 stay at their current values until ownership and release units are reviewed.
 
 ## Pinned dependencies
@@ -43,9 +41,7 @@ graph. The same table appears in the README and the
 
 <!-- generated:dependencies:end -->
 
-[PR #115](https://github.com/mikevocalz/react-native-qnx/pull/115) adds a
-dependency baseline listing which of these to bump before the release
-candidate. The table above changes when those bumps land.
+The [dependency baseline](../releases/v1-dependency-baseline.md) records version decisions.
 
 ## What v1 covers
 
@@ -56,8 +52,7 @@ candidate needs its own.
 - Hello World renders fullscreen at 1920×1080 on the custom Pi 400 image
   ([Hello World receipt](../evidence/pi400-hello-world-2026-11-07.txt)).
 - A synchronous Nitro v1 call and the opt-in Qt dispatcher for callbacks and
-  Promises ran on the Pi 400 at Nitro alpha 105; the pin is alpha 136 and the device
-  result was not rerun on it
+  Promises ran on the Pi 400 at Nitro alpha 105. That test predates the current pin
   ([dispatcher receipt](../evidence/pi400-nitro-qt-2026-11-07.md)).
 - Synthetic Qt input reaches React `Pressable` on the Pi 400
   ([Pressable receipt](../evidence/pressable-qnx-2026-11-07.md)). Input stays OFF by
@@ -66,25 +61,41 @@ candidate needs its own.
   host playground ([V1 preparation receipt](../evidence/v1-polish-host-2026-11-07.md)).
 - Component behavior is listed per target in
   [component support](../component-support.md).
+- [On December 15](../evidence/pi400-input-2026-12-15/README.md), the Pi 400 ran Expo Router
+  standalone and retained a note across Fast Refresh edits in a separate local client.
+  Build the QNX gallery with `--input-lifecycle` to enable React Native press handlers.
 
-## Pending
+## Release gates
 
-Ten of the eleven gates are `pending`. `dependencies` passed on host and hosted
-evidence ([receipt](../evidence/dependencies-2026-11-21/README.md)); it says
-nothing about a device.
+<!-- generated:gate-summary:start -->
 
-| Gate             | What is missing                                                                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `distribution`   | A rebuilt Qt core, a source offer and package manifests; the closure check exists ([receipt](../evidence/distribution-2026-11-21/README.md))          |
-| `ci`             | Required checks passing for the release candidate on authorized runners                                                                               |
-| `cold-boot`      | 20 consecutive supervised graphics cold boots on the release board and image                                                                          |
-| `device-parity`  | A disposition for every component on stock Pi 4 QSTI, plus keyboard and touch proof                                                                   |
-| `performance`    | Startup-to-first-frame, presented-frame intervals and RSS on QNX; none are measured yet                                                               |
-| `developer-path` | A new licensed developer creating, building, deploying and running an app from the docs                                                               |
-| `documentation`  | A published immutable documentation snapshot and a review of this set by someone other than its author; see [documentation gate](#documentation-gate) |
-| `app-identity`   | Icon and short name from Expo config, with measured tile-label fit on each target launcher                                                            |
-| `window-chrome`  | Device receipts for both layouts, minimize and restore, and the close guards; host and QNX VM receipts exist                                          |
-| `expo`           | A prebuilt QNX runner, and Expo Router and a standalone package running on a device                                                                   |
+4 of 11 release gates have passed. See the [readiness record](../releases/v1-readiness.md) for the acceptance criteria.
+
+| Gate             | Status  |
+| ---------------- | ------- |
+| `distribution`   | pending |
+| `ci`             | pending |
+| `cold-boot`      | pending |
+| `device-parity`  | pending |
+| `performance`    | passed  |
+| `developer-path` | pending |
+| `documentation`  | passed  |
+| `app-identity`   | pending |
+| `window-chrome`  | passed  |
+| `expo`           | pending |
+| `dependencies`   | passed  |
+
+<!-- generated:gate-summary:end -->
+
+## Remaining work
+
+- Verify the release artifacts and corresponding source independently and complete the
+  source offer review. Run required checks on the release candidate.
+- Complete 20 supervised power cycles and verify physical keyboard and touch input on
+  the Pi 400 under [ADR-0023](../adr/0023-pi400-stands-in-for-device-parity.md).
+  All Pi 400 component entries have scoped evidence. Some establish only rendering or a no-op.
+- Verify launcher label measurements, overflow and the icon grid. Complete the clean-host
+  workflow with a published, hash-verified QNX runner and a standalone build.
 
 ## Known limits
 
@@ -93,35 +104,19 @@ nothing about a device.
 - IME and multi-touch are not supported. Worklets, Reanimated and Gesture Handler
   are integrated and ran on the Pi 400 on 2026-11-19 for single-pointer pan, tap,
   double-tap, a swipeable list and a `withSpring` card; pinch, rotation, gestures
-  that keep running while JavaScript is blocked, and 1920x1080 were not run
-  (a native pan and the title bar controls did run during a blocked JS thread with
-  the opt-in `jsThread` flag on the QNX VM, not on the Pi 400 and not through
-  Gesture Handler: [receipt](../evidence/s2-vm-2026-11-21/README.md))
+  that keep running while JavaScript is blocked, and 1920x1080 were outside those runs
   ([run 1](../evidence/pr149-pi400-run1-2026-11-19/README.md),
   [run 2](../evidence/pr149-pi400-run2-2026-11-19/README.md)).
 - The 2026-11-06 and 2026-11-07 Pi 400 receipts used a Qt 6.12.0 evaluation build that expired on
   2026-11-17. The 2026-11-12 and 2026-11-19 receipts used the public-source build. Release artifacts need the public-source build from `distribution`.
 - The CLI and template work inside this repository checkout. No npm package is
   published.
+- In the [December 15 Pi 400 run](../evidence/pi400-input-2026-12-15/README.md#check-responsiveness-with-javascript-blocked),
+  a native pan exceeded the 500 ms limit with default frame pacing. A process-local
+  override passed the test. The default remains unchanged.
 
 ## Documentation gate
 
-The `documentation` gate asks for published, versioned documentation with
-reviewed local links. At `main` `4a4c4818`:
-
-- Published: the documentation site builds from `docs-site/` and deploys to
-  GitHub Pages on every push to `main` (workflow `docs-pages.yml`).
-- Versioned: not yet. `docs-site/versions.json` lists no snapshot, and the
-  repository has no tag. The site labels itself `latest (main, 0.1.0)`. A frozen
-  copy can be built under `/v/candidate-<commit>/` before the platform release,
-  using the [candidate snapshot command](../../docs-site/README.md#freeze-documentation-for-a-candidate).
-  This freezes the documentation source without creating a release tag. Publish
-  the reviewed export and its hash receipt, then add it to the version index.
-  A final `v1.0.0` tag follows the completed release process; the documentation
-  gate does not depend on that final tag.
-- Local links: checked by `docs-site` (`npm run check:content`) for site pages
-  and by a one-off script for the Markdown under `docs/`, which found sixteen
-  links to log files that were never committed. They are now plain text, with a
-  note in each receipt.
-- Review: this set has not been read end to end by someone who did not write it.
-  `TODO.md` asks for that review before the gate flips.
+The [December 6 review](../evidence/v1-predevice-2026-12-06/README.md) records
+the frozen documentation export and checks on the published pages. Subsequent
+changes to these draft notes do not change that snapshot.

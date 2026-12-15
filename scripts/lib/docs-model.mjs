@@ -142,7 +142,7 @@ export async function syncDocs(root, write = false, release = false) {
     throw new Error('Invalid v1 readiness schema');
   }
   const names = new Set();
-  const counts = new Map();
+  const counts = { host: new Map(), pi400: new Map(), pi4Qsti: new Map() };
   const rows = [];
   const summaryRows = [];
   for (const component of support.components) {
@@ -199,7 +199,10 @@ export async function syncDocs(root, write = false, release = false) {
       vmNote = ` QEMU VM evidence, not a board (${component.vm.status}): ${component.vm.summary} (${links})`;
     }
     summaryRows.push(`| \`${component.name}\` | ${component.host} | ${component.pi400} |`);
-    counts.set(component.host, (counts.get(component.host) ?? 0) + 1);
+    for (const [target, statuses] of Object.entries(counts)) {
+      const status = component[target];
+      statuses.set(status, (statuses.get(status) ?? 0) + 1);
+    }
     rows.push(
       `| \`${component.name}\` | ${component.host} | ${devices.join(' | ')} | ${cell(component.notes + vmNote)} |`
     );
@@ -245,6 +248,7 @@ export async function syncDocs(root, write = false, release = false) {
     dependencyBaseline: baseline,
     evidenceBaseline: record.evidenceBaseline,
     activeMilestone: 'v1 preparation; release gates remain open',
+    /** @type {{id: string, status: string}[]} */
     releaseGates: record.gates.map((/** @type {{id: string, status: string}} */ gate) => ({
       id: gate.id,
       status: gate.status,
@@ -256,12 +260,21 @@ export async function syncDocs(root, write = false, release = false) {
     Object.entries(baseline)
       .map(([name, version]) => `| ${name} | \`${version}\` |`)
       .join('\n');
+  /** @param {Map<string, number>} statuses */
+  const describe = (statuses) =>
+    [...statuses].map(([status, count]) => `${count} ${status}`).join(', ');
   const components =
+    `The table covers ${names.size} components. A scoped result covers only the behavior in the linked evidence.\n\n` +
+    `- Host tests report ${describe(counts.host)}.\n` +
+    `- Pi 400 tests report ${describe(counts.pi400)}.\n` +
+    `- Stock Pi 4 QSTI tests report ${describe(counts.pi4Qsti)}.\n\n` +
     '| Component | Host | Pi 400 / custom image | Pi 4 QSTI | Behavior and limits |\n| --- | --- | --- | --- | --- |\n' +
-    rows.join('\n') +
-    `\n\n${names.size} components: ` +
-    [...counts].map(([status, count]) => `${count} ${status}`).join(', ') +
-    '.';
+    rows.join('\n');
+  const passed = state.releaseGates.filter((gate) => gate.status === 'passed').length;
+  const gateSummary =
+    `${passed} of ${ids.size} release gates have passed. See the [readiness record](../releases/v1-readiness.md) for the acceptance criteria.\n\n` +
+    '| Gate | Status |\n| --- | --- |\n' +
+    state.releaseGates.map((gate) => `| \`${cell(gate.id)}\` | ${gate.status} |`).join('\n');
   const gates =
     '| Gate | Status | Acceptance evidence required |\n| --- | --- | --- |\n' +
     record.gates
@@ -285,6 +298,7 @@ export async function syncDocs(root, write = false, release = false) {
     ['README.md', 'dependencies', dependencies],
     ['docs/getting-started/compatibility-matrix.md', 'dependencies', dependencies],
     ['docs/v1/release-notes.md', 'dependencies', dependencies],
+    ['docs/v1/release-notes.md', 'gate-summary', gateSummary],
     ['docs/component-support.md', 'components', components],
     ['docs/releases/v1-readiness.md', 'gates', gates],
   ]) {

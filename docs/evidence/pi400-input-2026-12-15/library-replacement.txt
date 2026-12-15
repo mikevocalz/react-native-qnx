@@ -1,0 +1,4 @@
+libs: object /data/qt612-qual/plugins/platforms/libqqnx.so loaded; real soname: libqqnx.so loaded from: /data/qt612-qual/plugins/platforms/libqqnx.so
+libs: object libQt6Svg.so.6 loaded; real soname: libQt6Svg.so.6 loaded from: /data/home/qnxuser/v1-JnUfWa-repl/libQt6Svg.so.6
+RNQNX_COMPONENT_PROBE 17467 Button onPress
+RNQNX_WINDOW_ACTION close
