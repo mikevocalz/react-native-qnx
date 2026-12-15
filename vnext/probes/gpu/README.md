@@ -25,37 +25,55 @@ the Fabric window before accepting it.
 
 ## 2. Dawn device
 
-Use a separate build directory with the same toolchain and Qt settings,
-adding -DRNQNX_BUILD_DAWN_PROBE=ON and -DRNQNX_DAWN_SOURCE_DIR=/absolute/path.
-Supply a trusted prepared source tree matching the consumers' binaries.json
-revision, including dependencies and any required QNX platform patches.
-Build target rnqnx_dawn_probe and run it under the same external watchdog.
-It requests a Vulkan adapter, creates a device and checks compute limits.
-It does not create a Screen surface, share Qt handles or dispatch a shader.
-Even matching PCI IDs do not establish shared logical devices.
+Use a separate, clean [Dawn checkout](https://github.com/google/dawn/tree/04c40a4f71298d4adce7c9a7f604847a77dea4ba)
+at 04c40a4f71298d4adce7c9a7f604847a77dea4ba with dependencies prepared.
+Run the verifier on Linux. The second command modifies that external checkout.
+
+```sh
+python3 vnext/probes/gpu/port/verify.py "$DAWN"
+git -C "$DAWN" apply "$PWD/vnext/probes/gpu/port/dawn-qnx.patch"
+```
+
+The patch selects QNX POSIX helpers and resolves the Vulkan loader by its
+target library name. Set VULKAN_SONAME to the name present on the QNX image.
+Use a fresh build directory and the same SDK as step 1.
+
+```sh
+cmake --preset qnx-aarch64-debug -B build/qnx-dawn \
+  -DRNQNX_ENABLE_VULKAN=ON -DRNQNX_BUILD_DAWN_PROBE=ON \
+  -DRNQNX_VULKAN_LOADER="$VULKAN_SONAME" -DRNQNX_DAWN_SOURCE_DIR="$DAWN" \
+  -DCMAKE_PREFIX_PATH="$QNX_QT_PREFIX" -DQT_HOST_PATH="$QT_HOST_PATH"
+cmake --build build/qnx-dawn --target rnqnx_dawn_probe
+```
+
+Run rnqnx_dawn_probe with the same watchdog. Expect packedGreen 4278255360
+from a compute dispatch and staging buffer readback. The host patch test
+does not qualify the QNX build. This probe has no Screen swapchain.
+Matching vendor and device IDs do not establish shared logical devices.
+Undo the patch with git apply -R in the external checkout.
 
 ## 3. React Native consumer
 
-Requires the QNX native ports of Skia Graphite and WebGPU, a single compatible
-Dawn build, JSI installation and a working Fabric WebGPU Canvas. Those ports
-are outstanding. Do not copy Android binaries or pass Qt handles as WebGPU
-pointers. Use the [Skia compatibility table](https://wcandillon.github.io/react-native-skia/docs/webgpu/)
+This stage still requires QNX ports of Skia Graphite, WebGPU JSI bindings
+and a Fabric WebGPU Canvas. The test does not install packages in the main
+workspace. Match both libraries' Dawn revisions before linking. Recheck
+the patch hashes if that revision differs from the standalone probe.
+
+Follow the [Skia compatibility table](https://wcandillon.github.io/react-native-skia/docs/webgpu/)
 and [Three integration](https://wcandillon.github.io/react-native-webgpu/docs/integrations/three-js).
-The fixture imports react-native-skia, react-native-webgpu, typegpu, three/webgpu
-and fast-text-encoding. Integrate only in an isolated consumer with an exact
-lockfile once native binaries exist.
+The isolated consumer needs react-native-skia, react-native-webgpu, typegpu,
+three and fast-text-encoding. Mount the default export of GpuProbe.native.js
+inside a bounded view. Skia supplies the device. A WebGPU shader samples
+its green texture, TypeGPU inverts the result, and Three.js renders a cube
+using the decoded color. The diagnostic rejects a replaced device, a failed
+readback or a different Three.js backend.
 
-Import runNativeGpuProbe from ./run.native.js. From an already mounted and
-sized Canvas ref, await runNativeGpuProbe(ref.current, controller.signal).
-Keep the ref mounted until settlement. Abort on navigation or Skia device
-loss. The signal stops subsequent stages, not in-flight GPU work. Use a
-process watchdog for stalls. Reimport on a fresh canvas after device loss.
-Retain the result and capture the green cube on screen. A present request
-alone cannot prove display. Repeat with a new canvas and verify cleanup.
-The shader uses raw WGSL with a TypeGPU storage buffer and typed readback.
-No TypeGPU shader transform is tested.
+Capture the actual screen and the RNQNX_GPU record. Check rotation, device
+loss and remount. The 15-second timer abandons subsequent stages but cannot
+interrupt a driver stall. Use a process watchdog. A readback and present
+request alone cannot prove physical display.
 
-## Host checks
+## Linux host checks
 
 ```sh
 node --test vnext/probes/gpu/interop.test.mjs
@@ -63,5 +81,18 @@ g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror vnext/probes/gpu/VerdictTest.cpp
 /tmp/verdict
 ```
 
-The JavaScript tests use doubles. The C++ assertions test verdict rules.
-Neither runs a GPU. Roll back with both flags OFF and rebuild in a clean tree.
+These check orchestration using doubles and native verdict rules.
+For a separate real shader and pixel test, use Node 24 and a Vulkan ICD.
+Set VK_ICD_FILENAMES if the driver is outside the default search path.
+
+```sh
+work=$(mktemp -d)
+cp vnext/probes/gpu/host.mjs vnext/probes/gpu/interop.mjs "$work/"
+npm install --prefix "$work" --ignore-scripts --save-exact @napi-rs/canvas@1.2.1 webgpu@0.6.2 typegpu@0.12.12 three@0.187.0
+timeout 30 node "$work/host.mjs"
+```
+
+The host test uses CPU Skia and a texture upload, Node Dawn and offscreen
+readback. It checks the two compute passes, the cube center and the corner.
+SwiftShader is suitable for this test only. It cannot qualify hardware.
+Roll back the platform changes by rebuilding with both flags OFF.

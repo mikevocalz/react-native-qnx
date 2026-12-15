@@ -7,8 +7,38 @@ enum class Verdict {
   MissingDevice,
   Software,
   OldApi,
-  Ready
+  Ready,
+  MissingQueue,
+  SceneGraphError,
+  Timeout,
+  WrongPlatform
 };
+
+constexpr const char *name(Verdict verdict) {
+  switch (verdict) {
+  case Verdict::Pending:
+    return "pending";
+  case Verdict::WrongBackend:
+    return "wrong-backend";
+  case Verdict::MissingDevice:
+    return "missing-device";
+  case Verdict::Software:
+    return "cpu-device";
+  case Verdict::OldApi:
+    return "vulkan-below-1.1";
+  case Verdict::Ready:
+    return "ready";
+  case Verdict::MissingQueue:
+    return "missing-queue";
+  case Verdict::SceneGraphError:
+    return "scene-graph-error";
+  case Verdict::Timeout:
+    return "timeout";
+  case Verdict::WrongPlatform:
+    return "wrong-platform";
+  }
+  return "unknown";
+}
 
 constexpr Verdict classify(bool vulkan, bool handles, bool cpu, unsigned major,
                            unsigned minor) {

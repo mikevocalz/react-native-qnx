@@ -1,0 +1,54 @@
+diff --git a/src/dawn/common/SystemUtils.cpp b/src/dawn/common/SystemUtils.cpp
+index 3ebcd44..e4db248 100644
+--- a/src/dawn/common/SystemUtils.cpp
++++ b/src/dawn/common/SystemUtils.cpp
+@@ -39,3 +39,3 @@
+ #include <vector>
+-#elif DAWN_PLATFORM_IS(LINUX)
++#elif DAWN_PLATFORM_IS(LINUX) || DAWN_PLATFORM_IS(QNX)
+ #include <dlfcn.h>
+@@ -152,4 +152,5 @@ std::optional<std::string> GetExecutablePath() {
+ }
+-#elif DAWN_PLATFORM_IS(EMSCRIPTEN)
++#elif DAWN_PLATFORM_IS(EMSCRIPTEN) || DAWN_PLATFORM_IS(QNX)
+ std::optional<std::string> GetExecutablePath() {
++    // Linux /proc/self/exe is not portable. Instance also searches by loader name.
+     return {};
+@@ -172,3 +173,3 @@ std::optional<std::string> GetExecutableDirectory() {
+
+-#if DAWN_PLATFORM_IS(LINUX) || DAWN_PLATFORM_IS(MACOS) || DAWN_PLATFORM_IS(IOS)
++#if DAWN_PLATFORM_IS(LINUX) || DAWN_PLATFORM_IS(MACOS) || DAWN_PLATFORM_IS(IOS) || DAWN_PLATFORM_IS(QNX)
+ std::optional<std::string> GetModulePath() {
+diff --git a/src/dawn/native/vulkan/BackendVk.cpp b/src/dawn/native/vulkan/BackendVk.cpp
+index f55dc87..c170fcf 100644
+--- a/src/dawn/native/vulkan/BackendVk.cpp
++++ b/src/dawn/native/vulkan/BackendVk.cpp
+@@ -69,2 +69,7 @@ constexpr char kVulkanLibName[] = "vulkan-1.dll";
+ constexpr char kVulkanLibName[] = "libvulkan.dylib";
++#elif DAWN_PLATFORM_IS(QNX)
++#ifndef DAWN_QNX_VULKAN_LOADER
++#error "Set DAWN_QNX_VULKAN_LOADER to the deployed Vulkan loader SONAME"
++#endif
++constexpr char kVulkanLibName[] = DAWN_QNX_VULKAN_LOADER;
+ #elif DAWN_PLATFORM_IS(FUCHSIA)
+diff --git a/src/utils/platform.h b/src/utils/platform.h
+index 4dd58a4..6f60c36 100644
+--- a/src/utils/platform.h
++++ b/src/utils/platform.h
+@@ -49,2 +49,3 @@
+ //      - MACOS
++//    - QNX
+ //    - FUCHSIA
+@@ -62,2 +63,6 @@
+
++#elif defined(__QNXNTO__)
++#define DAWN_PLATFORM_IS_QNX 1
++#define DAWN_PLATFORM_IS_POSIX 1
++
+ #elif defined(__linux__)
+@@ -214,2 +219,5 @@ static_assert(sizeof(sizeof(char)) == 4, "Expect sizeof(size_t) == 4");
+
++#if !defined(DAWN_PLATFORM_IS_QNX)
++#define DAWN_PLATFORM_IS_QNX 0
++#endif
+ #if !defined(DAWN_PLATFORM_IS_LINUX)

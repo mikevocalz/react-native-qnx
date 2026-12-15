@@ -1,4 +1,5 @@
 #include "Verdict.h"
+#include <string_view>
 using namespace rnqnx::gpu;
 static_assert(classify(false, true, false, 1, 3) == Verdict::WrongBackend);
 static_assert(classify(true, false, false, 1, 3) == Verdict::MissingDevice);
@@ -8,4 +9,15 @@ static_assert(!passed(Verdict::Pending, true));
 static_assert(!passed(Verdict::Ready, false));
 static_assert(passed(classify(true, true, false, 1, 1), true));
 static_assert(passed(classify(true, true, false, 2, 0), true));
-int main() {}
+static_assert(classify(true, true, false, 0, 99) == Verdict::OldApi);
+int main() {
+  for (const Verdict rejected :
+       {Verdict::Pending, Verdict::WrongBackend, Verdict::MissingDevice,
+        Verdict::MissingQueue, Verdict::Software, Verdict::OldApi,
+        Verdict::WrongPlatform, Verdict::SceneGraphError, Verdict::Timeout}) {
+    if (passed(rejected, true) || passed(rejected, false) ||
+        std::string_view(name(rejected)) == "unknown")
+      return 1;
+  }
+  return 0;
+}

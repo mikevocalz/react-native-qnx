@@ -1,8 +1,14 @@
 // One-shot test. The caller owns the canvas and keeps it mounted until settlement.
 export function checkGreen(pixel) {
-  if (!pixel || pixel.length < 4 ||
-      ![0, 1, 2, 3].every(i => Number.isFinite(pixel[i])) ||
-      pixel[0] > 4 || pixel[1] < 250 || pixel[2] > 4 || pixel[3] < 250) {
+  if (
+    !pixel ||
+    pixel.length < 4 ||
+    ![0, 1, 2, 3].every((i) => Number.isInteger(pixel[i]) && pixel[i] >= 0 && pixel[i] <= 255) ||
+    pixel[0] > 4 ||
+    pixel[1] < 250 ||
+    pixel[2] > 4 ||
+    pixel[3] < 250
+  ) {
     throw new Error('Three.js center pixel was not opaque green');
   }
 }
@@ -11,20 +17,29 @@ export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, 
   if (!Skia.gpu.isAvailable || Skia.gpu.backend !== 'Vulkan') {
     throw new Error(Skia.gpu.error || 'Skia Vulkan unavailable');
   }
-  if (!context?.canvas?.width || !context.canvas.height || !context.present) {
+  if (!context?.canvas?.width || !context.canvas.height || typeof context.present !== 'function') {
     throw new Error('A sized React Native WebGPU canvas is required');
   }
+  const pointer = Skia.getNativeDevice();
   const check = () => {
     if (signal?.aborted) throw new Error('GPU run cancelled');
+    if (!Skia.gpu.isAvailable || Skia.getNativeDevice() !== pointer) {
+      throw new Error('Skia device lost or replaced');
+    }
   };
   check();
-  const device = importDevice(Skia.getNativeDevice());
+  const device = importDevice(pointer);
   const root = tgpu.initFromDevice({ device });
   const cleanup = [() => root.destroy()];
+  let primaryError;
   try {
     const texture = device.createTexture({
-      size: [4, 4], format: 'rgba8unorm',
-      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+      size: [4, 4],
+      format: 'rgba8unorm',
+      usage:
+        GPUTextureUsage.RENDER_ATTACHMENT |
+        GPUTextureUsage.TEXTURE_BINDING |
+        GPUTextureUsage.COPY_DST,
     });
     cleanup.push(() => texture.destroy());
     const surface = Skia.Surface.MakeFromGPUTexture(texture);
@@ -35,14 +50,17 @@ export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, 
 
     // Use a typed storage buffer and raw WGSL so Metro needs no shader transform.
     const output = root.createBuffer(d.u32, 0).$usage('storage');
-    const module = device.createShaderModule({ code: `
+    const module = device.createShaderModule({
+      code: `
       @group(0) @binding(0) var image: texture_2d<f32>;
       @group(0) @binding(1) var<storage, read_write> result: u32;
       @compute @workgroup_size(1) fn main() {
         result = pack4x8unorm(textureLoad(image, vec2i(1, 1), 0));
-      }` });
+      }`,
+    });
     const pipeline = device.createComputePipeline({
-      layout: 'auto', compute: { module, entryPoint: 'main' },
+      layout: 'auto',
+      compute: { module, entryPoint: 'main' },
     });
     const group = device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
@@ -58,7 +76,12 @@ export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, 
     pass.dispatchWorkgroups(1);
     pass.end();
     device.queue.submit([encoder.finish()]);
-    const packed = await output.read();
+    // Require a second dispatch via TypeGPU. An untouched green value must fail.
+    const invert = tgpu.computeFn({ workgroupSize: [1] })('{ result = ~result; }');
+    invert.$uses({ result: output.as('mutable') });
+    root.createComputePipeline({ compute: invert }).dispatchWorkgroups(1);
+    const inverted = await output.read();
+    const packed = ~inverted >>> 0;
     check();
     if (packed !== 0xff00ff00) throw new Error('Skia → WebGPU → TypeGPU pixel mismatch');
 
@@ -89,13 +112,25 @@ export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, 
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
     context.present();
-    return { backend: 'Vulkan', packed, center: Array.from(pixel.slice(0, 4)), presentRequested: true };
+    return {
+      backend: 'Vulkan',
+      packed,
+      center: Array.from(pixel.slice(0, 4)),
+      presentRequested: true,
+    };
+  } catch (error) {
+    primaryError = error;
+    throw error;
   } finally {
     // Run every disposer even if one fails. Never destroy the borrowed device.
     let failure;
     for (const release of cleanup.reverse()) {
-      try { release(); } catch (error) { failure ??= error; }
+      try {
+        release();
+      } catch (error) {
+        failure ??= error;
+      }
     }
-    if (failure) throw failure;
+    if (failure && !primaryError) throw failure;
   }
 }
