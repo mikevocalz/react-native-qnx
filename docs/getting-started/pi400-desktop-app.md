@@ -375,6 +375,9 @@ API. It speaks the launcher protocol `demolauncher` uses with
   button has a blue underline and minimized apps dim. If the icons no
   longer fit, use the three dots to cycle through the remaining apps.
   Alt+Tab also reaches them. Builds of the same app share a button.
+  Apps launched without an installed desktop entry show the executable ID
+  and a monogram. The [external starter test](../evidence/pi400-starter-2026-12-15/README.md)
+  covers restore when the app does not specify an initial size.
 - Changing the app alone does not move an installed desktop's rail. Build
   the manager with `sh tools/qnx-winmgr/build.sh` using the QNX SDP and
   stage the binary and `swap-winmgr.sh` together. The desktop owner can

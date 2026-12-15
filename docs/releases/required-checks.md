@@ -8,8 +8,7 @@ on its own:
 - **Hosted**: GitHub-hosted `ubuntu-24.04` runners. Linux host builds,
   source contracts and bundles. None of them compile for QNX.
 - **QNX cross-build**: a QNX SDP toolchain build for the target, on a
-  self-hosted runner. `qnx-cross-build.yml` does this; it has not run on GitHub
-  because no runner is registered.
+  self-hosted runner. See the [December 15 results](../ci/qnx-vm-lane.md#runner-labels).
 - **Device**: supervised runs on named QNX hardware. They are recorded as
   evidence receipts under the other v1 gates, not as CI checks.
 
@@ -79,10 +78,8 @@ Required. `qnx-cross-build.yml` runs `scripts/validate-qnx-805-cross.sh`
 (aarch64 Debug and Release builds of the G0 probe, `qnx_platform` and
 `rnqnx_playground`, plus an ELF check) on a self-hosted runner that holds the
 licensed SDP, labels `self-hosted, Linux, X64, rnqnx-qnx-sdp`. It runs only when
-the repository variable `RNQNX_SELF_HOSTED` is `true`. No runner is registered
-today, so the workflow has not run on GitHub and the check is unmet. The gate
-cannot pass until it runs green on the candidate commit. Hosted results do not
-stand in for it. It does not build Qt or the showcase app.
+the repository variable `RNQNX_SELF_HOSTED` is `true`. The [December 15 cross-build](https://github.com/mikevocalz/react-native-qnx/actions/runs/49573608296/job/152645891543)
+passed on `612ef2af`. Each new candidate requires its own successful run. It does not build Qt or the showcase app.
 
 `qnx-vm-validation.yml` is a second self-hosted lane (`self-hosted, macOS,
 ARM64, rnqnx-qnx-vm`). It labels its results "QNX VM (QEMU, TCG, software
@@ -167,8 +164,8 @@ maintainer.
 
 ## Owner actions
 
-- Authorize a self-hosted runner with the licensed QNX SDP, give it the labels
-  above, and set the repository variable `RNQNX_SELF_HOSTED` to `true`. The
-  workflows exist; they have not run.
+- For each candidate, arrange the two licensed jobs on isolated runners. Set
+  `RNQNX_SELF_HOSTED` to `true` for the dispatch and restore its original state
+  once both jobs have started. Verify the temporary registrations are gone.
 - After the optional workflows are pinned too, turn on the Actions setting
   that requires SHA-pinned actions (`sha_pinning_required` is `false` today).

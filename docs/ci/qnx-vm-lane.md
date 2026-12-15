@@ -1,8 +1,9 @@
 # QNX cross-build and VM validation lanes
 
 Two workflows run on self-hosted runners, and one workflow chains them with the
-hosted checks. They are not required checks and they never run on a pull
-request, so a repository with no self-hosted runner is not blocked by them.
+hosted checks. The licensed lanes are required for the candidate by default.
+They only run on an authorized dispatch or candidate branch push. Ordinary
+pull requests can proceed without a registered runner.
 
 Every VM result is labelled **QNX VM (QEMU, TCG, software render)**. It is not
 Pi 400 evidence and not release-board evidence, and TCG timings are not
@@ -35,10 +36,16 @@ when running `config.sh`. The SDP and its license stay on the runner. The
 workflows copy only evidence files (versions, ELF headers, hashes) into the
 artifact. Do not put SDP files in it.
 
-State on 2026-11-21: `gh api repos/mikevocalz/react-native-qnx/actions/runners`
-returned `total_count: 0`. No self-hosted runner is registered, so neither QNX
-workflow has run on GitHub. See [the S5 receipt](../evidence/s5-vm-lane-2026-11-21/README.md)
-for what was run by hand instead.
+On December 15, 2026 two temporary runners executed the licensed jobs at
+[`612ef2af`](https://github.com/mikevocalz/react-native-qnx/actions/runs/49573608296).
+The [cross-build](https://github.com/mikevocalz/react-native-qnx/actions/runs/49573608296/job/152645891543)
+passed Debug and Release. The [VM job](https://github.com/mikevocalz/react-native-qnx/actions/runs/49573608296/job/152645891366)
+verified five distinct 1280 × 800 captures and eleven JS-thread checks on
+pre-staged binaries. Both archives matched GitHub's SHA-256 and all 18
+cross-build and 20 VM entries matched the included checksum lists. The
+temporary variable and both registrations were removed after assignment
+and execution. The [November receipt](../evidence/s5-vm-lane-2026-11-21/README.md)
+covers the earlier local tests.
 
 ## Run the VM validation by hand
 
@@ -127,11 +134,8 @@ asks for.
 Each hosted workflow gained `workflow_call:` next to its `workflow_dispatch:`
 trigger. Their own triggers and path filters are unchanged.
 
-## Unverified until a runner exists
+## Evidence limits
 
-- `qnx-cross-build.yml` and `qnx-vm-validation.yml` have not run on GitHub.
-  `actionlint` accepts them. The commands they call ran by hand, on the
-  maintainer's machine, as listed in the receipt.
 - The cross-build lane covers the G0 probe, `qnx_platform` and
   `rnqnx_playground`. It does not build Qt or the showcase app. The VM lane runs
   the showcase and JS-thread binaries already installed on the guest unless

@@ -1,0 +1,45 @@
+[wm-after]
+ 663575 io-hid 0
+ 835600 screen 0
+56012821 rnqnx-winmgr 0
+56131611 demolauncher 0
+66060322 org.example.fieldnotes 1000
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "main"
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=640x424 mode=native-moved
+RNQNX_WINDOW_CHROME platform=qnx hidden=maximize reason=the app has no initialSize, so there is no window size to return to
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+[wm-restore]
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+RNQNX_SINGLE_INSTANCE restored the running org.example.fieldnotes
+ 663575 io-hid 0
+ 835600 screen 0
+56012821 rnqnx-winmgr 0
+56131611 demolauncher 0
+66060322 org.example.fieldnotes 1000
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "main"
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=640x424 mode=native-moved
+RNQNX_WINDOW_CHROME platform=qnx hidden=maximize reason=the app has no initialSize, so there is no window size to return to
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+RNQNX_WINDOW_ACTION restore
+[wm-selected]
+ 663575 io-hid 0
+56012821 rnqnx-winmgr 0
+56131611 demolauncher 0
+66060322 org.example.fieldnotes 1000
+66813991 org.rnqnx.showcase 1000
+[wm-closed]
+  663575 io-hid
+  696344 drm-rpi4
+  835600 screen
+22380579 io-snd
+56012821 rnqnx-winmgr
+56131611 demolauncher
+mouse-node-present
+5bc196b439a6716a9f1d756eda8273ba763407c5e9f2970657ad868b44f43fd8  wm-navigation.png
+5bc196b439a6716a9f1d756eda8273ba763407c5e9f2970657ad868b44f43fd8  wm-return.png
+3f77f5ff36a22c404b37f24d6a6f21772bfdf3d86ac5f17fcac5828e4ae11efd  wm-both.png
+cc8cb485680d6779e613a2583200ce68f4da93efceea73b0b372cb0fb906b0ae  wm-selected.png
