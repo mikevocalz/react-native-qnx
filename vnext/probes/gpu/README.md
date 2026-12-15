@@ -25,8 +25,8 @@ the Fabric window before accepting it.
 
 ## 2. Dawn device
 
-Use a separate, clean [Dawn checkout](https://github.com/google/dawn/tree/04c40a4f71298d4adce7c9a7f604847a77dea4ba)
-at 04c40a4f71298d4adce7c9a7f604847a77dea4ba with dependencies prepared.
+Use a separate, clean [Dawn checkout](https://github.com/google/dawn/tree/1716e88cc9e58398fab5d4473f7f2e858667b677)
+at 1716e88cc9e58398fab5d4473f7f2e858667b677 with dependencies prepared.
 Run the verifier on Linux. The second command modifies that external checkout.
 
 ```sh
@@ -61,8 +61,18 @@ the patch hashes if that revision differs from the standalone probe.
 
 Follow the [Skia compatibility table](https://wcandillon.github.io/react-native-skia/docs/webgpu/)
 and [Three integration](https://wcandillon.github.io/react-native-webgpu/docs/integrations/three-js).
-The isolated consumer needs react-native-skia, react-native-webgpu, typegpu,
-three and fast-text-encoding. Mount the default export of GpuProbe.native.js
+The audited combination is react-native-skia 3.14.0 and react-native-webgpu
+0.28.0 (binaries-158.1.0), typegpu 0.12.12, three 0.187.0 and fast-text-encoding
+1.0.6. Before applying the patch, verify both unpacked package directories
+and syntax-check the Dawn probe against the included WebGPU headers.
+
+```sh
+python3 vnext/probes/gpu/port/verify.py "$DAWN" --consumers "$SKIA_DIR" "$WEBGPU_DIR"
+```
+
+The WebGPU package expects WebGPUModule.install() at import time. Its
+QNX binding must be in place before loading the diagnostic route.
+Mount the default export of GpuProbe.native.js
 inside a bounded view. Skia supplies the device. A WebGPU shader samples
 its green texture, TypeGPU inverts the result, and Three.js renders a cube
 using the decoded color. The diagnostic rejects a replaced device, a failed

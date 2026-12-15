@@ -1,4 +1,4 @@
-"""Verify the isolated QNX patch against google/dawn 04c40a4f71298d4adce7c9a7f604847a77dea4ba.
+"""Verify the isolated QNX patch against google/dawn 1716e88cc9e58398fab5d4473f7f2e858667b677.
 
 This checks three file hashes, patch application and host compiler branch selection.
 It never modifies the source checkout and is not a QNX cross-build.
@@ -6,6 +6,8 @@ It never modifies the source checkout and is not a QNX cross-build.
 
 import argparse
 import hashlib
+import json
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -15,7 +17,7 @@ SYSTEM = "src/dawn/common/SystemUtils.cpp"
 BACKEND = "src/dawn/native/vulkan/BackendVk.cpp"
 HASHES = {
     PLATFORM: "28c73c24cc45e33b52aedba8deb9be6743be61237feedfdcdffe97fea664f28c",
-    SYSTEM: "89be77670af09130d5e077593040f35a1f2f218a74fb1dc98646b3e279de9e11",
+    SYSTEM: "7574fcea83b3521c1d2ae789cae47952925bfcf77417ab3de5f7cdf874c6f2c7",
     BACKEND: "ef55e9f33641f431d6f4ffed792d296e4a25759edbda485caa6fd29498bff31e",
 }
 
@@ -63,10 +65,37 @@ static_assert(__builtin_strcmp(kVulkanLibName, EXPECT_LOADER) == 0);
     print("PASS: hashes, patch, Linux/QNX selection, missing SONAME, POSIX helpers (host)")
 
 
+def verify_consumers(skia, webgpu, compiler):
+    commit = "1716e88cc9e58398fab5d4473f7f2e858667b677"
+    for directory, name, version in [
+        (skia, "react-native-skia", "3.14.0"),
+        (webgpu, "react-native-webgpu", "0.28.0"),
+    ]:
+        package = json.loads((directory / "package.json").read_text())
+        binaries = json.loads((directory / "binaries.json").read_text())
+        if (package["name"], package["version"]) != (name, version):
+            raise SystemExit(f"Expected {name}@{version} in {directory}")
+        if binaries["tag"] != "binaries-158.1.0" or binaries["dawn"]["commit"] != commit:
+            raise SystemExit(f"Unexpected Dawn dependency in {name}")
+        include = directory / "cpp/dawn/include"
+        header = (include / "dawn/dawn_version.h").read_text()
+        match = re.search(r"kDawnVersion\s*=\s*[{]([^}]+)[}]", header)
+        if not match or bytes.fromhex("".join(re.findall(r"0x([0-9a-fA-F]{2})", match[1]))).hex() != commit:
+            raise SystemExit(f"Unexpected Dawn header version in {name}")
+    probe = Path(__file__).resolve().parents[1] / "DawnProbe.cpp"
+    subprocess.run([compiler, "-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+                    "-fsyntax-only", "-isystem", str(webgpu / "cpp/dawn/include"), str(probe)],
+                   check=True)
+    print("PASS: consumer versions, Dawn manifests, generated header revisions and probe syntax")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--compiler", default="c++")
+    parser.add_argument("--consumers", nargs=2, type=Path, metavar=("SKIA_DIR", "WEBGPU_DIR"))
     args = parser.parse_args()
+    if args.consumers:
+        verify_consumers(*args.consumers, args.compiler)
     with tempfile.TemporaryDirectory() as temp:
         verify(args.source, Path(temp), args.compiler)
