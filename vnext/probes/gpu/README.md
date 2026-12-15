@@ -144,3 +144,18 @@ The host test uses CPU Skia and a texture upload, Node Dawn and offscreen
 readback. It checks the two compute passes, the cube center and the corner.
 SwiftShader is suitable for this test only. It cannot qualify hardware.
 Roll back the platform changes by rebuilding with all GPU switches OFF.
+
+For the OpenGL ES compatibility test, add the offscreen canvas package
+to that same temporary directory. The Linux host must have an EGL loader
+available as libEGL.so and an OpenGL ES 3.1 or later driver. The commands
+below select surfaceless Mesa software rendering.
+
+```sh
+npm install --prefix "$work" --ignore-scripts --legacy-peer-deps --save-exact react-native-webgpu@0.28.0
+EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 30 node "$work/host.mjs" --gles
+```
+
+This exercises the package's GPUOffscreenCanvas JavaScript class, with
+Dawn Node supplying its native device. Expect OpenGLES and presentRequested
+false. The isolated Metro check also compiles the bundles to Hermes bytecode
+on Linux x86-64. That checks parsing and compilation only.

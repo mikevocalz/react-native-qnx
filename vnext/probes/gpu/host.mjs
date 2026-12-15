@@ -10,14 +10,16 @@ Object.assign(globalThis, globals);
 globalThis.self = globalThis;
 globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(performance.now()), 16);
 globalThis.cancelAnimationFrame = clearTimeout;
-navigator.gpu = create(['backend=vulkan']);
-const adapter = await navigator.gpu.requestAdapter();
-if (!adapter) throw new Error('Dawn could not open Vulkan');
+const gles = process.argv.includes('--gles');
+const backend = gles ? 'OpenGLES' : 'Vulkan';
+navigator.gpu = create([gles ? 'backend=opengles' : 'backend=vulkan']);
+const adapter = await navigator.gpu.requestAdapter(gles ? { featureLevel: 'compatibility' } : {});
+if (!adapter) throw new Error('Dawn could not open ' + backend);
 const device = await adapter.requestDevice();
 const errors = [];
 device.addEventListener('uncapturederror', (event) => errors.push(event.error.message));
 const Skia = {
-  gpu: { isAvailable: true, backend: 'Vulkan' },
+  gpu: { isAvailable: true, backend },
   getNativeDevice: () => device,
   Color: (value) => value,
   Surface: {
@@ -44,28 +46,32 @@ const Skia = {
   },
 };
 let image;
-const context = {
-  canvas: { width: 64, height: 64, style: {}, addEventListener() {}, removeEventListener() {} },
-  configure({ format, usage }) {
-    image?.destroy();
-    image = device.createTexture({
-      size: [64, 64],
-      format,
-      usage: usage | GPUTextureUsage.COPY_SRC,
-    });
-  },
-  getCurrentTexture: () => image,
-  unconfigure() {},
-  present() {
-    const encoder = device.createCommandEncoder();
-    encoder.copyTextureToBuffer(
-      { texture: image },
-      { buffer: readback, bytesPerRow: 256 },
-      [64, 64]
-    );
-    device.queue.submit([encoder.finish()]);
-  },
-};
+const context = gles
+  ? new (await import('react-native-webgpu/lib/module/Offscreen.js')).GPUOffscreenCanvas(
+      64,
+      64
+    ).getContext('webgpu')
+  : {
+      canvas: { width: 64, height: 64, style: {}, addEventListener() {}, removeEventListener() {} },
+      configure({ format, usage }) {
+        image?.destroy();
+        image = device.createTexture({
+          size: [64, 64],
+          format,
+          usage: usage | GPUTextureUsage.COPY_SRC,
+        });
+      },
+      getCurrentTexture: () => image,
+      unconfigure() {},
+      present() {
+        copyPixels(image);
+      },
+    };
+function copyPixels(texture) {
+  const encoder = device.createCommandEncoder();
+  encoder.copyTextureToBuffer({ texture }, { buffer: readback, bytesPerRow: 256 }, [64, 64]);
+  device.queue.submit([encoder.finish()]);
+}
 const readback = device.createBuffer({
   size: 16384,
   usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
@@ -78,6 +84,7 @@ try {
     d,
     THREE,
     context,
+    capture: gles ? copyPixels : undefined,
   });
   await readback.mapAsync(GPUMapMode.READ);
   const bytes = new Uint8Array(readback.getMappedRange());
@@ -94,6 +101,7 @@ try {
   );
 } finally {
   readback.destroy();
+  context.unconfigure();
   image?.destroy();
   device.destroy();
   delete navigator.gpu;

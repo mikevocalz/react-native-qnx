@@ -13,3 +13,9 @@ npm install --prefix "$work" --ignore-scripts --legacy-peer-deps --no-fund --no-
   @react-native/metro-config@0.88.1 @react-native/babel-preset@0.88.1 \
   @babel/plugin-transform-class-static-block@7.28.3 @babel/plugin-transform-export-namespace-from@7.27.1
 node bundle.cjs
+if [ "$(uname -s)-$(uname -m)" = Linux-x86_64 ]; then
+  for bundle in index.js.bundle.js GpuProbe.native.js.bundle.js; do
+    node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -emit-binary -out "$bundle.hbc" "$bundle"
+    test -s "$bundle.hbc"
+  done
+fi
