@@ -63,7 +63,7 @@
     "stage:gallery-assets": "node scripts/stage-gallery-assets.mjs",
     "validate:clean-app": "bash scripts/validate-clean-app.sh",
     "docs:sync": "node scripts/validate-docs.mjs --write",
-    "validate:docs": "node scripts/validate-docs.mjs",
+    "validate:docs": "node scripts/validate-docs.mjs && node tests/js/public-entry-doc.test.mjs",
     "validate:v1": "node scripts/validate-docs.mjs --release"
   },
   "devDependencies": {
