@@ -120,7 +120,7 @@ class RNQnxTabBarProps final : public ViewProps {
   std::string activeKey{};
   RNQnxTabBarLayout layout{RNQnxTabBarLayout::Auto};
   double sideBreakpoint{700.0};
-  std::string position{};
+  std::string tabBarEdge{};
   bool showLabel{true};
   bool rtl{false};
   double railWidth{88.0};

@@ -8,7 +8,7 @@ const NativeTabBar = nativeComponent('RNQnxTabBar', {
     tabs: true,
     activeKey: true,
     layout: true,
-    position: true,
+    tabBarEdge: true,
     showLabel: true,
     rtl: true,
     badgeColor: true,
@@ -60,7 +60,8 @@ function QtTabBar({
     // JavaScript decides bottom or side from the window width (BottomTabView
     // needs the answer to place the bar), so the native bar is never 'auto' here.
     layout,
-    position,
+    // Fabric also forwards a top-level position to Yoga as a layout style.
+    tabBarEdge: position,
     showLabel,
     rtl,
     badgeColor: tint.badge,

@@ -28,7 +28,7 @@ interface NativeProps extends ViewProps {
    * Which edge the bar sits on: `bottom`, `top`, `left` (the start side) or
    * `right` (the end side). Empty follows `layout`.
    */
-  position?: string;
+  tabBarEdge?: string;
   /** Draw each tab's title under its icon. */
   showLabel?: CodegenTypes.WithDefault<boolean, true>;
   /** Right-to-left: tabs run right to left and `left` is the physical right. */

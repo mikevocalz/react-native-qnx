@@ -106,6 +106,12 @@ nativeTabBar = true;
     1,
     'plain options use the native bar'
   );
+  for (const edge of ['bottom', 'left', 'top', 'right']) {
+    const options = bar([{ qnxIcon: 'A' }, { qnxIcon: 'B' }], 0, { tabBarPosition: edge });
+    const [native] = hosts(render(options.element), 'RNQnxTabBar');
+    assert.equal(native.props.tabBarEdge, edge);
+    assert.equal(Object.hasOwn(native.props, 'position'), false, 'leave Yoga position to style');
+  }
   const cases = /** @type {Array<[string, Record<string, any>]>} */ ([
     ['tabBarBackground', { tabBarBackground: () => null }],
     ['tabBarButton', { tabBarButton: () => null }],

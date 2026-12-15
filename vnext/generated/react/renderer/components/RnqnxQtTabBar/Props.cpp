@@ -24,7 +24,7 @@ RNQnxTabBarProps::RNQnxTabBarProps(
     activeKey(convertRawProp(context, rawProps, "activeKey", sourceProps.activeKey, {})),
     layout(convertRawProp(context, rawProps, "layout", sourceProps.layout, {RNQnxTabBarLayout::Auto})),
     sideBreakpoint(convertRawProp(context, rawProps, "sideBreakpoint", sourceProps.sideBreakpoint, {700.0})),
-    position(convertRawProp(context, rawProps, "position", sourceProps.position, {})),
+    tabBarEdge(convertRawProp(context, rawProps, "tabBarEdge", sourceProps.tabBarEdge, {})),
     showLabel(convertRawProp(context, rawProps, "showLabel", sourceProps.showLabel, {true})),
     rtl(convertRawProp(context, rawProps, "rtl", sourceProps.rtl, {false})),
     railWidth(convertRawProp(context, rawProps, "railWidth", sourceProps.railWidth, {88.0})),
@@ -69,8 +69,8 @@ folly::dynamic RNQnxTabBarProps::getDiffProps(
     result["sideBreakpoint"] = sideBreakpoint;
   }
 
-  if (position != oldProps->position) {
-    result["position"] = position;
+  if (tabBarEdge != oldProps->tabBarEdge) {
+    result["tabBarEdge"] = tabBarEdge;
   }
 
   if (showLabel != oldProps->showLabel) {
