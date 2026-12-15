@@ -1,6 +1,6 @@
 # App identity: launcher tile measurement on the Pi 400
 
-Status: procedure, written 2026-11-24 and not run. No command in this file ran on the Pi 400 when it was written.
+This procedure dates from November 24. The [December 15 live desktop run](../evidence/pi400-desktop-2026-12-15/README.md#tile-measurements) measured the existing gallery tile after an approved restart. It did not install additional test tiles.
 
 Labels: **Pi 400** is `qnxuser@192.168.2.2`, QNX 8.0.0 `RaspberryPi400 aarch64le` ([ADR-0023](../adr/0023-pi400-stands-in-for-device-parity.md)).
 **host** is the Mac that runs `ssh`, `scp`, `sips` and the measuring script. **QNX VM** is not used here. Nothing in this procedure
@@ -22,8 +22,7 @@ tile, numbered here so the receipt can cite them:
 
 The 2026-11-24 receipt ([README](../evidence/pi400-v1-gates-2026-11-24/README.md), section App identity) has the title bar, the task
 switcher and the dock on the Pi 400. It has no launcher tile: the tile files were installed, `demolauncher` reads tiles only when it
-starts, and the restart was refused, so no tile was drawn. T1 to T5 have no Pi 400 evidence. The label box for QNX is
-`not-measured` in `docs/getting-started/app-identity.md` ("QNX: none known").
+starts, and the restart was refused, so no tile was drawn. That receipt left T1 to T5 open. See the [current launcher limits](../getting-started/app-identity.md#launcher-label-boxes).
 
 ## Rules for this procedure
 

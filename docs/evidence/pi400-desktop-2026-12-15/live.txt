@@ -1,0 +1,56 @@
+[activate]
+48900aef6e8b90f29a00e3593239d6177bcc2e3926cb743b0f6e257e2b1efe07  rnqnx-winmgr
+2583eff9ae72cbec52935723654c4d2b0685d7236d03c311c217ed6466ee1fac  swap-winmgr.sh
+swap-winmgr: mouse node /dev/io-hid/io-hid present
+swap-winmgr: window managers running: 1 rnqnx-winmgr, 0 fullscreen-winmgr
+swap-winmgr: launchers running: 1; tile app (org.rnqnx.showcase) running: 0
+swap-winmgr: watchers: 1060889
+swap-winmgr: kept the current manager as /data/rnqnx-winmgr/rnqnx-winmgr.before-single-instance
+swap-winmgr: installed /data/home/qnxuser/av-JnUfWa-wm/rnqnx-winmgr as /data/rnqnx-winmgr/rnqnx-winmgr
+swap-winmgr: done: one rnqnx-winmgr (pid 56012821), one demolauncher
+  663575 io-hid
+  696344 drm-rpi4
+  835600 screen
+56012821 rnqnx-winmgr
+56131611 demolauncher
+48900aef6e8b90f29a00e3593239d6177bcc2e3926cb743b0f6e257e2b1efe07  /data/rnqnx-winmgr/rnqnx-winmgr
+eeb1491bf9187645c7e83c30b28baaba13e4bef9a2d52505921be0b582464582  /data/rnqnx-winmgr/rnqnx-winmgr.before-single-instance
+[new-launch]
+56012821 rnqnx-winmgr
+56131611 demolauncher
+56598566 org.rnqnx.showcase
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "RNQnxPlayground"
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=640x424 mode=native-moved
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+[restore-pids]
+  655382 usblauncher_otg
+  663575 io-hid
+ 1138703 login
+56012821 rnqnx-winmgr
+56131611 demolauncher
+56598566 org.rnqnx.showcase
+57364519 st
+[tile-restore]
+  663575 io-hid
+  696344 drm-rpi4
+  835600 screen
+22380579 io-snd
+56012821 rnqnx-winmgr
+56131611 demolauncher
+56598566 org.rnqnx.showcase
+mouse-node-present
+[close-gallery]
+  663575 io-hid
+  696344 drm-rpi4
+  835600 screen
+22380579 io-snd
+56012821 rnqnx-winmgr
+56131611 demolauncher
+a08cfc86336a2b4cffb97d45aab931b3d40a7dd133aa1c4d5fd512279097955d  bar-back.png
+912ca49a7fbe247eb40d1b1b87ee81bbcca357dc9e84b165ccb48fdf215762fc  bar-max.png
+84c31a4f187cb0e6172e2886cf4d3ff495bd4854c5969ad5179ea721d3bc53aa  bar-drag.png
+84c31a4f187cb0e6172e2886cf4d3ff495bd4854c5969ad5179ea721d3bc53aa  bar-restored.png
+{"appId": "org.rnqnx.showcase", "displayName": "QNX Components", "shortName": "QNX Components"}
+11e53a2303de24e74910a2d224bcc6be9d1e665f41368126ee8d18adc0ed8624  icon-128.png (descriptor and installed tile)

@@ -163,10 +163,10 @@ measured as a literal character.
 
 ### Launcher label boxes
 
-| Target   | Launcher source                                                                   | Font                                                   | Size  | Box width                               | Lines | Device check                |
-| -------- | --------------------------------------------------------------------------------- | ------------------------------------------------------ | ----- | --------------------------------------- | ----- | --------------------------- |
-| Marathon | `patrickjquinn/Marathon-Shell@567f1fa` `shell/qml/components/MarathonAppGrid.qml` | Source Sans 3 Regular and Light; the wider result wins | 20 px | 92.4 px (90.4 px after the 2 px margin) | 1     | not measured (needs device) |
-| QNX      | none known                                                                        | —                                                      | —     | —                                       | —     | not measured (needs device) |
+| Target   | Launcher source                                                                   | Font                                                   | Size    | Box width                               | Lines      | Device check                |
+| -------- | --------------------------------------------------------------------------------- | ------------------------------------------------------ | ------- | --------------------------------------- | ---------- | --------------------------- |
+| Marathon | `patrickjquinn/Marathon-Shell@567f1fa` `shell/qml/components/MarathonAppGrid.qml` | Source Sans 3 Regular and Light; the wider result wins | 20 px   | 92.4 px (90.4 px after the 2 px margin) | 1          | not measured (needs device) |
+| QNX      | Pi 400 demolauncher                                                               | unconfirmed                                            | unknown | unknown                                 | 1 observed | 640 × 480 only              |
 
 How the Marathon box is derived, all from upstream source at
 `567f1faa8bfdf31611dd401134c293daa160221c` plus Keel (Silica on Qt 6) at
@@ -200,8 +200,7 @@ applies single-line elision. If a launcher is added here, its label must use
 `maximumLineCount: 1` and `elide: Text.ElideRight` as a safety net; the
 prepare-native check is what keeps elision from ever being needed.
 
-QNX: no launcher is defined in this repository or the QNX SDP, so there is no
-label box to measure. prepare-native records
+The [Pi 400 launcher measurement](../evidence/pi400-desktop-2026-12-15/README.md#tile-measurements) shows the label on one line at 640 × 480. The maximum width and effective font remain unknown. For this reason prepare-native records
 `labelFit.status: "not-measured"` for QNX and does not fail.
 
 ### Writing a label that fits
