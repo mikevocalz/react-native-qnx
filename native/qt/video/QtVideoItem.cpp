@@ -88,7 +88,6 @@ void QtVideoItem::setSource(const QString& source) {
 }
 
 void QtVideoItem::setPaused(bool paused) {
-  paused_ = paused;
   if (inner_ != nullptr) inner_->setProperty("paused", paused);
 }
 void QtVideoItem::setMuted(bool muted) { if (inner_) inner_->setProperty("muted", muted); }
@@ -116,14 +115,10 @@ void QtVideoItem::seek(double seconds) {
 }
 void QtVideoItem::play() {
   if (inner_ == nullptr) return;
-  paused_ = false;
-  inner_->setProperty("paused", false);
   QMetaObject::invokeMethod(inner_, "play");
 }
 void QtVideoItem::pause() {
   if (inner_ == nullptr) return;
-  paused_ = true;
-  inner_->setProperty("paused", true);
   QMetaObject::invokeMethod(inner_, "pause");
 }
 

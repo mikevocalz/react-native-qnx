@@ -4,6 +4,9 @@ const { QtVideo } = require('../../../packages/react-native-qnx/qt');
 const { INK, MUTED, ACCENT, PANEL, SELECTED, DANGER } = require('./theme.js');
 const { BUNDLED_TONE } = require('./sources.js');
 
+const { createStore } = require('zustand/vanilla');
+const { useStore } = require('zustand');
+
 const h = React.createElement;
 
 function Button({ title, onPress }) {
@@ -32,9 +35,15 @@ function Button({ title, onPress }) {
  * an audio-only file decodes and plays through the same Qt AudioOutput.
  */
 function AudioCard({ width, bare = false }) {
-  const [paused, setPaused] = React.useState(true);
-  const [volume, setVolume] = React.useState(0.5);
-  const [status, setStatus] = React.useState('idle');
+  const store = React.useMemo(
+    () => createStore(() => ({ paused: true, volume: 0.5, status: 'idle', output: '' })),
+    []
+  );
+  const { paused, volume, status, output } = useStore(store, (state) => state);
+  const changeVolume = (by) =>
+    store.setState((state) => ({
+      volume: Math.max(0, Math.min(1, +(state.volume + by).toFixed(1))),
+    }));
   const ref = React.useRef(null);
   return h(
     View,
@@ -57,13 +66,17 @@ function AudioCard({ width, bare = false }) {
       volume,
       repeat: false,
       style: { width: 1, height: 1 },
-      onLoad: (e) => setStatus(`loaded, ${e.duration.toFixed(1)} s, output: ${e.audioDevice}`),
-      onProgress: (e) => setStatus(`playing ${e.currentTime.toFixed(1)} s`),
-      onEnd: () => {
-        setStatus('ended');
-        setPaused(true);
+      onLoad: ({ duration, audioDevice }) =>
+        store.setState({
+          output: audioDevice || 'No audio output',
+          status: `loaded, ${duration.toFixed(1)} s`,
+        }),
+      onProgress: ({ currentTime }) => {
+        if (!store.getState().paused)
+          store.setState({ status: `playing ${currentTime.toFixed(1)} s` });
       },
-      onError: (e) => setStatus(`error: ${e.message}`),
+      onEnd: () => store.setState({ status: 'ended', paused: true }),
+      onError: ({ message }) => store.setState({ status: `error: ${message}`, paused: true }),
     }),
     h(
       View,
@@ -71,17 +84,17 @@ function AudioCard({ width, bare = false }) {
       h(Button, {
         title: paused ? 'Play' : 'Pause',
         onPress: () => {
-          if (paused && status === 'ended') ref.current.seek(0);
-          setPaused(!paused);
+          if (paused && status === 'ended') ref.current?.seek(0);
+          store.setState({ paused: !paused, status: paused ? 'starting' : 'paused' });
         },
       }),
       h(Button, {
         title: 'Volume -',
-        onPress: () => setVolume(Math.max(0, +(volume - 0.1).toFixed(1))),
+        onPress: () => changeVolume(-0.1),
       }),
       h(Button, {
         title: 'Volume +',
-        onPress: () => setVolume(Math.min(1, +(volume + 0.1).toFixed(1))),
+        onPress: () => changeVolume(0.1),
       })
     ),
     h(
@@ -90,7 +103,7 @@ function AudioCard({ width, bare = false }) {
         style: { color: status.startsWith('error') ? DANGER : ACCENT, fontSize: 13 },
         accessibilityLabel: 'Audio status',
       },
-      `${status}  ·  volume ${Math.round(volume * 100)}%`
+      `${status}  ·  volume ${Math.round(volume * 100)}%${output ? '  ·  ' + output : ''}`
     )
   );
 }

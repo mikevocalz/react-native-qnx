@@ -118,6 +118,7 @@ for (const [feature, tests] of [
   ],
   ['EXPO_IMAGE', ['rnqnx_expo_image_module_host_test', 'rnqnx_expo_image_fabric_host_test']],
   ['MOTION', ['rnqnx_qt_motion_test']],
+  ['VIDEO', ['rnqnx_qt_video_test']],
   ['GRAPHICS', ['rnqnx_qt_graphics', 'rnqnx_qt_graphics_null']],
 ]) {
   if (new RegExp(`^RNQNX_ENABLE_QT_${feature}:BOOL=ON$`, 'm').test(cache)) {

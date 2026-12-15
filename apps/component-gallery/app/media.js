@@ -24,7 +24,7 @@ function MediaBody() {
 export default function MediaRoute() {
   return (
     <Screen>
-      <Heading title="Media" detail="Images from bundled files and URLs through expo-image." />
+      <Heading title="Media" detail="Video, audio and images from local files and streams." />
       <MediaBody />
     </Screen>
   );

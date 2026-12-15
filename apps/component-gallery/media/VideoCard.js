@@ -4,6 +4,9 @@ const { QtVideo } = require('../../../packages/react-native-qnx/qt');
 const { INK, MUTED, ACCENT, PANEL, SELECTED, DANGER } = require('./theme.js');
 const { VIDEO_SOURCES } = require('./sources.js');
 
+const { createStore } = require('zustand/vanilla');
+const { useStore } = require('zustand');
+
 const h = React.createElement;
 
 function Chip({ title, selected, onPress }) {
@@ -30,15 +33,23 @@ function Chip({ title, selected, onPress }) {
 /**
  * Inline QtVideo with the native control bar. The source row switches between
  * the bundled clip, a stream from the Mac and a URL that does not exist (the
- * error state). `fullscreen` fills the window with an absolute-positioned
- * copy of the same view; the toggle is the native bar's own button.
+ * error state). Qt expands the existing surface within the window, leaving
+ * the inline card's layout and the player's position intact.
  */
 function VideoCard({ width, bare = false }) {
-  const [sourceId, setSourceId] = React.useState('bundled');
-  const [status, setStatus] = React.useState('idle');
-  const [info, setInfo] = React.useState('');
-  const [fullscreen, setFullscreen] = React.useState(false);
-  const [repeat, setRepeat] = React.useState(false);
+  const store = React.useMemo(
+    () =>
+      createStore(() => ({
+        sourceId: 'bundled',
+        status: 'idle',
+        info: '',
+        fullscreen: false,
+        repeat: false,
+      })),
+    []
+  );
+  const { sourceId, status, info, fullscreen, repeat } = useStore(store, (state) => state);
+  const setStatus = (value) => store.setState({ status: value });
   const player = React.useRef(null);
   const source = VIDEO_SOURCES.find((s) => s.id === sourceId);
   const video = h(QtVideo, {
@@ -49,31 +60,22 @@ function VideoCard({ width, bare = false }) {
     repeat,
     fullscreen,
     resizeMode: 'contain',
-    style: fullscreen
-      ? {
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: 10,
-          backgroundColor: '#000',
-        }
-      : {
-          width: '100%',
-          height: Math.round((Math.min(width - 32, 640) * 9) / 16),
-          backgroundColor: '#000',
-        },
-    onLoad: (e) => {
-      setStatus('loaded');
-      setInfo(`${e.width}x${e.height}, ${e.duration.toFixed(1)} s`);
+    style: {
+      width: '100%',
+      height: Math.round((Math.min(width - 32, 640) * 9) / 16),
+      backgroundColor: '#000',
     },
-    onProgress: (e) => setStatus(`playing ${e.currentTime.toFixed(1)} s`),
+    onLoad: (e) =>
+      store.setState({
+        status: 'loaded',
+        info: `${e.width}x${e.height}, ${e.duration.toFixed(1)} s`,
+      }),
+    onProgress: (e) => setStatus(`position ${e.currentTime.toFixed(1)} s`),
     onEnd: () => setStatus('ended'),
     onError: (e) => setStatus(`error: ${e.message}`),
     onBuffer: (e) => e.isBuffering && setStatus('buffering'),
     onSeek: (e) => setStatus(`seeked to ${e.currentTime.toFixed(1)} s`),
-    onFullscreen: (e) => setFullscreen(e.fullscreen),
+    onFullscreen: (e) => store.setState({ fullscreen: e.fullscreen }),
   });
   return h(
     View,
@@ -98,16 +100,15 @@ function VideoCard({ width, bare = false }) {
           title: s.title,
           selected: s.id === sourceId,
           onPress: () => {
-            setSourceId(s.id);
-            setStatus('idle');
-            setInfo('');
+            if (s.id !== sourceId)
+              store.setState({ sourceId: s.id, status: 'idle', info: '', fullscreen: false });
           },
         })
       ),
       h(Chip, {
         title: repeat ? 'Repeat on' : 'Repeat off',
         selected: repeat,
-        onPress: () => setRepeat(!repeat),
+        onPress: () => store.setState({ repeat: !repeat }),
       })
     ),
     video,

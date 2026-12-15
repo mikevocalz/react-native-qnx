@@ -6,6 +6,9 @@
 // `react-native-video` to this file so `useVideoPlayer` and `VideoView` code
 // runs unchanged for the subset listed in docs/component-support.md.
 const React = require('react');
+const { createStore } = require('zustand/vanilla');
+const { useStore } = require('zustand');
+const { useShallow } = require('zustand/react/shallow');
 const { QtVideo } = require('../qt');
 
 const STATUSES = ['idle', 'loading', 'readyToPlay', 'error'];
@@ -14,8 +17,8 @@ class VideoPlayer {
   constructor(source) {
     this._source = typeof source === 'string' ? { uri: source } : source || null;
     this._listeners = new Map();
-    this._views = new Set();
-    this._state = {
+    this._seekers = new Set();
+    this._store = createStore(() => ({
       paused: true,
       muted: false,
       volume: 1,
@@ -25,18 +28,23 @@ class VideoPlayer {
       duration: NaN,
       status: this._source ? 'loading' : 'idle',
       bufferedPosition: 0,
-    };
-    this._released = false;
+      released: false,
+      revision: 0,
+    }));
+  }
+  get _state() {
+    return this._store.getState();
   }
   _emit(name, payload) {
+    if (this._state.released) return;
     const set = this._listeners.get(name);
     if (set) for (const cb of [...set]) cb(payload);
   }
   _set(patch) {
-    Object.assign(this._state, patch);
-    for (const view of this._views) view();
+    if (!this._state.released) this._store.setState(patch);
   }
   addEventListener(name, callback) {
+    if (this._state.released) return { remove() {} };
     if (!this._listeners.has(name)) this._listeners.set(name, new Set());
     this._listeners.get(name).add(callback);
     return { remove: () => this._listeners.get(name)?.delete(callback) };
@@ -94,28 +102,47 @@ class VideoPlayer {
   }
   play() {
     this._set({ paused: false });
-    this._emit('onPlaybackStateChange', { isPlaying: true, isBuffering: false });
+    if (this.isPlaying)
+      this._emit('onPlaybackStateChange', { isPlaying: true, isBuffering: false });
   }
   pause() {
     this._set({ paused: true });
     this._emit('onPlaybackStateChange', { isPlaying: false, isBuffering: false });
   }
   seekTo(seconds) {
-    for (const view of this._seekers || []) view(seconds);
+    if (!Number.isFinite(seconds) || this._state.released) return;
+    for (const view of this._seekers) view(Math.max(0, seconds));
   }
   seekBy(delta) {
     this.seekTo(Math.max(0, this._state.currentTime + delta));
   }
   async replaceSourceAsync(source) {
+    if (this._state.released) return;
     this._source = typeof source === 'string' ? { uri: source } : source;
-    this._set({ status: source ? 'loading' : 'idle', currentTime: 0, duration: NaN });
+    this._set({
+      status: source ? 'loading' : 'idle',
+      currentTime: 0,
+      bufferedPosition: 0,
+      duration: NaN,
+      revision: this._state.revision + 1,
+    });
+    this._emit('onStatusChange', this.status);
   }
   async initialize() {}
   async preload() {}
   release() {
-    this._released = true;
-    this._views.clear();
-    this._seekers?.clear();
+    if (this._state.released) return;
+    this._source = null;
+    this._seekers.clear();
+    this.clearAllEvents();
+    this._set({
+      released: true,
+      paused: true,
+      status: 'idle',
+      currentTime: 0,
+      bufferedPosition: 0,
+      duration: NaN,
+    });
   }
 }
 
@@ -127,7 +154,16 @@ function useVideoPlayer(source, setup) {
     return created;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  React.useEffect(() => () => player.release(), [player]);
+  // Strict Mode replays the effect before the cleanup microtask. A real
+  // unmount or source change still releases the previous player.
+  React.useEffect(() => {
+    const owner = {};
+    player._owner = owner;
+    return () =>
+      queueMicrotask(() => {
+        if (player._owner === owner) player.release();
+      });
+  }, [player]);
   return player;
 }
 
@@ -150,31 +186,54 @@ const VideoView = React.forwardRef(function VideoView(props, ref) {
     onPictureInPictureChange,
     ...rest
   } = props;
-  const [, rerender] = React.useReducer((n) => n + 1, 0);
+  // A time update belongs to the subscribers to onProgress, not to the
+  // native view props. Keep playback from rendering a React tree every tick.
+  const s = useStore(
+    player._store,
+    useShallow(({ paused, muted, volume, rate, loop, released, revision }) => ({
+      paused,
+      muted,
+      volume,
+      rate,
+      loop,
+      released,
+      revision,
+    }))
+  );
+  const display = React.useMemo(() => createStore(() => ({ fullscreen: false })), [player]);
+  const fullscreen = useStore(display, (state) => state.fullscreen);
+  const changeFullscreen = React.useCallback(
+    (value) => {
+      display.setState({ fullscreen: value });
+      onFullscreenChange?.(value);
+    },
+    [display, onFullscreenChange]
+  );
   const native = React.useRef(null);
   React.useEffect(() => {
-    const redraw = () => rerender();
+    if (s.released) return;
     const seek = (seconds) => native.current?.seek(seconds);
-    player._views.add(redraw);
-    (player._seekers = player._seekers || new Set()).add(seek);
+    player._seekers.add(seek);
     return () => {
-      player._views.delete(redraw);
       player._seekers.delete(seek);
     };
-  }, [player]);
+  }, [player, s.released]);
   React.useImperativeHandle(
     ref,
     () => ({
-      enterFullscreen: () => onFullscreenChange?.(true),
-      exitFullscreen: () => onFullscreenChange?.(false),
+      enterFullscreen: () => changeFullscreen(true),
+      exitFullscreen: () => changeFullscreen(false),
       enterPictureInPicture: () => {},
       exitPictureInPicture: () => {},
     }),
-    [onFullscreenChange]
+    [changeFullscreen]
   );
-  const s = player._state;
+  if (s.released) return null;
+  const current = () => !player._state.released && player._state.revision === s.revision;
   return React.createElement(QtVideo, {
     ...rest,
+    key: s.revision,
+    fullscreen,
     ref: native,
     style,
     source: player.source,
@@ -186,34 +245,41 @@ const VideoView = React.forwardRef(function VideoView(props, ref) {
     controls: !!controls,
     resizeMode: resizeMode === 'none' ? 'contain' : resizeMode,
     onLoad: (e) => {
+      if (!current()) return;
       player._set({ status: 'readyToPlay', duration: e.duration });
       player._emit('onLoad', { duration: e.duration, width: e.width, height: e.height });
       player._emit('onStatusChange', 'readyToPlay');
       player._emit('onReadyToDisplay', undefined);
+      if (player.isPlaying)
+        player._emit('onPlaybackStateChange', { isPlaying: true, isBuffering: false });
     },
     onProgress: (e) => {
-      player._state.currentTime = e.currentTime;
-      player._state.bufferedPosition = e.playableDuration;
+      if (!current()) return;
+      player._set({ currentTime: e.currentTime, bufferedPosition: e.playableDuration });
       player._emit('onProgress', {
         currentTime: e.currentTime,
         bufferDuration: e.playableDuration,
       });
     },
     onEnd: () => {
+      if (!current()) return;
       player._set({ paused: true });
+      player._emit('onPlaybackStateChange', { isPlaying: false, isBuffering: false });
       player._emit('onEnd', undefined);
     },
     onError: (e) => {
+      if (!current()) return;
       player._set({ status: 'error' });
       player._emit('onError', { code: String(e.code), message: e.message });
       player._emit('onStatusChange', 'error');
     },
-    onBuffer: (e) => player._emit('onBuffer', e.isBuffering),
+    onBuffer: (e) => current() && player._emit('onBuffer', e.isBuffering),
     onSeek: (e) => {
-      player._state.currentTime = e.currentTime;
+      if (!current()) return;
+      player._set({ currentTime: e.currentTime });
       player._emit('onSeek', e.currentTime);
     },
-    onFullscreen: (e) => onFullscreenChange?.(e.fullscreen),
+    onFullscreen: (e) => current() && changeFullscreen(e.fullscreen),
   });
 });
 

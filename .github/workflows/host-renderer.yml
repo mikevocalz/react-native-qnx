@@ -71,6 +71,7 @@ jobs:
           mkdir -p build/linux-host-renderer/evidence
           git rev-parse HEAD > build/linux-host-renderer/evidence/commit.txt
           if [ '${{ matrix.input-lifecycle }}' = ON ]; then
+            export RNQNX_QT_VIDEO_REQUIRE_PLAYBACK=1
             cp -R "$(realpath node_modules/nitro-core)" build/window-nitro-core
           fi
           cmake --preset linux-host-renderer \

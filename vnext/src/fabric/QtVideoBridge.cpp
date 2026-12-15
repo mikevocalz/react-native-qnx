@@ -50,7 +50,6 @@ void QtVideoBridge::apply(
     emitter_->onVideoError(facebook::react::QnxQtVideoEventEmitter::OnVideoError{item_.errorString().toStdString(), -1});
   }
   const Applied* prev = last_ ? &*last_ : nullptr;
-  if (!prev || prev->source != props.source) item_.setSource(QString::fromStdString(props.source));
   if (!prev || prev->poster != props.poster) item_.setPoster(QString::fromStdString(props.poster));
   if (!prev || prev->audioDevice != props.audioDevice) item_.setAudioDevice(QString::fromStdString(props.audioDevice));
   if (!prev || prev->paused != props.paused) item_.setPaused(props.paused);
@@ -68,6 +67,8 @@ void QtVideoBridge::apply(
       case Mode::Stretch: item_.setResizeMode(views::VideoResizeMode::Stretch); break;
     }
   }
+  // Install the output, muted state and initial pause before opening the URL.
+  if (!prev || prev->source != props.source) item_.setSource(QString::fromStdString(props.source));
   last_ = Applied{props.source, props.poster, props.audioDevice, props.paused, props.muted, props.repeat,
                   props.controls, props.fullscreen, props.volume, props.rate,
                   static_cast<int>(props.resizeMode)};

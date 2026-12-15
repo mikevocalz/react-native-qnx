@@ -8,9 +8,11 @@
 #include <QQmlEngine>
 #include <QMediaPlayer>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QSignalSpy>
 #include <QTest>
 #include <QUrl>
+#include <memory>
 
 using namespace rnqnx::views;
 
@@ -26,7 +28,7 @@ class VideoItemTest : public QObject {
     QMediaPlayer probe;
     QSignalSpy errors(&probe, &QMediaPlayer::errorOccurred);
     probe.setSource(QUrl::fromLocalFile(QStringLiteral("/nonexistent/probe.mp4")));
-    return errors.wait(5000);
+    return !errors.isEmpty() || errors.wait(5000);
   }
 
  private Q_SLOTS:
@@ -43,6 +45,93 @@ class VideoItemTest : public QObject {
     QCOMPARE(QtVideoItem::resolveSource(QStringLiteral("assets/a.mp4"), base),
              QUrl::fromLocalFile("/opt/app/assets/a.mp4"));
     QVERIFY(QtVideoItem::resolveSource(QString(), base).isEmpty());
+  }
+
+  void presentationPropsAndPendingSeek() {
+    QQmlEngine engine;
+    QtVideoItem item(engine);
+    QVERIFY2(item.isReady(), qPrintable(item.errorString()));
+    auto* inner = item.childItems().first();
+    item.setVolume(-1);
+    QCOMPARE(inner->property("volume").toDouble(), 0.0);
+    item.setVolume(1.2);
+    QCOMPARE(inner->property("volume").toDouble(), 1.0);
+    item.setRate(0.01);
+    QCOMPARE(inner->property("rate").toDouble(), 0.25);
+    item.setRate(5);
+    QCOMPARE(inner->property("rate").toDouble(), 4.0);
+    item.setRate(1);
+    item.setRepeat(true);
+    QVERIFY(inner->property("repeat").toBool());
+    item.setResizeMode(VideoResizeMode::Cover);
+    QCOMPARE(inner->property("fillMode").toInt(), int(Qt::KeepAspectRatioByExpanding));
+    item.setResizeMode(VideoResizeMode::Stretch);
+    QCOMPARE(inner->property("fillMode").toInt(), int(Qt::IgnoreAspectRatio));
+    item.setResizeMode(VideoResizeMode::Contain);
+    QCOMPARE(inner->property("fillMode").toInt(), int(Qt::KeepAspectRatio));
+    const auto poster = QStringLiteral(RNQNX_QT_VIDEO_POSTER);
+    item.setPoster(poster);
+    QCOMPARE(inner->property("poster").toUrl(), QUrl::fromLocalFile(poster));
+    item.setPoster(QString());
+    QVERIFY(inner->property("poster").toUrl().isEmpty());
+    QSignalSpy seeked(&item, &QtVideoItem::videoSeeked);
+    item.setPaused(true);
+    item.seek(0.5);
+    item.setSource(QStringLiteral(RNQNX_QT_VIDEO_CLIP));
+    QVERIFY(!seeked.wait(250));
+  }
+
+  void inlineAndFullscreenControls() {
+    QQmlEngine engine;
+    QQuickWindow window;
+    window.resize(640, 480);
+    QQuickItem content(window.contentItem());
+    content.setObjectName(QStringLiteral("rnqnxContentRoot"));
+    content.setY(40);
+    content.setSize(QSizeF(640, 440));
+    QQuickItem card(&content);
+    card.setPosition(QPointF(14, 25));
+    card.setSize(QSizeF(360, 200));
+    card.setClip(true);
+    auto item = std::make_unique<QtVideoItem>(engine, &card);
+    QVERIFY2(item->isReady(), qPrintable(item->errorString()));
+    item->setControls(true);
+    item->setSize(card.size());
+    QSignalSpy request(item.get(), &QtVideoItem::videoFullscreenToggled);
+    const auto inner = item->childItems().first();
+    QPointer<QQuickItem> surface = inner->findChild<QQuickItem*>("videoPresentation");
+    QVERIFY(surface);
+    QCOMPARE(surface->parentItem(), inner);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    auto click = [&](const char* name) {
+      auto* button = inner->findChild<QQuickItem*>(name);
+      QVERIFY(button && button->isVisible());
+      const auto point = button->mapToScene(button->boundingRect().center());
+      QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, point.toPoint());
+    };
+    click("videoMute");
+    QVERIFY(inner->property("muted").toBool());
+    click("videoVolume");
+    QVERIFY(!inner->property("muted").toBool());
+    QCOMPARE(inner->property("volume").toDouble(), 0.5);
+    click("videoFullscreen");
+    QCOMPARE(request.size(), 1);
+    QVERIFY(request.takeFirst().first().toBool());
+    item->setFullscreen(true);
+    QCOMPARE(surface->parentItem(), &content);
+    QCOMPARE(surface->size(), content.size());
+    content.setSize(QSizeF(580, 380));
+    QCOMPARE(surface->size(), content.size());
+    click("videoFullscreen");
+    QCOMPARE(request.size(), 1);
+    QVERIFY(!request.takeFirst().first().toBool());
+    item->setFullscreen(false);
+    QCOMPARE(surface->parentItem(), inner);
+    QCOMPARE(surface->size(), card.size());
+    item->setFullscreen(true);
+    item.reset();
+    QVERIFY(surface.isNull());
   }
 
   void playsSeeksAndEnds() {
@@ -65,6 +154,32 @@ class VideoItemTest : public QObject {
     QVERIFY2(seeked.wait(5000), "videoSeeked");
     QCOMPARE(seeked.first().at(1).toDouble(), 0.5);
     QVERIFY2(ended.wait(15000), "videoEnded");
+    QVERIFY(failed.isEmpty());
+  }
+
+  void audioStartsPausedAndCanResume() {
+    if (!m_playback) QSKIP("no working Qt Multimedia backend");
+    QQmlEngine engine;
+    QtVideoItem item(engine);
+    QVERIFY2(item.isReady(), qPrintable(item.errorString()));
+    QSignalSpy loaded(&item, &QtVideoItem::videoLoaded);
+    QSignalSpy progress(&item, &QtVideoItem::videoProgress);
+    QSignalSpy ended(&item, &QtVideoItem::videoEnded);
+    QSignalSpy failed(&item, &QtVideoItem::videoFailed);
+    item.setPaused(true);
+    item.setMuted(true);
+    item.setSource(QStringLiteral(RNQNX_QT_AUDIO_CLIP));
+    QTRY_VERIFY_WITH_TIMEOUT(!loaded.isEmpty(), 5000);
+    QCOMPARE(loaded.first().first().toDouble(), 3.0);
+    QVERIFY(!progress.wait(400));
+    item.play();
+    // The backend can enter PlayingState while the device is still opening.
+    QTRY_VERIFY_WITH_TIMEOUT(!progress.isEmpty() && progress.last().first().toDouble() > 0, 2000);
+    item.pause();
+    QVERIFY(!progress.wait(400));
+    item.seek(2.5);
+    item.play();
+    QTRY_VERIFY_WITH_TIMEOUT(!ended.isEmpty(), 3000);
     QVERIFY(failed.isEmpty());
   }
 

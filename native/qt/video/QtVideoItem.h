@@ -66,7 +66,6 @@ class QtVideoItem final : public QQuickItem {
   QQuickItem* inner_{nullptr};
   QString error_;
   QString baseDirectory_;
-  bool paused_{false};
 };
 
 }  // namespace rnqnx::views

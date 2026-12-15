@@ -24,7 +24,7 @@ Item {
     // picks a USB device if one exists, else the first named card, else the platform default.
     property string audioDevice: ""
     readonly property var chosenDevice: pickDevice(devices.audioOutputs, audioDevice)
-    readonly property string audioDeviceName: chosenDevice ? chosenDevice.description : ""
+    readonly property string audioDeviceName: devices.audioOutputs.length && chosenDevice ? chosenDevice.description : ""
     property bool hasFrame: false
     property bool loadedOnce: false
     property real durationSeconds: 0
@@ -47,13 +47,21 @@ Item {
         player.position = Math.round(seconds * 1000)
         seekReport.restart()
     }
-    function play() { paused = false; applyPaused() }
-    function pause() { paused = true; applyPaused() }
+    function play() {
+        if (player.mediaStatus === MediaPlayer.EndOfMedia) player.position = 0
+        if (paused) paused = false
+        else applyPaused()
+    }
+    function pause() { paused = true }
     function applyPaused() {
         if (player.mediaStatus === MediaPlayer.NoMedia
             || player.mediaStatus === MediaPlayer.InvalidMedia
             || player.mediaStatus === MediaPlayer.LoadingMedia) return
-        if (paused) player.pause(); else player.play()
+        if (paused) {
+            if (player.playbackState === MediaPlayer.PlayingState) player.pause()
+        } else if (player.playbackState !== MediaPlayer.PlayingState) {
+            player.play()
+        }
     }
     function pickDevice(list, wanted) {
         var key = String(wanted).toLowerCase()
@@ -80,7 +88,13 @@ Item {
     }
 
     onPausedChanged: applyPaused()
-    onSourceChanged: { hasFrame = false; loadedOnce = false; durationSeconds = 0 }
+    onSourceChanged: {
+        seekReport.stop()
+        seekTarget = -1
+        hasFrame = false
+        loadedOnce = false
+        durationSeconds = 0
+    }
 
     MediaDevices { id: devices }
 
@@ -128,8 +142,34 @@ Item {
         muted: root.muted
     }
 
+    // Move only the visual layer out of any clipped scroll/card ancestors.
+    // The player and its QML ownership stay with this Fabric component.
+    function presentationParent() {
+        if (!fullscreen || !root.Window.window) return root
+        for (var item = root.parent; item; item = item.parent)
+            if (item.objectName === "rnqnxContentRoot") return item
+        return root.Window.window.contentItem
+    }
+    Rectangle {
+        id: surface
+        objectName: "videoPresentation"
+        parent: root.presentationParent()
+        anchors.fill: parent
+        visible: root.visible
+        color: root.fullscreen ? "black" : "transparent"
+        z: root.fullscreen ? 10000 : 0
+        // Keep clicks on the letterbox from reaching underlying controls.
+        MouseArea { anchors.fill: parent; enabled: root.fullscreen }
+        Shortcut {
+            sequence: "Escape"
+            enabled: root.fullscreen && surface.visible
+            onActivated: root.fullscreenToggled(false)
+        }
+    }
+
     VideoOutput {
         id: videoOut
+        parent: surface
         anchors.fill: parent
         fillMode: root.fillMode
         Connections {
@@ -139,6 +179,7 @@ Item {
     }
 
     Image {
+        parent: surface
         anchors.fill: parent
         source: root.poster
         visible: root.poster.toString().length > 0 && !root.hasFrame
@@ -167,6 +208,7 @@ Item {
 
     Item {
         id: bar
+        parent: surface
         visible: root.controls
         anchors.left: parent.left
         anchors.right: parent.right
@@ -202,12 +244,7 @@ Item {
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: {
-                    // Write the property so applyPaused() stays the one path.
-                    if (player.mediaStatus === MediaPlayer.EndOfMedia) player.position = 0
-                    root.paused = playButton.playing
-                    root.applyPaused()
-                }
+                onClicked: playButton.playing ? root.pause() : root.play()
             }
         }
 
@@ -244,7 +281,7 @@ Item {
         Item {
             id: volumeBox
             anchors.right: fsButton.left
-            width: 96; height: parent.height
+            width: bar.width < 300 ? 28 : 96; height: parent.height
             Item {
                 id: speaker
                 objectName: "videoMute"
@@ -264,10 +301,11 @@ Item {
             }
             Rectangle {
                 id: volTrack
+                visible: volumeBox.width > speaker.width
                 objectName: "videoVolume"
                 anchors.left: speaker.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - speaker.width - 8
+                width: Math.max(0, parent.width - speaker.width - 8)
                 height: 4; radius: 2
                 color: "#44ffffff"
                 Rectangle {
