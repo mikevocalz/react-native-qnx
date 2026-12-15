@@ -11,7 +11,7 @@ const HERMESC = {
 };
 
 /** @param {string} root @param {string | undefined} explicit */
-async function resolveHermesc(root, explicit) {
+export async function resolveHermesc(root, explicit) {
   const fromEnv = explicit ?? process.env.RNQNX_HOST_HERMESC;
   if (fromEnv) {
     await access(fromEnv);

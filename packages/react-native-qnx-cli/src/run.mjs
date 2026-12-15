@@ -24,7 +24,10 @@ export const NEEDS_DEVICE_EXIT = 3;
 const help = `React Native QNX - build, deploy and launch an Expo app on QNX
   project run --project <directory> [--platform qnx|marathon] [--device <user@host>]
               [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
-              [--runtime <rnqnx-runtime.json>] [--dry-run]
+              [--runtime <rnqnx-runtime.json> | --input-lifecycle] [--dry-run]
+
+--input-lifecycle builds the native QNX app with React Native pointer dispatch.
+A prebuilt runner must already include the input support the app needs.
 
 --runtime names the prebuilt runner you launch on. Before anything is built or
 copied, the runner and the bundle are compared on React Native version, Hermes
@@ -68,11 +71,21 @@ async function quietly(/** @type {() => Promise<number>} */ run) {
   }
 }
 
+/** @param {{platform?: string, runtime?: string, inputLifecycle?: boolean}} options */
+function checkInputBuild(options) {
+  if (
+    options.inputLifecycle &&
+    (options.runtime !== undefined || (options.platform ?? 'qnx') !== 'qnx')
+  )
+    throw new Error('--input-lifecycle requires a native QNX build without --runtime.');
+}
+
 /**
- * @param {{project: string, platform?: string, runtime?: string, device?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
+ * @param {{project: string, platform?: string, runtime?: string, inputLifecycle?: boolean, device?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
  * @returns {Promise<{steps: RunStep[], exitCode: number}>}
  */
 export async function runProject(options) {
+  checkInputBuild(options);
   const platform = options.platform ?? 'qnx';
   if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
   const deployment =
@@ -203,7 +216,15 @@ export async function runProject(options) {
             ? ', or download a prebuilt development runner: rnqnx runner fetch --help.'
             : '.'),
       });
-    await quietly(() => buildNativeMain(['--project', root, '--platform', platform]));
+    await quietly(() =>
+      buildNativeMain([
+        '--project',
+        root,
+        '--platform',
+        platform,
+        ...(options.inputLifecycle ? ['--input-lifecycle'] : []),
+      ])
+    );
     steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
   }
 
@@ -273,6 +294,7 @@ export async function runMain(argv) {
       launcher: { type: 'string' },
       identity: { type: 'string' },
       'known-hosts': { type: 'string' },
+      'input-lifecycle': { type: 'boolean' },
       'dry-run': { type: 'boolean' },
     },
   });
@@ -283,6 +305,11 @@ export async function runMain(argv) {
   if (positionals.length) throw new Error('project run accepts no positional arguments.');
   if (values['dry-run']) {
     const platform = values.platform ?? 'qnx';
+    checkInputBuild({
+      platform,
+      runtime: values.runtime,
+      inputLifecycle: values['input-lifecycle'],
+    });
     if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
     const deployment =
       values.device !== undefined && values.launcher !== undefined
@@ -300,6 +327,7 @@ export async function runMain(argv) {
           project: values.project ?? '.',
           platform,
           runtime: values.runtime ?? null,
+          inputLifecycle: !!values['input-lifecycle'],
           steps: [
             'config',
             'bundle',
@@ -322,6 +350,7 @@ export async function runMain(argv) {
     project: values.project ?? '.',
     platform: values.platform,
     runtime: values.runtime,
+    inputLifecycle: values['input-lifecycle'],
     device: values.device,
     launcher: values.launcher,
     identity: values.identity,

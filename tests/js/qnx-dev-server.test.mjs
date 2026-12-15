@@ -148,6 +148,12 @@ if (metroAvailable) {
     try {
       const status = await (await fetch(`http://127.0.0.1:${port}/status`)).text();
       assert.equal(status, 'packager-status:running');
+      // /status is middleware and can answer before Metro has read the fixture.
+      // Finish an actual bundle request before the temporary project is removed.
+      const bundle = await fetch(`http://127.0.0.1:${port}/index.bundle?dev=false&minify=false`);
+      const source = await bundle.text();
+      assert.equal(bundle.status, 200, source.slice(0, 500));
+      assert.match(source, /globalThis\.loaded/);
       const wsRequire = createRequire(path.join(metroDir, 'package.json'));
       const WebSocket = wsRequire('ws');
       const socket = new WebSocket(`ws://127.0.0.1:${port}/message`);
@@ -218,6 +224,19 @@ const runPlan = await captureJson(() =>
   ])
 );
 assert.equal(runPlan.action, 'dry-run');
+assert.equal(runPlan.inputLifecycle, false);
+const interactiveRun = await captureJson(() => runMain(['--input-lifecycle', '--dry-run']));
+assert.equal(interactiveRun.inputLifecycle, true);
+for (const conflict of [
+  ['--platform', 'marathon'],
+  ['--runtime', 'existing.json'],
+]) {
+  await assert.rejects(
+    runMain(['--input-lifecycle', ...conflict, '--dry-run']),
+    /native QNX build/
+  );
+  await assert.rejects(runMain(['--input-lifecycle', ...conflict]), /native QNX build/);
+}
 assert.deepEqual(runPlan.steps.slice(-2), ['deploy', 'launch']);
 assert.ok(runPlan.launch.args.at(-1).includes('/data/home/qnxuser/run-app.sh --replace'));
 assert.equal((await captureJson(() => runMain(['--project', '.', '--dry-run']))).launch, null);

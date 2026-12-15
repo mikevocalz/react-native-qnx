@@ -157,6 +157,20 @@ try {
       assert.equal(plan.configure[2], 'qnx-aarch64-debug');
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_REACT_QNX=ON'));
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_HERMES_QNX=ON'));
+      assert.ok(plan.configure.includes('-DRNQNX_ENABLE_INPUT_LIFECYCLE=OFF'));
+      assert.ok(!plan.configure.some((arg) => arg.startsWith('-DRNQNX_INPUT_TEST_HERMESC=')));
+      const interactive = await planNativeBuild(project, 'qnx', false, false, true);
+      assert.ok(interactive.configure.includes('-DRNQNX_ENABLE_INPUT_LIFECYCLE=ON'));
+      const prefix = '-DRNQNX_INPUT_TEST_HERMESC=';
+      const compiler = interactive.configure
+        .find((arg) => arg.startsWith(prefix))
+        ?.slice(prefix.length);
+      assert.ok(compiler && path.isAbsolute(compiler) && (await lstat(compiler)).isFile());
+      await assert.rejects(planNativeBuild(project, 'qnx', true, false, true), /native QNX build/);
+      await assert.rejects(
+        planNativeBuild(project, 'marathon', false, false, true),
+        /native QNX build/
+      );
       assert.ok(!plan.configure.includes('-DRNQNX_CONSUMER_HOST_PREVIEW=ON'));
     } finally {
       if (previousHost === undefined) delete process.env.QNX_HOST;

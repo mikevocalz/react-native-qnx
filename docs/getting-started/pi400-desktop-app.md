@@ -77,11 +77,17 @@ node packages/react-native-qnx-cli/src/bin.mjs project prepare-native \
   --project apps/component-gallery --platform qnx --bundle build/qnx/app.hbc \
   --identity-tool build/identity/rnqnx_identity_tool
 
-# 3. The native host with the title bar compiled in.
-pnpm qnx project build-native --project apps/component-gallery --window-chrome
+# 3. Enable the title bar and React Native pointer events.
+pnpm qnx project build-native --project apps/component-gallery --window-chrome --input-lifecycle
 ```
 
-The 2026-11-12 build ran the same CMake configure directly with the
+Test the build on the Controls tab. Click the switch twice and check that
+its label changes from OFF to ON and back. Click the press counter and
+check that it increases. The native switch can work even when the React
+Native pointer dispatcher is missing. If the counter stays at zero, check
+that the build used `-DRNQNX_ENABLE_INPUT_LIFECYCLE=ON`.
+
+The 2026-11-12 build ran CMake directly with the
 `qnx-aarch64-release` preset, a toolchain wrapper that appends the public Qt
 build to `CMAKE_FIND_ROOT_PATH` (it lives outside the SDP sysroot), and
 `-DRNQNX_ENABLE_WINDOW_CHROME=ON -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON`.
@@ -92,10 +98,8 @@ The bytecode must come from the same Hermes version as `libhermesvmlean.so`
 on the board.
 
 Always run `prepare-native` with the identity tool. It writes the icon set
-(16 to 512 px) that the window and the title bar use. An app without
-`expo.icon` gets the template's default icon from `project create`; see
-[App icon and tile name](app-identity.md). `--skip-identity-tool` builds an app
-with no icon set, and the title bar then shows the title alone.
+(16 to 512 px) that the window and the title bar use. When no icon is configured,
+the tool uses the [template icon](app-identity.md).
 
 The output directory is
 `apps/component-gallery/build/qnx/native/consumer/qnx/org.rnqnx.showcase/`:

@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { lstat, readFile, realpath, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { resolveHermesc } from './deploy-bundle.mjs';
 import { nativeConfiguration } from './prepare-native.mjs';
 import { verifyPreparedIdentity } from './app-identity.mjs';
 import { readWindowDescriptor, windowChromeCMakeFlags } from './window-descriptor.mjs';
@@ -12,12 +13,14 @@ const platformRoot = path.resolve(import.meta.dirname, '../../..');
 const HELP = [
   'React Native QNX - build an external native consumer application',
   '  project build-native --project <directory> [--platform qnx|marathon]',
-  '                       [--host-preview] [--window-chrome] [--dry-run]',
+  '                       [--host-preview] [--window-chrome] [--input-lifecycle] [--dry-run]',
   '',
   'QNX defaults to the QNX toolchain; --host-preview is an explicit Linux-only',
   'QNX app preview. Marathon builds a separate Linux executable using Qt/Wayland.',
   '--window-chrome compiles the experimental title bar from native-app.json',
   '"window" (RNQNX_ENABLE_WINDOW_CHROME, default OFF; see docs/adr/0016).',
+  '--input-lifecycle enables React Native pointer events for QNX Pressable',
+  'and other responders. It requires the matching host hermesc.',
   'Nitro modules recorded in native-app.json "nitroModules" are added with',
   'add_subdirectory, linked and registered at startup (docs/adr/0019). They',
   'need the QNX toolchain build; --host-preview rejects them.',
@@ -38,13 +41,16 @@ async function smallRegular(file) {
   return readFile(file, 'utf8');
 }
 
-/** @param {string} root @param {string} platform @param {boolean} preview @param {boolean} [windowChrome] */
+/** @param {string} root @param {string} platform @param {boolean} preview @param {boolean} [windowChrome] @param {boolean} [inputLifecycle] */
 export async function planNativeBuild(
   root,
   platform = 'qnx',
   preview = false,
-  windowChrome = false
+  windowChrome = false,
+  inputLifecycle = false
 ) {
+  if (inputLifecycle && (preview || platform !== 'qnx'))
+    throw new Error('--input-lifecycle requires a native QNX build.');
   if (preview && platform !== 'qnx') throw new Error('--host-preview applies only to QNX.');
   if (preview && process.platform !== 'linux') {
     throw new Error('The QNX Linux preview requires a Linux development host.');
@@ -101,6 +107,11 @@ export async function planNativeBuild(
           '-DRNQNX_BUILD_REACT_QNX=ON',
           '-DRNQNX_BUILD_HERMES_QNX=ON',
           '-DRNQNX_FETCH_REACT_NATIVE_DEPS=ON',
+          // Always reset the cached switch when the next build omits the flag.
+          '-DRNQNX_ENABLE_INPUT_LIFECYCLE=' + (inputLifecycle ? 'ON' : 'OFF'),
+          ...(inputLifecycle
+            ? ['-DRNQNX_INPUT_TEST_HERMESC=' + (await resolveHermesc(platformRoot, undefined))]
+            : []),
         ]
       : []),
     ...(preview ? ['-DRNQNX_CONSUMER_HOST_PREVIEW=ON'] : []),
@@ -172,6 +183,7 @@ export async function buildNativeMain(args) {
       'host-preview': { type: 'boolean' },
       'dry-run': { type: 'boolean' },
       'window-chrome': { type: 'boolean' },
+      'input-lifecycle': { type: 'boolean' },
     },
   });
   const seen = new Set();
@@ -189,7 +201,8 @@ export async function buildNativeMain(args) {
     values.project ?? '.',
     values.platform ?? 'qnx',
     !!values['host-preview'],
-    !!values['window-chrome']
+    !!values['window-chrome'],
+    !!values['input-lifecycle']
   );
   if (values['dry-run']) {
     console.log(JSON.stringify({ ...plan, action: 'dry-run' }, null, 2));
