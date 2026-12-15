@@ -76,32 +76,32 @@ for the behavior and limits of each row.
 
 <!-- generated:component-summary:start -->
 
-| Component                  | Host       | Pi 400 |
-| -------------------------- | ---------- | ------ |
-| `View`                     | partial    | scoped |
-| `Text`                     | partial    | scoped |
-| `Image`                    | supported  | scoped |
-| `ScrollView`               | supported  | scoped |
-| `TextInput`                | partial    | scoped |
-| `Pressable`                | supported  | scoped |
-| `FlatList`                 | supported  | scoped |
-| `VirtualizedList`          | supported  | scoped |
-| `SectionList`              | supported  | scoped |
-| `VirtualizedSectionList`   | unverified | scoped |
-| `Button`                   | supported  | scoped |
-| `TouchableOpacity`         | supported  | scoped |
-| `TouchableHighlight`       | unverified | scoped |
-| `TouchableWithoutFeedback` | unverified | scoped |
-| `ImageBackground`          | supported  | scoped |
-| `KeyboardAvoidingView`     | no-op      | scoped |
-| `ActivityIndicator`        | supported  | scoped |
-| `RefreshControl`           | partial    | scoped |
-| `Modal`                    | partial    | scoped |
-| `SafeAreaView`             | partial    | scoped |
-| `Switch`                   | supported  | scoped |
-| `StatusBar`                | no-op      | scoped |
-| `QtVideo`                  | partial    | scoped |
-| `QtAudio`                  | partial    | scoped |
+| Component                  | Host      | Pi 400 |
+| -------------------------- | --------- | ------ |
+| `View`                     | partial   | scoped |
+| `Text`                     | partial   | scoped |
+| `Image`                    | supported | scoped |
+| `ScrollView`               | supported | scoped |
+| `TextInput`                | partial   | scoped |
+| `Pressable`                | supported | scoped |
+| `FlatList`                 | supported | scoped |
+| `VirtualizedList`          | supported | scoped |
+| `SectionList`              | supported | scoped |
+| `VirtualizedSectionList`   | partial   | scoped |
+| `Button`                   | supported | scoped |
+| `TouchableOpacity`         | supported | scoped |
+| `TouchableHighlight`       | partial   | scoped |
+| `TouchableWithoutFeedback` | partial   | scoped |
+| `ImageBackground`          | supported | scoped |
+| `KeyboardAvoidingView`     | no-op     | scoped |
+| `ActivityIndicator`        | supported | scoped |
+| `RefreshControl`           | partial   | scoped |
+| `Modal`                    | partial   | scoped |
+| `SafeAreaView`             | partial   | scoped |
+| `Switch`                   | supported | scoped |
+| `StatusBar`                | no-op     | scoped |
+| `QtVideo`                  | partial   | scoped |
+| `QtAudio`                  | partial   | scoped |
 
 <!-- generated:component-summary:end -->
 

@@ -164,10 +164,10 @@
     },
     {
       "name": "VirtualizedSectionList",
-      "host": "unverified",
+      "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Mounted directly through the public entry in the host render test (headers and rows). That host render test does not qualify scrolling, viewability or sticky headers. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: mounted directly from the public entry; 33 viewable-item changes and onScroll offsets logged while scrolling by wheel in both directions. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
+      "notes": "The macOS Qt Quick host rendered both headers and all four rows. Host scrolling, viewability and sticky headers remain untested. See docs/evidence/host-components-2026-12-15/README.md. Pi 400: mounted directly from the public entry; 33 viewable-item changes and onScroll offsets logged while scrolling by wheel in both directions. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-input-2026-12-15/README.md",
@@ -236,10 +236,10 @@
     },
     {
       "name": "TouchableHighlight",
-      "host": "unverified",
+      "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Direct host coverage remains unverified. Pi 400: onShowUnderlay, onPressIn, onHideUnderlay, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
+      "notes": "The macOS Qt Quick host mounted the public component and displayed its label with a nonzero layout. Host presses remain untested. See docs/evidence/host-components-2026-12-15/README.md. Pi 400: onShowUnderlay, onPressIn, onHideUnderlay, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-input-2026-12-15/README.md",
@@ -260,10 +260,10 @@
     },
     {
       "name": "TouchableWithoutFeedback",
-      "host": "unverified",
+      "host": "partial",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Direct host coverage remains unverified. Pi 400: onPressIn, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
+      "notes": "The macOS Qt Quick host mounted the public component and displayed its label with a nonzero layout. Host presses remain untested. See docs/evidence/host-components-2026-12-15/README.md. Pi 400: onPressIn, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen).",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-input-2026-12-15/README.md",

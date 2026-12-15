@@ -1,6 +1,6 @@
 ## Props
 
-`TouchableWithoutFeedback` has no QNX override and no direct test (`docs/component-support.json` host `unverified`). It attaches `Pressability` handlers to its single child by cloning it (`TouchableWithoutFeedback.js:171-211` upstream) and draws nothing. No `setState`, native animation or Qt property is involved.
+`TouchableWithoutFeedback` uses the upstream React Native implementation. The December 15 macOS Qt Quick probe rendered its child at 600 × 50. It attaches `Pressability` handlers to its single child by cloning it (`TouchableWithoutFeedback.js:171-211` upstream) and draws nothing. No `setState`, native animation or Qt property is involved.
 
 Native touch path: only Fabric `onTouchStart`, `onTouchMove`, `onTouchEnd` and `onTouchCancel` reach React (`vnext/src/fabric/QtTouchDispatcher.cpp:227-247,280-360`). There is no hover or pointer enter and leave event, and hit testing uses item geometry (lines 141-225), so a press cannot start outside the view's box. Long-press and delay timing, `hitSlop` and `pressRetentionOffset` regions are computed in JavaScript by `Pressability` (`Pressability.js:464-478,800-867`) using `setTimeout` and a shadow-tree `measure`. The only press test is the `Pressable` probe (`tests/cpp/QtPressableProbe.cpp`), which covers press in, out, press, cancel, deactivation, disabled, unmount and remount, not long press or regions.
 
@@ -45,6 +45,6 @@ export default function Example() {
 
 ## Known gaps
 
-- The November 24 Pi 400 probe logged press-in, press-out and press under injected pointer input. Direct host, stock Pi 4 QSTI and physical HID results remain unverified.
+- The November 24 Pi 400 probe logged press-in, press-out and press under injected pointer input. Host presses, stock Pi 4 QSTI and physical HID results remain unverified.
 - The keyboard-dismiss use case (wrapping a screen to dismiss a keyboard) has no meaning here as no Keyboard module is wired (see `KeyboardAvoidingView`).
 - Use `Pressable` if you need documented behavior.

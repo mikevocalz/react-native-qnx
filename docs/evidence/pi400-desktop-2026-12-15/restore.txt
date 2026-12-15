@@ -1,0 +1,14 @@
+  905237 rnqnx-winmgr
+ 1069086 demolauncher
+22380579 io-snd
+42078246 org.rnqnx.showcase
+/data/home/qnxuser/rnqnx-gallery-1215-JnUfWa/org.rnqnx.showcase
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=640x424 mode=native-moved
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 8.0 LGPL version 3 or later
+  663575 io-hid
+  835600 screen
+  905237 rnqnx-winmgr
+ 1069086 demolauncher
+22380579 io-snd

@@ -381,7 +381,8 @@ API. It speaks the launcher protocol `demolauncher` uses with
   preview the change with
   `sudo -n env RNQNX_WM_STAGED="$PWD/rnqnx-winmgr" sh "$PWD/swap-winmgr.sh" --check`
   from the staging directory. Omitting `--check` restarts the manager and
-  launcher. Use `--undo` to restore the saved manager.
+  launcher. Use `--undo` to restore the saved manager. See the
+  [December 15 test scope and preview](../evidence/pi400-desktop-2026-12-15/README.md).
 - `Tag=`, `switch=` and `closed=` messages work as before, so a tile with
   `Singleton=Y` brings back a running app instead of starting another.
 - Alt+Tab, as the launcher's banner says. Hold Alt and press Tab: a panel in

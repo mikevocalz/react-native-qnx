@@ -1,6 +1,6 @@
 ## Props
 
-`TouchableHighlight` has no QNX override and no direct test. `docs/component-support.json` records host `unverified`. Its feedback does not use native animation: `_showUnderlay` calls `setState` with `extraStyles` (`TouchableHighlight.js:183-190`) and the child gets `opacity: activeOpacity ?? 0.85` and the underlay `backgroundColor: underlayColor ?? 'black'` (lines 172-181). That is an ordinary React re-render, so the change reaches Qt as a normal Fabric prop update on a `View`, the same path other style updates use. No test presses this component and checks the result.
+`TouchableHighlight` uses the upstream React Native implementation. The December 15 macOS Qt Quick probe rendered the label at 600 × 50. Its feedback does not use native animation: `_showUnderlay` calls `setState` with `extraStyles` (`TouchableHighlight.js:183-190`) and the child gets `opacity: activeOpacity ?? 0.85` and the underlay `backgroundColor: underlayColor ?? 'black'` (lines 172-181). That is an ordinary React re-render, so the change reaches Qt as a normal Fabric prop update on a `View`, the same path other style updates use. The host probe checks layout. The Pi probe checks callbacks.
 
 Native touch path: only Fabric `onTouchStart`, `onTouchMove`, `onTouchEnd` and `onTouchCancel` reach React (`vnext/src/fabric/QtTouchDispatcher.cpp:227-247,280-360`). There is no hover or pointer enter and leave event, and hit testing uses item geometry (lines 141-225), so a press cannot start outside the view's box. Long-press and delay timing, `hitSlop` and `pressRetentionOffset` regions are computed in JavaScript by `Pressability` (`Pressability.js:464-478,800-867`) using `setTimeout` and a shadow-tree `measure`. The only press test is the `Pressable` probe (`tests/cpp/QtPressableProbe.cpp`), which covers press in, out, press, cancel, deactivation, disabled, unmount and remount, not long press or regions.
 
@@ -50,6 +50,6 @@ export default function Example() {
 
 ## Known gaps
 
-- The November 24 Pi 400 probe logged presses and underlay callbacks under injected pointer input. Direct host, stock Pi 4 QSTI and physical HID runs remain unverified.
+- The November 24 Pi 400 probe logged presses and underlay callbacks under injected pointer input. Host presses, stock Pi 4 QSTI and physical HID runs remain unverified.
 - Prefer `Pressable`, which has host support and a scoped Pi 400 receipt (`docs/evidence/pressable-qnx-2026-11-07.md`).
 - The underlay callbacks do not verify the pixels of the pressed state.

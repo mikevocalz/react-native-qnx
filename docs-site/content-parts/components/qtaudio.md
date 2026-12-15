@@ -1,6 +1,6 @@
 ## Props
 
-No component named `QtAudio` exists. Searches of the whole repository (excluding `node_modules` and the docs) for the name found only documentation and the support table, and no export, view manager or QML type. `packages/react-native-qnx/qt/index.js:93` exports `QtSvgDocument` and `QtVideo` only. Audio output goes through `QtVideo`, which creates a Qt `MediaPlayer` and `AudioOutput` in `native/qt/video/QnxVideo.qml`. The props below are the `QtVideo` props that bear on audio; see [QtVideo](/docs/reference/components/qtvideo) for the rest.
+Use [QtVideo](/docs/reference/components/qtvideo) to play an audio file. The matrix calls this use case `QtAudio`. The exported component creates a Qt `MediaPlayer` and `AudioOutput` in `native/qt/video/QnxVideo.qml`. The table below lists the props that affect audio.
 
 | Prop                                            | Type                | Status            | Source-backed note                                                                                                                                                                                                                                   |
 | ----------------------------------------------- | ------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ No component named `QtAudio` exists. Searches of the whole repository (excluding
 - Needs `RNQNX_ENABLE_QT_VIDEO=ON` and the Qt Multimedia add-on, the same switch as video.
 - On the Pi 400 image, `io-snd` was not running by default, so `QMediaDevices::audioOutputs()` was empty. The evidence run started it as root with `sudo io-snd -c /etc/system/config/sound/io_snd.conf`.
 - The only sound card is `bcm2711 pwm`, the 3.5 mm jack. No HDMI audio driver is on the image, and `docs/getting-started/media.md` says the BSP repository has no audio source to start from.
-- A 3 s WAV played to end of media in 3.0 s through that device. Audibility at the jack was not confirmed by ear. Source: `docs/evidence/media-2026-11-13.md`.
+- On December 15 the gallery played a three-second WAV to the end. The driver opened the jack route. The test did not include a listener. See `docs/evidence/pi400-media-2026-12-15/README.md`.
 - A USB audio device (`sndrv-ctrl-usb` is installed) is preferred by the device picker. No USB run is recorded.
 
 ## Unsupported or partial props

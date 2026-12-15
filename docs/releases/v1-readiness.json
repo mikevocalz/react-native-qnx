@@ -259,7 +259,9 @@
         "docs/evidence/pi400-v1-gates-2026-11-24/README.md",
         "docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md",
         "docs/evidence/pi400-v1-qualification-2026-12-08/README.md",
-        "docs/evidence/pi400-input-2026-12-15/README.md"
+        "docs/evidence/pi400-input-2026-12-15/README.md",
+        "docs/evidence/pi400-media-2026-12-15/README.md",
+        "docs/evidence/pi400-desktop-2026-12-15/README.md"
       ]
     },
     {
@@ -299,7 +301,8 @@
       "evidence": [
         "docs/evidence/app-identity-host-vm-2026-11-21/README.md",
         "docs/evidence/pi400-v1-gates-2026-11-24/README.md",
-        "docs/evidence/pi400-input-2026-12-15/README.md"
+        "docs/evidence/pi400-input-2026-12-15/README.md",
+        "docs/evidence/pi400-desktop-2026-12-15/README.md"
       ]
     },
     {

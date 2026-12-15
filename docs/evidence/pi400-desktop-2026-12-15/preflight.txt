@@ -1,0 +1,15 @@
+7c75ff9713101dfc0410012a032f0500420267bb1d9e79208bb11c3b82289909  taskbar-test
+48900aef6e8b90f29a00e3593239d6177bcc2e3926cb743b0f6e257e2b1efe07  rnqnx-winmgr
+taskbar: ok (640x424 work area, bottom hits, 1-64 groups, widths 122-1920)
+swap-winmgr: mouse node /dev/io-hid/io-hid present
+swap-winmgr: window managers running: 1 rnqnx-winmgr, 0 fullscreen-winmgr
+swap-winmgr: launchers running: 1; tile app (org.rnqnx.showcase) running: 0
+swap-winmgr: watchers: 1060889
+swap-winmgr: would install /data/home/qnxuser/av-JnUfWa-wm/rnqnx-winmgr as /data/rnqnx-winmgr/rnqnx-winmgr
+swap-winmgr: would keep /data/rnqnx-winmgr/rnqnx-winmgr as /data/rnqnx-winmgr/rnqnx-winmgr.before-single-instance
+swap-winmgr: would stop watchers and the running rnqnx-winmgr (SIGTERM), start the new one, restart demolauncher and relaunch org.rnqnx.showcase if running
+  663575 io-hid
+  835600 screen
+  905237 rnqnx-winmgr
+ 1069086 demolauncher
+22380579 io-snd

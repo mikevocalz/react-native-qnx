@@ -1,0 +1,8 @@
+fa7ee555c55d84e66ef0f736b1ac296a48328a43eb02dd6108a494d73a2d16e6  app.bundle.js
+569a7c5bbc76379da42a794101b93768902c63be51ef706f4119b0189930ceeb  org.rnqnx.showcase
+e6f0e07ee4104e81034404c55699f78b98e6218b417fd722120ee0b59abbac17  libhermesvmlean.so
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=640x424 mode=native-moved
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 8.0 LGPL version 3 or later
+40910882 org.rnqnx.showcase

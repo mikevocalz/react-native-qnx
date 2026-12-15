@@ -66,7 +66,12 @@ try {
   const supportFile = path.join(temporary, 'docs/component-support.json');
   const support = await readFile(supportFile, 'utf8');
   const matrix = await readFile(path.join(temporary, 'docs/component-support.md'), 'utf8');
-  assert.match(matrix, /Host tests report .*unverified/);
+  const hostCounts = new Map();
+  for (const { host } of JSON.parse(support).components) {
+    hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
+  }
+  const hostSummary = matrix.split('\n').find((line) => line.startsWith('- Host tests report '));
+  for (const [status, count] of hostCounts) assert.ok(hostSummary?.includes(`${count} ${status}`));
   assert.match(matrix, /Pi 400 tests report 24 scoped/);
   assert.match(matrix, /Stock Pi 4 QSTI tests report 24 unverified/);
   const invalid = JSON.parse(support);
