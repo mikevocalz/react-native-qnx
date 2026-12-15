@@ -12,6 +12,7 @@
 // With --screenshot it renders, writes a PNG, and exits, which is how it stays
 // useful on a machine with no display.
 
+#include "PiFramePacing.h"
 #include "SurfaceGeometry.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
@@ -777,6 +778,7 @@ int main(int argc, char** argv) {
 #endif
 
   QQuickWindow window;
+  rnqnx::playground::configurePiFramePacing(window);
 #if RNQNX_ENABLE_TIMING_PROBE
   std::unique_ptr<rnqnx::probe::TimingProbe> timing;
   if (timingConfig) {

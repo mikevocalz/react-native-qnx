@@ -28,6 +28,7 @@
  * Arguments: --only <case> (repeatable) runs just those cases.
  */
 
+#include "../../vnext/probes/playground/PiFramePacing.h"
 #include "../../vnext/probes/playground/SurfaceGeometry.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"
@@ -210,6 +211,7 @@ class Fixture {
         dispatcher_(layer_, *window_.contentItem()),
 #endif
         host_(adapter_, jsThread ? jsThreadOptions() : QtReactHost::Options{}) {
+    rnqnx::playground::configurePiFramePacing(window_);
     window_.resize(640, 480);
     factory_.registerType(QStringLiteral("View"), QByteArray(kViewSource));
     factory_.registerType(QStringLiteral("ScrollView"), QByteArray(kScrollViewSource));
@@ -488,17 +490,30 @@ void resizeDeliversFinalLayout(bool jsThread) {
   EXPECT(child->isVisible());
   EXPECT(child->y() == inset);
   EXPECT(child->size() == QSizeF(640, 480 - inset));
-  fixture.window().resize(733, 509);
-  fixture.window().resize(777, 533);
-  const auto expectedLayout = "0," + std::to_string(inset) + ",777," + std::to_string(533 - inset);
+  // The Pi desktop clamps oversized requests to 640 x 424. Ask for two
+  // distinct sizes within its work area so both can actually be delivered.
+  // Keep the original sizes on larger displays and the offscreen host.
+  QSize target(777, 533);
+#if defined(Q_OS_QNX) && RNQNX_ENABLE_WINDOW_CHROME
+  if (rnqnx::window::windowManagerKeepsWindowSize(fixture.window())) {
+    const QRect work = rnqnx::window::windowWorkArea(fixture.window());
+    EXPECT(work.isValid());
+    target = target.boundedTo(work.size() - QSize(24, 24));
+  }
+#endif
+  EXPECT(target.width() > 44 && target.height() > inset + 24);
+  fixture.window().resize(target - QSize(44, 24));
+  fixture.window().resize(target);
+  const auto expectedLayout = "0," + std::to_string(inset) + "," + std::to_string(target.width()) +
+                              "," + std::to_string(target.height() - inset);
   waitUntil([&] { return readString(host, "lastLayout") == expectedLayout; },
             5000, "onLayout for the final resized child reached Hermes");
   EXPECT(fixture.layer().itemForTag(651) == child);
   EXPECT(child->isVisible());
   EXPECT(child->position() == QPointF(0, inset));
-  EXPECT(child->size() == QSizeF(777, 533 - inset));
-  waitUntil([&] { return readNumber(host, "dimsWidth") == 777 &&
-                         readNumber(host, "dimsHeight") == 533; },
+  EXPECT(child->size() == QSizeF(target.width(), target.height() - inset));
+  waitUntil([&] { return readNumber(host, "dimsWidth") == target.width() &&
+                         readNumber(host, "dimsHeight") == target.height(); },
             5000, "Dimensions matches the resized surface");
 #if RNQNX_ENABLE_WINDOW_CHROME
   EXPECT(readNumber(host, "layoutInsetEvents") > 0);

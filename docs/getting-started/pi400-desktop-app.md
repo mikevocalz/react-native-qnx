@@ -182,6 +182,27 @@ plugin `--screenshot` returns no image with it. The plugin patch in
 [`qtbase-qnx-software-grab.patch`](../../scripts/qt-public/patches/qtbase-qnx-software-grab.patch)
 fixes that; it has run on a QEMU VM only, not on the Pi 400.
 
+### Optional frame pacing on the Pi 400
+
+On the custom 640 × 480 image, a default frame swap can take about 205 ms.
+For an app built with this checkout, close the running instance and launch
+a fresh process from its app directory with the threaded Qt Quick renderer.
+
+```sh
+RNQNX_PI_FRAME_PACING=1 sh ./run-app.sh
+```
+
+This requests a zero swap interval for that window and spaces render starts
+by at least 16.667 ms on its render thread. It targets a 60 Hz display.
+The option is off by default and skips other platforms, the basic loop and
+the software backend. It leaves system and boot settings alone. To reset,
+close the app and launch it again without the variable. Restoring a running
+instance keeps its existing settings.
+
+See [the Pi timing measurements](../evidence/pi400-starter-2026-12-15/README.md#frame-pacing).
+Swap timing does not establish physical display cadence, absence of tearing
+or power consumption.
+
 ## Windowed or full screen
 
 An app with `extra.rnqnx.window.initialSize` opens as a window of that size
