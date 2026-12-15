@@ -1,15 +1,16 @@
 # Both upstream managers must resolve the same Dawn ABI. Require the target
 # libraries explicitly, never pick up a desktop SDK from the search path.
 set(RNQNX_GPU_FONT "" CACHE FILEPATH "Licensed TrueType font bundled into the test app")
-set(RNQNX_GPU_DAWN "" CACHE FILEPATH "Target shared libwebgpu_dawn.so")
+set(RNQNX_GPU_DAWN "" CACHE FILEPATH "Target libwebgpu_dawn.a or libwebgpu_dawn.so")
 set(RNQNX_GRAPHITE_LIBS "" CACHE STRING "Ordered target Skia Graphite and support library paths")
 if(NOT EXISTS "${RNQNX_GPU_FONT}" OR NOT EXISTS "${RNQNX_GPU_DAWN}"
-    OR NOT RNQNX_GPU_DAWN MATCHES "[.]so([.][0-9]+)*$" OR NOT RNQNX_GRAPHITE_LIBS)
+    OR NOT RNQNX_GPU_DAWN MATCHES "(^|/)libwebgpu_dawn[.](a|so([.][0-9]+)*)$" OR NOT RNQNX_GRAPHITE_LIBS)
   message(FATAL_ERROR "Set RNQNX_GPU_FONT, RNQNX_GPU_DAWN and RNQNX_GRAPHITE_LIBS")
 endif()
 foreach(lib IN LISTS RNQNX_GRAPHITE_LIBS)
-  if(NOT EXISTS "${lib}" OR lib MATCHES "lib(webgpu_)?dawn")
-    message(FATAL_ERROR "Missing Graphite dependency or duplicate Dawn: ${lib}")
+  if(NOT EXISTS "${lib}" OR lib MATCHES "lib(webgpu_)?dawn" OR
+     (RNQNX_GPU_DAWN MATCHES "[.]a$" AND NOT lib MATCHES "[.]a$"))
+    message(FATAL_ERROR "Missing dependency, duplicate Dawn, or mixed static/shared Graphite: ${lib}")
   endif()
 endforeach()
 set(sk "${RNQNX_SKIA_DIR}/cpp")
@@ -69,5 +70,8 @@ qt_add_resources(rnqnx_playground_qnx "gpu_font" PREFIX "/rnqnx-skia" FILES "${R
 target_link_libraries(rnqnx_playground_qnx PRIVATE rnqnx_webgpu_jsi rnqnx_graphite_jsi
   rnqnx_webgpu_context rnqnx_webgpu_runtime rnqnx_skia_context
   ${RNQNX_GRAPHITE_LIBS} "${RNQNX_GPU_DAWN}" ${CMAKE_DL_LIBS})
+if(NOT RNQNX_ENABLE_VULKAN)
+  target_link_libraries(rnqnx_playground_qnx PRIVATE screen EGL GLESv2)
+endif()
 target_link_options(rnqnx_playground_qnx PRIVATE "LINKER:--export-dynamic-symbol=rnskia_getWGPUInstance")
 target_compile_definitions(rnqnx_playground_qnx PRIVATE RNQNX_ENABLE_GPU_BINDINGS=1)

@@ -9,7 +9,7 @@ qualifies the next one. No new JavaScript packages are installed in the workspac
 The [existing Pi 400 evidence](../../../docs/v2/webgpu-qnx.md) records a
 Vulkan 1.0.182 driver and a missing system ICD binary. That image cannot
 pass the Vulkan 1.1 checks. Its earlier OpenGL ES Dawn build passed native
-render and compute tests. That is a different revision, without Graphite.
+render and compute tests. That build used the same Dawn revision, without Graphite.
 Keep the existing scripts/webgpu path for that baseline. Do not stack its
 patch set on this one. The QNX consumer below selects experimental OpenGL ES
 when RNQNX_ENABLE_VULKAN is OFF. This needs a matching EGL-enabled Dawn build.
@@ -71,7 +71,7 @@ Undo the patch with git apply -R in the external checkout.
 
 The installer registers the existing WebGPUModule and RNSkiaModule contracts
 before JS evaluation. It drains the Qt workers before closing the managers.
-This still requires QNX builds of Skia Graphite and shared Dawn. The upstream
+This still requires QNX builds of Skia Graphite and a single copy of Dawn. The upstream
 mobile binaries cannot be linked on QNX. No package changes are required
 in the main workspace to build the diagnostics.
 
@@ -93,11 +93,17 @@ expects the repo's installed React Native headers. To include both managers
 in an existing QNX playground build, add these arguments to that configure
 command. Use an app-owned TrueType font and a semicolon-separated list of
 absolute target libraries for the full Graphite dependency closure.
+For the Pi path, use scripts/webgpu/fetch-dawn.sh in a new directory and
+scripts/webgpu/build-dawn.sh in the QNX SDK environment. The archive from
+that build can be linked once into the playground alongside static Graphite
+libraries built without their own Dawn copy. Verify ABI compatibility and
+the native Dawn symbols before deploying. A shared build must export the
+native Dawn APIs required by Graphite as well as the WebGPU C API.
 
 ```sh
 -DRNQNX_ENABLE_GPU_BINDINGS=ON \
 -DRNQNX_WEBGPU_DIR="$WEBGPU_DIR" -DRNQNX_SKIA_DIR="$SKIA_DIR" \
--DRNQNX_GPU_FONT="$GPU_FONT" -DRNQNX_GPU_DAWN="$SHARED_DAWN" \
+-DRNQNX_GPU_FONT="$GPU_FONT" -DRNQNX_GPU_DAWN="$DAWN_LIBRARY" \
 -DRNQNX_GRAPHITE_LIBS="$GRAPHITE_LIBS"
 ```
 
