@@ -474,38 +474,51 @@ pnpm qnx doctor --target-runtime-report observations.json
 
 ### project run
 
-Command run: `node packages/react-native-qnx-cli/src/bin.mjs project run --help` (2026-11-19).
+Command run: `node packages/react-native-qnx-cli/src/bin.mjs project run --help` (2026-12-08).
 
 ```text
 React Native QNX - build, deploy and launch an Expo app on QNX
-  project run --project <directory> [--platform qnx|[omitted]] [--device <user@host>]
+  project run --project <directory> [--platform qnx] [--device <user@host>]
               [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
-              [--dry-run]
+              [--runtime <rnqnx-runtime.json>] [--dry-run]
+
+--runtime names the prebuilt runner you launch on. Before anything is built or
+copied, the runner and the bundle are compared on React Native version, Hermes
+bytecode version and Nitro ABI; a mismatch prints both sides and exits 1.
+It also writes build/<platform>/rnqnx-app.json, the modules the app needs; the
+native runner checks it against its own rnqnx-runtime.json before running the
+bundle.
+With --runtime the native-build step is skipped: the runner is already built.
+Without it the app's own native build is used and no comparison is needed.
 
 Steps: config -> bundle -> native-descriptor -> native-build -> deploy -> launch.
-The launch step runs <launcher> --replace on the board: the app quits any
-running copy of itself first, so a run never leaves two windows.
+Deploy copies the app payload into the directory of an existing executable
+--launcher, then requests a detached <launcher> --replace on the board.
+Exit 0 confirms deploy and SSH launch submission, not app startup.
 Fast Refresh: build with RNQNX_ENABLE_DEV_SUPPORT=ON, then project dev (or project start).
-Exit 0 when every step ran, 3 when a step needs the board, the SDP or a
-bundle first (the output names the command), 1 on failure.
+Exit 3 when a step needs the board, the SDP or a bundle first (the output
+names the command), 1 on failure.
+--dry-run lists the steps and the launch command as JSON and runs none of them.
 ```
 
-| Option                 | Type    | Default | Meaning                                                                                                                    |
-| ---------------------- | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `--project <dir>`      | string  | `.`     | Project root.                                                                                                              |
-| `--platform`           | string  | `qnx`   | Target platform.                                                                                                           |
-| `--device <user@host>` | string  | none    | Board address. Without it the run stops at the deploy step.                                                                |
-| `--launcher <path>`    | string  | none    | Absolute path of the launcher script on the board.                                                                         |
-| `--identity <key>`     | string  | none    | SSH key, used only to build the launch command text.                                                                       |
-| `--known-hosts <file>` | string  | none    | known_hosts file, used only to build the launch command text.                                                              |
-| `--dry-run`            | boolean | off     | Print the six step names and the ssh launch command (when `--device` and `--launcher` are given) as JSON, and run no step. |
+| Option                 | Default     | Meaning                                                                        |
+| ---------------------- | ----------- | ------------------------------------------------------------------------------ |
+| `--project <dir>`      | `.`         | Project root.                                                                  |
+| `--platform qnx`       | `qnx`       | Target platform.                                                               |
+| `--runtime <file>`     | none        | Prebuilt runner compatibility descriptor. Skips the native build.              |
+| `--device <user@host>` | none        | SSH target. Without it, the deploy step stops.                                 |
+| `--launcher <path>`    | none        | Absolute path to an existing executable launcher in a dedicated app directory. |
+| `--identity <key>`     | SSH default | SSH key for both deploy and launch.                                            |
+| `--known-hosts <file>` | SSH default | SSH host key file for both deploy and launch.                                  |
+| `--dry-run`            | off         | Print the plan as JSON without performing any steps.                           |
 
-Steps run in order: `config`, `bundle`, `native-descriptor`, `native-build`, `deploy`, `launch`. It looks for `build/<platform>/app.bundle.hbc` and `app.bundle.js` and uses the newer. It runs `project prepare-native` and `project build-native` itself, and stops with status `needs SDP` if `QNX_HOST` or `QNX_TARGET` is unset, and with `needs bundle` if no bundle exists. It prints one line per step.
+The command uses the newer of `build/<platform>/app.bundle.hbc` and `app.bundle.js`. It prepares the native descriptor and icons, builds the consumer when no `--runtime` is supplied, and deploys over SSH to the launcher directory. Install the launcher and target Qt runtime first.
 
-The help text says exit 0 means every step ran. In the source read for this page, the `deploy` step always ends the run: with no `--device` it returns `needs device`, and with one it returns `needs device` and the detail `Deploying consumer apps to <device> is not implemented in project run yet; nothing was copied or launched.` So a normal run exits 3 or 1, and exit 0 is not reachable. Use `project dev` to launch a development build. Tracked in [issue 174](https://github.com/mikevocalz/react-native-qnx/issues/174).
+A completed upload is unpacked before files in the app directory are replaced. The launch request uses `--replace` without keeping the SSH connection open. Check the launcher log for startup or rendering errors. Use `project dev` for Fast Refresh.
 
 ```bash
-pnpm qnx project run --project ../notes
+pnpm qnx project run --project ../notes --device qnxuser@qnxpi.local \
+  --launcher /data/home/qnxuser/notes/run-app.sh
 ```
 
 ### project start

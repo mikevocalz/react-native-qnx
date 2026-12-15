@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchStepDetail, runMain } from '../../packages/react-native-qnx-cli/src/run.mjs';
+import { runMain } from '../../packages/react-native-qnx-cli/src/run.mjs';
 import {
   launchCommand,
   REPLACE_FLAG,
@@ -58,11 +58,6 @@ for (const bad of [
 ]) {
   assert.throws(() => launchCommand(bad), Error, JSON.stringify(bad));
 }
-// project run names the same --replace launch.
-assert.match(
-  launchStepDetail({ device: 'qnxuser@192.168.2.2', launcher: '/data/home/qnxuser/run-app.sh' }),
-  /'nohup \/data\/home\/qnxuser\/run-app\.sh --replace <\/dev\/null >\/dev\/null 2>&1 &'$/
-);
 assert.equal(await addressTowards('127.0.0.1'), '127.0.0.1');
 
 // --- resolver fallback ---------------------------------------------------------

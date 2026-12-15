@@ -432,6 +432,53 @@ try {
   equal(status.deploy, 'needs device', 'project run still stops before the board');
   equal(status.launch, 'not run', 'nothing was launched');
 
+  // A complete run against a matching manifest uses real local tar and a
+  // disposable SSH shim, never a QNX device.
+  const remoteDir = path.join(temporary, 'board');
+  const fakeBin = path.join(temporary, 'fake-bin');
+  const launcher = path.join(remoteDir, 'run-app.sh');
+  await mkdir(remoteDir);
+  await mkdir(fakeBin);
+  await writeFile(launcher, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  await writeFile(
+    path.join(fakeBin, 'ssh'),
+    '#!/bin/sh\nwhile [ "$1" != -- ]; do shift || exit 2; done\nshift 2\nexec sh -c "$1"\n',
+    { mode: 0o755 }
+  );
+  const childEnv = { ...process.env, PATH: `${fakeBin}${path.delimiter}${process.env.PATH}` };
+  const cli = path.resolve('packages/react-native-qnx-cli/src/bin.mjs');
+  const cliArgs = [
+    cli,
+    'project',
+    'run',
+    '--project',
+    good,
+    '--runtime',
+    descriptorFile,
+    '--device',
+    'qnxuser@qnx.test',
+    '--launcher',
+    launcher,
+  ];
+  const fullRun = spawnSync(process.execPath, cliArgs, {
+    env: childEnv,
+    encoding: 'utf8',
+    timeout: 30_000,
+  });
+  equal(fullRun.status, 0, fullRun.stderr);
+  ok(/^deploy +done /m.test(fullRun.stdout), 'CLI reports a copied payload');
+  ok(/^launch +done .*startup not checked/m.test(fullRun.stdout), 'CLI reports launch submission');
+  assert.deepEqual(await readFile(path.join(remoteDir, 'app.bundle.js')), await readFile(hbc));
+  checks++;
+  await rm(launcher);
+  const failedRun = spawnSync(process.execPath, cliArgs, {
+    env: childEnv,
+    encoding: 'utf8',
+    timeout: 30_000,
+  });
+  equal(failedRun.status, 1, 'missing remote launcher reports deploy failure');
+  ok(/^launch +not run /m.test(failedRun.stdout), 'CLI never claims launch after failed deploy');
+
   // --- rnqnx-app.json: what the native runner checks before it runs the bundle.
   // The native test reads the same fixture files, so the writer and the reader
   // cannot drift apart without one of the two tests failing.
