@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "templates": {
     "qnx": {
-      "version": "1.0.1",
-      "contentSha256": "f5e3ae35ea32d85cd00531d05e7113eeb03bfc1e4ebc69b00aae292ac7532507"
+      "version": "1.0.2",
+      "contentSha256": "bdc79e86a777d1f203c9431dff49d35eaba2cce74c44fce93aa5f2b96d8a6466"
     },
     "qnx-router": {
       "version": "1.0.1",

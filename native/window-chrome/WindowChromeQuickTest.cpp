@@ -658,6 +658,26 @@ class WindowChromeQuickTest : public QObject {
     QTRY_VERIFY(harness.chrome->maximized());
   }
 
+  void taskbarWithoutInitialSizeKeepsTheWindowForRestore() {
+    Harness harness({}, withSizeKeepingWindowManager(
+                            capabilitiesForPlatform(QStringLiteral("qnx"), {}, SurfaceResize::FollowsWindow)),
+                    QSize(640, 480));
+    auto& window = *harness.window;
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    setManagerWorkArea(window, QStringLiteral("rnqnx-winmgr windowed close-veto bottom=56"));
+    const QRect work = windowWorkArea(window);
+    QVERIFY(work.isValid());
+    window.resize(work.size());
+    QTRY_COMPARE(harness.chrome->contentRoot().height(), work.height() - 44);
+    QCOMPARE(controlNames(harness), (QStringList{QStringLiteral("close"), QStringLiteral("minimize")}));
+    auto* native = window.handle();
+    harness.chrome->trigger(QStringLiteral("minimize"));
+    QVERIFY(window.isVisible());
+    restoreMinimizedWindow(window, harness.chrome->capabilities().clientMoveResize);
+    QCOMPARE(window.handle(), native);
+    QCOMPARE(window.size(), work.size());
+  }
+
   void taskbarReservesNativePixelsAndRestoresWindow() {
     WindowChromeConfig config;
     config.initialSize = QSize(500, 320);

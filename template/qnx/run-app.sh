@@ -46,9 +46,16 @@ BASE=$(base_id "$APP_ID")
 running_pids() {
   me=${RNQNX_UID:-$(id -u)}
   name_me=$(id -un 2>/dev/null)
-  "$PIDIN" -F '%a %N %U' 2>/dev/null | while read -r pid name uid rest; do
+  # QNX truncates %N to the last 18 characters, losing the app ID prefix.
+  "$PIDIN" -F '%a %256N %U' 2>/dev/null | while read -r pid name uid rest; do
     case $pid in '' | *[!0-9]*) continue ;; esac
     [ "$me" = 0 ] || [ "$uid" = "$me" ] || [ "$uid" = "$name_me" ] || continue
+    # Some pidin builds cap wide fields. Resolve long names from the
+    # executable path before comparing IDs or signalling a process.
+    if [ "${#name}" -ge 96 ] && [ -r "/proc/$pid/exefile" ]; then
+      full=$(tr -d '\000' < "/proc/$pid/exefile" 2>/dev/null)
+      [ -z "$full" ] || name=$full
+    fi
     name=${name##*/}
     [ "$(base_id "$name")" = "$BASE" ] || continue
     [ "$pid" = "$$" ] && continue
@@ -79,11 +86,11 @@ export LD_LIBRARY_PATH="$APP_DIR:$QT_ROOT/lib:/data/pi400-graphics-compat/lib/dl
 # no-fullscreen: the window opens at the app size, a real window under
 # rnqnx-winmgr.
 export QT_QPA_PLATFORM=qnx:no-fullscreen
-export QT_QPA_PLATFORM_PLUGIN_PATH=$QT_ROOT/plugins/platforms
+export QT_QPA_PLATFORM_PLUGIN_PATH="$QT_ROOT/plugins/platforms"
 # The app's own plugins (TLS backend, image formats) first, then the runtime's.
-export QT_PLUGIN_PATH=$APP_DIR/plugins:$QT_ROOT/plugins
-export QML_IMPORT_PATH=$QT_ROOT/qml
-export QML2_IMPORT_PATH=$QT_ROOT/qml
+export QT_PLUGIN_PATH="$APP_DIR/plugins:$QT_ROOT/plugins"
+export QML_IMPORT_PATH="$QT_ROOT/qml"
+export QML2_IMPORT_PATH="$QT_ROOT/qml"
 if [ -n "${RNQNX_MEDIA_ROOT:-}" ]; then
   case "$RNQNX_MEDIA_ROOT" in
     *:*) echo "rnqnx: expected a single media directory" >&2; exit 1 ;;

@@ -246,8 +246,8 @@ ChromeLayout layoutChrome(const WindowChromeConfig& config,
                                                                : capabilities.maximize;
     // A contained window toggles between its initial size and the display;
     // a full-screen app has nothing to toggle to.
-    if (action == WindowAction::Maximize && support.available && capabilities.containedWindow &&
-        !config.initialSize)
+    if (action == WindowAction::Maximize && support.available && !config.initialSize &&
+        (capabilities.containedWindow || capabilities.clientMoveResize))
       support = {false, kFullScreenAppReason};
     if (support.available) {
       shown.emplace_back(action, support);

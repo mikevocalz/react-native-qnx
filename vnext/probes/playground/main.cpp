@@ -850,13 +850,18 @@ int main(int argc, char** argv) {
     // rnqnx-winmgr keeps the window at the size Qt asks for, so the app can
     // open a real window on the QNX desktop. The qnx plugin still makes the
     // first window full screen unless started with `no-fullscreen`.
-    if (capabilities.containedWindow && !forcedFullScreen && chromeConfig.initialSize &&
-        rnqnx::window::windowManagerKeepsWindowSize(window)) {
+    // Even an app that fills the desktop must negotiate the taskbar inset
+    // and route restore requests back to the manager that minimized it.
+    if (capabilities.containedWindow && !forcedFullScreen &&
+        rnqnx::window::windowManagerKeepsWindowSize(window) &&
+        (chromeConfig.initialSize || rnqnx::window::hasManagerTaskbar(window))) {
       capabilities = rnqnx::window::withSizeKeepingWindowManager(capabilities);
       if (rnqnx::window::hasManagerTaskbar(window)) {
         const QRect work = rnqnx::window::windowWorkArea(window);
         if (work.isValid()) {
-          const QSize size = rnqnx::window::clampWindowSize(*chromeConfig.initialSize, work.size());
+          const QSize size = chromeConfig.initialSize
+              ? rnqnx::window::clampWindowSize(*chromeConfig.initialSize, work.size())
+              : work.size();
           QRect initial(QPoint(), size.boundedTo(work.size()));
           initial.moveCenter(work.center());
           window.setGeometry(initial);

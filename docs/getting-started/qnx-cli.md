@@ -36,7 +36,7 @@ directory; a successful bundle does not establish device compatibility.
 pnpm qnx templates pack --out build/templates
 ```
 
-This writes `qnx-1.0.1.tgz`, `qnx-router-1.0.1.tgz` and `templates-manifest.json`.
+This writes `qnx-1.0.2.tgz`, `qnx-router-1.0.1.tgz` and `templates-manifest.json`.
 Each entry carries the template name, its version, the file count and two hashes:
 
 - `contentSha256` hashes the uncompressed tar, whose bytes depend only on the template

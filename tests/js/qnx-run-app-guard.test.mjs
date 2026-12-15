@@ -53,6 +53,8 @@ exit 0
 echo "     pid name              uid"
 [ -f "${state}/pids" ] || exit 0
 while read -r pid name owner; do
+  # The Pi truncates the default %N on the left. A .dev ID needs a wide field.
+  if [ "$2" != '%a %256N %U' ]; then name=$(printf '%s' "$name" | tail -c 18); fi
   kill -0 "$pid" 2>/dev/null && echo "$pid $name $owner"
 done < "${state}/pids"
 `,
