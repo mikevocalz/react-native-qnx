@@ -480,10 +480,12 @@ if [ "${SKIP_JS_THREAD}" -eq 0 ]; then
   js_detail=""
   passed=0
   failed=0
+  task_errors=0
   summary_line=""
   if [ -f "${run_txt}" ]; then
     passed="$(grep -c '^\[PASS\]' "${run_txt}")"
     failed="$(grep -c '^\[FAIL\]' "${run_txt}")"
+    task_errors="$(grep -cF '[js task error]' "${run_txt}")"
     summary_line="$(grep -E '^All [0-9]+ JS-thread tests passed\.' "${run_txt}" | tail -1)"
     while IFS= read -r line; do
       [ -n "${line}" ] || continue
@@ -498,9 +500,10 @@ EOF
   [ "${js_rc}" -eq 0 ] || { js_ok=false; js_detail="${js_detail} js-thread.sh exit ${js_rc};"; }
   grep -q '^exit=0$' "${OUT_DIR}/js-thread/stdout.txt" || { js_ok=false; js_detail="${js_detail} test binary did not exit 0;"; }
   [ "${failed}" -eq 0 ] || { js_ok=false; js_detail="${js_detail} ${failed} [FAIL] lines;"; }
+  [ "${task_errors}" -eq 0 ] || { js_ok=false; js_detail="${js_detail} ${task_errors} [js task error] lines;"; }
   [ "${passed}" -ge "${JS_THREAD_EXPECTED}" ] || { js_ok=false; js_detail="${js_detail} ${passed} [PASS] lines, expected at least ${JS_THREAD_EXPECTED};"; }
-  [ -n "${summary_line}" ] || { js_ok=false; js_detail="${js_detail} no 'All N JS-thread tests passed.' line;"; }
-  JS_SUMMARY_JSON="{\"status\":\"$([ "${js_ok}" = true ] && echo pass || echo fail)\",\"passLines\":${passed},\"failLines\":${failed},\"expectedAtLeast\":${JS_THREAD_EXPECTED},\"summary\":$(json_str "${summary_line}")}"
+  [ "${summary_line}" = "All ${passed} JS-thread tests passed." ] || { js_ok=false; js_detail="${js_detail} missing or inconsistent JS-thread summary;"; }
+  JS_SUMMARY_JSON="{\"status\":\"$([ "${js_ok}" = true ] && echo pass || echo fail)\",\"passLines\":${passed},\"failLines\":${failed},\"taskErrorLines\":${task_errors},\"expectedAtLeast\":${JS_THREAD_EXPECTED},\"summary\":$(json_str "${summary_line}")}"
   if [ "${js_ok}" = true ]; then
     record_step js-thread pass "$(($(now) - t0))" "${summary_line} ${passed} [PASS], 0 [FAIL]"
   else

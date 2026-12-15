@@ -40,8 +40,15 @@ On December 15, 2026 two temporary runners executed the licensed jobs at
 [`612ef2af`](https://github.com/mikevocalz/react-native-qnx/actions/runs/49573608296).
 The [cross-build](https://github.com/mikevocalz/react-native-qnx/actions/runs/49573608296/job/152645891543)
 passed Debug and Release. The [VM job](https://github.com/mikevocalz/react-native-qnx/actions/runs/49573608296/job/152645891366)
-verified five distinct 1280 × 800 captures and eleven JS-thread checks on
-pre-staged binaries. Both archives matched GitHub's SHA-256 and all 18
+recorded five distinct 1280 × 800 captures and eleven passing test lines on
+pre-staged binaries. The raw log also contained eleven `[js task error]`
+lines during shutdown. The validator at that revision missed them. The
+updated validator rejects both this log and the equivalent
+[December 15 rerun](https://github.com/mikevocalz/react-native-qnx/actions/runs/49577624126/job/152660349434).
+Rebuild the JS-thread executable with the native empty-surface stop hook
+and stage it with its matching Hermes fixtures before rerunning.
+
+Both original archives matched GitHub's SHA-256 and all 18
 cross-build and 20 VM entries matched the included checksum lists. The
 temporary variable and both registrations were removed after assignment
 and execution. The [November receipt](../evidence/s5-vm-lane-2026-11-21/README.md)
@@ -81,7 +88,7 @@ and are overridable with `RNQNX_VM_*` variables, listed in
 | `identity`  | `uname -a` contains `QNX` and `QEMU_virt`. Anything else (a Pi, for example) stops the run with exit 3.                                                                                                                            |
 | `deploy`    | `scripts/vm-proof/capture.sh` and `js-thread.sh` copied to the guest. The app, the JS-thread test binary and the bundles exist and are hashed with `openssl` on the guest. With `--stage` or `--expect-sha256`, hashes also match. |
 | `captures`  | Per card: `capture.sh` reports exit 0, the PNG is a real PNG of 1280x800 and at least 8000 bytes, the app log has the `RNQNX_PLAYGROUND_SCREENSHOT` marker and no error text, and no two cards produce the same PNG.               |
-| `js-thread` | The test binary exits 0, the log has no `[FAIL]` line, at least 11 `[PASS]` lines and `All N JS-thread tests passed.`                                                                                                              |
+| `js-thread` | The test binary exits 0. The log has at least 11 `[PASS]` lines, a matching total and no `[FAIL]` or `[js task error]` lines.                                                                                                      |
 | `shutdown`  | Only when the run stops the VM.                                                                                                                                                                                                    |
 
 The captures and the JS-thread test are the ones from

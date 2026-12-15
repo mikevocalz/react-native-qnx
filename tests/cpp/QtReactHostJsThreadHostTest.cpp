@@ -931,6 +931,39 @@ void blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff() {
   result(summary.str());
 }
 
+void emptySurfaceInstallsAndPreservesStopHook() {
+  for (bool jsThread : {false, true}) {
+    Fixture fixture(jsThread);
+    auto& host = fixture.host();
+    fixture.start();
+    host.runOnJsThread([&] {
+      auto& rt = host.runtime();
+      const auto stop = rt.global().getProperty(rt, "RN$stopSurface");
+      EXPECT(stop.isObject() && stop.asObject(rt).isFunction(rt));
+    });
+    host.stopSurface(kSurfaceId);
+
+    // A real bundle can replace the fallback. Starting another empty surface
+    // must leave the bundle's hook intact and pass it the correct surface ID.
+    auto stopped = std::make_shared<std::atomic<int>>(-1);
+    host.runOnJsThread([&] {
+      auto& rt = host.runtime();
+      rt.global().setProperty(
+          rt, "RN$stopSurface",
+          facebook::jsi::Function::createFromHostFunction(
+              rt, facebook::jsi::PropNameID::forAscii(rt, "stopSurface"), 1,
+              [stopped](facebook::jsi::Runtime&, const facebook::jsi::Value&,
+                        const facebook::jsi::Value* args, size_t count) {
+                if (count == 1 && args[0].isNumber()) *stopped = static_cast<int>(args[0].asNumber());
+                return facebook::jsi::Value::undefined();
+              }));
+    });
+    host.startEmptySurface(kSurfaceId, 640.0F, 480.0F);
+    host.stopSurface(kSurfaceId);
+    EXPECT(stopped->load() == kSurfaceId);
+  }
+}
+
 void teardownWithQueuedWorkIsClean() {
   for (int round = 0; round < 3; ++round) {
     std::shared_ptr<rnqnx::runtime::QtRuntimeTaskQueue> queue;
@@ -1207,6 +1240,7 @@ int main(int argc, char** argv) {
        blockedJavaScriptLeavesTheGuiThreadResponsive},
       {"blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff",
        blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff},
+      {"emptySurfaceInstallsAndPreservesStopHook", emptySurfaceInstallsAndPreservesStopHook},
       {"teardownWithQueuedWorkIsClean", teardownWithQueuedWorkIsClean},
       {"unmovedLibrariesRefuseWithAClearError", unmovedLibrariesRefuseWithAClearError},
       {"turboModulesResolveAndCompleteOnTheJsThread",

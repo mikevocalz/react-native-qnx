@@ -1624,14 +1624,20 @@ void QtReactHost::startEmptySurface(
     onJs([&] { startEmptySurface(surfaceId, width, height); });
     return;
   }
-  // See the header: stopping the surface calls RN$stopSurface even when no
-  // React app was ever started. Defining it only if absent means a real bundle's
-  // implementation always wins.
-  evaluate(
-      "if (typeof globalThis.RN$stopSurface !== 'function') {"
-      "  globalThis.RN$stopSurface = function () {};"
-      "}",
-      "rnqnx-empty-surface-shim.js");
+  // Empty surfaces have no React bundle to install the required stop hook.
+  // Lean Hermes only accepts bytecode, so install it directly on the runtime
+  // owner. Keep a real bundle's implementation and allow later replacement.
+  auto& runtime = *impl_->runtime;
+  auto global = runtime.global();
+  const auto stop = global.getProperty(runtime, "RN$stopSurface");
+  if (!stop.isObject() || !stop.asObject(runtime).isFunction(runtime)) {
+    global.setProperty(
+        runtime, "RN$stopSurface",
+        facebook::jsi::Function::createFromHostFunction(
+            runtime, facebook::jsi::PropNameID::forAscii(runtime, "RN$stopSurface"), 1,
+            [](facebook::jsi::Runtime&, const facebook::jsi::Value&,
+               const facebook::jsi::Value*, size_t) { return facebook::jsi::Value::undefined(); }));
+  }
 
 #if RNQNX_ENABLE_FRAME_TRACE
   const auto generation = impl_->trace ? impl_->trace->nextId() : 0;

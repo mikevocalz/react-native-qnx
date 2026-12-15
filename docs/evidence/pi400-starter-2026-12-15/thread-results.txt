@@ -1,0 +1,40 @@
+trial=timer (full pass list)
+js_task_errors=0
+rc=0
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] jsRunsOnItsOwnThread
+[PASS] mountsAreAppliedOnTheGuiThread
+[PASS] timersAndCompletionsRunOnTheJsThread
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[RESULT] flag=on blockMs=5000 blocked=5002ms heartbeats@2501ms=214 total=464 panMs=220 contentY=-0->48 minimizeMs=17 closeMs=1 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+[PASS] blockedJavaScriptLeavesTheGuiThreadResponsive
+[PASS] blockedJavaScriptFreezesTheGuiThreadWithTheFlagOff
+[PASS] emptySurfaceInstallsAndPreservesStopHook
+[PASS] teardownWithQueuedWorkIsClean
+[PASS] unmovedLibrariesRefuseWithAClearError
+[PASS] turboModulesResolveAndCompleteOnTheJsThread
+[PASS] nitroInstallerAndDispatcherUseTheJsThread
+All 13 JS-thread tests passed.
+
+Second paced run and default (resize, pan and totals)
+trial=timer4
+rc=0
+js_task_errors=0
+passes=13
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[RESULT] flag=on blockMs=5000 blocked=5002ms heartbeats@2501ms=214 total=464 panMs=220 contentY=-0->48 minimizeMs=17 closeMs=1 resizeMs=0 touchDispatchedNatively=10 touchSeenByJs=6 (starts 2, moves 2 coalesced from 6, ends 2) responsiveBoundMs=500
+All 13 JS-thread tests passed.
+trial=default
+rc=1
+js_task_errors=0
+passes=12
+[INFO] platform=qnx blockMs=5000 responsiveMs=500
+[PASS] resizeDeliversFinalLayoutOnGuiThread
+[PASS] resizeDeliversFinalLayoutOnJsThread
+[PASS] resizeAndWindowSizeDoNotWaitForJavaScript
+[FAIL] blockedJavaScriptLeavesTheGuiThreadResponsive: /build/repo/tests/cpp/QtReactHostJsThreadHostTest.cpp:660: check failed: panMs < kResponsiveMs
