@@ -75,7 +75,15 @@ assert.equal(manifest.dependencies['@rn-qnx/expo-router-qnx'], 'workspace:*');
 const { CONSUMER_CONTRACT } =
   await import('../../packages/react-native-qnx-cli/src/consumer-contract.mjs');
 for (const [name, version] of Object.entries(CONSUMER_CONTRACT.routerPackages)) {
-  if (name in manifest.dependencies && name !== '@rn-qnx/expo-router-qnx') {
+  if (name.startsWith('@rn-qnx/')) {
+    assert.equal(manifest.dependencies[name], 'workspace:*', `${name} is linked locally`);
+    const local = JSON.parse(
+      await readFile(path.join('packages', name.slice('@rn-qnx/'.length), 'package.json'), 'utf8')
+    );
+    assert.equal(local.name, name);
+    assert.equal(local.version, version, `${name} matches the packed version`);
+    checks += 3;
+  } else if (name in manifest.dependencies) {
     assert.equal(manifest.dependencies[name], version, `${name} matches the contract`);
     checks++;
   }

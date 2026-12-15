@@ -21,6 +21,8 @@ export const CONSUMER_CONTRACT = Object.freeze({
   // The drawer and tabs starter (qnx-only projects) adds these.
   routerPackages: Object.freeze({
     '@rn-qnx/expo-router-qnx': '0.1.0',
+    '@rn-qnx/expo-constants-qnx': '0.1.0',
+    'expo-constants': '58.0.16',
     'expo-router': '58.0.34',
     'expo-linking': '58.0.17',
     '@expo/metro-runtime': '58.0.18',

@@ -85,6 +85,20 @@ jobs:
           test -s build/marathon/icons/icon-512.png
           node -e 'const d=require("./build/marathon/native-app.json"); if (d.labelFit.status !== "measured" || d.shortName !== "Created") process.exit(1)'
           sha256sum build/qnx/app.bundle.js build/marathon/app.bundle.js
+      - name: Check the standalone QNX Router starter without the repository lockfile
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/rnqnx-created-router"
+          node packages/react-native-qnx-cli/src/bin.mjs project create --project "$app" --app-id org.example.fieldnotes --name "Field Notes"
+          cd "$app"
+          pnpm install --strict-peer-dependencies
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          pnpm run bundle:qnx
+          test -s build/qnx/app.bundle.js
+          node "$GITHUB_WORKSPACE/packages/react-native-qnx-cli/src/bin.mjs" project prepare-native --project "$app"
+          node -e 'const d=require("./build/qnx/native-app.json"); if (!d.expoModules?.some(m => m.package === "@rn-qnx/expo-constants-qnx" && m.target === "expo_constants_qnx")) process.exit(1)'
       - name: Bundle apps/expo-router-example and prepare it twice with the real identity tool
         env:
           QT_QPA_PLATFORM: offscreen

@@ -7,6 +7,10 @@ minimumReleaseAgeExclude:
   - react-native-drawer-layout@4.2.14
 
 overrides:
+  # External starters install without the platform lockfile. Keep both edges of
+  # the SDK 58 CLI chain compatible with the pinned Metro runtime 58.0.18.
+  'expo>@expo/cli': 58.1.23
+  '@expo/cli>@expo/router-server': 58.0.25
   'css-select>css-what': 8.1.0
   '@expo/plist>@xmldom/xmldom': 0.8.15
   'plist>@xmldom/xmldom': 0.9.12

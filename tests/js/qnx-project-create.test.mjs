@@ -68,7 +68,21 @@ try {
   );
   const qnxArtifacts = JSON.parse(await readFile(path.join(qnx, 'platform-packages.json'), 'utf8'));
   const qnxArtifacts0 = qnxArtifacts.artifacts;
-  assert.equal(Object.keys(qnxArtifacts.artifacts).length, 3);
+  assert.equal(Object.keys(qnxArtifacts.artifacts).length, 4);
+  const constants = qnxArtifacts0['@rn-qnx/expo-constants-qnx'];
+  assert.equal(qnxManifest.dependencies['expo-constants'], '58.0.16');
+  assert.equal(qnxManifest.dependencies['@rn-qnx/expo-constants-qnx'], 'file:' + constants.file);
+  const constantsFiles = spawnSync('tar', ['-tzf', path.join(qnx, constants.file)], {
+    encoding: 'utf8',
+  });
+  assert.equal(constantsFiles.status, 0, constantsFiles.stderr);
+  for (const file of [
+    'package/cpp/ExpoConstantsQnx.cpp',
+    'package/CMakeLists.txt',
+    'package/LICENSE',
+  ]) {
+    assert.ok(constantsFiles.stdout.split('\n').includes(file), file);
+  }
   assert.ok(qnxArtifacts.artifacts['@rn-qnx/expo-router-qnx']);
   for (const artifact of Object.values(qnxArtifacts.artifacts)) {
     const data = await readFile(path.join(qnx, artifact.file));
@@ -123,6 +137,10 @@ try {
     assert.ok(platformListing.stdout.includes(entry), entry);
   }
   const workspaceYaml = await readFile(path.join(qnx, 'pnpm-workspace.yaml'), 'utf8');
+  // A fresh consumer has no workspace lock. Router server 58.0.26+ requires
+  // Metro runtime 58.0.19+, outside the starter's exact runtime pin.
+  assert.ok(workspaceYaml.includes("'expo>@expo/cli': 58.1.23"));
+  assert.ok(workspaceYaml.includes("'@expo/cli>@expo/router-server': 58.0.25"));
   for (const patch of [
     'react-native@0.88.1.patch',
     'expo-modules-autolinking@58.1.0.patch',

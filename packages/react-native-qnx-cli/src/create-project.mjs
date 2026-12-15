@@ -71,7 +71,7 @@ async function copySource(source, dest, budget) {
 async function packLocalPackages(output, marathon) {
   const names = ['react-native-qnx', 'metro-config-qnx'];
   if (marathon) names.push('react-native-marathon', 'metro-config-marathon');
-  else names.push('expo-router-qnx');
+  else names.push('expo-router-qnx', 'expo-constants-qnx');
   const staging = await mkdtemp(path.join(output, '.pack-'));
   const vendor = path.join(output, 'vendor');
   await mkdir(vendor);
@@ -99,7 +99,12 @@ async function packLocalPackages(output, marathon) {
       const manifest = structuredClone(manifests.get(packageName));
       const packageDir = path.join(staging, name);
       await mkdir(packageDir);
-      const files = name.startsWith('react-native-') ? ['index.js', 'Libraries'] : ['src'];
+      const files =
+        name === 'expo-constants-qnx'
+          ? ['cpp', 'CMakeLists.txt', 'README.md']
+          : name.startsWith('react-native-')
+            ? ['index.js', 'Libraries']
+            : ['src'];
       if (name === 'expo-router-qnx') files.push('metro.js', 'README.md');
       // expo-modules-core's polyfill entry resolves to expo/polyfill.js here.
       if (name === 'react-native-qnx') files.push('expo', 'src', 'adaptive', 'qt', 'svg');
@@ -351,7 +356,7 @@ export async function createProjectMain(argv) {
           ? {}
           : Object.fromEntries(
               Object.entries(CONSUMER_CONTRACT.routerPackages).filter(
-                ([name]) => name !== '@rn-qnx/expo-router-qnx'
+                ([name]) => !Object.hasOwn(artifacts, name)
               )
             )),
         ...Object.fromEntries(
