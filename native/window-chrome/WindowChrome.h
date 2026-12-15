@@ -181,6 +181,7 @@ class WindowChrome final : public QObject {
   QUrl iconSource_;
   bool contained_{false};
   bool movesWindow_{false};
+  QRect beforeTaskbarMaximize_;
   bool frameExpanded_{false};
   QRectF frame_;
   QRectF normalFrame_;

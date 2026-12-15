@@ -14,6 +14,7 @@
 #include <QQuickWindow>
 #include <QPointer>
 #include <QSignalSpy>
+#include <QScreen>
 #include <QtTest>
 #include <QDir>
 #include <QFile>
@@ -655,6 +656,44 @@ class WindowChromeQuickTest : public QObject {
     const QPoint bar(580 + kMinWindowWidth / 2, 350 + 20);
     QTest::mouseDClick(harness.window.get(), Qt::LeftButton, {}, bar);
     QTRY_VERIFY(harness.chrome->maximized());
+  }
+
+  void taskbarReservesNativePixelsAndRestoresWindow() {
+    WindowChromeConfig config;
+    config.initialSize = QSize(500, 320);
+    Harness harness(config,
+                    withSizeKeepingWindowManager(
+                        capabilitiesForPlatform(QStringLiteral("qnx"), {}, SurfaceResize::FollowsWindow)),
+                    QSize(500, 320));
+    auto& window = *harness.window;
+    // Match QNX Screen. Offscreen otherwise adds a two-pixel OS frame
+    // outside our client-drawn title bar when placing the window at (0,0).
+    window.hide();
+    window.setFlag(Qt::FramelessWindowHint);
+    window.setPosition(30, 30);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    const auto available = window.screen()->availableGeometry();
+    for (const char* reply : {"other windowed bottom=56", "rnqnx-winmgr windowed close-veto",
+                              "rnqnx-winmgr windowed bottom=-7", "rnqnx-winmgr windowed bottom=bad",
+                              "rnqnx-winmgr windowed bottom=9999999"}) {
+      setManagerWorkArea(window, QString::fromLatin1(reply));
+      QVERIFY(!hasManagerTaskbar(window));
+      QCOMPARE(windowWorkArea(window), available);
+    }
+    setManagerWorkArea(window, QStringLiteral("rnqnx-winmgr windowed close-veto bottom=56"));
+    const int inset = qCeil(56 / window.devicePixelRatio());
+    const auto work = available.intersected(window.screen()->geometry().adjusted(0, 0, 0, -inset));
+    QCOMPARE(windowWorkArea(window), work);
+    QCOMPARE(fitToWorkArea(QRect(-50, 500, 400, 900), QRect(0, 0, 640, 424)), QRect(0, 0, 400, 424));
+    QCOMPARE(fitToWorkArea(QRect(590, 375, 300, 200), QRect(0, 0, 640, 424)), QRect(340, 224, 300, 200));
+    const QRect original = window.geometry();
+    harness.chrome->trigger(QStringLiteral("maximize"));
+    QCOMPARE(window.geometry(), work);
+    QVERIFY(harness.chrome->maximized());
+    harness.chrome->trigger(QStringLiteral("maximize"));
+    QTRY_VERIFY(!harness.chrome->maximized());
+    QCOMPARE(window.geometry(), original);
   }
 
   // QNX with rnqnx-winmgr: the native window is the app's window. The bar

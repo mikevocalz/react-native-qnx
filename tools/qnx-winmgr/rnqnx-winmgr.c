@@ -13,14 +13,14 @@
  * carried as SCREEN_EVENT_MANAGER events with SCREEN_PROPERTY_USER_DATA.
  *
  * Unlike fullscreen-winmgr it keeps the launcher on screen as the desktop and
- * leaves every other window at the size and position its app asks for:
+ * fits app windows into the work area above the taskbar:
  *   - the launcher window fills the display at the bottom of the stack;
  *   - app windows stack above it in the order they were last raised;
  *   - a dock along the bottom edge lists the running app windows; a click on
  *     an entry restores a minimized window, raises a covered one, or
  *     minimizes the one in front;
  *   - every app window gets SCREEN_PROPERTY_MANAGER_STRING "rnqnx-winmgr
- *     windowed", so an app can tell it may use a real window of its own size;
+ *     windowed" followed by capabilities, including the bottom inset in pixels;
  *   - Alt+Tab opens a switcher with each app's icon and name; Tab again moves
  *     the selection, Delete closes the selected app, Escape cancels, and
  *     releasing Alt brings the selected window to the front (restoring it
@@ -44,6 +44,7 @@
 
 #include "appkey.h"
 #include "close-veto.h"
+#include "taskbar.h"
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -66,12 +67,8 @@
 #define MAX_WINDOWS 64
 #define MANAGER_REPLY "rnqnx-winmgr windowed close-veto"
 #define DESKTOP_DIR "/system/etc/desktop_files"
-#define DOCK_HEIGHT 56
-#define DOCK_MARGIN 8
-/* The launcher draws a status banner along the bottom edge (IP address,
- * hints); the dock floats just above it. */
-#define LAUNCHER_BANNER 60
-#define DOCK_PAD 6
+#define DOCK_HEIGHT RNQNX_BAR_HEIGHT
+#define DOCK_PAD RNQNX_BAR_PAD
 #define ITEM_ICON 36
 #define ITEM_MAX_TEXT 200
 #define DOCK_Z 1000
@@ -450,6 +447,13 @@ static bool entry_is_front(const managed_t* m, const managed_t* front) {
   return front && (m == front || rnqnx_same_app(m->app, front->app));
 }
 
+static rnqnx_bar_page dock_page;
+static screen_window_t dock_front;
+
+static const char* manager_reply(void) {
+  return dock ? MANAGER_REPLY RNQNX_BAR_CAPABILITY : MANAGER_REPLY;
+}
+
 static void update_dock(void) {
   managed_t* entries[MAX_WINDOWS];
   int n = dock_entries(entries);
@@ -461,30 +465,16 @@ static void update_dock(void) {
   }
   managed_t* front = front_window();
 
-  int width = DOCK_PAD;
-  int item_w[MAX_WINDOWS];
+  const int width = display_size[0], height = DOCK_HEIGHT;
+  int selected = dock_page.start;
   for (int i = 0; i < n; ++i) {
-    int tw = text_width(entries[i]->title);
-    if (tw > ITEM_MAX_TEXT) tw = ITEM_MAX_TEXT;
-    item_w[i] = 8 + ITEM_ICON + 10 + tw + 14;
-    width += item_w[i] + DOCK_PAD;
+    entries[i]->dock_x = entries[i]->dock_w = 0;
+    if (entry_is_front(entries[i], front) && front->win != dock_front) selected = i;
   }
-  const int max_width = display_size[0] - 2 * DOCK_MARGIN;
-  if (width > max_width && n > 0) {
-    /* Too many entries: share the width so every window keeps a clickable
-     * entry; titles are cut and, below the icon's width, left out. */
-    int share = (max_width - DOCK_PAD) / n - DOCK_PAD;
-    if (share < ITEM_ICON + 16) share = ITEM_ICON + 16;
-    width = DOCK_PAD;
-    for (int i = 0; i < n; ++i) {
-      if (item_w[i] > share) item_w[i] = share;
-      width += item_w[i] + DOCK_PAD;
-    }
-  }
-  if (width > max_width) width = max_width;
-  int height = DOCK_HEIGHT;
-  dock_rect[0] = (display_size[0] - width) / 2;
-  dock_rect[1] = display_size[1] - LAUNCHER_BANNER - height - DOCK_MARGIN;
+  dock_front = front ? front->win : NULL;
+  dock_page = rnqnx_bar_layout(width, n, selected);
+  dock_rect[0] = 0;
+  dock_rect[1] = display_size[1] - height;
   dock_rect[2] = width;
   dock_rect[3] = height;
 
@@ -501,24 +491,19 @@ static void update_dock(void) {
   screen_get_buffer_property_iv(buffer, SCREEN_PROPERTY_STRIDE, &stride_bytes);
   if (!px) return;
   int stride = stride_bytes / 4;
-  for (int y = 0; y < height; ++y) memset(px + y * stride, 0, (size_t)width * 4);
-
-  fill_round_rect(px, stride, width, height, 0, 0, width, height, 14, 0xe6141b24);
+  fill_round_rect(px, stride, width, height, 0, 0, width, height, 0, 0xff101b29);
+  fill_round_rect(px, stride, width, height, 0, 0, width, 1, 0, 0xff41566c);
   int x = DOCK_PAD;
-  for (int i = 0; i < n; ++i) {
+  for (int i = dock_page.start; i < dock_page.start + dock_page.count; ++i) {
     managed_t* m = entries[i];
-    int w = item_w[i];
-    if (x + w > width) w = width - x - DOCK_PAD;
-    if (w <= 0) {
-      m->dock_x = m->dock_w = 0;
-      continue;
-    }
-    uint32_t bg = entry_is_front(m, front) ? 0xff2f4258 : 0x00000000;
-    if (bg) fill_round_rect(px, stride, width, height, x, DOCK_PAD, w, height - 2 * DOCK_PAD, 10, bg);
+    int tw = text_width(m->title);
+    if (tw > ITEM_MAX_TEXT) tw = ITEM_MAX_TEXT;
+    int w = 8 + ITEM_ICON + 10 + tw + 14;
+    if (w > dock_page.share) w = dock_page.share;
+    uint32_t bg = entry_is_front(m, front) ? 0xff304961 : 0xff1b2a3b;
+    fill_round_rect(px, stride, width, height, x, DOCK_PAD, w, height - 2 * DOCK_PAD, 7, bg);
     int iy = (height - ITEM_ICON) / 2;
-    if (w < 8 + ITEM_ICON + 8) {
-      /* No room left for the icon in a full dock. */
-    } else if (m->icon) {
+    if (m->icon) {
       /* Half opacity for a minimized window. */
       draw_icon(px, stride, x + 8, iy, m->icon, ITEM_ICON, m->minimized);
     } else {
@@ -527,13 +512,21 @@ static void update_dock(void) {
     if (w > 8 + ITEM_ICON + 18)
       draw_text(px, stride, width, height, x + 8 + ITEM_ICON + 10, height / 2 + 6, m->title,
               w - (8 + ITEM_ICON + 10) - 8, m->minimized ? 0x8a96a3 : 0xf2f5f8);
-    if (entry_is_front(m, front)) fill_round_rect(px, stride, width, height, x + w / 2 - 10, height - 5, 20, 3, 1,
-                                    0xff4fc3f7);
+    if (entry_is_front(m, front))
+      fill_round_rect(px, stride, width, height, x + 8, height - 5, w - 16, 3, 1, 0xff4fc3f7);
     m->dock_x = dock_rect[0] + x;
     m->dock_w = w;
     x += w + DOCK_PAD;
   }
 
+  if (dock_page.more_x >= 0) {
+    int more = dock_page.more_x;
+    fill_round_rect(px, stride, width, height, more, DOCK_PAD, RNQNX_BAR_MIN_BUTTON,
+                    height - 2 * DOCK_PAD, 7, 0xff304961);
+    for (int dot = -1; dot <= 1; ++dot)
+      fill_round_rect(px, stride, width, height, more + RNQNX_BAR_MIN_BUTTON / 2 + dot * 9 - 2,
+                      height / 2 - 2, 5, 5, 2, 0xfff2f5f8);
+  }
   int pos[2] = {dock_rect[0], dock_rect[1]};
   int size[2] = {width, height};
   int src[2] = {width, height};
@@ -546,6 +539,7 @@ static void update_dock(void) {
 }
 
 static void create_dock(void) {
+  if (!rnqnx_bar_fits(display_size[0], display_size[1])) return;
   if (screen_create_window(&dock, ctx)) {
     WARN("cannot create the dock window: %s", strerror(errno));
     dock = NULL;
@@ -1176,11 +1170,31 @@ static void on_create(screen_window_t win) {
    * already place itself. */
   int self_layout = 1;
   screen_set_window_property_iv(win, SCREEN_PROPERTY_SELF_LAYOUT, &self_layout);
-  screen_set_window_property_cv(win, SCREEN_PROPERTY_MANAGER_STRING, (int)strlen(MANAGER_REPLY),
-                                MANAGER_REPLY);
+  screen_set_window_property_cv(win, SCREEN_PROPERTY_MANAGER_STRING, (int)strlen(manager_reply()),
+                                manager_reply());
   stack_push_top(win);
   screen_flush_context(ctx, 0);
   LOG("create pid=%d tag='%s' title='%s'", pid, m->tag, m->title);
+}
+
+/* Older clients can still ask for the entire display. Keep their Screen
+ * windows above the strip on first post and on subsequent moves/resizes. */
+static void fit_application(managed_t* m, bool first) {
+  if (m->launcher || !m->posted) return;
+  int size[2], pos[2];
+  if (screen_get_window_property_iv(m->win, SCREEN_PROPERTY_SIZE, size) ||
+      screen_get_window_property_iv(m->win, SCREEN_PROPERTY_POSITION, pos))
+    return;
+  if (!first && (size[0] <= 0 || size[1] <= 0)) return;
+  int fitted[] = {size[0], size[1]}, moved[] = {pos[0], pos[1]};
+  rnqnx_fit_window(display_size[0], display_size[1] - (dock ? DOCK_HEIGHT : 0), fitted, moved);
+  bool resized = fitted[0] != size[0] || fitted[1] != size[1];
+  bool repositioned = moved[0] != pos[0] || moved[1] != pos[1];
+  if (resized) screen_set_window_property_iv(m->win, SCREEN_PROPERTY_SIZE, fitted);
+  if (repositioned) screen_set_window_property_iv(m->win, SCREEN_PROPERTY_POSITION, moved);
+  if (!first && (resized || repositioned)) screen_flush_context(ctx, 0);
+  LOG("%s pid=%d size=%dx%d at %d,%d", first ? "post" : "geometry", (int)m->pid, fitted[0],
+      fitted[1], moved[0], moved[1]);
 }
 
 static void on_post(screen_window_t win) {
@@ -1194,25 +1208,8 @@ static void on_post(screen_window_t win) {
     screen_set_window_property_iv(win, SCREEN_PROPERTY_SIZE, size);
     screen_set_window_property_iv(win, SCREEN_PROPERTY_POSITION, pos);
   } else {
-    /* Keep the app's size and position, only pulling the window back on
-     * screen when it would open outside the display. */
-    int size[2] = {0, 0}, pos[2] = {0, 0};
-    screen_get_window_property_iv(win, SCREEN_PROPERTY_SIZE, size);
-    screen_get_window_property_iv(win, SCREEN_PROPERTY_POSITION, pos);
-    if (size[0] <= 0 || size[1] <= 0) {
-      size[0] = display_size[0];
-      size[1] = display_size[1];
-      screen_set_window_property_iv(win, SCREEN_PROPERTY_SIZE, size);
-    }
-    int moved[2] = {pos[0], pos[1]};
-    if (moved[0] + size[0] > display_size[0]) moved[0] = display_size[0] - size[0];
-    if (moved[1] + size[1] > display_size[1]) moved[1] = display_size[1] - size[1];
-    if (moved[0] < 0) moved[0] = 0;
-    if (moved[1] < 0) moved[1] = 0;
-    if (moved[0] != pos[0] || moved[1] != pos[1])
-      screen_set_window_property_iv(win, SCREEN_PROPERTY_POSITION, moved);
+    fit_application(m, true);
     stack_push_top(win);
-    LOG("post pid=%d size=%dx%d at %d,%d", (int)m->pid, size[0], size[1], moved[0], moved[1]);
     /* A second window of an app that already has one: nothing is killed (the
      * app or the launcher script owns that), but the first window stays in
      * front and the dock keeps one entry. */
@@ -1258,16 +1255,8 @@ static void on_close(screen_window_t win) {
 static void on_property(screen_window_t win, int name) {
   managed_t* m = find(win);
   if (!m) return;
-  if (verbose && !m->launcher &&
-      (name == SCREEN_PROPERTY_POSITION || name == SCREEN_PROPERTY_SIZE)) {
-    /* Each place and size the app gives its window. During a left or top
-     * edge resize the right and bottom edges must not move. */
-    int size[2] = {0, 0}, pos[2] = {0, 0};
-    screen_get_window_property_iv(win, SCREEN_PROPERTY_SIZE, size);
-    screen_get_window_property_iv(win, SCREEN_PROPERTY_POSITION, pos);
-    LOG("geometry pid=%d %dx%d+%d+%d right=%d bottom=%d", (int)m->pid, size[0], size[1], pos[0],
-        pos[1], pos[0] + size[0], pos[1] + size[1]);
-  }
+  if (name == SCREEN_PROPERTY_POSITION || name == SCREEN_PROPERTY_SIZE)
+    fit_application(m, false);
   if (name == SCREEN_PROPERTY_MANAGER_STRING) {
     /* An app asking which manager runs: the property holds one value, so
      * answer by writing ours again when the app replaced it. */
@@ -1277,9 +1266,9 @@ static void on_property(screen_window_t win, int name) {
      * deadline. Never accept a manager-message payload naming another window. */
     if (rnqnx_apply_close_veto(closing, &closing_count, win, current))
       LOG("close veto pid=%d '%s'", (int)m->pid, m->title);
-    if (strcmp(current, MANAGER_REPLY) != 0) {
+    if (strcmp(current, manager_reply()) != 0) {
       screen_set_window_property_cv(win, SCREEN_PROPERTY_MANAGER_STRING,
-                                    (int)strlen(MANAGER_REPLY), MANAGER_REPLY);
+                                    (int)strlen(manager_reply()), manager_reply());
       screen_flush_context(ctx, 0);
     }
   } else if (name == SCREEN_PROPERTY_VISIBLE && !m->launcher) {
@@ -1358,7 +1347,15 @@ static void on_dock_pointer(screen_event_t ev) {
     apply_stack();
     return;
   }
+  if (!dock || !rnqnx_bar_hit(pos[0], pos[1], dock_rect[1], dock_rect[0], dock_rect[2])) return;
   LOG("dock press at %d,%d", pos[0], pos[1]);
+  if (dock_page.more_x >= 0 &&
+      rnqnx_bar_hit(pos[0], pos[1], dock_rect[1], dock_page.more_x, RNQNX_BAR_MIN_BUTTON)) {
+    dock_page.start += dock_page.count;
+    update_dock();
+    screen_flush_context(ctx, 0);
+    return;
+  }
   managed_t* entries[MAX_WINDOWS];
   int n = dock_entries(entries);
   for (int i = 0; i < n; ++i) {

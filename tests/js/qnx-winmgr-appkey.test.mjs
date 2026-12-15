@@ -1,5 +1,5 @@
 // rnqnx-winmgr groups windows of one app (build variants included) by the key
-// in tools/qnx-winmgr/appkey.h; this compiles and runs its host test.
+// in tools/qnx-winmgr/appkey.h; check that grouping and the taskbar geometry without Screen.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -14,19 +14,22 @@ const compiler = ['cc', 'clang', 'gcc'].find(
 assert.ok(compiler, 'a C compiler is needed for the rnqnx-winmgr app key test');
 const dir = await mkdtemp(path.join(tmpdir(), 'rnqnx-appkey-'));
 try {
-  const exe = path.join(dir, 'appkey-test');
-  const build = spawnSync(
-    compiler,
-    ['-std=c11', '-Wall', '-Wextra', '-Werror', '-o', exe, source],
-    {
-      encoding: 'utf8',
-    }
-  );
-  assert.equal(build.status, 0, build.stderr);
-  const run = spawnSync(exe, { encoding: 'utf8' });
-  assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /appkey: ok/);
+  for (const name of ['appkey', 'taskbar']) {
+    const exe = path.join(dir, name + '-test');
+    const testSource = path.join(path.dirname(source), name + '-test.c');
+    const build = spawnSync(
+      compiler,
+      ['-std=c11', '-Wall', '-Wextra', '-Werror', '-o', exe, testSource],
+      {
+        encoding: 'utf8',
+      }
+    );
+    assert.equal(build.status, 0, build.stderr);
+    const run = spawnSync(exe, { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.ok(run.stdout.startsWith(name + ': ok'));
+  }
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
-console.log('qnx-winmgr-appkey: ok');
+console.log('qnx-winmgr-appkey: ok (including taskbar)');

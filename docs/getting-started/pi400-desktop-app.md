@@ -223,7 +223,7 @@ Under `rnqnx-winmgr`:
 | ----------------- | ----------------------------------------------------------------------------------------------- |
 | Close (red)       | Closes the window; the app exits and its dock entry goes.                                       |
 | Minimize (yellow) | The window hides; its dock entry dims. The app keeps running with its state.                    |
-| Expand (green)    | Toggles between the screen and the window's last size and place. A double click on the bar too. |
+| Expand (green)    | Toggles between the work area and the previous bounds. Double-clicking the title bar works too. |
 
 Click the dock entry, or the app's tile, to bring a minimized window back.
 
@@ -361,15 +361,27 @@ modification without a written licence.
 API. It speaks the launcher protocol `demolauncher` uses with
 `fullscreen-winmgr`, so the stock launcher runs unchanged:
 
-- The launcher window fills the display at the bottom of the stack and stays
-  visible: wallpaper, tiles and the bottom banner.
-- App windows keep the size and position they ask for and stack above the
-  launcher. Clicking a window behind another brings it to the front.
-- A dock floats above the launcher's bottom banner while any app window
-  exists. Each entry shows the app's name and icon, taken from the launcher's
-  `.desktop` file (the launch tag, or a file named after the program such as
-  `org.rnqnx.showcase.desktop`). Click an entry to restore a minimized window,
-  raise a covered one, or minimize the one in front.
+- The launcher fills the display behind the apps. Its status banner shows
+  again when the last app closes.
+- The new manager reserves a full-width taskbar along the bottom. On the
+  640 × 480 display the work area is 640 × 424. The taskbar uses the last
+  56 display pixels. App windows stay above it on launch, move, resize
+  and maximize. The manager advertises `bottom=56` in its window reply.
+  The Qt host converts the inset to logical pixels. An older manager leaves
+  Qt's available geometry unchanged and can still float over app controls.
+- Taskbar buttons start at the left. The launcher tag or program name
+  identifies a `.desktop` file with the icon and name. Click an app to
+  raise or restore it. Click the active app to minimize it. The active
+  button has a blue underline and minimized apps dim. If the icons no
+  longer fit, use the three dots to cycle through the remaining apps.
+  Alt+Tab also reaches them. Builds of the same app share a button.
+- Changing the app alone does not move an installed desktop's rail. Build
+  the manager with `sh tools/qnx-winmgr/build.sh` using the QNX SDP and
+  stage the binary and `swap-winmgr.sh` together. The desktop owner can
+  preview the change with
+  `sudo -n env RNQNX_WM_STAGED="$PWD/rnqnx-winmgr" sh "$PWD/swap-winmgr.sh" --check`
+  from the staging directory. Omitting `--check` restarts the manager and
+  launcher. Use `--undo` to restore the saved manager.
 - `Tag=`, `switch=` and `closed=` messages work as before, so a tile with
   `Singleton=Y` brings back a running app instead of starting another.
 - Alt+Tab, as the launcher's banner says. Hold Alt and press Tab: a panel in

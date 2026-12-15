@@ -177,7 +177,13 @@ void WindowSession::setSize(double width, double height) {
   if (!std::isfinite(width) || !std::isfinite(height) || width != std::floor(width) ||
       height != std::floor(height) || width < 1 || height < 1 || width > 16384 || height > 16384)
     throw std::invalid_argument("Window dimensions must be integers from 1 to 16384");
-  window_->resize(static_cast<int>(width), static_cast<int>(height));
+  const QSize requested(static_cast<int>(width), static_cast<int>(height));
+  if (hasManagerTaskbar(*window_)) {
+    window_->setGeometry(fitToWorkArea(QRect(window_->position(), requested), windowWorkArea(*window_)));
+    applyNativePosition(*window_);
+  } else {
+    window_->resize(requested);
+  }
 }
 void WindowSession::setPosition(double x, double y) {
   requireWindow();
@@ -185,7 +191,10 @@ void WindowSession::setPosition(double x, double y) {
   if (!std::isfinite(x) || !std::isfinite(y) || x != std::floor(x) || y != std::floor(y) ||
       x < -16384 || x > 16384 || y < -16384 || y > 16384)
     throw std::invalid_argument("Window position must be integer logical pixels from -16384 to 16384");
-  window_->setPosition(static_cast<int>(x), static_cast<int>(y));
+  QPoint requested(static_cast<int>(x), static_cast<int>(y));
+  if (hasManagerTaskbar(*window_))
+    requested = fitToWorkArea(QRect(requested, window_->size()), windowWorkArea(*window_)).topLeft();
+  window_->setPosition(requested);
   applyNativePosition(*window_);
 }
 void WindowSession::setControlsLayout(const QString& layout) {

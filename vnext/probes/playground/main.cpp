@@ -853,6 +853,15 @@ int main(int argc, char** argv) {
     if (capabilities.containedWindow && !forcedFullScreen && chromeConfig.initialSize &&
         rnqnx::window::windowManagerKeepsWindowSize(window)) {
       capabilities = rnqnx::window::withSizeKeepingWindowManager(capabilities);
+      if (rnqnx::window::hasManagerTaskbar(window)) {
+        const QRect work = rnqnx::window::windowWorkArea(window);
+        if (work.isValid()) {
+          const QSize size = rnqnx::window::clampWindowSize(*chromeConfig.initialSize, work.size());
+          QRect initial(QPoint(), size.boundedTo(work.size()));
+          initial.moveCenter(work.center());
+          window.setGeometry(initial);
+        }
+      }
       // Screen dropped the position Qt gave the new window before the
       // manager allowed it to place itself; send it again.
       rnqnx::window::applyNativePosition(window);

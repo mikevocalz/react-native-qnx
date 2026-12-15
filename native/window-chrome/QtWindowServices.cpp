@@ -197,8 +197,8 @@ void QtWindowServices::refreshInset() {
 
 void QtWindowServices::setBounds(nitro::Rect bounds,
                                  std::function<void(std::string, nitro::Rect)> done) {
-  QRect available = window_.screen() != nullptr ? window_.screen()->availableGeometry()
-                                                : QRect(0, 0, 16384, 16384);
+  QRect available = windowWorkArea(window_);
+  if (!available.isValid()) available = QRect(0, 0, 16384, 16384);
   const int width = std::clamp(static_cast<int>(std::lround(bounds.width)),
                                std::min(kMinWindowWidth, available.width()), available.width());
   const int height = std::clamp(static_cast<int>(std::lround(bounds.height)),

@@ -26,6 +26,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QRect>
 #include <QString>
 #include <QStringList>
 
@@ -41,6 +42,13 @@ namespace rnqnx::window {
 // True when the window is maximized or full screen, or covers its screen's
 // available area because a window manager sized it so.
 bool windowExpanded(const QWindow& window);
+
+// Screen's native taskbar height is in pixels. Qt window coordinates are
+// logical. Older managers and non-QNX hosts retain Qt's available geometry.
+void setManagerWorkArea(QWindow& window, const QString& reply);
+bool hasManagerTaskbar(const QWindow& window);
+QRect windowWorkArea(const QWindow& window);
+QRect fitToWorkArea(const QRect& requested, const QRect& area);
 
 // Explicit protocol capability; old managers may SIGTERM after a veto.
 bool managerReplySupportsCloseVeto(const QString& reply);

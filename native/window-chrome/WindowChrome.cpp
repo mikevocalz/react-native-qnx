@@ -183,7 +183,8 @@ bool WindowChrome::maximized() const {
   // A window the chrome moves is maximized only by the control; one dragged
   // out to the screen's size can still be moved and made smaller.
   if (movesWindow_)
-    return window_ && (window_->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen));
+    return window_ && ((window_->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen)) ||
+                       (beforeTaskbarMaximize_.isValid() && window_->geometry() == windowWorkArea(*window_)));
   return window_ && windowExpanded(*window_);
 }
 
@@ -229,6 +230,19 @@ void WindowChrome::trigger(const QString& action) {
     if (contained_) {
       frameExpanded_ = !frameExpanded_;
       relayout();
+      Q_EMIT stateChanged();
+    } else if (movesWindow_ && hasManagerTaskbar(*window_) && windowWorkArea(*window_).isValid()) {
+      // Qt's QNX maximize uses the whole display, including the manager's strip.
+      const QRect work = windowWorkArea(*window_);
+      if (maximized() && beforeTaskbarMaximize_.isValid()) {
+        const auto normal = fitToWorkArea(beforeTaskbarMaximize_, work);
+        beforeTaskbarMaximize_ = {};
+        window_->setGeometry(normal);
+      } else {
+        beforeTaskbarMaximize_ = window_->geometry();
+        window_->setGeometry(work);
+      }
+      applyNativePosition(*window_);
       Q_EMIT stateChanged();
     } else if (maximized()) {
       window_->showNormal();
@@ -356,15 +370,18 @@ bool WindowChrome::handleFramePointer(QEvent* event) {
     const QPoint delta = (mouse->globalPosition() - dragStart_).toPoint();
     QRect screen(0, 0, window_->width(), window_->height());
     if (!contained_) {
-      const QScreen* on = window_->screen() ? window_->screen() : QGuiApplication::primaryScreen();
-      screen = on ? on->availableGeometry() : QRect();
+      screen = windowWorkArea(*window_);
+      if (!screen.isValid() && QGuiApplication::primaryScreen())
+        screen = QGuiApplication::primaryScreen()->availableGeometry();
     }
     if (drag_ == Drag::PendingMove && delta.manhattanLength() >= 4) drag_ = Drag::Move;
     if (drag_ == Drag::Move || drag_ == Drag::Resize) {
-      const QRect geometry = drag_ == Drag::Move
+      QRect geometry = drag_ == Drag::Move
           ? movedGeometry(dragStartFrame_, delta, screen)
           : resizedGeometry(dragStartFrame_, dragEdges_, delta,
                             QSize(kMinWindowWidth, kMinWindowHeight), screen);
+      if (!contained_ && hasManagerTaskbar(*window_))
+        geometry = fitToWorkArea(geometry, screen);
       if (contained_) {
         normalFrame_ = QRectF(geometry);
         relayout();

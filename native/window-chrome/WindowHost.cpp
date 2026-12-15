@@ -12,6 +12,10 @@
 #include <QLocalSocket>
 #include <QScreen>
 #include <QWindow>
+#include <QVariant>
+
+#include <algorithm>
+#include <cmath>
 
 #include <cerrno>
 #include <chrono>
@@ -88,11 +92,52 @@ QString currentUser() {
 
 }  // namespace
 
+void setManagerWorkArea(QWindow& window, const QString& reply) {
+  const auto parts = reply.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+  int pixels = 0;
+  if (parts.size() >= 3 && parts[0] == QLatin1String("rnqnx-winmgr") &&
+      parts[1] == QLatin1String("windowed")) {
+    for (const auto& token : parts) {
+      if (!token.startsWith(QLatin1String("bottom="))) continue;
+      pixels = token.mid(7).toInt();
+      break;
+    }
+  }
+  const auto* screen = window.screen();
+  if (!screen || pixels <= 0 || pixels >= screen->geometry().height() * window.devicePixelRatio())
+    pixels = 0;
+  window.setProperty("rnqnxTaskbarPixels", pixels);
+}
+
+bool hasManagerTaskbar(const QWindow& window) {
+  return window.property("rnqnxTaskbarPixels").toInt() > 0;
+}
+
+QRect windowWorkArea(const QWindow& window) {
+  const auto* screen = window.screen();
+  if (!screen) return {};
+  const QRect available = screen->availableGeometry();
+  const int pixels = window.property("rnqnxTaskbarPixels").toInt();
+  if (pixels <= 0) return available;
+  const int bottom = static_cast<int>(std::ceil(pixels / window.devicePixelRatio()));
+  // QPA may already account for some or all of the reserved region.
+  const auto work = available.intersected(screen->geometry().adjusted(0, 0, 0, -bottom));
+  return work.isValid() ? work : available;
+}
+
+QRect fitToWorkArea(const QRect& requested, const QRect& area) {
+  if (!area.isValid() || !requested.isValid()) return requested;
+  const QSize size = requested.size().boundedTo(area.size());
+  return QRect(QPoint(std::clamp(requested.x(), area.left(), area.right() - size.width() + 1),
+                      std::clamp(requested.y(), area.top(), area.bottom() - size.height() + 1)),
+               size);
+}
+
 bool windowExpanded(const QWindow& window) {
   if (window.windowStates() & (Qt::WindowFullScreen | Qt::WindowMaximized)) return true;
   const QScreen* screen = window.screen();
   if (screen == nullptr) return false;
-  const QSize available = screen->availableGeometry().size();
+  const QSize available = windowWorkArea(window).size();
   return available.isValid() && window.width() >= available.width() &&
          window.height() >= available.height();
 }
@@ -115,6 +160,7 @@ bool windowManagerKeepsWindowSize([[maybe_unused]] QWindow& window, [[maybe_unus
     if (screen_get_window_property_cv(native, SCREEN_PROPERTY_MANAGER_STRING, sizeof answer - 1,
                                       answer) == 0 &&
         answer[0] != '\0' && std::strcmp(answer, kManagerHello) != 0) {
+      setManagerWorkArea(window, QString::fromLatin1(answer));
       return std::strncmp(answer, kManagerReply, sizeof kManagerReply - 1) == 0;
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
