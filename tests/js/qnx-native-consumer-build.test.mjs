@@ -159,7 +159,17 @@ try {
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_HERMES_QNX=ON'));
       assert.ok(plan.configure.includes('-DRNQNX_ENABLE_INPUT_LIFECYCLE=OFF'));
       assert.ok(!plan.configure.some((arg) => arg.startsWith('-DRNQNX_INPUT_TEST_HERMESC=')));
-      const interactive = await planNativeBuild(project, 'qnx', false, false, true);
+      assert.ok(plan.configure.includes('-DRNQNX_ENABLE_QT_VIDEO=OFF'));
+      const interactive = await planNativeBuild(project, 'qnx', false, false, true, true);
+      assert.ok(interactive.configure.includes('-DRNQNX_ENABLE_QT_VIDEO=ON'));
+      await assert.rejects(
+        planNativeBuild(project, 'qnx', true, false, false, true),
+        /native QNX build/
+      );
+      await assert.rejects(
+        planNativeBuild(project, 'marathon', false, false, false, true),
+        /native QNX build/
+      );
       assert.ok(interactive.configure.includes('-DRNQNX_ENABLE_INPUT_LIFECYCLE=ON'));
       const prefix = '-DRNQNX_INPUT_TEST_HERMESC=';
       const compiler = interactive.configure

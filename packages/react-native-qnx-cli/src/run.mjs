@@ -24,9 +24,11 @@ export const NEEDS_DEVICE_EXIT = 3;
 const help = `React Native QNX - build, deploy and launch an Expo app on QNX
   project run --project <directory> [--platform qnx|marathon] [--device <user@host>]
               [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
-              [--runtime <rnqnx-runtime.json> | --input-lifecycle] [--dry-run]
+              [--runtime <rnqnx-runtime.json> | --input-lifecycle] [--qt-video] [--dry-run]
 
 --input-lifecycle builds the native QNX app with React Native pointer dispatch.
+--qt-video builds a native QNX media app and deploys its static media assets.
+The guarded launcher and Qt Multimedia runtime must already be on the board.
 A prebuilt runner must already include the input support the app needs.
 
 --runtime names the prebuilt runner you launch on. Before anything is built or
@@ -71,8 +73,10 @@ async function quietly(/** @type {() => Promise<number>} */ run) {
   }
 }
 
-/** @param {{platform?: string, runtime?: string, inputLifecycle?: boolean}} options */
-function checkInputBuild(options) {
+/** @param {{platform?: string, runtime?: string, qtVideo?: boolean, inputLifecycle?: boolean}} options */
+function checkNativeFeatures(options) {
+  if (options.qtVideo && (options.runtime !== undefined || (options.platform ?? 'qnx') !== 'qnx'))
+    throw new Error('--qt-video requires a native QNX build without --runtime.');
   if (
     options.inputLifecycle &&
     (options.runtime !== undefined || (options.platform ?? 'qnx') !== 'qnx')
@@ -81,11 +85,11 @@ function checkInputBuild(options) {
 }
 
 /**
- * @param {{project: string, platform?: string, runtime?: string, inputLifecycle?: boolean, device?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
+ * @param {{project: string, platform?: string, runtime?: string, qtVideo?: boolean, inputLifecycle?: boolean, device?: string, launcher?: string, identity?: string, knownHosts?: string, env?: NodeJS.ProcessEnv}} options
  * @returns {Promise<{steps: RunStep[], exitCode: number}>}
  */
 export async function runProject(options) {
-  checkInputBuild(options);
+  checkNativeFeatures(options);
   const platform = options.platform ?? 'qnx';
   if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
   const deployment =
@@ -222,6 +226,7 @@ export async function runProject(options) {
         root,
         '--platform',
         platform,
+        ...(options.qtVideo ? ['--qt-video'] : []),
         ...(options.inputLifecycle ? ['--input-lifecycle'] : []),
       ])
     );
@@ -295,6 +300,7 @@ export async function runMain(argv) {
       identity: { type: 'string' },
       'known-hosts': { type: 'string' },
       'input-lifecycle': { type: 'boolean' },
+      'qt-video': { type: 'boolean' },
       'dry-run': { type: 'boolean' },
     },
   });
@@ -305,15 +311,17 @@ export async function runMain(argv) {
   if (positionals.length) throw new Error('project run accepts no positional arguments.');
   if (values['dry-run']) {
     const platform = values.platform ?? 'qnx';
-    checkInputBuild({
+    checkNativeFeatures({
       platform,
       runtime: values.runtime,
       inputLifecycle: values['input-lifecycle'],
+      qtVideo: values['qt-video'],
     });
     if (!['qnx', 'marathon'].includes(platform)) throw new Error('Use --platform qnx or marathon.');
     const deployment =
       values.device !== undefined && values.launcher !== undefined
         ? planProjectDeployment({
+            qtVideo: values['qt-video'],
             device: values.device,
             launcher: values.launcher,
             identity: values.identity,
@@ -328,6 +336,7 @@ export async function runMain(argv) {
           platform,
           runtime: values.runtime ?? null,
           inputLifecycle: !!values['input-lifecycle'],
+          qtVideo: !!values['qt-video'],
           steps: [
             'config',
             'bundle',
@@ -351,6 +360,7 @@ export async function runMain(argv) {
     platform: values.platform,
     runtime: values.runtime,
     inputLifecycle: values['input-lifecycle'],
+    qtVideo: values['qt-video'],
     device: values.device,
     launcher: values.launcher,
     identity: values.identity,

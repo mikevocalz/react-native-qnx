@@ -3,7 +3,7 @@
 // app even when the app's own socket is unreachable.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -32,6 +32,9 @@ try {
   await writeFile(
     path.join(app, 'org.rnqnx.showcase'),
     `#!/bin/sh
+if [ "$1" = media-check ]; then
+  echo "$QT_MEDIA_BACKEND|$LD_LIBRARY_PATH|$QT_PLUGIN_PATH|$QML_IMPORT_PATH|$QML2_IMPORT_PATH" > "${state}/media"
+fi
 echo "$*" >> "${state}/calls"
 [ -n "$LD_LIBRARY_PATH" ] && [ -n "$QT_PLUGIN_PATH" ] || echo "no-qt-env $1" >> "${state}/calls"
 case "$1" in
@@ -102,6 +105,29 @@ done < "${state}/pids"
           : child.once('exit', () => resolve())
       )
     );
+
+  const media = path.join(dir, 'media');
+  for (const bad of ['relative', media, media + ':other']) {
+    assert.equal((await run([], { RNQNX_MEDIA_ROOT: bad })).status, 1);
+  }
+  assert.deepEqual(await calls(), []);
+  for (const file of [
+    'lib/libQt6Multimedia.so.6',
+    'plugins/multimedia/libffmpegmediaplugin.so',
+    'qml/QtMultimedia/qmldir',
+  ]) {
+    await mkdir(path.dirname(path.join(media, file)), { recursive: true });
+    await writeFile(path.join(media, file), 'fixture');
+  }
+  assert.equal((await run(['media-check'], { RNQNX_MEDIA_ROOT: media })).status, 0);
+  const [backend, lib, plugins, qml, qml2] = (await readFile(path.join(state, 'media'), 'utf8'))
+    .trim()
+    .split('|');
+  assert.equal(backend, 'ffmpeg');
+  assert.ok(lib.startsWith(media + '/lib:'));
+  assert.ok(plugins.startsWith(media + '/plugins:'));
+  assert.ok(qml.startsWith(media + '/qml:'));
+  assert.equal(qml, qml2);
 
   // 1. Nothing running: the app is started with the arguments as given.
   await reset();

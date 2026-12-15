@@ -4,9 +4,10 @@ import { constants } from 'node:fs';
 import { access, copyFile, lstat, mkdir, mkdtemp, open, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { referencedAssets } from './static-assets.mjs';
 import { launchCommand } from './dev-server.mjs';
 
-/** @param {{device: string, launcher: string, identity?: string, knownHosts?: string}} options */
+/** @param {{device: string, launcher: string, qtVideo?: boolean, identity?: string, knownHosts?: string}} options */
 export function planProjectDeployment(options) {
   // Validate the remote launcher and host once, before either SSH call.
   if (options.launcher.includes('\n') || /\s/.test(options.device))
@@ -17,6 +18,9 @@ export function planProjectDeployment(options) {
     throw new Error('--launcher must be a file inside a dedicated app directory on the board.');
   const remoteDir = path.posix.dirname(options.launcher);
   const launcherCheck = `test -f '${options.launcher}' && test -x '${options.launcher}'`;
+  const mediaCheck = options.qtVideo
+    ? `export RNQNX_MEDIA_ROOT="\${RNQNX_MEDIA_ROOT:-/data/home/qnxuser/qt612-media}"; grep -q RNQNX_MEDIA_ROOT '${options.launcher}' && test -s "$RNQNX_MEDIA_ROOT/lib/libQt6Multimedia.so.6" || { echo "Install the media add-on and regenerate run-app.sh" >&2; exit 1; }`
+    : '';
   const ssh = [
     '-o',
     'ServerAliveInterval=15',
@@ -31,11 +35,30 @@ export function planProjectDeployment(options) {
   const deploy = [
     'set -e',
     `${launcherCheck} || exit 1`,
+    mediaCheck,
     `dir='${remoteDir}'`,
     `stage='${remoteStage}'`,
     'mkdir -m 700 "$stage"',
     `trap 'rm -rf "$stage"' 0`,
     'tar -xzf - -C "$stage"',
+    // Merge only staged files. Never follow a destination directory link.
+    ...(options.qtVideo
+      ? [
+          'install_assets() (',
+          '  [ ! -L "$2" ] || exit 1',
+          '  mkdir -p "$2" || exit 1',
+          '  for file in "$1"/*; do',
+          '    dest="$2/${file##*/}"',
+          '    if [ -d "$file" ]; then',
+          '      install_assets "$file" "$dest" || exit 1',
+          '    else',
+          '      [ ! -L "$dest" ] && [ ! -d "$dest" ] && mv -f "$file" "$dest" || exit 1',
+          '    fi',
+          '  done',
+          ')',
+          'if [ -d "$stage/assets" ]; then install_assets "$stage/assets" "$dir/assets" || exit 1; fi',
+        ]
+      : []),
     '[ ! -L "$dir/icons" ]',
     'mkdir -p "$dir/icons"',
     'for file in "$stage/icons/"*; do mv -f "$file" "$dir/icons/"; done',
@@ -43,9 +66,10 @@ export function planProjectDeployment(options) {
   ].join('\n');
   return {
     device: options.device,
+    qtVideo: !!options.qtVideo,
     remoteDir,
     deploy: [...ssh, deploy],
-    launch: [...ssh, `${launcherCheck} || exit 1; ${launch.at(-1)}`],
+    launch: [...ssh, `${launcherCheck} || exit 1; ${mediaCheck} ${launch.at(-1)}`],
   };
 }
 
@@ -123,6 +147,13 @@ export async function deployProjectPayload(plan, app) {
     const stage = path.join(tmp, 'payload');
     await mkdir(stage);
     await stagePayload(app, stage);
+    if (plan.qtVideo) {
+      for (const asset of await referencedAssets(app.root, true)) {
+        const target = path.join(stage, asset.staged);
+        await mkdir(path.dirname(target), { recursive: true });
+        await copyPayloadFile(asset.source, target);
+      }
+    }
     const archive = path.join(tmp, 'payload.tgz');
     await checkedCommand('tar', ['-czf', archive, '-C', stage, ...(await readdir(stage))], {
       env: { ...process.env, COPYFILE_DISABLE: '1' },

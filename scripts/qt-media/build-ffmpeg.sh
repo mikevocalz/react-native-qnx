@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# FFmpeg 8.0 for QNX aarch64le: LGPL 2.1+, shared, decoders and demuxers only.
-# --disable-gpl --disable-version3 --disable-nonfree, no external libraries
-# (--disable-autodetect), so the result links nothing but the QNX C library.
+# Shared FFmpeg 8.0 for QNX aarch64le. OpenSSL and version3 are enabled
+# for HTTPS (LGPL 3.0 or later). GPL and nonfree code are disabled.
 # Assembly is off: qcc is not a compiler FFmpeg's configure recognizes.
 set -euo pipefail
 source "$(dirname "$0")/layout.sh"
@@ -28,6 +27,6 @@ mkdir -p ff-build; cd ff-build
   --enable-bsf=h264_mp4toannexb,aac_adtstoasc,extract_extradata \
   --enable-filter=null,anull,aresample,scale,format \
   --enable-encoder=pcm_s16le,mjpeg
-make -j"${JOBS:-6}"
+make -j"${JOBS:-2}"
 make DESTDIR="$MEDIA_ROOT/ff-stage" install
 echo "FFmpeg staged in $MEDIA_ROOT/ff-stage$MEDIA_PREFIX"

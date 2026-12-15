@@ -7,6 +7,12 @@ option(RNQNX_ENABLE_QT_SVG "Build the experimental native SVG document component
 option(RNQNX_ENABLE_QT_GRAPHICS "Build the experimental Qt graphics surface observer" OFF)
 # Needs the Qt Multimedia add-on build (docs/getting-started/media.md).
 option(RNQNX_ENABLE_QT_VIDEO "Build the Qt Multimedia video component (QtVideo)" OFF)
+# The Multimedia dependency can pull in a fresh GLES/EGL imported target
+# for the video library and its consumers. Let q++ put the SDP C headers after its libc++ wrappers.
+if(RNQNX_ENABLE_QT_VIDEO AND CMAKE_SYSTEM_NAME STREQUAL "QNX" AND DEFINED ENV{QNX_TARGET})
+  list(APPEND CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES "$ENV{QNX_TARGET}/usr/include")
+endif()
+
 option(RNQNX_ENABLE_QT_RNSVG "Build react-native-svg element rendering on Qt Quick" OFF)
 
 # The drawer, the tab bar and the ExpoImage view are on by default in a

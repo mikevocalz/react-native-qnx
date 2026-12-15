@@ -225,6 +225,19 @@ const runPlan = await captureJson(() =>
 );
 assert.equal(runPlan.action, 'dry-run');
 assert.equal(runPlan.inputLifecycle, false);
+assert.equal(runPlan.qtVideo, false);
+const videoRun = await captureJson(() =>
+  runMain([
+    '--qt-video',
+    '--device',
+    'qnxuser@qnx.test',
+    '--launcher',
+    '/data/app/run-app.sh',
+    '--dry-run',
+  ])
+);
+assert.equal(videoRun.qtVideo, true);
+assert.match(videoRun.launch.args.at(-1), /RNQNX_MEDIA_ROOT/);
 const interactiveRun = await captureJson(() => runMain(['--input-lifecycle', '--dry-run']));
 assert.equal(interactiveRun.inputLifecycle, true);
 for (const conflict of [
@@ -236,6 +249,8 @@ for (const conflict of [
     /native QNX build/
   );
   await assert.rejects(runMain(['--input-lifecycle', ...conflict]), /native QNX build/);
+  await assert.rejects(runMain(['--qt-video', ...conflict, '--dry-run']), /native QNX build/);
+  await assert.rejects(runMain(['--qt-video', ...conflict]), /native QNX build/);
 }
 assert.deepEqual(runPlan.steps.slice(-2), ['deploy', 'launch']);
 assert.ok(runPlan.launch.args.at(-1).includes('/data/home/qnxuser/run-app.sh --replace'));

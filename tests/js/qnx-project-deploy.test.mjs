@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -130,6 +130,33 @@ exec sh -c "$1"
   );
   assert.ok(!(await readdir(remoteDir)).some((name) => name.startsWith('.rnqnx-deploy-')));
 
+  const mediaPlan = planProjectDeployment({ ...options, qtVideo: true });
+  const media = path.join(root, 'assets/media');
+  const remoteMedia = path.join(remoteDir, 'assets/assets/media');
+  await mkdir(media, { recursive: true });
+  await writeFile(
+    path.join(root, 'App.js'),
+    "require('./assets/media/clip.mp4');require('./assets/media/test tone.wav');"
+  );
+  await writeFile(path.join(media, 'test tone.wav'), 'tone');
+  await writeFile(path.join(media, 'extra.wav'), 'unreferenced');
+  await assert.rejects(deployProjectPayload(mediaPlan, app), /does not exist/);
+  await symlink(bundle, path.join(media, 'clip.mp4'));
+  await assert.rejects(deployProjectPayload(mediaPlan, app), /linked or non-regular/);
+  await rm(path.join(media, 'clip.mp4'));
+  await writeFile(path.join(media, 'clip.mp4'), 'video');
+  process.env.RNQNX_MEDIA_ROOT = path.join(tmp, 'runtime');
+  await mkdir(path.join(process.env.RNQNX_MEDIA_ROOT, 'lib'), { recursive: true });
+  await writeFile(path.join(process.env.RNQNX_MEDIA_ROOT, 'lib/libQt6Multimedia.so.6'), 'qt');
+  await assert.rejects(deployProjectPayload(mediaPlan, app), /Deploy .*exit 1/);
+  await writeFile(launcher, '#!/bin/sh\n: "$RNQNX_MEDIA_ROOT"\n');
+  await deployProjectPayload(mediaPlan, app);
+  assert.deepEqual((await readdir(remoteMedia)).sort(), ['clip.mp4', 'test tone.wav']);
+  assert.equal(await readFile(path.join(remoteMedia, 'clip.mp4'), 'utf8'), 'video');
+  await rm(remoteMedia, { recursive: true });
+  await symlink(media, remoteMedia);
+  await assert.rejects(deployProjectPayload(mediaPlan, app), /Deploy .*exit 1/);
+
   await chmod(launcher, 0o644);
   await assert.rejects(deployProjectPayload(plan, { ...app, requirementsFile }), /Deploy .*exit 1/);
   await assert.rejects(launchDeployedProject(plan), /Launch .*exit 1/);
@@ -145,6 +172,7 @@ exec sh -c "$1"
     'RNQNX_TEST_SSH_LOG',
     'RNQNX_TEST_LAUNCH_LOG',
     'RNQNX_TEST_SSH_FAIL',
+    'RNQNX_MEDIA_ROOT',
   ]) {
     if (originalEnv[key] === undefined) delete process.env[key];
     else process.env[key] = originalEnv[key];

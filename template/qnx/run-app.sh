@@ -16,7 +16,7 @@
 #
 # Environment: RNQNX_APP_DIR (default: this script's directory) holds the app
 # executable; RNQNX_QT_ROOT is the Qt runtime; RNQNX_LOG the log file;
-# RNQNX_PIDIN the pidin command.
+# RNQNX_PIDIN the pidin command; RNQNX_MEDIA_ROOT an optional media add-on.
 
 APP_ID=__APP_ID__
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -84,6 +84,24 @@ export QT_QPA_PLATFORM_PLUGIN_PATH=$QT_ROOT/plugins/platforms
 export QT_PLUGIN_PATH=$APP_DIR/plugins:$QT_ROOT/plugins
 export QML_IMPORT_PATH=$QT_ROOT/qml
 export QML2_IMPORT_PATH=$QT_ROOT/qml
+if [ -n "${RNQNX_MEDIA_ROOT:-}" ]; then
+  case "$RNQNX_MEDIA_ROOT" in
+    *:*) echo "rnqnx: expected a single media directory" >&2; exit 1 ;;
+    /*) ;;
+    *) echo "rnqnx: expected an absolute media directory" >&2; exit 1 ;;
+  esac
+  for f in lib/libQt6Multimedia.so.6 plugins/multimedia/libffmpegmediaplugin.so qml/QtMultimedia/qmldir; do
+    if [ ! -s "$RNQNX_MEDIA_ROOT/$f" ]; then
+      echo "rnqnx: missing media runtime file $RNQNX_MEDIA_ROOT/$f" >&2
+      exit 1
+    fi
+  done
+  export LD_LIBRARY_PATH="$RNQNX_MEDIA_ROOT/lib:$LD_LIBRARY_PATH"
+  export QT_PLUGIN_PATH="$RNQNX_MEDIA_ROOT/plugins:$QT_PLUGIN_PATH"
+  export QML_IMPORT_PATH="$RNQNX_MEDIA_ROOT/qml:$QML_IMPORT_PATH"
+  export QML2_IMPORT_PATH="$QML_IMPORT_PATH"
+  export QT_MEDIA_BACKEND=ffmpeg
+fi
 export QT_QPA_FONTDIR=/usr/share/fonts/dejavu
 export QT_FORCE_STDERR_LOGGING=1
 unset QT_QUICK_BACKEND
