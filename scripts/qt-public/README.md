@@ -410,7 +410,12 @@ or older scripts.
 `verify-closure.py` reads the ELF dynamic section itself (no SDK needed) and fails on
 a missing or unlisted file, a hash mismatch, an unresolved `libQt6*` dependency, any
 `DT_RPATH`, a build-host `DT_RUNPATH`, a QNX system library in the runtime, or missing
-license texts.
+license texts. Every payload file and relative library link must appear in
+`manifest.json`. The generated `needed.json`, manifest and checksum list are
+outside the payload. Checksums cover all regular files except the checksum list
+itself. Only staged ELF files and links to them can satisfy Qt dependencies.
+The final package check also verifies target architecture and the saved
+dependency inventory.
 
 ## Linking an app against this Qt
 

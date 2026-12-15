@@ -28,7 +28,7 @@ Checks:
 The system list defaults to the libraries the 2026-11-12 Pi 400 receipt names as
 QNX base-image libraries; --allow-system adds more.
 """
-import hashlib, json, os, struct, sys
+import hashlib, json, os, re, struct, sys
 from pathlib import Path
 
 SYSTEM = {
@@ -156,64 +156,114 @@ def main(argv):
     rel = {p: str(p.relative_to(root)) for p in files}
     regular = [p for p in files if p.is_file() and not p.is_symlink()]
 
-    # sums
+    # Only inventory real files from this walk. Never open a path supplied
+    # by a checksum row or a JSON key.
+    regular_names = {rel[p]: p for p in regular}
+    links = {rel[p]: p for p in files if p.is_symlink()}
+    for name, p in regular_names.items():
+        report['files'][name] = {'sha256': sha256(p), 'size': p.stat().st_size}
+
     fails, listed = [], {}
-    if not sums_file.exists():
-        fails.append(f'{sums_file.name} missing')
+    if sums_file.is_symlink() or not sums_file.is_file():
+        fails.append(f'{sums_file.name} missing or not a regular file')
     else:
-        for line in sums_file.read_text().splitlines():
+        try:
+            rows = sums_file.read_text().splitlines()
+        except (OSError, UnicodeError) as error:
+            rows = []
+            fails.append(str(error))
+        for number, line in enumerate(rows, 1):
             if not line.strip():
                 continue
-            digest, name = line.split(None, 1)
-            listed[name.strip().lstrip('*').removeprefix('./')] = digest
-        for name, digest in listed.items():
-            p = root / name
-            if not p.is_file():
-                fails.append(f'listed but missing: {name}')
-            elif sha256(p) != digest:
+            if not re.fullmatch(r'[0-9a-f]{64} [ *].+', line):
+                fails.append(f'invalid checksum row {number}')
+                continue
+            name = line[66:].removeprefix('./')
+            if name in listed:
+                fails.append(f'duplicate checksum: {name}')
+            listed[name] = line[:64]
+            if name not in regular_names or regular_names[name] == sums_file:
+                fails.append(f'not a runtime payload: {name}')
+            elif report['files'][name]['sha256'] != listed[name]:
                 fails.append(f'hash mismatch: {name}')
-        for p in regular:
-            if rel[p] != sums_file.name and rel[p] not in listed:
-                fails.append(f'not listed: {rel[p]}')
-    check('sums', fails, f'({len(listed)} listed, {len(regular) - (1 if sums_file.is_file() else 0)} files)')
-    for p in regular:
-        report['files'][rel[p]] = {'sha256': sha256(p), 'size': p.stat().st_size}
+        for name, p in regular_names.items():
+            if p != sums_file and name not in listed:
+                fails.append(f'not listed: {name}')
+    check('sums', fails, f'({len(listed)} listed)')
 
-    # manifest.json (written by stage-runtime.py) must describe the files as they are.
+    # stage-runtime writes these reports after freezing the payload.
     fails = []
-    manifest = root / 'manifest.json'
-    if manifest.is_file():
-        for name, meta in json.loads(manifest.read_text()).items():
-            if 'sha256' in meta:
-                p = root / name
-                if not p.is_file():
-                    fails.append(f'manifest.json lists missing file {name}')
-                elif sha256(p) != meta['sha256']:
-                    fails.append(f'manifest.json hash differs: {name}')
-            elif 'symlink' in meta and os.readlink(root / name) != meta['symlink']:
-                fails.append(f'manifest.json symlink differs: {name}')
-    else:
-        fails.append('manifest.json missing')
+    expected = {name for name, p in regular_names.items()
+                if p != sums_file and name not in ('manifest.json', 'needed.json')} | set(links)
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f'duplicate manifest key: {key}')
+            result[key] = value
+        return result
+
+    try:
+        if 'manifest.json' not in regular_names:
+            raise ValueError('manifest.json missing or not a regular file')
+        entries = json.loads(regular_names['manifest.json'].read_text(), object_pairs_hook=unique_object)
+        if not isinstance(entries, dict):
+            raise ValueError('expected a manifest object')
+        for name in sorted(expected ^ set(entries)):
+            fails.append(f'manifest inventory differs: {name}')
+        for name in sorted(expected & set(entries)):
+            meta = entries[name]
+            if name in links:
+                link = links[name]
+                target = os.readlink(link)
+                try:
+                    dest = link.resolve(strict=True)
+                    valid = not os.path.isabs(target) and dest in regular and rel[dest] in expected
+                except (OSError, RuntimeError):
+                    valid = False
+                if not valid or meta != {'symlink': target}:
+                    fails.append(f'invalid manifest symlink: {name}')
+            else:
+                actual = report['files'][name]
+                if (not isinstance(meta, dict) or 'symlink' in meta or
+                        meta.get('sha256') != actual['sha256'] or
+                        ('bytes' in meta and meta['bytes'] != actual['size'])):
+                    fails.append(f'manifest file differs: {name}')
+    except (OSError, ValueError) as error:
+        fails.append(str(error))
     check('manifest', fails)
 
     # ELF scan
-    by_name = {p.name for p in files}
+    fails = []
+    by_name = set()
     sonames = {}
     elf = {}
     for p in regular:
-        info = read_elf(p)
+        try:
+            info = read_elf(p)
+        except (ValueError, IndexError, struct.error) as error:
+            fails.append(f'invalid ELF {rel[p]}: {error}')
+            continue
         if info is None:
             continue
+        by_name.add(p.name)
         elf[rel[p]] = info
         report['files'][rel[p]].update(info)
         if info['soname']:
             sonames[info['soname']] = rel[p]
-    fails, qt_fails, sys_used = [], [], set()
+    for link in links.values():
+        try:
+            if rel.get(link.resolve(strict=True)) in elf:
+                by_name.add(link.name)
+        except (OSError, RuntimeError):
+            pass  # Reported by the manifest check.
+    qt_fails, sys_used = [], set()
     for name, info in elf.items():
         for n in info['needed']:
             if n in by_name or n in sonames:
                 continue
-            if n in system:
+            if n in system and not n.startswith('libQt6'):
                 sys_used.add(n)
                 continue
             (qt_fails if n.startswith('libQt6') else fails).append(f'{name} needs {n}')

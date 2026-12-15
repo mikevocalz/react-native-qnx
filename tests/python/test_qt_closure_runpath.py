@@ -45,6 +45,63 @@ class RunpathClosureTest(unittest.TestCase):
             f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(self.runtime).as_posix()}\n'
             for path in sorted(self.runtime.rglob('*')) if path.is_file() and path.name != 'SHA256SUMS'))
 
+    def inspect_stage(self, *extra):
+        result = subprocess.run([sys.executable, '-I', str(SCRIPT), str(self.runtime),
+                                 '--json', str(self.report), *extra],
+                                capture_output=True, text=True, timeout=10)
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        self.assertEqual(result.stderr, '')
+        report = json.loads(self.report.read_text())
+        self.assertEqual(result.returncode == 0, report['pass'])
+        return report['checks']
+
+    def test_manifest_checks_both_directions_and_rejects_duplicates(self):
+        manifest = self.runtime / 'manifest.json'
+        for invalid in ('{}', '[]', '{"a": {}, "a": {}}', '{'):
+            self.build('lib')
+            manifest.write_text(invalid)
+            self.assertFalse(self.inspect_stage()['manifest']['pass'])
+        self.build('lib')
+        entries = json.loads(manifest.read_text())
+        entries['plugins/platforms/libqqnx.so']['bytes'] = 1
+        manifest.write_text(json.dumps(entries))
+        self.assertFalse(self.inspect_stage()['manifest']['pass'])
+
+    def test_checksum_inventory(self):
+        self.build('lib')
+        sums = self.runtime / 'SHA256SUMS'
+        original = sums.read_text()
+        for row in ('bad', original.splitlines()[0], 'a' * 64 + '  ../outside'):
+            sums.write_text(original + row + '\n')
+            self.assertFalse(self.inspect_stage()['sums']['pass'])
+
+    def test_staged_links_must_resolve_to_payload(self):
+        self.build('lib')
+        link = self.runtime / 'libalias.so'
+        manifest = self.runtime / 'manifest.json'
+        entries = json.loads(manifest.read_text())
+        (self.base / 'outside').write_bytes(b'external')
+        for target, valid in [('plugins/platforms/libqqnx.so', True), ('missing', False),
+                              ('libalias.so', False), ('../outside', False)]:
+            link.unlink(missing_ok=True)
+            link.symlink_to(target)
+            entries[link.name] = {'symlink': target}
+            manifest.write_text(json.dumps(entries))
+            self.assertEqual(self.inspect_stage()['manifest']['pass'], valid)
+
+    def test_qt_dependencies_need_real_staged_elf(self):
+        name = 'libQt6Example.so.6'
+        (self.runtime / name).write_text('not a library')
+        self.build(name, tag=1)
+        checks = self.inspect_stage('--allow-system', name)
+        self.assertTrue(checks['manifest']['pass'])
+        self.assertFalse(checks['qt-closed']['pass'])
+
+    def test_malformed_elf_still_writes_failure_report(self):
+        self.build('lib')
+        self.plugin.write_bytes(b'\x7fELF')
+        self.assertFalse(self.inspect_stage()['needed']['pass'])
+
     def run_closure(self, entry, prefix='/data/qt612-public/', tag=29):
         self.build(entry, tag)
         self.report.unlink(missing_ok=True)
