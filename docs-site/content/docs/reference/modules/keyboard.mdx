@@ -44,4 +44,4 @@ For key input on a device, `tools/qnx-input/rnqnx-inject` injects key events thr
 | `docs/evidence/text-input-readonly-blur-qnx-2026-11-07.md` | Read-only and blur behavior. Not read for this page, so its result is not summarized here.                                                                                                                             |
 | `docs/evidence/pr149-pi400-keyhold-2026-11-19/`            | Pi 400, commit `240dc08`. Held `down` key with repeat events through `rnqnx-inject keyhold`, moving focus in the gallery.                                                                                              |
 
-Missing: any run with a hardware keyboard, any software keyboard, any `KeyboardAvoidingView` check, and any Pi 4 QSTI run. See [known gaps](/docs/reference/known-gaps).
+The [December 15 probe](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-input-2026-12-15/README.md) confirmed child layout in `KeyboardAvoidingView` and typed into a separate field through Screen injection. Hardware typing, software keyboard avoidance and stock Pi 4 QSTI remain unverified. See [known gaps](/docs/reference/known-gaps).

@@ -8,17 +8,18 @@ By the end you will know how to load a data URI, a bundled asset and an HTTPS im
 <Callout type="warn">
   Not run in this docs pass: the native builds with `RNQNX_ENABLE_QT_RNSVG` and
   `RNQNX_ENABLE_QT_EXPO_IMAGE` on, and every picture below on a device. The screenshots are from the
-  Pi 400 receipts. The matrix lists `Image` as supported on the host and unverified on the Pi 400.
+  Pi 400 receipts. The [matrix](/docs/reference/component-matrix) lists the specific image cases
+  tested on the Pi 400.
 </Callout>
 
 ## Support levels
 
 From [`docs/component-support.json`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/component-support.json):
 
-| Item              | Host      | Pi 400     | Note                                                                                              |
-| ----------------- | --------- | ---------- | ------------------------------------------------------------------------------------------------- |
-| `Image`           | supported | unverified | Data URIs, Metro assets and HTTP(S) loading, load events and a header-aware bounded memory cache. |
-| `ImageBackground` | supported | unverified | Composes `View` and `Image`, paints the image behind its children, forwards `resizeMode`.         |
+| Item              | Host      | Pi 400 | Note                                                                                              |
+| ----------------- | --------- | ------ | ------------------------------------------------------------------------------------------------- |
+| `Image`           | supported | scoped | Data URIs, Metro assets and HTTP(S) loading, load events and a header-aware bounded memory cache. |
+| `ImageBackground` | supported | scoped | Composes `View` and `Image`, paints the image behind its children, forwards `resizeMode`.         |
 
 Modules outside that table have their own receipts:
 
