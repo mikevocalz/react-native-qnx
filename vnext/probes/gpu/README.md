@@ -4,6 +4,21 @@ Experimental. No renderer replacement. Default builds have both switches off.
 This directory contains three separate checks. Passing a lower layer never
 qualifies the next one. No new JavaScript packages are installed in the workspace.
 
+## Choose a device path
+
+The [existing Pi 400 evidence](../../../docs/v2/webgpu-qnx.md) records a
+Vulkan 1.0.182 driver and a missing system ICD binary. That image cannot
+pass the Vulkan 1.1 checks. Its earlier OpenGL ES Dawn build passed native
+render and compute tests. That is a different revision, without Graphite.
+Keep the existing scripts/webgpu path for that baseline. Do not stack its
+patch set on this one. The QNX consumer below selects experimental OpenGL ES
+when RNQNX_ENABLE_VULKAN is OFF. This needs a matching EGL-enabled Dawn build.
+Verify Graphite compatibility on the board before relying on it.
+
+For a Vulkan-capable image, start with steps 1 and 2. The optional
+[Qt Quick 3D diagnostic](quick3d/README.md) is a separate executable.
+It is never linked to the React Native playground.
+
 ## 1. Qt Quick on the target
 
 With the QNX 8 SDK environment active and a Vulkan-enabled Qt 6.12 target prefix:
@@ -54,10 +69,11 @@ Undo the patch with git apply -R in the external checkout.
 
 ## 3. React Native consumer
 
-This stage still requires QNX ports of Skia Graphite, WebGPU JSI bindings
-and a Fabric WebGPU Canvas. The test does not install packages in the main
-workspace. Match both libraries' Dawn revisions before linking. Recheck
-the patch hashes if that revision differs from the standalone probe.
+The installer registers the existing WebGPUModule and RNSkiaModule contracts
+before JS evaluation. It drains the Qt workers before closing the managers.
+This still requires QNX builds of Skia Graphite and shared Dawn. The upstream
+mobile binaries cannot be linked on QNX. No package changes are required
+in the main workspace to build the diagnostics.
 
 Follow the [Skia compatibility table](https://wcandillon.github.io/react-native-skia/docs/webgpu/)
 and [Three integration](https://wcandillon.github.io/react-native-webgpu/docs/integrations/three-js).
@@ -70,18 +86,40 @@ and syntax-check the Dawn probe against the included WebGPU headers.
 python3 vnext/probes/gpu/port/verify.py "$DAWN" --consumers "$SKIA_DIR" "$WEBGPU_DIR"
 ```
 
-The WebGPU package expects WebGPUModule.install() at import time. Its
-QNX binding must be in place before loading the diagnostic route.
-Mount the default export of GpuProbe.native.js
-inside a bounded view. Skia supplies the device. A WebGPU shader samples
-its green texture, TypeGPU inverts the result, and Three.js renders a cube
-using the decoded color. The diagnostic rejects a replaced device, a failed
-readback or a different Three.js backend.
+Apply the [Skia patch](skia/README.md) to a fresh package copy. It also
+fixes GCC parsing of gradient spans. Use RNQNX_BUILD_GPU_CONTEXTS=ON to
+build just the adapters with RNQNX_WEBGPU_DIR and RNQNX_SKIA_DIR. The build
+expects the repo's installed React Native headers. To include both managers
+in an existing QNX playground build, add these arguments to that configure
+command. Use an app-owned TrueType font and a semicolon-separated list of
+absolute target libraries for the full Graphite dependency closure.
 
-Capture the actual screen and the RNQNX_GPU record. Check rotation, device
-loss and remount. The 15-second timer abandons subsequent stages but cannot
-interrupt a driver stall. Use a process watchdog. A readback and present
-request alone cannot prove physical display.
+```sh
+-DRNQNX_ENABLE_GPU_BINDINGS=ON \
+-DRNQNX_WEBGPU_DIR="$WEBGPU_DIR" -DRNQNX_SKIA_DIR="$SKIA_DIR" \
+-DRNQNX_GPU_FONT="$GPU_FONT" -DRNQNX_GPU_DAWN="$SHARED_DAWN" \
+-DRNQNX_GRAPHITE_LIBS="$GRAPHITE_LIBS"
+```
+
+Run `bash vnext/probes/gpu/consumer/check.sh` to bundle both entries with
+Metro in a temporary directory. It installs the test dependencies with
+lifecycle scripts disabled and removes the directory on exit. This is a
+resolution test. Retain the real app's QNX Metro overrides for deployment
+and add the two transforms from consumer/babel.config.js to that consumer.
+
+Use consumer/index.js with the probe modules alongside it for a standalone
+RNQnxPlayground entry, or mount SnapshotProbe.native.js inside a bounded
+view. A WebGPU shader samples a Skia texture, TypeGPU inverts the result
+and Three.js renders a cube. The snapshot route encodes an offscreen texture
+as PNG and hands a data URI to Fabric Image. Check the RNQNX_GPU_SNAPSHOT
+log and visually confirm the green cube. This path incurs a copy and is
+intended for a diagnostic still. The live GpuProbe.native.js requires a
+Fabric WebGPU Canvas and native window integration that remain outstanding.
+The WebGPU adapter currently rejects foreign surfaces, video and view
+capture. It supports byte decoding and explicit host-owned leases.
+
+Check device loss and remount. The 15-second timer abandons subsequent
+stages but cannot interrupt a driver stall. Use a process watchdog.
 
 ## Linux host checks
 
@@ -105,4 +143,4 @@ timeout 30 node "$work/host.mjs"
 The host test uses CPU Skia and a texture upload, Node Dawn and offscreen
 readback. It checks the two compute passes, the cube center and the corner.
 SwiftShader is suitable for this test only. It cannot qualify hardware.
-Roll back the platform changes by rebuilding with both flags OFF.
+Roll back the platform changes by rebuilding with all GPU switches OFF.

@@ -13,8 +13,9 @@ export function checkGreen(pixel) {
   }
 }
 
-export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, signal }) {
-  if (!Skia.gpu.isAvailable || Skia.gpu.backend !== 'Vulkan') {
+export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, signal, capture }) {
+  const backend = Skia.gpu.backend;
+  if (!Skia.gpu.isAvailable || !(backend === 'Vulkan' || (capture && backend === 'OpenGLES'))) {
     throw new Error(Skia.gpu.error || 'Skia Vulkan unavailable');
   }
   if (!context?.canvas?.width || !context.canvas.height || typeof context.present !== 'function') {
@@ -111,12 +112,18 @@ export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, 
     camera.aspect = context.canvas.width / context.canvas.height;
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
-    context.present();
+    // Finish the offscreen readback while Three still owns its render resources.
+    if (capture) {
+      await capture(context.getCurrentTexture());
+      check();
+    } else {
+      context.present();
+    }
     return {
-      backend: 'Vulkan',
+      backend,
       packed,
       center: Array.from(pixel.slice(0, 4)),
-      presentRequested: true,
+      presentRequested: !capture,
     };
   } catch (error) {
     primaryError = error;

@@ -104,8 +104,12 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#ifdef RNQNX_ENABLE_GPU_BINDINGS
+#include "../gpu/bindings/Install.h"
+#endif
 #if defined(RNQNX_ENABLE_VULKAN)
 #include "../gpu/QtVulkanDevice.h"
+#include <QQuickGraphicsConfiguration>
 #include <QJsonDocument>
 #include <atomic>
 #endif
@@ -789,9 +793,17 @@ int main(int argc, char** argv) {
   // Lives across JS reloads. Failed generations cannot be hidden by a later
   // reload or by a successful screenshot through a fallback backend.
   std::atomic<bool> vulkanFailed{false};
+  QVulkanInstance gpuInstance;
+  gpuInstance.setApiVersion(QVersionNumber(1, 1));
+  gpuInstance.setExtensions(QQuickGraphicsConfiguration::preferredInstanceExtensions());
+  if (!gpuInstance.create()) {
+    std::fprintf(stderr, "RNQNX_VULKAN_INSTANCE_ERROR %d\n", int(gpuInstance.errorCode()));
+    return 3;
+  }
 #endif
   QQuickWindow window;
 #if defined(RNQNX_ENABLE_VULKAN)
+  window.setVulkanInstance(&gpuInstance);
   QObject::connect(&window, &QQuickWindow::sceneGraphInitialized, &window, [&] {
     QJsonObject details;
     const auto verdict = rnqnx::gpu::inspectDevice(window, details);
@@ -1224,6 +1236,9 @@ int main(int argc, char** argv) {
 #if RNQNX_ENABLE_GESTURE_HANDLER
   rnqnx::gesture::QtGesturePlatform::install(host, adapter, layer, window, worklets);
 #endif
+#endif
+#ifdef RNQNX_ENABLE_GPU_BINDINGS
+  rnqnx::gpu::attach(host, static_cast<float>(window.devicePixelRatio()));
 #endif
   host.installTurboModuleBinding();
   host.installComponentProvider();

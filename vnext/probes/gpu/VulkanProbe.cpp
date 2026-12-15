@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QGuiApplication>
 #include <QJsonDocument>
+#include <QQuickGraphicsConfiguration>
 #include <QTimer>
 
 #include <cstdio>
@@ -37,7 +38,19 @@ int main(int argc, char **argv) {
   QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
   Verdict result = Verdict::Pending;
   QJsonObject details;
+  // Some QPA plugins cannot create a Vulkan instance. Fail before Qt Quick
+  // tries to create a swapchain with no usable platform instance.
+  QVulkanInstance instance;
+  instance.setApiVersion(QVersionNumber(1, 1));
+  instance.setExtensions(
+      QQuickGraphicsConfiguration::preferredInstanceExtensions());
+  if (!instance.create()) {
+    const QJsonObject failure{
+        {"instanceError", static_cast<int>(instance.errorCode())}};
+    return report(Verdict::MissingDevice, false, failure);
+  }
   QQuickWindow window;
+  window.setVulkanInstance(&instance);
   window.resize(320, 240);
   window.setColor(QColor(16, 112, 192));
 

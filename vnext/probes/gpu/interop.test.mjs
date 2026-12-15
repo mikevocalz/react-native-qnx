@@ -177,3 +177,37 @@ test('fail on blank, transparent or truncated readback', () => {
     assert.throws(() => checkGreen(value), /green/);
   }
 });
+
+test('offscreen render waits for encoding and does not present', async () => {
+  const f = fixture();
+  const texture = {};
+  f.context.getCurrentTexture = () => texture;
+  f.capture = async (value) => {
+    await Promise.resolve();
+    assert.equal(value, texture);
+    assert.ok(!f.log.includes('renderer'));
+  };
+  assert.equal((await runInterop(f)).presentRequested, false);
+  assert.ok(!f.log.includes('present'));
+  assert.ok(f.log.includes('renderer'));
+});
+test('failed readback releases resources without presenting', async () => {
+  const f = fixture();
+  f.context.getCurrentTexture = () => ({});
+  f.capture = async () => {
+    throw new Error('encoder failed');
+  };
+  await assert.rejects(runInterop(f), /encoder failed/);
+  assert.deepEqual(f.log.slice(-3), ['surface', 'texture', 'root']);
+  assert.ok(!f.log.includes('present'));
+});
+test('OpenGLES is allowed only for explicit offscreen capture', async () => {
+  const f = fixture();
+  f.Skia.gpu.backend = 'OpenGLES';
+  await assert.rejects(runInterop(f), /Vulkan/);
+  f.context.getCurrentTexture = () => ({});
+  f.capture = async () => {};
+  const result = await runInterop(f);
+  assert.equal(result.backend, 'OpenGLES');
+  assert.equal(result.presentRequested, false);
+});
