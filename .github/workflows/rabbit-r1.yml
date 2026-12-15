@@ -1,0 +1,39 @@
+name: Rabbit R1 host checks
+on:
+  pull_request:
+    paths:
+      - 'tools/rabbit-r1/**'
+      - 'native/qt/nativeui/QtTabBar.qml'
+      - '.github/workflows/rabbit-r1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prehardware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Install host and ARM64 test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler libfdt-dev gcc-aarch64-linux-gnu qemu-user libegl1 libgl1 libxkbcommon0 python3-venv
+      - name: Check device trees and bounded serial writes
+        run: make -C tools/rabbit-r1/startup test
+      - name: Cross-compile startup helpers and exercise emulated registers
+        working-directory: tools/rabbit-r1/startup
+        run: |
+          mkdir -p "$RUNNER_TEMP/fdt-headers"
+          cp /usr/include/{fdt.h,libfdt.h,libfdt_env.h} "$RUNNER_TEMP/fdt-headers/"
+          make target-objects TARGET_CC=aarch64-linux-gnu-gcc TARGET_FLAGS= CPPFLAGS="-I$RUNNER_TEMP/fdt-headers"
+          for probe in timer marker; do
+            aarch64-linux-gnu-gcc -Wall -Wextra -Werror -static "${probe}_test.c" "$probe.c" -o "$RUNNER_TEMP/$probe"
+            qemu-aarch64 "$RUNNER_TEMP/$probe"
+          done
+      - name: Replay wheel events through Qt Quick
+        run: |
+          python3 -m venv "$RUNNER_TEMP/r1-qt"
+          "$RUNNER_TEMP/r1-qt/bin/pip" install PySide6-Essentials==6.11.1
+          "$RUNNER_TEMP/r1-qt/bin/python" tools/rabbit-r1/tests/test_wheel.py

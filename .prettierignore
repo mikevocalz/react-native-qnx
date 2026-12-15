@@ -38,3 +38,6 @@ docs-site/content/docs/reference/expo-capabilities.mdx
 
 # Written by scripts/validate-qnx-vm.sh; reformatting would break the SHA256SUMS beside it.
 docs/evidence/s5-vm-lane-2026-11-21/**/result.json
+
+# Reproduced byte-for-byte by the stock R1 firmware inspector.
+tools/rabbit-r1/stock-v0.8.293.json

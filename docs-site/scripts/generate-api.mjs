@@ -990,6 +990,12 @@ const rules = [
     ev: [absentIn('native/platform/linux-host/nitro/CMakeLists.txt', 'MainThreadStack')],
   },
   {
+    re: /^tools\/rabbit-r1\/startup\//,
+    cls: 'internal',
+    why: 'Board bring-up helpers for the Rabbit R1. The standalone Makefile builds these outside the React Native runtime.',
+    ev: [absent('tools/rabbit-r1/startup')],
+  },
+  {
     re: /^tools\/qnx-winmgr\//,
     cls: 'internal',
     why: 'Window manager tool source. No CMake target includes it.',

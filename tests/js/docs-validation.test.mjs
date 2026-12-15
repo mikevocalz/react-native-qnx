@@ -20,6 +20,7 @@ try {
     'TODO.md',
     // Linked from the compatibility matrix and the getting-started and v1 pages,
     // which syncDocs checks for existing link targets and heading anchors.
+    'apps/performance-lab/README.md',
     'packages/expo-image-qnx/README.md',
     'packages/expo-qnx/README.md',
     'packages/expo-router-qnx/README.md',
