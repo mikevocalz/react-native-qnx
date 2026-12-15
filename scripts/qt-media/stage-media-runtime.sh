@@ -42,6 +42,38 @@ for file in plugins/multimedia/libffmpegmediaplugin.so \
 done
 (
   cd "$stage"
+  # Use CMake's ELF editor on private copies. Build-tree RUNPATHs on the
+  # target could select unrelated libraries outside the guarded search path.
+  cat > remove-paths.cmake <<'CMAKE'
+file(GLOB binaries "lib/*.so.*.*" "plugins/multimedia/*.so" "qml/QtMultimedia/*.so")
+foreach(binary IN LISTS binaries)
+  file(RPATH_REMOVE FILE "${binary}")
+endforeach()
+CMAKE
+  cmake -P remove-paths.cmake
+  rm remove-paths.cmake
+  # qcc can link shared objects with missing references. Verify the plugin
+  # and its FFmpeg dependencies together before hashing or deploying them.
+  for binary in lib/*.so.*.* plugins/multimedia/*.so qml/QtMultimedia/*.so; do
+    ntoaarch64-nm -D "$binary" >> symbols.txt
+  done
+  awk '
+    {
+      name = $NF
+      sub(/@.*/, "", name)
+      if (name !~ /^(ff_|sws_|swr_|av[a-z0-9]*_)/) next
+      if ($1 == "U") needed[name] = 1
+      else if (NF >= 3) provided[name] = 1
+    }
+    END {
+      for (name in needed) if (!(name in provided)) {
+        print "Unresolved media symbol: " name > "/dev/stderr"
+        failed = 1
+      }
+      exit failed
+    }
+  ' symbols.txt
+  rm symbols.txt
   find ./lib ./plugins ./qml -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
   sha256sum -c SHA256SUMS
 )

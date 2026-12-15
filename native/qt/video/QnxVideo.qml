@@ -169,8 +169,12 @@ Item {
 
     VideoOutput {
         id: videoOut
+        objectName: "videoFrame"
         parent: surface
         anchors.fill: parent
+        // Keep controls outside the decoded texture. Some QNX backends
+        // paint that texture over siblings in a clipped inline player.
+        anchors.bottomMargin: bar.visible ? Math.min(parent.height, root.barHeight) : 0
         fillMode: root.fillMode
         Connections {
             target: videoOut.videoSink
@@ -181,6 +185,8 @@ Item {
     Image {
         parent: surface
         anchors.fill: parent
+        anchors.bottomMargin: videoOut.anchors.bottomMargin
+        z: 1
         source: root.poster
         visible: root.poster.toString().length > 0 && !root.hasFrame
         fillMode: root.fillMode === VideoOutput.PreserveAspectCrop ? Image.PreserveAspectCrop
@@ -208,6 +214,7 @@ Item {
 
     Item {
         id: bar
+        z: 2
         parent: surface
         visible: root.controls
         anchors.left: parent.left

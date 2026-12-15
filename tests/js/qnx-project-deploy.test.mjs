@@ -149,8 +149,15 @@ exec sh -c "$1"
   await mkdir(path.join(process.env.RNQNX_MEDIA_ROOT, 'lib'), { recursive: true });
   await writeFile(path.join(process.env.RNQNX_MEDIA_ROOT, 'lib/libQt6Multimedia.so.6'), 'qt');
   await assert.rejects(deployProjectPayload(mediaPlan, app), /Deploy .*exit 1/);
-  await writeFile(launcher, '#!/bin/sh\n: "$RNQNX_MEDIA_ROOT"\n');
+  await writeFile(launcher, '#!/bin/sh\necho "$RNQNX_MEDIA_ROOT $1" > "$RNQNX_TEST_LAUNCH_LOG"\n');
   await deployProjectPayload(mediaPlan, app);
+  await launchDeployedProject(mediaPlan);
+  const expected = process.env.RNQNX_MEDIA_ROOT + ' --replace\n';
+  for (let i = 0; i < 40 && launched !== expected; i++) {
+    await delay(25);
+    launched = await readFile(marker, 'utf8').catch(() => '');
+  }
+  assert.equal(launched, expected);
   assert.deepEqual((await readdir(remoteMedia)).sort(), ['clip.mp4', 'test tone.wav']);
   assert.equal(await readFile(path.join(remoteMedia, 'clip.mp4'), 'utf8'), 'video');
   await rm(remoteMedia, { recursive: true });

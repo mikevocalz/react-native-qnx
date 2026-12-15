@@ -102,6 +102,12 @@ class VideoItemTest : public QObject {
     QPointer<QQuickItem> surface = inner->findChild<QQuickItem*>("videoPresentation");
     QVERIFY(surface);
     QCOMPARE(surface->parentItem(), inner);
+    auto* frame = inner->findChild<QQuickItem*>("videoFrame");
+    QVERIFY(frame);
+    QCOMPARE(frame->height(), card.height() - 40);
+    item->setControls(false);
+    QCOMPARE(frame->size(), card.size());
+    item->setControls(true);
     window.show();
     QVERIFY(QTest::qWaitForWindowExposed(&window));
     auto click = [&](const char* name) {
@@ -123,6 +129,7 @@ class VideoItemTest : public QObject {
     QCOMPARE(surface->size(), content.size());
     content.setSize(QSizeF(580, 380));
     QCOMPARE(surface->size(), content.size());
+    QCOMPARE(frame->height(), content.height() - 40);
     click("videoFullscreen");
     QCOMPARE(request.size(), 1);
     QVERIFY(!request.takeFirst().first().toBool());

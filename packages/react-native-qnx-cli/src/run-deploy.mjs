@@ -69,7 +69,7 @@ export function planProjectDeployment(options) {
     qtVideo: !!options.qtVideo,
     remoteDir,
     deploy: [...ssh, deploy],
-    launch: [...ssh, `${launcherCheck} || exit 1; ${mediaCheck} ${launch.at(-1)}`],
+    launch: [...ssh, `${launcherCheck} || exit 1; ${mediaCheck}\n${launch.at(-1)}`],
   };
 }
 
