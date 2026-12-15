@@ -26,6 +26,8 @@ try {
     'packages/expo-router-qnx/README.md',
     'packages/qnx-devtools/README.md',
     'scripts/qt-public/README.md',
+    'scripts/qt-media/README.md',
+    'apps/component-gallery/assets/media/LICENSE.md',
     'scripts/qt-public/patches/qtbase-qnx-software-grab.patch',
     'scripts/qualify-qnx-evidence.mjs',
     'docs-site/README.md',

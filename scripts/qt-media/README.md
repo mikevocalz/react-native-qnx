@@ -19,7 +19,8 @@ the two libraries and plugins needed for inline video. Its CMake edit applies
 to the extracted Qt Multimedia source under `MEDIA_ROOT`.
 
 The last step collects eight pinned libraries, relative loader links, the
-FFmpeg plugin and four QML files. It writes `SHA256SUMS` in the new
+FFmpeg plugin and four QML files. It removes build-tree search paths and
+checks FFmpeg symbol dependencies using the SDP nm tool. It writes `SHA256SUMS` in the new
 `$MEDIA_ROOT/runtime` directory. Pass a different empty destination **path**
 for another run. Existing directories are refused. Copy the resulting tree
 with symlinks intact to a dedicated directory on an authorized board and

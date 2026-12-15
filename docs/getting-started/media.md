@@ -1,9 +1,10 @@
 # Video and audio on QNX (Qt Multimedia)
 
-Status: video and audio play on the Pi 400 through `QtVideo` in the gallery
-(software decode, 3.5 mm jack output). The measured results are in
-[the evidence note](../evidence/media-2026-11-13.md); what has not been done
-is under [Open work](#open-work).
+The optional `QtVideo` component plays video and audio in the existing Qt Quick
+scene. The Pi 400 uses software decoding. The sound driver opened the 3.5 mm
+output. Physical audibility still needs a listener. See the
+[December checks](../evidence/pi400-media-2026-12-15/README.md) and
+[November results](../evidence/media-2026-11-13.md).
 
 ## Backend choice
 
@@ -55,8 +56,37 @@ plugin.
    library (15 steps, nothing else rebuilt); it is deployed in the add-on
    directory.
 
-`run-media-app.sh` starts an app with `LD_LIBRARY_PATH` and `QT_PLUGIN_PATH`
-pointing at the add-on first.
+3. `stage-media-runtime.sh` creates a private runtime and SHA-256 inventory.
+   Follow [the staging instructions](../../scripts/qt-media/README.md) to
+   keep Qt core and the media add-on separate.
+
+## Build and launch a media app
+
+Use an SDP shell with the matching Qt core and Hermes compiler. Set
+`Qt6Multimedia_ROOT` to the absolute path of the Qt Multimedia build tree.
+The QNX build supports `--qt-video` on `project build-native` and
+`project run`. For responsive React buttons, enable `--input-lifecycle` too.
+Start with a prepared Hermes bundle and inspect the plan.
+
+```sh
+pnpm qnx project run --project apps/component-gallery --platform qnx \
+  --qt-video --input-lifecycle --device "$BOARD" --launcher "$APP/run-app.sh" --dry-run
+```
+
+Use the generated launcher from QNX template 1.0.1 or newer and install the
+matching add-on on the board before removing `--dry-run`. The default path is
+`/data/home/qnxuser/qt612-media`. For manual launches,
+`RNQNX_MEDIA_ROOT=/absolute/path/to/add-on ./run-app.sh` selects another
+directory. The wrapper `scripts/qt-media/run-media-app.sh` uses the same
+single-instance guard. No global Qt environment or boot script is changed.
+
+A media deployment scans the project's JS and TypeScript sources for literal
+relative `require()` calls to image, video and audio files under `assets/`.
+A local `assets/media/clip.mp4` becomes `assets/assets/media/clip.mp4` beside
+the binary. Links, missing files and paths outside that directory fail
+deployment. Dynamic paths, imported package assets and scale variants need
+separate staging. A prebuilt runner, host preview or Marathon build cannot
+enable this native QNX option.
 
 ## Components
 
@@ -222,19 +252,23 @@ packaging notice records this.
 
 ## Tests
 
-- `tests/js/qt-video.test.mjs`: the `QtVideo` wrapper (source forms, event
-  unwrapping, ref commands, argument errors) and the `react-native-video` API
-  subset, against a recording stub of the native view. It failed when the
-  `onEnd` wrapper was broken and passed when restored.
-- `tests/native/qt-video/`: `QtVideoItem` on the offscreen platform with a 1 s
-  generated VP8 clip (`clip.webm`, 9.7 KB). It checks source resolution, the
-  load, seek, end and error signals, and that the QML player is destroyed with
-  its item. The Linux host-renderer job installs the `qtmultimedia` module and
-  builds with `RNQNX_ENABLE_QT_VIDEO=ON`. On a Qt without a working backend
-  (the Homebrew Qt on the Mac has only AVFoundation) the two playback tests
-  skip; set `RNQNX_QT_VIDEO_REQUIRE_PLAYBACK=1` to make a skip a failure. The
-  skip path and the lifetime test were run on the Mac; the playback tests have
-  not run anywhere.
+Use a Qt distribution with its FFmpeg backend installed. The Linux renderer
+workflow requires working playback on the leg that enables Qt Multimedia.
+On a development host, set the same requirement explicitly.
+
+```sh
+cmake -S tests/native/qt-video -B build/media-test -G Ninja -DRNQNX_ENABLE_QT_VIDEO=ON
+cmake --build build/media-test --parallel 2
+RNQNX_QT_VIDEO_REQUIRE_PLAYBACK=1 ctest --test-dir build/media-test -V
+node tests/js/qt-video.test.mjs
+node tests/js/qt-media-lifecycle.test.mjs
+```
+
+The Qt tests exercise VP8 playback, errors, WAV pause and resume, a pending
+seek on source change, control taps, resize, inline restoration and teardown.
+The JavaScript tests cover the wrapper, replacement and release. A Qt build
+without FFmpeg can still run layout checks. In that case the three playback
+cases can skip unless the environment variable above is set.
 
 ## Open work
 
@@ -243,8 +277,6 @@ packaging notice records this.
 - Subtitles, audio-track selection, HLS and DASH playlists: the FFmpeg build
   has the HLS demuxer but no subtitle decoders or DASH demuxer, and `QtVideo`
   exposes no track props.
-- On the board: control-bar taps, fullscreen toggle, the Audio card buttons and
-  the Mac URL chip need pointer input that was not available during the run.
 - Audibility at the jack is unconfirmed.
 - Picture-in-picture has no counterpart here: `rnqnx-winmgr` has no
   picture-in-picture window type.

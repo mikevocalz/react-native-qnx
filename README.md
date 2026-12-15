@@ -100,8 +100,8 @@ for the behavior and limits of each row.
 | `SafeAreaView`             | partial    | scoped |
 | `Switch`                   | supported  | scoped |
 | `StatusBar`                | no-op      | scoped |
-| `QtVideo`                  | unverified | scoped |
-| `QtAudio`                  | unverified | scoped |
+| `QtVideo`                  | partial    | scoped |
+| `QtAudio`                  | partial    | scoped |
 
 <!-- generated:component-summary:end -->
 

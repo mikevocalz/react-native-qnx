@@ -1,0 +1,13 @@
+qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 8.0 LGPL version 2.1 or later
+PROBE audioOutputs=3 default=Playback/recording through the preferred audio device
+PROBE  out id=default desc=Playback/recording through the preferred audio device
+PROBE  out id=hw:CARD=bcm2711 pwm,DEV=0 desc=bcm2711 pwm, pwm fe20c800
+PROBE  out id=plughw:CARD=bcm2711 pwm,DEV=0 desc=bcm2711 pwm, pwm fe20c800
+PROBE media=1 dur=0
+PROBE error=1 Could not open file
+PROBE media=7 dur=0
+PROBE t=1050ms pos=0 frames=0 0x0 hasAudio=0 hasVideo=0
+PROBE t=2100ms pos=0 frames=0 0x0 hasAudio=0 hasVideo=0
+PROBE t=3150ms pos=0 frames=0 0x0 hasAudio=0 hasVideo=0
+PROBE t=4199ms pos=0 frames=0 0x0 hasAudio=0 hasVideo=0
+PROBE done frames=0 pos=0

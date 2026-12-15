@@ -1,0 +1,17 @@
+qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 8.0 LGPL version 2.1 or later
+qt.multimedia.qnxsnd.output: Playback opened: "default" buffer_frames: 2112 period_frames: 704 period_bytes: 2816 chunks: 3
+PROBE audioOutputs=3 default=Playback/recording through the preferred audio device
+PROBE  out id=default desc=Playback/recording through the preferred audio device
+PROBE  out id=hw:CARD=bcm2711 pwm,DEV=0 desc=bcm2711 pwm, pwm fe20c800
+PROBE  out id=plughw:CARD=bcm2711 pwm,DEV=0 desc=bcm2711 pwm, pwm fe20c800
+PROBE media=1 dur=0
+PROBE media=2 dur=8000
+PROBE state=1
+PROBE media=4 dur=8000
+PROBE media=5 dur=8000
+PROBE t=969ms pos=882 frames=23 480x270 hasAudio=1 hasVideo=1
+PROBE t=1969ms pos=1880 frames=47 480x270 hasAudio=1 hasVideo=1
+PROBE t=2969ms pos=2902 frames=71 480x270 hasAudio=1 hasVideo=1
+PROBE t=3969ms pos=3900 frames=95 480x270 hasAudio=1 hasVideo=1
+PROBE t=4969ms pos=4899 frames=119 480x270 hasAudio=1 hasVideo=1
+PROBE done frames=126 pos=5201

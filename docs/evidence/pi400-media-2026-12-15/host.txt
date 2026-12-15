@@ -1,0 +1,36 @@
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 17.0.0 (clang-1700.3.19.1)), macos 27.0.0
+QINFO  : VideoItemTest::initTestCase() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 9.0.1 LGPL version 2.1 or later
+PASS   : VideoItemTest::initTestCase()
+PASS   : VideoItemTest::resolvesSources()
+PASS   : VideoItemTest::presentationPropsAndPendingSeek()
+PASS   : VideoItemTest::inlineAndFullscreenControls()
+PASS   : VideoItemTest::playsSeeksAndEnds()
+PASS   : VideoItemTest::audioStartsPausedAndCanResume()
+PASS   : VideoItemTest::reportsBadSource()
+PASS   : VideoItemTest::destroysItsPlayer()
+PASS   : VideoItemTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 3407ms
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 17.0.0 (clang-1700.3.19.1)), macos 27.0.0
+QINFO  : VideoItemTest::initTestCase() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 9.0.1 LGPL version 2.1 or later
+PASS   : VideoItemTest::initTestCase()
+PASS   : VideoItemTest::resolvesSources()
+PASS   : VideoItemTest::presentationPropsAndPendingSeek()
+PASS   : VideoItemTest::inlineAndFullscreenControls()
+PASS   : VideoItemTest::playsSeeksAndEnds()
+PASS   : VideoItemTest::audioStartsPausedAndCanResume()
+PASS   : VideoItemTest::reportsBadSource()
+PASS   : VideoItemTest::destroysItsPlayer()
+PASS   : VideoItemTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 2851ms
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 17.0.0 (clang-1700.3.19.1)), macos 27.0.0
+QINFO  : VideoItemTest::initTestCase() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 9.0.1 LGPL version 2.1 or later
+PASS   : VideoItemTest::initTestCase()
+PASS   : VideoItemTest::resolvesSources()
+PASS   : VideoItemTest::presentationPropsAndPendingSeek()
+PASS   : VideoItemTest::inlineAndFullscreenControls()
+PASS   : VideoItemTest::playsSeeksAndEnds()
+PASS   : VideoItemTest::audioStartsPausedAndCanResume()
+PASS   : VideoItemTest::reportsBadSource()
+PASS   : VideoItemTest::destroysItsPlayer()
+PASS   : VideoItemTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 2859ms
