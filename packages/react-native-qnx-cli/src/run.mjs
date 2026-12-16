@@ -21,6 +21,21 @@ import { launchCheck } from './runner-tools.mjs';
 
 export const NEEDS_DEVICE_EXIT = 3;
 
+/** build-native arguments for the native-build step. The launch step runs the
+ * launcher with --replace, and the app host handles --replace, --restore-only
+ * and --stop-running only when it is built with the window chrome
+ * (native/window-chrome), so QNX builds include it.
+ * @param {string} root @param {string} platform */
+export function nativeBuildArgs(root, platform) {
+  return [
+    '--project',
+    root,
+    '--platform',
+    platform,
+    ...(platform === 'qnx' ? ['--window-chrome'] : []),
+  ];
+}
+
 const help = `React Native QNX - build, deploy and launch an Expo app on QNX
   project run --project <directory> [--platform qnx|marathon] [--device <user@host>]
               [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
@@ -38,6 +53,8 @@ Without it the app's own native build is used and no comparison is needed.
 Steps: config -> bundle -> native-descriptor -> native-build -> deploy -> launch.
 Deploy copies the app payload into the directory of an existing executable
 --launcher, then requests a detached <launcher> --replace on the board.
+QNX apps build with the window chrome (build-native --window-chrome): the
+one-instance options --replace, --restore-only and --stop-running live there.
 Exit 0 confirms deploy and SSH launch submission, not app startup.
 Fast Refresh: build with RNQNX_ENABLE_DEV_SUPPORT=ON, then project dev (or project start).
 Exit 3 when a step needs the board, the SDP or a bundle first (the output
@@ -203,7 +220,7 @@ export async function runProject(options) {
             ? ', or download a prebuilt development runner: rnqnx runner fetch --help.'
             : '.'),
       });
-    await quietly(() => buildNativeMain(['--project', root, '--platform', platform]));
+    await quietly(() => buildNativeMain(nativeBuildArgs(root, platform)));
     steps.push({ step: 'native-build', status: 'done', detail: `build/${platform}/native` });
   }
 

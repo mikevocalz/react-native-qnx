@@ -199,9 +199,12 @@ pnpm qnx project run --project ../notes-qnx --device $B --identity $K \
   --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh
 ```
 
-`project run` checks each step, copies the executable, `app.bundle.js`, the
-icons and `libhermesvmlean.so` into the launcher's directory, and starts the
-launcher with `--replace`. It prints one line per step:
+`project run` checks each step, rebuilds the native app if anything changed
+(with the window chrome, which handles the launcher's `--replace`), copies the
+executable, `app.bundle.js`, the icons and `libhermesvmlean.so` into the
+launcher's directory, and starts the launcher with `--replace`. It reads the
+same `RNQNX_QT_QNX`, `RNQNX_QT_HOST` and `CMAKE_PREFIX_PATH` as step 7, so run
+it in the same shell. It prints one line per step:
 
 ```text
 config             done          Notes from app.json via @expo/config 58.0.10
