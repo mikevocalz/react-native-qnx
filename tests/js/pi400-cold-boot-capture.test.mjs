@@ -45,7 +45,8 @@ assert.equal(
   false
 );
 
-/** A 32-bit BMP whose pixels come from colour(x, y). */
+/** A 32-bit BMP whose pixels come from colour(x, y).
+ * @param {number} width @param {number} height @param {(x: number, y: number) => number} colour */
 function bmp(width, height, colour) {
   const stride = width * 4;
   const data = Buffer.alloc(54 + stride * height);
@@ -69,7 +70,9 @@ assert.equal(bmpLooksDrawn(Buffer.from('not a bitmap')).drawn, false);
 const dir = mkdtempSync(path.join(os.tmpdir(), 'rnqnx-cold-boot-'));
 try {
   const start = Date.parse('2026-12-16T18:00:00.000Z');
+  /** @type {ReturnType<typeof attemptRecord>[]} */
   const attempts = [];
+  /** @type {{path: string, sha256: string}[]} */
   const artifacts = [];
   for (let n = 1; n <= 21; n += 1) {
     const log = `cycles/${String(n).padStart(2, '0')}/boot.log`;
@@ -93,7 +96,7 @@ try {
     );
   }
   assert.equal(attempts[0].status, 'failed');
-  assert.match(attempts[0].reason, /by-hand launch/);
+  assert.match(String(attempts[0].reason), /by-hand launch/);
   assert.equal(trailingPasses(attempts), 20);
   const provenance = {
     sourceCommit: 'a'.repeat(40),
@@ -109,7 +112,7 @@ try {
   const document = captureDocument({ provenance, recoveryProcedure: 'test', attempts, artifacts });
   const report = qualify(document);
   assert.equal(report.captureComplete, true, JSON.stringify(report.blockers));
-  assert.equal(report.consecutiveFinalPowerCycles, 20);
+  assert.equal('consecutiveFinalPowerCycles' in report && report.consecutiveFinalPowerCycles, 20);
   assert.equal((await verifyArtifacts(document, dir)).verifiedFiles, 21);
 
   // Nineteen passes after the failure is one short.
