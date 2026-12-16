@@ -16,7 +16,7 @@
 # LaunchAgent, the install directory and the variable.
 #
 # The repository is public. Workflow files only run the QNX jobs for an
-# owner-started dispatch or a push to main or release/*, but a pull request
+# owner-started dispatch or push on main or release/*, but a pull request
 # from a fork can edit workflow files. So the runner also gets a job-started
 # hook (hooks/job-started.sh in the install directory) that fails any job not
 # meeting those rules before a single step runs. The hook lives on this Mac,
@@ -45,6 +45,7 @@ RUNNER_DIR="${ROOT}/runner"
 HOOK="${ROOT}/hooks/job-started.sh"
 NAME="${RNQNX_RUNNER_NAME:-${LABEL}-$(hostname -s)}"
 VM_DIR="${RNQNX_VM_DIR:-/Volumes/QNX/qnxvm}"
+MARKER=".rnqnx-runner-root"
 MIN_FREE_GIB=5
 RUNNER_PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -161,16 +162,29 @@ install_runner() {
     printf '[dry-run] download %s, expect sha256 %s, unpack into %s\n' "$url" "$expected" "$RUNNER_DIR"
     return
   fi
-  mkdir -p "$RUNNER_DIR"
+  mkdir -p "$ROOT"
+  touch "${ROOT}/${MARKER}"
   tmp="${ROOT}/${asset}"
-  curl -fsSL --retry 3 -o "$tmp" "$url"
+  local staging="${RUNNER_DIR}.partial"
+  rm -rf "$staging" "$tmp"
+  curl -fsSL --retry 3 -o "$tmp" "$url" || {
+    rm -f "$tmp"
+    die "download failed: ${url}"
+  }
   actual="$(shasum -a 256 "$tmp" | awk '{ print $1 }')"
   if [[ "$actual" != "$expected" ]]; then
     rm -f "$tmp"
     die "checksum mismatch for ${asset}: got ${actual}, want ${expected}"
   fi
-  tar -xzf "$tmp" -C "$RUNNER_DIR"
+  # Unpack beside the final directory and rename, so an interrupted run never
+  # leaves a half-unpacked runner that looks installed.
+  mkdir -p "$staging"
+  tar -xzf "$tmp" -C "$staging" || {
+    rm -rf "$staging" "$tmp"
+    die "could not unpack ${asset}"
+  }
   rm -f "$tmp"
+  mv "$staging" "$RUNNER_DIR"
 }
 
 write_hook() {
@@ -185,6 +199,20 @@ write_hook() {
 # before any step runs. The rules match the job-level `if:` in
 # qnx-cross-build.yml and qnx-vm-validation.yml; this copy cannot be edited by
 # a pull request.
+# Drop every inherited function and variable except the GITHUB_* values the
+# checks read, then run again under /bin/bash -p, which does not import
+# functions from the environment.
+builtin unset -f builtin exec unset exit echo case 2>/dev/null || true
+if [[ "${RNQNX_HOOK_CLEAN:-}" != 1 ]]; then
+  builtin exec /usr/bin/env -i RNQNX_HOOK_CLEAN=1 PATH=/usr/bin:/bin \
+    GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-}" \
+    GITHUB_REPOSITORY_OWNER="${GITHUB_REPOSITORY_OWNER:-}" \
+    GITHUB_TRIGGERING_ACTOR="${GITHUB_TRIGGERING_ACTOR:-}" \
+    GITHUB_EVENT_NAME="${GITHUB_EVENT_NAME:-}" \
+    GITHUB_REF="${GITHUB_REF:-}" \
+    GITHUB_WORKFLOW_REF="${GITHUB_WORKFLOW_REF:-}" \
+    /bin/bash -p "${BASH_SOURCE[0]}"
+fi
 set -euo pipefail
 
 deny() {
@@ -200,14 +228,12 @@ deny() {
   deny "run was started by '${GITHUB_TRIGGERING_ACTOR:-unset}'"
 
 case "${GITHUB_EVENT_NAME:-}" in
-  workflow_dispatch) ;;
-  push)
-    case "${GITHUB_REF:-}" in
-      refs/heads/main | refs/heads/release/*) ;;
-      *) deny "push to '${GITHUB_REF:-unset}' (only main and release/*)" ;;
-    esac
-    ;;
+  workflow_dispatch | push) ;;
   *) deny "event is '${GITHUB_EVENT_NAME:-unset}' (only workflow_dispatch and push)" ;;
+esac
+case "${GITHUB_REF:-}" in
+  refs/heads/main | refs/heads/release/*) ;;
+  *) deny "ref is '${GITHUB_REF:-unset}' (only main and release/*)" ;;
 esac
 
 # For a reusable workflow this is the caller, so v1-candidate.yml is allowed.
@@ -342,14 +368,19 @@ uninstall() {
     run bash -c "cd '${RUNNER_DIR}' && ./svc.sh stop; ./svc.sh uninstall"
   fi
   unconfigure_runner || true
-  delete_stale_registrations
+  delete_stale_registrations || log "WARNING: could not list or delete runner registrations"
   log "Deleting ${VARIABLE}"
   if gh variable list --repo "$REPO" --json name --jq '.[].name' | grep -qx "$VARIABLE"; then
-    run gh variable delete "$VARIABLE" --repo "$REPO"
+    run gh variable delete "$VARIABLE" --repo "$REPO" || log "WARNING: could not delete ${VARIABLE}"
   fi
   if [[ -d "$ROOT" ]]; then
-    log "Deleting ${ROOT}"
-    run rm -rf "$ROOT"
+    # Only delete a directory this script created, which carries the marker.
+    if [[ -f "${ROOT}/${MARKER}" ]]; then
+      log "Deleting ${ROOT}"
+      run rm -rf "$ROOT"
+    else
+      log "WARNING: ${ROOT} has no ${MARKER} marker; not deleting it"
+    fi
   fi
   log "Uninstalled. The QNX lanes skip again."
 }

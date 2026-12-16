@@ -80,7 +80,7 @@ Required. `qnx-cross-build.yml` runs `scripts/validate-qnx-805-cross.sh`
 `rnqnx_playground`, plus an ELF check) on a self-hosted runner that holds the
 licensed SDP, labels `self-hosted, macOS, ARM64, rnqnx-qnx805`. It runs only when
 the repository variable `RNQNX_SELF_HOSTED` is `true`, and only for an
-owner-started dispatch or a push to `main` or `release/*`. No runner is registered
+owner-started dispatch or push on `main` or `release/*`. No runner is registered
 today, so the workflow has not run on GitHub and the check is unmet. The gate
 cannot pass until it runs green on the candidate commit. Hosted results do not
 stand in for it. It does not build Qt or the showcase app.

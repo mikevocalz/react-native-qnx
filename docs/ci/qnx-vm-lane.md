@@ -39,13 +39,20 @@ when all of these hold:
 - `RNQNX_SELF_HOSTED` is `true`;
 - `github.repository` is `mikevocalz/react-native-qnx` and the owner is `mikevocalz`;
 - `github.triggering_actor` is `mikevocalz`;
-- the event is `workflow_dispatch`, or `push` to `main` or `release/*`.
+- the event is `workflow_dispatch` or `push`, and the ref is `main` or `release/*`.
 
 `pull_request` and `pull_request_target` never match, so a pull request from a
 fork cannot start them. A fork can still edit a workflow file in its pull
 request, so the runner checks the same rules in a job-started hook that lives
 on the Mac, outside the repository. A job that fails the hook stops before its
-first step. Checkout uses `persist-credentials: false`.
+first step. The hook re-runs itself under `env -i` and `/bin/bash -p` with
+only the `GITHUB_*` values it checks, so variables or exported shell functions
+set by a job cannot change its answer. Checkout uses
+`persist-credentials: false`.
+
+Jobs run as the macOS user that runs the script, so trusted code on `main` or
+`release/*` can read that user's files. A dedicated macOS account for the
+runner limits that; the script does not create one.
 
 ## Set up or remove the runner
 
