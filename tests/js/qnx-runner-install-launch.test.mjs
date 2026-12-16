@@ -117,6 +117,21 @@ exec sh -c "$1"
     dir: boardDir,
   });
   ok(installed.runnerDir === `${boardDir}/qnx-test-runner`, 'install reports the runner directory');
+  ok(installed.targetLibrariesChecked === false, 'no target libraries, nothing checked');
+  const checkedInstall = await installRunner(
+    { ...entry, targetLibraries: ['libc.so.6'] },
+    archive,
+    {
+      device: 'qnxuser@192.168.2.2',
+      dir: boardDir,
+    }
+  ).catch((error) => error);
+  ok(
+    checkedInstall instanceof Error
+      ? /lacks libraries/.test(checkedInstall.message)
+      : checkedInstall.targetLibrariesChecked === true,
+    'a listed target library is checked on the board'
+  );
   ok(
     (await stat(path.join(boardDir, 'qnx-test-runner', 'run-runner.sh'))).mode & 0o100,
     'launcher installed executable'

@@ -25,6 +25,13 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage" "$stage.builtins"' EXIT
 mkdir -p "$stage/lib" "$stage/licenses" "$stage/qt"
 install -m 755 "$inputs/rnqnx_playground_qnx" "$stage/rnqnx-host"
+# A development runner must take --dev-server: the QNX binary cannot run here,
+# so look for the option name the dev-support build compiles in (a
+# QStringLiteral, stored as UTF-16).
+node -e 'process.exit(require("fs").readFileSync(process.argv[1]).includes(Buffer.from("dev-server", "utf16le")) ? 0 : 1)' "$stage/rnqnx-host" || {
+  echo "rnqnx_playground_qnx was not built with RNQNX_ENABLE_DEV_SUPPORT=ON" >&2
+  exit 1
+}
 install -m 755 scripts/runner/run-runner.sh "$stage/run-runner.sh"
 install -m 755 "$inputs/libhermesvm.so" "$stage/lib/libhermesvm.so"
 install -m 755 "$inputs/libQt6WebSockets.so.6" "$stage/lib/libQt6WebSockets.so.6"

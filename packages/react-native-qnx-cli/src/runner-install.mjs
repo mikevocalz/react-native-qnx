@@ -73,6 +73,8 @@ export async function installRunner(entry, archive, options) {
   const runnerDir = `${dir}/${entry.id}`;
   return {
     installed: true,
+    // The board listing above was compared with targetLibraries.
+    targetLibrariesChecked: Boolean(entry.targetLibraries?.length),
     device: options.device,
     runnerDir,
     launcher: `${runnerDir}/${RUNNER_LAUNCHER}`,
