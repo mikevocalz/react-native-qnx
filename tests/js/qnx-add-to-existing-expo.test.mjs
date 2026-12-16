@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
   copyFile,
+  lstat,
   mkdir,
   mkdtemp,
   readFile,
@@ -132,9 +133,20 @@ try {
   );
   ok(/project run --project \.$/.test(nextManifest.scripts.qnx), 'qnx script added');
   ok(
-    nextManifest.dependencies['@rn-qnx/metro-config-qnx'].startsWith('file:'),
+    nextManifest.dependencies['@rn-qnx/metro-config-qnx'].startsWith('file:vendor/'),
     'metro config linked'
   );
+  // The links point at archives inside the app, not at this checkout, so the
+  // app works when add-qnx ran from the packed CLI (npx) and the cache is gone.
+  for (const name of [
+    '@rn-qnx/react-native-qnx',
+    '@rn-qnx/metro-config-qnx',
+    '@rn-qnx/expo-qnx-config-plugins',
+  ]) {
+    const link = nextManifest.dependencies[name];
+    ok(/^file:vendor\/rn-qnx-[a-z-]+-\d+\.\d+\.\d+\.tgz$/.test(link), `${name} vendored`);
+    await lstat(path.join(app, link.slice('file:'.length)));
+  }
   const nextApp = JSON.parse(await readFile(path.join(app, 'app.json'), 'utf8'));
   assert.deepEqual(
     { ...nextApp.expo, plugins: undefined },
@@ -146,14 +158,17 @@ try {
     ['@rn-qnx/expo-qnx-config-plugins', { appId: 'org.example.existing', componentName: 'main' }],
   ]);
   checks++;
-  const snapshot = await hashTree(['package.json', 'app.json', 'metro.qnx.config.js']);
+  const vendored = Object.values(nextManifest.dependencies)
+    .filter((link) => String(link).startsWith('file:vendor/'))
+    .map((link) => String(link).slice('file:'.length));
+  const snapshot = await hashTree(['package.json', 'app.json', 'metro.qnx.config.js', ...vendored]);
   const second = await addQnx({ project: app, appId: 'org.example.existing' });
   ok(
     second.changes.every((c) => c.action === 'unchanged'),
     'second run reports no changes'
   );
   ok(
-    (await hashTree(['package.json', 'app.json', 'metro.qnx.config.js'])) === snapshot,
+    (await hashTree(['package.json', 'app.json', 'metro.qnx.config.js', ...vendored])) === snapshot,
     'second run is byte-identical'
   );
 

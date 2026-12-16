@@ -100,6 +100,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QImage>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -597,6 +598,13 @@ int main(int argc, char** argv) {
     } catch (const std::exception& error) {
       std::fprintf(stderr, "RNQNX_APP_ICON_WARNING %s\n", error.what());
     }
+  }
+#endif
+#if RNQNX_ENABLE_WINDOW_CHROME && !defined(RNQNX_CONSUMER_APP_HEADER)
+  // A prebuilt runner has no compiled icon set. The app's own icon arrives
+  // with --window-icon; use it for the window as well as the title bar.
+  if (parser.isSet(windowIconOption) && QFile::exists(parser.value(windowIconOption))) {
+    QGuiApplication::setWindowIcon(QIcon(parser.value(windowIconOption)));
   }
 #endif
   if (parser.isSet(QStringLiteral("describe-app"))) {

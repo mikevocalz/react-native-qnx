@@ -15,6 +15,7 @@ import {
   runnerMain,
   runnerUrl,
   selectRunner,
+  DEFAULT_RUNNER_MANIFEST,
   validateRunnerManifest,
 } from '../../packages/react-native-qnx-cli/src/runner.mjs';
 
@@ -534,11 +535,29 @@ try {
     parsed.action === 'downloaded' && parsed.installed === false && parsed.launched === false,
     'CLI fetch reports scope'
   );
+  // With no --manifest and no RNQNX_RUNNER_MANIFEST, fetch reads the manifest
+  // published with this release.
   const saved = process.env.RNQNX_RUNNER_MANIFEST;
   delete process.env.RNQNX_RUNNER_MANIFEST;
+  /** @type {string[]} */
+  const requested = [];
   await rejects(
-    runnerMain(['fetch', '--target', 'macos-arm64']),
-    /No runner manifest is published yet/
+    runnerMain(['fetch', '--target', 'macos-arm64'], {
+      fetchImpl: /** @type {typeof fetch} */ (
+        async (/** @type {URL} */ url) => {
+          requested.push(String(url));
+          throw new Error('offline in this test');
+        }
+      ),
+    }),
+    /Cannot reach https:\/\/github\.com/
+  );
+  ok(requested[0] === DEFAULT_RUNNER_MANIFEST, 'fetch defaults to the published manifest');
+  ok(
+    /^https:\/\/github\.com\/mikevocalz\/react-native-qnx\/releases\/download\/runners-[^/]+\/rnqnx-runner-manifest\.json$/.test(
+      DEFAULT_RUNNER_MANIFEST
+    ) && !/\/v1\.0\.0\//.test(DEFAULT_RUNNER_MANIFEST),
+    'default manifest is a runners prerelease asset'
   );
   if (saved !== undefined) process.env.RNQNX_RUNNER_MANIFEST = saved;
   await rejects(
@@ -558,12 +577,42 @@ try {
       '0.88.1',
       '--qt',
       '6.12.0',
+      '--sdp',
+      'none',
     ]),
     /QNX runners are built against one QNX SDP\. Pass --sdp <version>/
   );
+  // Hermes, Qt and SDP come from the manifest when it publishes one value.
+  const derived = JSON.parse(
+    await quiet(() =>
+      runnerMain([
+        'fetch',
+        '--target',
+        'macos-arm64',
+        '--manifest',
+        `${base}/manifest.json`,
+        '--cache',
+        cacheDir,
+        '--react-native-qnx',
+        '0.1.0',
+      ])
+    )
+  );
+  ok(derived.entry.id === 'macos-dev', 'unpinned versions come from the manifest');
+  // Two Pi 400 runners differ on Qt, so Qt must be chosen.
   await rejects(
-    runnerMain(['fetch', '--target', 'macos-arm64', '--manifest', `${base}/manifest.json`]),
-    /does not pin/
+    runnerMain([
+      'fetch',
+      '--target',
+      'qnx-aarch64-pi400',
+      '--manifest',
+      `${base}/manifest.json`,
+      '--react-native-qnx',
+      '0.1.0',
+      '--sdp',
+      '8.0.5',
+    ]),
+    /more than one qt \(6\.12\.0, 6\.11\.0\)\. Pass --qt <version>/
   );
   const boardOk = path.join(temporary, 'board-ok.txt');
   await writeFile(boardOk, '/usr/lib:\nlibc.so.6\nlibc++.so.2\nlibscreen.so.1\nlibEGL.so.1\n');
