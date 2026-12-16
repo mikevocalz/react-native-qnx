@@ -949,14 +949,16 @@ int main(int argc, char** argv) {
   adapter.mapComponent(
       QStringLiteral("SafeAreaView"), QStringLiteral("View"));
 
-#if RNQNX_ENABLE_INPUT_LIFECYCLE
+  // Every build sends pointer and touch input to React. RNQNX_ENABLE_INPUT_LIFECYCLE
+  // selects only the dispatcher's cancellation semantics (see QtTouchDispatcher.h);
+  // before December 2026 the dispatcher itself sat behind that option, so a
+  // default build's Pressable, ScrollView responders and Touchables got no input.
   // Outlive the host: stopping its surface can still remove captured targets.
   rnqnx::fabric::QtTouchDispatcher touchDispatcher(layer, *mountRoot);
   adapter.setTouchDispatcher(&touchDispatcher);
   window.installEventFilter(&touchDispatcher);
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (chrome) for (auto* shield : chrome->inputShields()) touchDispatcher.addInputShield(*shield);
-#endif
 #endif
 #if RNQNX_ENABLE_GESTURE_HANDLER
   // Fabric descriptors must exist before the first host builds its registry.
@@ -987,10 +989,8 @@ int main(int argc, char** argv) {
     devOptions.appId = identity.appId;
     dev = std::make_unique<rnqnx::runtime::QnxDevSupport>(devOptions, window, engine, *mountRoot);
     layer.addRoot(dev->logBoxRoot(), kLogBoxSurfaceId);
-#if RNQNX_ENABLE_INPUT_LIFECYCLE
     touchDispatcher.addRootItem(dev->logBoxRoot());
     touchDispatcher.addInputShield(dev->inputShield());
-#endif
     QObject::connect(dev.get(), &rnqnx::runtime::QnxDevSupport::reloadRequested, &app,
         [&reloadRequested, &inApplicationLoop](const QString&) {
           reloadRequested = true;
@@ -1108,9 +1108,7 @@ int main(int argc, char** argv) {
     }
     return {};
   };
-#if RNQNX_ENABLE_INPUT_LIFECYCLE
   host.delegate().setTouchDispatcher(&touchDispatcher);
-#endif
 #if RNQNX_ENABLE_DEV_SUPPORT
   if (dev) {
     host.setTurboModuleProvider(
