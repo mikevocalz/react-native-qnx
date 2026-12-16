@@ -69,7 +69,11 @@ The script installs the runner into `/Volumes/QNX/work/gh-runner` (override with
 registers with the labels above and sets `RNQNX_SELF_HOSTED=true`. In the
 default mode each job gets a fresh ephemeral registration, and on exit the
 script removes the runner and sets the variable back to `false`. `--service`
-registers one persistent runner as a LaunchAgent instead. `--dry-run` prints
+registers one persistent runner as a LaunchAgent instead. launchd may not
+execute files on an external volume (macOS privacy protection makes
+`runsvc.sh` fail with `Operation not permitted`), so `--service` refuses a root
+under `/Volumes` and needs `RNQNX_RUNNER_ROOT` on the internal disk. It turns
+the lanes on only after GitHub reports the runner online. `--dry-run` prints
 what it would do. The SDP and its license stay in the container; the artifacts
 hold only evidence files (versions, ELF headers, hashes).
 

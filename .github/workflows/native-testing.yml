@@ -27,7 +27,10 @@ jobs:
           persist-credentials: false
       - name: Native prerequisites
         run: |
-          sudo apt-get update
+          # The image ships a packages.microsoft.com source these jobs never use;
+          # its 403s failed apt-get update, so drop it before updating.
+          { grep -rl 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | xargs -r sudo rm -f
+          sudo apt-get update -o Acquire::Retries=3
           sudo apt-get install -y clang ninja-build libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxcb-cursor0
           python3 -m pip install --user --break-system-packages cmake==3.31.10
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
