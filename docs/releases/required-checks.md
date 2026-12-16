@@ -8,8 +8,8 @@ on its own:
 - **Hosted**: GitHub-hosted `ubuntu-24.04` runners. Linux host builds,
   source contracts and bundles. None of them compile for QNX.
 - **QNX cross-build**: a QNX SDP toolchain build for the target, on a
-  self-hosted runner. `qnx-cross-build.yml` does this; it has not run on GitHub
-  because no runner is registered.
+  self-hosted runner. `qnx-cross-build.yml` does this on the owner's runner
+  `rnqnx-qnx805` (first run 2026-12-16).
 - **Device**: supervised runs on named QNX hardware. They are recorded as
   evidence receipts under the other v1 gates, not as CI checks.
 
@@ -80,8 +80,7 @@ Required. `qnx-cross-build.yml` runs `scripts/validate-qnx-805-cross.sh`
 `rnqnx_playground`, plus an ELF check) on a self-hosted runner that holds the
 licensed SDP, labels `self-hosted, macOS, ARM64, rnqnx-qnx805`. It runs only when
 the repository variable `RNQNX_SELF_HOSTED` is `true`, and only for an
-owner-started dispatch or push on `main` or `release/*`. No runner is registered
-today, so the workflow has not run on GitHub and the check is unmet. The gate
+owner-started dispatch or push on `main` or `release/*`. Since 2026-12-16 it runs on the owner's runner; see [ci-v1-2026-12-16](../evidence/ci-v1-2026-12-16/README.md). The gate
 cannot pass until it runs green on the candidate commit. Hosted results do not
 stand in for it. It does not build Qt or the showcase app.
 

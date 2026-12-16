@@ -77,9 +77,9 @@ the lanes on only after GitHub reports the runner online. `--dry-run` prints
 what it would do. The SDP and its license stay in the container; the artifacts
 hold only evidence files (versions, ELF headers, hashes).
 
-State on 2026-11-21: `gh api repos/mikevocalz/react-native-qnx/actions/runners`
-returned `total_count: 0`. No self-hosted runner is registered, so neither QNX
-workflow has run on GitHub. See [the S5 receipt](../evidence/s5-vm-lane-2026-11-21/README.md)
+The owner registered runner `rnqnx-qnx805-Mikes-MacBook-Pro` on 2026-12-16.
+Both lanes first ran on GitHub that day; see
+[ci-v1-2026-12-16](../evidence/ci-v1-2026-12-16/README.md). See [the S5 receipt](../evidence/s5-vm-lane-2026-11-21/README.md)
 for what was run by hand instead.
 
 ## Run the VM validation by hand
@@ -169,14 +169,11 @@ asks for.
 Each hosted workflow gained `workflow_call:` next to its `workflow_dispatch:`
 trigger. Their own triggers and path filters are unchanged.
 
-## Unverified until a runner exists
+## Scope limits
 
-- `qnx-cross-build.yml` and `qnx-vm-validation.yml` have not run on GitHub.
-  `actionlint` accepts them. The commands they call ran by hand, on the
-  maintainer's machine, as listed in the receipt.
 - The cross-build lane covers the G0 probe, `qnx_platform` and
   `rnqnx_playground`. It does not build Qt or the showcase app. The VM lane runs
   the showcase and JS-thread binaries already installed on the guest unless
   `--stage` pushes others, so the two lanes are not yet chained by artifact.
-- The `ci` gate needs the full required set on one candidate commit. This
-  change does not claim it.
+- The `ci` gate needs the full required set on one candidate commit. A new
+  commit needs its own candidate run.
