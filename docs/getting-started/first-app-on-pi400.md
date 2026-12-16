@@ -239,8 +239,7 @@ The log line `RNQNX_PLAYGROUND_SCREENSHOT /tmp/notes.png 640x424` confirms it.
 The picture shows the Notes title bar, the drawer button and the Home,
 Explore and Controls tabs.
 
-Start the app again with `ssh -i $K $B sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh`,
-and stop it with:
+Run step 10 again to start the app after an edit. Stop it with:
 
 ```bash
 ssh -i $K $B 'sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --stop-running'
