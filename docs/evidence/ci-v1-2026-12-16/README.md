@@ -10,7 +10,9 @@ Results fall into three groups below. Each group says only what it ran.
 
 [v1 candidate run 49875392554](https://github.com/mikevocalz/react-native-qnx/actions/runs/49875392554),
 dispatched on `main` with the defaults (`run_hosted: true`,
-`require_qnx_lanes: true`). RESULT_LINE
+`require_qnx_lanes: true`). All 28 jobs passed on attempt 1, including the
+`v1 candidate aggregate` job, which fails when any lane fails or a QNX lane
+is skipped.
 
 ### Hosted (GitHub `ubuntu-24.04`)
 
@@ -25,7 +27,8 @@ called as reusable workflows on the commit above:
 `phase-public-host`, `app-identity`, `phase4-lifecycle`,
 `performance-budgets`.
 
-HOSTED_LINE None of them compiles for QNX.
+All 25 hosted jobs from these workflows passed. None of them compiles for
+QNX.
 
 ### Self-hosted, owner-authorized
 
