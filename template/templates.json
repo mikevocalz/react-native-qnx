@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "templates": {
     "qnx": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Static hello-world for the existing runner surface RNQnxPlayground",
       "commands": ["init"],
       "default": ["init"],

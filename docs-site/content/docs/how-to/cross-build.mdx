@@ -17,11 +17,11 @@ Builds for QNX run on a host that has the licensed QNX SDP 8.0.5 host tools. Tha
 
 ## Which host does what
 
-| Host                           | Cross-build                          | Notes                                                                                                 |
-| ------------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Host                           | Cross-build                          | Notes                                                                                                                           |
+| ------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | x86-64 Ubuntu 24.04            | Yes, canonical                       | The project builds here. The SDP also supports RHEL 9 and Ubuntu 22.04; 22.04 ships Ninja and Python older than doctor accepts. |
-| Windows 11 x64                 | Documented as possible, not verified | See [cross-build from Windows](/docs/how-to/cross-build-windows). The helper scripts are POSIX shell. |
-| macOS (Apple silicon or Intel) | No SDP host tools                    | Edit and run host checks locally. Build in a Linux container or over SSH to an Ubuntu host.           |
+| Windows 11 x64                 | Documented as possible, not verified | See [cross-build from Windows](/docs/how-to/cross-build-windows). The helper scripts are POSIX shell.                           |
+| macOS (Apple silicon or Intel) | No SDP host tools                    | Edit and run host checks locally. Build in a Linux container or over SSH to an Ubuntu host.                                     |
 
 On macOS, `pnpm qnx doctor` reports `qcc` as unavailable even with the SDP sourced, because `QNX_HOST` selects the Windows host tools. That is correct for that host.
 

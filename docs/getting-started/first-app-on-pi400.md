@@ -1,16 +1,15 @@
 # Your first app on a Raspberry Pi 400
 
 This runbook takes a new app from `project create` to a window on a Raspberry
-Pi 400 running QNX 8.0.5. Every command below was run in this order, on a fresh
-Ubuntu 24.04 x86-64 root filesystem, by someone working only from these docs.
-The receipt is
-[`docs/evidence/developer-path-journey-2026-12-16`](../evidence/developer-path-journey-2026-12-16/README.md).
+Pi 400 running QNX 8.0.5, on a host that starts with nothing but Ubuntu and
+the QNX SDP. Run the steps in order.
 
 You need:
 
 - An x86-64 Linux build host running Ubuntu 24.04 LTS, with about 30 GB free
   for the Qt, Hermes and app builds. On an Apple silicon Mac, use an amd64
-  Linux container or VM (the receipt used Colima with Rosetta).
+  Linux container or VM; Colima and Docker Desktop need Rosetta (or QEMU)
+  emulation of amd64.
 - A QNX Software Development Platform 8.0 license on your own myQNX account,
   and QNX SDP 8.0.5 installed and activated on that host.
 - A Raspberry Pi 400 that boots the custom BCM2711 QNX 8.0.5 image to the QNX
@@ -18,9 +17,6 @@ You need:
   [the Pi 400 bring-up](raspberry-pi-400.md) and
   [the desktop guide](pi400-desktop-app.md#what-the-desktop-runs), on a network
   the build host can reach.
-
-Times in this page come from the receipt run, on 6 shared CPU cores under
-Rosetta. A native x86-64 host is faster.
 
 ## 1. Prepare the build host
 
