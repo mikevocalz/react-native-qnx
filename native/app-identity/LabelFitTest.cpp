@@ -18,6 +18,17 @@ LabelBox marathonBox() {
   return {faces, 20, 92.4, 2};
 }
 
+// QNX desktop launcher (demolauncher) on the Pi 400 QNX 8.0.0 image, read from
+// its Screen windows on 2026-12-16: a desktop-entry tile is a 225 px plate in
+// the launcher's 1920-wide window, and each label is a child window exactly as
+// wide as its text in Onest (default instance, weight 400) at 26 px.
+// docs/evidence/app-identity-pi400-2026-12-16/README.md.
+LabelBox qnxBox() {
+  static const QList<LauncherFace> faces = registerFontFiles(
+      {QStringLiteral(RNQNX_IDENTITY_FONT_DIR "/onest/Onest-VariableFont_wght.ttf")});
+  return {faces, 26, 225, 2, true};
+}
+
 QStringList graphemes(const QString& text) {
   QStringList clusters;
   QTextBoundaryFinder finder(QTextBoundaryFinder::Grapheme, text);
@@ -32,8 +43,7 @@ QStringList graphemes(const QString& text) {
 // Grows the label one grapheme at a time and returns how many fit. Verifies
 // the boundary: the fitting prefix fits and one more cluster overflows by a
 // measured, positive amount that is at most that cluster's own advance.
-qsizetype checkBoundary(const QString& text) {
-  const auto box = marathonBox();
+qsizetype checkBoundary(const QString& text, const LabelBox& box = marathonBox()) {
   const auto clusters = graphemes(text);
   QString prefix;
   qsizetype count = 0;
@@ -59,6 +69,69 @@ qsizetype checkBoundary(const QString& text) {
 class LabelFitTest final : public QObject {
   Q_OBJECT
  private Q_SLOTS:
+  // The label window widths demolauncher created on the Pi 400 for seven
+  // labels (Screen window buffer sizes, docs/evidence/app-identity-pi400-2026-12-16).
+  void qnxLauncherMatchesDeviceLabelWindows() {
+    const auto box = qnxBox();
+    QCOMPARE(box.faces.size(), 1);
+    QCOMPARE(box.faces[0].weight, 400);
+    const struct {
+      const char* text;
+      int devicePx;
+    } device[] = {{"Terminal", 102}, {"Readme", 96}, {"iiiiiiiiii", 50}, {"MMMM", 88},
+        {"Notes", 71}, {"WWWWW", 130}, {"QNX Components", 214}};
+    for (const auto& row : device) {
+      const auto measured = measureLabel(QString::fromLatin1(row.text), box);
+      // Never narrower than the launcher drew it, and at most 1 px per glyph
+      // wider (the hinter snapped "i" from 5.69 to 5 px on the device).
+      const auto glyphs = QString::fromLatin1(row.text).size();
+      QVERIFY2(measured.widthPx >= row.devicePx && measured.widthPx - row.devicePx <= glyphs,
+          qPrintable(QStringLiteral("%1: host %2 px, device %3 px")
+                         .arg(QString::fromLatin1(row.text))
+                         .arg(measured.widthPx)
+                         .arg(row.devicePx)));
+      QVERIFY(measured.fits());
+      QCOMPARE(measured.lineCount, 1);
+    }
+    // Exact for the four labels the hinter did not narrow.
+    QCOMPARE(measureLabel(QStringLiteral("Terminal"), box).widthPx, 102.0);
+    QCOMPARE(measureLabel(QStringLiteral("WWWWW"), box).widthPx, 130.0);
+    QCOMPARE(measureLabel(QStringLiteral("MMMM"), box).widthPx, 88.0);
+    QCOMPARE(measureLabel(QStringLiteral("QNX Components"), box).widthPx, 214.0);
+    // A kerned, unrounded layout (QML Text) is narrower than the device here.
+    auto layoutBox = box;
+    layoutBox.wholePixelAdvances = false;
+    QVERIFY(measureLabel(QStringLiteral("Terminal"), layoutBox).widthPx < 101.0);
+  }
+  void qnxLongestFittingNameAndOneGlyphOver() {
+    const auto box = qnxBox();
+    const QString name = QStringLiteral("Field Notes Professional Edition");
+    const auto fitting = checkBoundary(name, box);
+    QVERIFY2(fitting > 0, qPrintable(QString::number(fitting)));
+    QVERIFY(measureLabel(name.left(fitting), box).fits());
+    const auto over = measureLabel(name.left(fitting + 1), box);
+    QVERIFY(!over.fits());
+    QVERIFY(over.overflowPx() > 0);
+    QVERIFY(name.startsWith(over.suggestion));
+    QVERIFY(measureLabel(over.suggestion, box).fits());
+  }
+  void qnxWideGlyphsCjkEmojiAndRightToLeft() {
+    const auto box = qnxBox();
+    const auto wide = checkBoundary(QString(40, QLatin1Char('W')), box);
+    const auto narrow = checkBoundary(QString(80, QLatin1Char('i')), box);
+    QVERIFY(wide > 0 && narrow > 0);
+    QVERIFY2(wide * 2 < narrow, qPrintable(QStringLiteral("W=%1 i=%2").arg(wide).arg(narrow)));
+    const QString cjk = QStringLiteral("学習ノート管理アプリケーション");
+    QVERIFY(checkBoundary(cjk, box) >= 0);
+    QVERIFY(measureLabel(cjk, box).fallbackCodePoints.contains(U'学'));
+    const QString family = QString::fromUtf8("\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x92\xBB");
+    QVERIFY(checkBoundary(family.repeated(20), box) >= 0);
+    const QString hebrew = QStringLiteral("פתקים ורשימות לעבודה יומית");
+    const auto rtl = measureLabel(hebrew, box);
+    QVERIFY(rtl.rightToLeft);
+    QCOMPARE(rtl.lineCount, 1);
+    QVERIFY(checkBoundary(hebrew, box) >= 0);
+  }
   void upstreamReferenceLabelFits() {
     // Upstream LauncherGrid.js sizes columns so "Calculator" fits at fontSizeTiny.
     const auto measured = measureLabel(QStringLiteral("Calculator"), marathonBox());

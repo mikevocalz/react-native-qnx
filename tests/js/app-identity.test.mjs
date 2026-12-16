@@ -180,17 +180,18 @@ try {
     assert.equal(resolveTileLabel({ name: 'x', extra: { rnqnx: { shortName } } }).label, shortName);
   checks++;
 
-  // QNX has no launcher profile: the label is recorded as not measured and the
-  // tool is not consulted.
-  const qnx = measureTileLabel(
-    () => {
-      throw new Error('tool must not run');
-    },
-    'qnx',
-    { field: 'expo.name', label: 'Anything at all, however long' }
+  // QNX measures against demolauncher's box from the Pi 400 (225 px, Onest
+  // 26 px); an unknown platform has no profile.
+  const qnxProfile = LAUNCHER_PROFILES.qnx;
+  assert.ok('fonts' in qnxProfile);
+  assert.equal(qnxProfile.boxWidthPx, 225);
+  assert.equal(qnxProfile.pixelSize, 26);
+  assert.equal(qnxProfile.deviceMeasured, true);
+  for (const font of qnxProfile.fonts) assert.ok((await lstat(font)).isFile());
+  assert.throws(
+    () => measureTileLabel(() => tool, 'tizen', { field: 'expo.name', label: 'x' }),
+    /No launcher profile for tizen/
   );
-  assert.equal(qnx.status, 'not-measured');
-  assert.equal(qnx.deviceMeasured, false);
   checks++;
   const marathon = LAUNCHER_PROFILES.marathon;
   assert.ok('fonts' in marathon);

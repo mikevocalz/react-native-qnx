@@ -2,6 +2,7 @@
 
 #include <QChar>
 #include <QFont>
+#include <QGlyphRun>
 #include <QFontDatabase>
 #include <QRawFont>
 #include <QTextBoundaryFinder>
@@ -14,10 +15,11 @@
 namespace rnqnx::identity {
 namespace {
 
-QFont launcherFont(const LauncherFace& face, qreal pixelSize) {
+QFont launcherFont(const LauncherFace& face, qreal pixelSize, bool kerning) {
   QFont font(face.family);
   font.setWeight(QFont::Weight(face.weight));
   font.setPixelSize(qRound(pixelSize));
+  font.setKerning(kerning);
   // Unhinted outlines give the same advances under CoreText and FreeType, so
   // a fit decision does not change with the machine running prepare-native.
   font.setHintingPreference(QFont::PreferNoHinting);
@@ -31,7 +33,7 @@ struct SingleLine {
 
 // QQuickText lays labels out with QTextLayout; use the same engine so shaping,
 // kerning, bidi reordering and fallback match the launcher's text item.
-SingleLine layOut(const QString& text, const QFont& font) {
+SingleLine layOut(const QString& text, const QFont& font, bool wholePixelAdvances = false) {
   QTextLayout layout(text, font);
   QTextOption option;
   option.setWrapMode(QTextOption::NoWrap);
@@ -49,6 +51,16 @@ SingleLine layOut(const QString& text, const QFont& font) {
     ++lines;
   }
   layout.endLayout();
+  if (wholePixelAdvances) {
+    // Same shaping, bidi order and font fallback; only the advances change.
+    qreal sum = 0;
+    for (const auto& run : layout.glyphRuns()) {
+      const auto raw = run.rawFont();
+      for (const auto& advance : raw.advancesForGlyphIndexes(run.glyphIndexes(), QRawFont::UseDesignMetrics))
+        sum += qRound(advance.x());
+    }
+    width = sum;
+  }
   return {width, lines};
 }
 
@@ -101,13 +113,13 @@ LabelMeasurement measureLabel(const QString& text, const LabelBox& box) {
   result.rightToLeft = text.isRightToLeft();
   QList<QFont> fonts;
   for (const auto& face : box.faces) {
-    const auto font = launcherFont(face, box.pixelSize);
+    const auto font = launcherFont(face, box.pixelSize, !box.wholePixelAdvances);
     if (!face.headTable.isEmpty() && QRawFont::fromFont(font).fontTable("head") != face.headTable) {
       throw std::runtime_error(("Qt resolved launcher face " + face.name() +
           " to a different font file; the measurement would not use that face.").toStdString());
     }
     fonts.append(font);
-    const auto line = layOut(text, font);
+    const auto line = layOut(text, font, box.wholePixelAdvances);
     result.lineCount = std::max(result.lineCount, line.lineCount);
     if (line.widthPx > result.widthPx || result.widestFace.isEmpty()) {
       result.widthPx = std::max(result.widthPx, line.widthPx);
@@ -132,7 +144,7 @@ LabelMeasurement measureLabel(const QString& text, const LabelBox& box) {
       // Never offer a markup fragment such as "<b>Notes" as a label.
       if (prefix.contains(QLatin1Char('<')) || prefix.contains(QLatin1Char('&'))) continue;
       qreal width = 0;
-      for (const auto& font : fonts) width = std::max(width, layOut(prefix, font).widthPx);
+      for (const auto& font : fonts) width = std::max(width, layOut(prefix, font, box.wholePixelAdvances).widthPx);
       if (width > result.limitPx()) break;
       result.suggestion = prefix;
     }

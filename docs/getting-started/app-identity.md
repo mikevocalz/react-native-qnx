@@ -166,7 +166,7 @@ measured as a literal character.
 | Target   | Launcher source                                                                   | Font                                                   | Size  | Box width                               | Lines | Device check                |
 | -------- | --------------------------------------------------------------------------------- | ------------------------------------------------------ | ----- | --------------------------------------- | ----- | --------------------------- |
 | Marathon | `patrickjquinn/Marathon-Shell@567f1fa` `shell/qml/components/MarathonAppGrid.qml` | Source Sans 3 Regular and Light; the wider result wins | 20 px | 92.4 px (90.4 px after the 2 px margin) | 1     | not measured (needs device) |
-| QNX      | none known                                                                        | —                                                      | —     | —                                       | —     | not measured (needs device) |
+| QNX      | `demolauncher` on the Pi 400 QNX 8.0.0 image                                      | Onest (variable, default weight 400)                   | 26 px | 225 px (223 px after the 2 px margin)   | 1     | measured on the Pi 400      |
 
 How the Marathon box is derived, all from upstream source at
 `567f1faa8bfdf31611dd401134c293daa160221c` plus Keel (Silica on Qt 6) at
@@ -200,9 +200,31 @@ applies single-line elision. If a launcher is added here, its label must use
 `maximumLineCount: 1` and `elide: Text.ElideRight` as a safety net; the
 prepare-native check is what keeps elision from ever being needed.
 
-QNX: no launcher is defined in this repository or the QNX SDP, so there is no
-label box to measure. prepare-native records
-`labelFit.status: "not-measured"` for QNX and does not fail.
+QNX: the box comes from the stock desktop launcher, `demolauncher`, read on the
+Pi 400 on 2026-12-16 ([receipt](../evidence/app-identity-pi400-2026-12-16/README.md)):
+
+- `demolauncher` draws in a 1920 x 1080 window and scales its 1280-wide
+  `desktop.conf` layout by 1.5. A tile from `project desktop-entry`
+  (`BackgroundWidth=150`, `BackgroundHeight=140`) is a 225 x 210 px plate with a
+  180 x 180 px icon.
+- Each label is a Screen child window exactly as wide as its text, centred on
+  the plate, one line. Screen reports the window sizes, so the widths below are
+  read from the launcher, not estimated from a photo.
+- The launcher loads `/system/share/fonts/Onest-VariableFont_wght.ttf` (the
+  DejaVu files it lists first are not on this image). Seven labels matched Onest
+  at 26 px, default weight, to the pixel: `Terminal` 102, `Readme` 96,
+  `iiiiiiiiii` 50, `MMMM` 88, `Notes` 71, `WWWWW` 130 and `QNX Components` 214.
+- It adds up hinted FreeType advances with no kerning. The check therefore adds
+  up design advances rounded to whole pixels (`wholePixelAdvances`), which was
+  at or above every device width (exact for four of the seven).
+- The stock launcher neither wraps nor elides: a label wider than the plate
+  would spill over its neighbours. prepare-native refuses such a label with the
+  measured overflow, so the launcher never has to shorten it.
+
+The copy of Onest in `native/app-identity/fonts/onest/` is the Google Fonts
+release at `google/fonts@4c1db3a` under the SIL Open Font License. Its widths
+match the board's copy for every label above. A different display mode does not
+change the box: the launcher window stays 1920 x 1080 and Screen scales it.
 
 ### Writing a label that fits
 

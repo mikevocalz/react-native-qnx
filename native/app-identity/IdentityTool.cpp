@@ -2,6 +2,7 @@
 //   rnqnx_identity_tool icon  --source <png> --out-dir <dir> --size <px>...
 //   rnqnx_identity_tool label --text-hex <utf8 hex> --font <ttf>...
 //                             --pixel-size <px> --box-width <px> [--margin <px>]
+//                             [--whole-pixel-advances]
 // Prints one JSON object on stdout. Exit 0: measured or written; 1: rejected
 // input (message on stderr); 2: invalid invocation.
 #include "IconSet.h"
@@ -68,6 +69,7 @@ int runLabel(const QCommandLineParser& parser) {
     box.marginPx = parser.value(QStringLiteral("margin")).toDouble(&ok);
     if (!ok) throw std::invalid_argument("--margin must be a number");
   }
+  box.wholePixelAdvances = parser.isSet(QStringLiteral("whole-pixel-advances"));
   const auto measured = measureLabel(text, box);
   QJsonArray faces;
   for (const auto& face : box.faces) faces.append(face.name());
@@ -86,6 +88,7 @@ int runLabel(const QCommandLineParser& parser) {
       {QStringLiteral("widestFace"), measured.widestFace},
       {QStringLiteral("faces"), faces},
       {QStringLiteral("pixelSize"), box.pixelSize},
+      {QStringLiteral("wholePixelAdvances"), box.wholePixelAdvances},
       {QStringLiteral("rightToLeft"), measured.rightToLeft},
       {QStringLiteral("fallbackCodePoints"), fallback},
       {QStringLiteral("qtVersion"), QString::fromLatin1(qVersion())}};
@@ -108,7 +111,9 @@ int main(int argc, char** argv) {
       {QStringLiteral("font"), QStringLiteral("Launcher font file; repeatable."), QStringLiteral("ttf")},
       {QStringLiteral("pixel-size"), QStringLiteral("Launcher font pixel size."), QStringLiteral("px")},
       {QStringLiteral("box-width"), QStringLiteral("Label box width."), QStringLiteral("px")},
-      {QStringLiteral("margin"), QStringLiteral("Width kept free inside the box."), QStringLiteral("px")}});
+      {QStringLiteral("margin"), QStringLiteral("Width kept free inside the box."), QStringLiteral("px")},
+      {QStringLiteral("whole-pixel-advances"),
+          QStringLiteral("Add up whole-pixel glyph advances with no kerning, as the QNX demolauncher draws.")}});
   if (!parser.parse(QCoreApplication::arguments()) || parser.positionalArguments().size() != 1) {
     std::fprintf(stderr, "rnqnx_identity_tool: %s\n",
         parser.errorText().isEmpty() ? "expected one command: icon or label" : parser.errorText().toUtf8().constData());
