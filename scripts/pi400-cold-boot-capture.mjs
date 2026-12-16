@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Supervised cold-boot capture for the Pi 400 (cold-boot gate, ADR-0023).
 //
-// Run it once from the repository root on the Mac that reaches the board, then
-// power-cycle the board by hand when it asks: pull the power cable, wait, plug
-// it back in. For every cycle it waits for SSH, reads the boot identity, the
+// Run it once from the repository root on the Mac that reaches the board. With
+// --plug shelly:<ip> or --plug kasa:<ip> it switches the board's smart plug off,
+// waits 10 s and switches it on for every cycle; without --plug it asks a
+// person to pull the power cable, wait and plug it back in. For every cycle it waits for SSH, reads the boot identity, the
 // boot log, uptime and the desktop processes, checks that the board booted to
 // the stock desktop with no app and with unchanged boot files, takes a Screen
 // capture, launches the app by hand over SSH, checks it is running, captures
@@ -30,6 +31,7 @@ import {
   parseProcesses,
   trailingPasses,
 } from './lib/cold-boot-capture.mjs';
+import { parsePlug, setPlug } from './lib/power-plug.mjs';
 
 const USAGE = `usage: node scripts/pi400-cold-boot-capture.mjs [options]
   --board USER@HOST     board login (default qnxuser@192.168.2.2)
@@ -42,6 +44,10 @@ const USAGE = `usage: node scripts/pi400-cold-boot-capture.mjs [options]
   --max-attempts N      stop after this many cycles in total (default 40)
   --out DIR             (default artifacts/qualification/cold-boot-<UTC time>)
   --boot-timeout S      seconds to wait for SSH after power returns (default 300)
+  --plug KIND:IP        switch power with a smart plug instead of by hand:
+                        shelly:<ip> (Gen1 /relay/0 or Gen2 /rpc/Switch.Set) or
+                        kasa:<ip> (python-kasa CLI if installed, else TCP 9999)
+  --off-seconds S       time the plug stays off per cycle (default 10)
   --check-only          run one cycle's checks on the current boot without a power
                         cycle, to confirm the setup; the result does not count
 `;
@@ -65,6 +71,8 @@ const { values } = parseArgs({
     out: { type: 'string' },
     'boot-timeout': { type: 'string', default: '300' },
     'check-only': { type: 'boolean', default: false },
+    plug: { type: 'string' },
+    'off-seconds': { type: 'string', default: '10' },
     help: { type: 'boolean', default: false },
   },
 });
@@ -81,6 +89,12 @@ const wanted = checkOnly ? 1 : Number(values.cycles);
 const maxAttempts = Number(values['max-attempts']);
 const bootTimeout = Number(values['boot-timeout']) * 1000;
 if (!(wanted >= 1 && maxAttempts >= wanted && bootTimeout > 0)) throw new Error(USAGE);
+const plug = values.plug ? parsePlug(values.plug) : null;
+const offSeconds = Number(values['off-seconds']);
+if (!(offSeconds >= 5)) throw new Error('--off-seconds must be at least 5.');
+// Reach the plug before the first cycle. Switching on a plug that is already
+// on changes nothing and proves the address and protocol.
+if (plug) console.log(`plug reachable: ${await setPlug(plug, true)}`);
 const appId = String(values['app-id']);
 const appPrefix = appId.split('.').slice(0, 2).join('.') + '.';
 const out = path.resolve(
@@ -181,17 +195,36 @@ while (trailingPasses(attempts) < wanted && attempts.length < maxAttempts) {
   const sequence = attempts.length + 1;
   const dir = `cycles/${String(sequence).padStart(2, '0')}`;
   mkdirSync(path.join(out, dir), { recursive: true });
-  if (!checkOnly) {
+  /** @type {string[]} */
+  const plugLines = [];
+  /** @type {string[]} */
+  const problems = [];
+  if (!checkOnly && plug) {
+    say(
+      `Cycle ${sequence}: switching ${values.plug} off (${trailingPasses(attempts)}/${wanted} consecutive so far).`
+    );
+    plugLines.push(`${new Date().toISOString()} ${await setPlug(plug, false)}`);
+  } else if (!checkOnly) {
     say(
       `Cycle ${sequence}: unplug the Pi 400 power cable now (${trailingPasses(attempts)}/${wanted} consecutive so far).`
     );
-    await waitFor(() => !ssh('true', 8000).ok, 30 * 60 * 1000);
+  }
+  if (!checkOnly) {
+    const lost = await waitFor(() => !ssh('true', 8000).ok, plug ? 60000 : 30 * 60 * 1000);
+    if (!lost)
+      throw new Error(`Cycle ${sequence}: the board still answers SSH; power was not cut.`);
   }
   const startedAt = new Date();
-  if (!checkOnly) say(`Cycle ${sequence}: power is off. Wait 10 seconds, then plug it back in.`);
-  const lines = [`cycle ${sequence}`, `power loss observed ${startedAt.toISOString()}`];
-  /** @type {string[]} */
-  const problems = [];
+  if (!checkOnly && plug) {
+    await new Promise((resolve) => setTimeout(resolve, offSeconds * 1000));
+    plugLines.push(`${new Date().toISOString()} ${await setPlug(plug, true)}`);
+  } else if (!checkOnly)
+    say(`Cycle ${sequence}: power is off. Wait 10 seconds, then plug it back in.`);
+  const lines = [
+    `cycle ${sequence}`,
+    ...plugLines,
+    `power loss observed ${startedAt.toISOString()}`,
+  ];
   const up = await waitFor(() => ssh('true', 8000).ok, bootTimeout);
   const sshUpAt = new Date();
   lines.push(`ssh reachable ${up ? sshUpAt.toISOString() : 'never'}`);
@@ -310,12 +343,15 @@ const document = captureDocument({
     image: baseline.out.split('\n')[0] || 'uname unread',
     runtime: `${appId} from ${values['app-dir']}, launched by hand with ${values.launcher}`,
     captureMethod:
-      'A person pulled and restored the Pi 400 power for each cycle while scripts/pi400-cold-boot-capture.mjs watched SSH; BootTime from pidin info, slog2info, pidin process lists, boot-file hashes and Screen captures per cycle.',
+      (plug
+        ? `The smart plug ${values.plug} was switched off for ${offSeconds} s and on again for each cycle while`
+        : 'A person pulled and restored the Pi 400 power for each cycle while') +
+      ' scripts/pi400-cold-boot-capture.mjs watched SSH; BootTime from pidin info, slog2info, pidin process lists, boot-file hashes and Screen captures per cycle.',
     limitations:
       'The power cut is observed as SSH loss and a new BootTime; the script cannot see the cable. Screen captures are composited frames read through Screen, not HDMI output.',
   },
   recoveryProcedure:
-    'If the desktop does not come up, the boot keeps SSH and the rnqnx-wm-watcher fallback to the stock fullscreen-winmgr; restart the window manager and demolauncher as in docs/handoff/HANDOFF_2026-11-13.md, Desktop recovery. A board that does not answer SSH is power-cycled again by hand.',
+    'If the desktop does not come up, the boot keeps SSH and the rnqnx-wm-watcher fallback to the stock fullscreen-winmgr; restart the window manager and demolauncher as in docs/handoff/HANDOFF_2026-11-13.md, Desktop recovery. A board that does not answer SSH is power-cycled again with the plug or by hand.',
   attempts,
   artifacts,
 });

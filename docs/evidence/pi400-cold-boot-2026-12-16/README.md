@@ -20,9 +20,9 @@ One BootTime since December 15 means one boot. Twenty consecutive supervised pow
 
 ## The capture script
 
-[`scripts/pi400-cold-boot-capture.mjs`](../../../scripts/pi400-cold-boot-capture.mjs) runs on the Mac from the repository root. The owner starts it once and power-cycles the board by hand when it asks. For every cycle it:
+[`scripts/pi400-cold-boot-capture.mjs`](../../../scripts/pi400-cold-boot-capture.mjs) runs on the Mac from the repository root. The owner starts it once. With `--plug shelly:<ip>` or `--plug kasa:<ip>` it switches the board's smart plug itself; without `--plug` it asks a person to pull and restore the power cable. For every cycle it:
 
-1. waits for SSH to drop (power off) and come back, up to 300 s;
+1. cuts power (plug off, or asks for the cable), requires SSH to drop, waits 10 s (`--off-seconds`), restores power (plug on, or asks) and waits for SSH, up to 300 s;
 2. reads `pidin info` and requires a new `BootTime`, so an app relaunch or a missed cycle cannot count;
 3. records the board clock, the full `slog2info` boot log, `pidin` processes and the `io-hid` and Screen nodes;
 4. checks the stock desktop: `drm-rpi4`, `screen`, a window manager and `demolauncher` running, and no `org.rnqnx.*` process before the launch;
@@ -31,6 +31,8 @@ One BootTime since December 15 means one boot. Twenty consecutive supervised pow
 7. launches the app by hand over SSH with `run-chrome-app.sh`, checks one process and a drawn frame, then stops it with SIGTERM.
 
 It never reboots, edits a boot file or starts anything at boot. After 20 consecutive passing cycles it writes `capture.json` and runs `node scripts/qualify-qnx-evidence.mjs <capture.json> --match-checkout --require-complete`. [`tests/js/pi400-cold-boot-capture.test.mjs`](../../../tests/js/pi400-cold-boot-capture.test.mjs) checks that the document it writes passes the qualifier with 20 cycles and fails with 19 or with a repeated boot identity.
+
+[`scripts/lib/power-plug.mjs`](../../../scripts/lib/power-plug.mjs) drives the plug. A Shelly that reports `gen` 2 or later at `/shelly` gets `/rpc/Switch.Set?id=0&on=false|true` and a `Switch.GetStatus` readback; otherwise it gets the Gen1 `/relay/0?turn=off|on` and must answer with the matching `ison`. A Kasa plug is switched with the python-kasa `kasa` CLI when it is installed, otherwise with `set_relay_state` over the plug's XOR-encoded protocol on TCP 9999, and must return `err_code` 0. Before the first cycle the script switches the plug on (a no-op on a running board) to prove the address. [`tests/js/power-plug.test.mjs`](../../../tests/js/power-plug.test.mjs) checks both Shelly generations and the Kasa TCP path against local mock servers; no real plug was used. Each cycle's `boot.log` records the plug receipts with timestamps.
 
 ## Check-only run
 
@@ -44,7 +46,14 @@ It never reboots, edits a boot file or starts anything at boot. After 20 consecu
 
 ## Remaining step
 
-Run once on the Mac connected to the board, then pull and restore the Pi 400 power cable each time the script asks (20 times when every cycle passes):
+Plug the Pi 400's power supply into a Shelly or Kasa smart plug on the same network as the Mac, then run one of these once on the Mac (replace the address with the plug's):
+
+```sh
+cd ~/react-native-qnx && git checkout main && git pull --ff-only && node scripts/pi400-cold-boot-capture.mjs --plug shelly:192.168.2.50
+cd ~/react-native-qnx && git checkout main && git pull --ff-only && node scripts/pi400-cold-boot-capture.mjs --plug kasa:192.168.2.50
+```
+
+Without a smart plug, run it without `--plug` and pull and restore the power cable each time it asks (20 times when every cycle passes):
 
 ```sh
 cd ~/react-native-qnx && git checkout main && git pull --ff-only && node scripts/pi400-cold-boot-capture.mjs
