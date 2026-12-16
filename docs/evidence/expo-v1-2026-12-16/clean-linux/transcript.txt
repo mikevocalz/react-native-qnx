@@ -1,0 +1,310 @@
+
+### 2026-12-16T17:11:54Z  $ uname -sm; head -1 /etc/os-release; node -v; pnpm -v; echo QNX_HOST=${QNX_HOST:-unset} QNX_TARGET=${QNX_TARGET:-unset}; ls -A / | tr "\n" " "; echo; command -v qcc q++ || echo no QNX compilers; ls -A /work; test -e /work/.git || echo no repository checkout
+Linux aarch64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+v26.13.0
+12.26.0
+QNX_HOST=unset QNX_TARGET=unset
+.dockerenv bin boot dev etc evidence home in lib media mnt opt proc root run sbin srv sys tmp usr var work 
+no QNX compilers
+no repository checkout
+### exit 0
+
+### 2026-12-16T17:11:54Z  $ sha256sum /in/rn-qnx-react-native-qnx-cli-0.1.0.tgz && npm install --global /in/rn-qnx-react-native-qnx-cli-0.1.0.tgz 2>&1 | tail -1 && command -v rnqnx
+a725d18fd4486fd759d308b9a673073289ea19381abd6a018c7d87b2ac555c0b  /in/rn-qnx-react-native-qnx-cli-0.1.0.tgz
+added 1 package in 2s
+/usr/local/bin/rnqnx
+### exit 0
+
+### 2026-12-16T17:11:56Z  $ rnqnx project create --project /work/notes --app-id org.example.notes --name Notes | tail -6
+    "@rn-qnx/expo-router-qnx"
+  ],
+  "dependenciesInstalled": false,
+  "nativeBuildVerified": false,
+  "runtimeVerified": false
+}
+### exit 0
+
+### 2026-12-16T17:12:04Z  $ cd /work/notes && pnpm install 2>&1 | tail -3
+· 11 dependencies have newer versions: @expo/metro-runtime, @react-native/metro-config, babel-preset-expo and 8 more (see "pnpm outdated")
+
+Done in 2m 46.3s using pnpm v12.26.0
+### exit 0
+
+### 2026-12-16T17:15:02Z  $ cat app.json
+{
+  "expo": {
+    "name": "Notes",
+    "slug": "notes",
+    "icon": "./assets/icon.png",
+    "scheme": "notes",
+    "plugins": [
+      [
+        "@rn-qnx/expo-qnx-config-plugins",
+        {
+          "window": {
+            "controls": "macos",
+            "titleBarStyle": "default"
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "rnqnx": {
+        "appId": "org.example.notes",
+        "componentName": "main",
+        "platforms": [
+          "qnx"
+        ]
+      }
+    }
+  }
+}
+### exit 0
+
+### 2026-12-16T17:15:03Z  $ npx expo config --type public --json | node -e "const c=JSON.parse(require(\"fs\").readFileSync(0));console.log(JSON.stringify({name:c.name,icon:c.icon,rnqnx:c.extra.rnqnx}))"
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+{"name":"Notes","icon":"./assets/icon.png","rnqnx":{"appId":"org.example.notes","componentName":"main","platforms":["qnx"],"window":{"controls":"macos","titleBarStyle":"default"}}}
+### exit 0
+
+### 2026-12-16T17:15:13Z  $ node /in/make-icon.mjs assets/field-notes.png && sha256sum assets/icon.png assets/field-notes.png
+032e450b5a53aaee0150b977e643afee0b3514f7331498f996f59960d6d396f0  assets/icon.png
+af610afe22437c28181005aaab81d6d90f44a68286b877ffadf913818779580b  assets/field-notes.png
+### exit 0
+
+### 2026-12-16T17:15:13Z  $ node -e "const fs=require(\"fs\");const a=JSON.parse(fs.readFileSync(\"app.json\"));a.expo.name=\"Field Notes\";a.expo.icon=\"./assets/field-notes.png\";a.expo.plugins[0][1].window={controls:\"windows\",titleBarStyle:\"default\",initialSize:{width:1024,height:640}};fs.writeFileSync(\"app.json\",JSON.stringify(a,null,2)+\"\\n\")" && cat app.json
+{
+  "expo": {
+    "name": "Field Notes",
+    "slug": "notes",
+    "icon": "./assets/field-notes.png",
+    "scheme": "notes",
+    "plugins": [
+      [
+        "@rn-qnx/expo-qnx-config-plugins",
+        {
+          "window": {
+            "controls": "windows",
+            "titleBarStyle": "default",
+            "initialSize": {
+              "width": 1024,
+              "height": 640
+            }
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "rnqnx": {
+        "appId": "org.example.notes",
+        "componentName": "main",
+        "platforms": [
+          "qnx"
+        ]
+      }
+    }
+  }
+}
+### exit 0
+
+### 2026-12-16T17:15:13Z  $ npx expo config --type public --json | node -e "const c=JSON.parse(require(\"fs\").readFileSync(0));console.log(JSON.stringify({name:c.name,icon:c.icon,rnqnx:c.extra.rnqnx}))"
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+{"name":"Field Notes","icon":"./assets/field-notes.png","rnqnx":{"appId":"org.example.notes","componentName":"main","platforms":["qnx"],"window":{"controls":"windows","titleBarStyle":"default","initialSize":{"width":1024,"height":640}}}}
+### exit 0
+
+### 2026-12-16T17:15:15Z  $ find . -path ./node_modules -prune -o \( -name ios -o -name android -o -name "*.pro" -o -name CMakeLists.txt \) -print | grep -v node_modules || echo no native project files in the app
+no native project files in the app
+### exit 0
+
+### 2026-12-16T17:51:05Z  $ rnqnx analyze --project . --runtime /in/rnqnx-runtime-qnx-aarch64-pi400-af53a482a015.json
+Nitro modules: none
+Expo modules: none
+Fabric components: 
+  react-native-gesture-handler 3.5.1
+  react-native-reanimated 4.8.1
+  react-native-safe-area-context 5.11.1
+  react-native-screens 4.31.0
+Stock runner: sufficient
+The runner links every one of the app's 4 native modules at the same version.
+### exit 0
+
+### 2026-12-16T18:07:09Z  $ rnqnx runner list
+[
+  {
+    "id": "qnx-aarch64-pi400-af53a482a015",
+    "target": "qnx-aarch64-pi400",
+    "kind": "development",
+    "versions": {
+      "hermes": "hermes-v260318099.0.5",
+      "qt": "6.12.0",
+      "reactNative": "0.88.1",
+      "reactNativeQnx": "0.1.0",
+      "sdp": "8.0.5"
+    }
+  },
+  {
+    "id": "macos-arm64-14e9ce050244",
+    "target": "macos-arm64",
+    "kind": "development",
+    "versions": {
+      "hermes": "hermes-v260318099.0.5",
+      "qt": "6.11.1",
+      "reactNative": "0.88.1",
+      "reactNativeQnx": "0.1.0",
+      "sdp": null
+    }
+  },
+  {
+    "id": "linux-x86-64-14e9ce050244",
+    "target": "linux-x86_64",
+    "kind": "development",
+    "versions": {
+      "hermes": "hermes-v260318099.0.5",
+      "qt": "6.11.1",
+      "reactNative": "0.88.1",
+      "reactNativeQnx": "0.1.0",
+      "sdp": null
+    }
+  }
+]
+### exit 0
+
+### 2026-12-16T18:07:10Z  $ rnqnx runner install --target qnx-aarch64-pi400 --device qnxuser@192.168.2.2
+{
+  "action": "downloaded",
+  "archive": "/root/.cache/rnqnx/runners/8fcecdb49d3a1e0f481477c902bfb295809b8426c3bf980dd6ee94185a12fba2/qnx-aarch64-pi400-af53a482a015.tar.gz",
+  "entry": {
+    "format": "tar.gz",
+    "id": "qnx-aarch64-pi400-af53a482a015",
+    "kind": "development",
+    "runtime": {
+      "hermesBytecodeVersion": 99,
+      "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d",
+      "builtins": {
+        "nitroModules": [],
+        "expoModules": [],
+        "fabricComponents": [
+          {
+            "package": "react-native-gesture-handler",
+            "version": "3.5.1"
+          },
+          {
+            "package": "react-native-reanimated",
+            "version": "4.8.1"
+          },
+          {
+            "package": "react-native-safe-area-context",
+            "version": "5.11.1"
+          },
+          {
+            "package": "react-native-screens",
+            "version": "4.31.0"
+          },
+          {
+            "package": "react-native-worklets",
+            "version": "0.14.1"
+          }
+        ]
+      }
+    },
+    "sha256": "8fcecdb49d3a1e0f481477c902bfb295809b8426c3bf980dd6ee94185a12fba2",
+    "size": 27632285,
+    "target": "qnx-aarch64-pi400",
+    "targetLibraries": [
+      "libEGL.so.1",
+      "libGLESv2.so.1",
+      "libc++.so.2",
+      "libc.so.6",
+      "libeventfd.so.1",
+      "libfsnotify.so.1",
+      "libgcc_s.so.1",
+      "libm.so.3",
+      "libscreen.so.1",
+      "libslog2.so.1",
+      "libsocket.so.4",
+      "libzstd.so.1"
+    ],
+    "url": "qnx-aarch64-pi400-af53a482a015.tar.gz",
+    "versions": {
+      "hermes": "hermes-v260318099.0.5",
+      "qt": "6.12.0",
+      "reactNative": "0.88.1",
+      "reactNativeQnx": "0.1.0",
+      "sdp": "8.0.5"
+    }
+  },
+  "installed": true,
+  "launched": false,
+  "targetLibraries": [
+    "libEGL.so.1",
+    "libGLESv2.so.1",
+    "libc++.so.2",
+    "libc.so.6",
+    "libeventfd.so.1",
+    "libfsnotify.so.1",
+    "libgcc_s.so.1",
+    "libm.so.3",
+    "libscreen.so.1",
+    "libslog2.so.1",
+    "libsocket.so.4",
+    "libzstd.so.1"
+  ],
+  "targetLibrariesChecked": false,
+  "device": "qnxuser@192.168.2.2",
+  "runnerDir": "/data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-af53a482a015",
+  "launcher": "/data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-af53a482a015/run-runner.sh",
+  "next": "rnqnx project dev --device qnxuser@192.168.2.2 --runner /data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-af53a482a015"
+}
+### exit 0
+
+### 2026-12-16T18:07:38Z  $ rnqnx project dev --device qnxuser@192.168.2.2 --runner /data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-af53a482a015 --host-address 192.168.2.1  (in a pty; Expo CLI owns this terminal)
+### note: Expo CLI started and the launch was sent, but runner qnx-aarch64-pi400-af53a482a015 exited with "Unknown option 'dev-server'" (board/runner-attempt1-before-fix.log). Fixed in f893a170; the release asset was replaced with qnx-aarch64-pi400-f893a17038f1. Expo CLI was stopped with Ctrl+C.
+
+### 2026-12-16T18:30:05Z  $ rnqnx runner install --target qnx-aarch64-pi400 --device qnxuser@192.168.2.2 | grep -E "action|\"id\"|sha256|installed|targetLibrariesChecked|runnerDir|next"
+  "action": "downloaded",
+    "id": "qnx-aarch64-pi400-f893a17038f1",
+    "sha256": "9a09e374df44121e46b1986b3e828e99b21ab1e4e8e84148fcc33314ec1e7eaf",
+  "installed": true,
+  "targetLibrariesChecked": false,
+  "runnerDir": "/data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-f893a17038f1",
+  "next": "rnqnx project dev --device qnxuser@192.168.2.2 --runner /data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-f893a17038f1"
+### exit 0
+
+### 2026-12-16T18:30:37Z  $ sha256sum /in/rn-qnx-react-native-qnx-cli-0.1.0-f893a170.tgz && npm install --global /in/rn-qnx-react-native-qnx-cli-0.1.0-f893a170.tgz 2>&1 | tail -1
+83d065e0807e7ab831f2b76007b28d02ab103f1a9444a7f1f010d035ffdf1d99  /in/rn-qnx-react-native-qnx-cli-0.1.0-f893a170.tgz
+changed 1 package in 2s
+### exit 0
+
+### 2026-12-16T18:30:39Z  $ rnqnx runner install --target qnx-aarch64-pi400 --device qnxuser@192.168.2.2 | grep -E "action|\"id\"|sha256|installed|targetLibrariesChecked|runnerDir"
+  "action": "cached",
+    "id": "qnx-aarch64-pi400-f893a17038f1",
+    "sha256": "9a09e374df44121e46b1986b3e828e99b21ab1e4e8e84148fcc33314ec1e7eaf",
+  "installed": true,
+  "targetLibrariesChecked": true,
+  "runnerDir": "/data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-f893a17038f1",
+### exit 0
+
+### 2026-12-16T18:31:20Z  $ rnqnx project dev --device qnxuser@192.168.2.2 --runner /data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-f893a17038f1 --host-address 192.168.2.1   (pty; Expo CLI owns this terminal: dev-session.log)
+### note: Expo CLI session in expo-cli-session.txt; board log in ../board/runner-dev.log. Stopped at 18:35 with Ctrl+C after the reload and the preflight checks.
+
+### 2026-12-16T18:32:22Z  $ sed -i "s/The first tab\./Edited on the clean host and refreshed in place./" "app/(tabs)/index.js" && sed -i "s/^export default function HomeRoute() {/export default function HomeRoute() {\n  console.log(\"FIELD_NOTES_HOME_RENDER\");/" "app/(tabs)/index.js" && head -12 "app/(tabs)/index.js"
+import * as React from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { BACKGROUND, INK, MUTED, PANEL } from '../../theme';
+
+export default function HomeRoute() {
+  console.log("FIELD_NOTES_HOME_RENDER");
+  return (
+    <View style={{ flex: 1, backgroundColor: BACKGROUND, padding: 28 }}>
+      <Text style={{ color: INK, fontSize: 24, lineHeight: 32 }}>Home</Text>
+      <Text style={{ color: MUTED, fontSize: 14, lineHeight: 20, marginBottom: 16 }}>
+        Edited on the clean host and refreshed in place.
+      </Text>
+### exit 0
+
+### 2026-12-16T18:53:48Z  $ rnqnx project dev --device qnxuser@192.168.2.2 --launcher /data/home/qnxuser/v1close-expo/org.example.notes.devbuild/run-dev.sh --host-address 192.168.2.1   (pty; Expo CLI owns this terminal: dev-session-customdev.log)
+### note: custom development build of this app (../sdp-customdev/); Expo CLI session in expo-cli-session-customdev.txt; board log ../board/customdev-run.log. Stopped with Ctrl+C after the edit below.
+
+### 2026-12-16T18:54:09Z  $ sed -i "s/Edited on the clean host and refreshed in place\./Custom development build: refreshed from Expo CLI./" "app/(tabs)/index.js" && grep -n "Custom development build" "app/(tabs)/index.js"
+11:        Custom development build: refreshed from Expo CLI.
+### exit 0

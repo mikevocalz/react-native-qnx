@@ -340,7 +340,9 @@ const merges = [...found.values()].sort((x, y) =>
 );
 const hiddenPrs = merges.filter((m) => banned.test(m.title)).length;
 const shownPrs = merges.map((m) => (banned.test(m.title) ? { ...m, title: omittedTitle } : m));
-const tags = git('tag', '--list').split('\n').filter(Boolean);
+// Version releases only. Other tags, such as the development-runner
+// prereleases (runners-*), are not versions of the platform or of these docs.
+const tags = git('tag', '--list', 'v[0-9]*').split('\n').filter(Boolean);
 const byMonth = {};
 for (const m of shownPrs) (byMonth[m.date.slice(0, 7)] ??= []).push(m);
 const changelogPage = [
@@ -355,7 +357,7 @@ const changelogPage = [
   '',
   tags.length
     ? `Release tags in this repository: ${tags.map((t) => `\`${t}\``).join(', ')}.`
-    : 'This repository has no release tags. v1 is not released (see [release gates](/docs/reference/release-gates)), so there are no versioned releases and no versioned copies of these docs. The site always describes `main`.',
+    : 'This repository has no version release tags. v1 is not released (see [release gates](/docs/reference/release-gates)), so there are no versioned releases and no versioned copies of these docs. The site always describes `main`.',
   '',
   `Hand-written release notes are in [CHANGELOG.md](${BLOB}CHANGELOG.md) under "Unreleased". The list below is generated from the first-parent history of \`${through.slice(0, 7)}\`: ${shownPrs.length} merged pull requests, each recognised from the number git recorded in its merge or squash subject${overrides.length ? ` (${overrides.reduce((n, o) => n + o.pulls.length, 0)} that carry no number are listed in \`docs-site/changelog-overrides.json\`)` : ''}.${hiddenPrs ? ` ${hiddenPrs} titles name a separate target and show as "${omittedTitle}"; the numbers link to the full titles on GitHub.` : ''}`,
   '',

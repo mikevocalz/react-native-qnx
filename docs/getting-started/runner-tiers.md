@@ -4,11 +4,11 @@ An app reaches a QNX board in one of three ways. They differ in who compiles
 the native host, so they differ in what you need installed and in how often
 you wait for a compile. Pick the first tier that covers your app.
 
-| Tier                     | The native host is                                     | Needs the QNX SDP | Native modules you can use                  | Status in this repository                                                   |
-| ------------------------ | ------------------------------------------------------ | ----------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| Stock runner             | A prebuilt host from a runner archive                  | No                | Only the ones the runner already links      | `runner pack`, `fetch`, `check` and `analyze` exist; no runner is published |
-| Custom development build | Built from your project, with your native modules      | Yes               | Any module that declares a QNX native build | `rnqnx project build-native`                                                |
-| Standalone app           | The same build, with the compiled `.hbc` bundle inside | Yes               | Same as the custom build                    | `rnqnx project build-native`; device launch not run on this branch          |
+| Tier                     | The native host is                                     | Needs the QNX SDP | Native modules you can use                  | Status in this repository                                                                        |
+| ------------------------ | ------------------------------------------------------ | ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Stock runner             | A prebuilt host from a runner archive                  | No                | Only the ones the runner already links      | Published for the Pi 400, macOS arm64 and Linux x86-64; see [the Pi 400 runner](pi400-runner.md) |
+| Custom development build | Built from your project, with your native modules      | Yes               | Any module that declares a QNX native build | `rnqnx project build-native`                                                                     |
+| Standalone app           | The same build, with the compiled `.hbc` bundle inside | Yes               | Same as the custom build                    | `rnqnx project build-native`; device launch not run on this branch                               |
 
 A stock runner is built for one React Native version, one Hermes bytecode
 version and one Nitro ABI. Your bundle has to match all three. A custom
@@ -49,25 +49,29 @@ Native itself is `sufficient` on modules. Versions are checked at launch.
 
 ## Tier 1: stock runner
 
-1. `rnqnx runner fetch --target <target> --manifest <url>` downloads the
-   archive for your exact versions and verifies size and SHA-256. See
-   [the manifest format](../packaging.md#runner-manifest-format).
+1. `rnqnx runner fetch --target <target>` downloads the archive for your
+   exact versions from the published manifest and verifies size and
+   SHA-256. See [the manifest format](../packaging.md#runner-manifest-format).
+   For the Pi 400, `rnqnx runner install --target qnx-aarch64-pi400 --device
+<user@host>` also copies it to the board, and `rnqnx project dev --runner
+
+<dir>` runs your app on it with Expo CLI; see [the Pi 400 runner](pi400-runner.md).
 2. Unpack the archive. Its top level holds `rnqnx-runtime.json`.
 3. Bundle the app, then launch with the runner named:
 
-   ```bash
-   rnqnx project run --project . --runtime <unpacked>/rnqnx-runtime.json
-   ```
+```bash
+rnqnx project run --project . --runtime <unpacked>/rnqnx-runtime.json
+```
 
-   Before anything is built or copied, the launch step compares the runner and
-   the bundle. A mismatch stops the run and names both sides:
+Before anything is built or copied, the launch step compares the runner and
+the bundle. A mismatch stops the run and names both sides:
 
-   ```text
-   This runner cannot load this app (runner macos-arm64-dev-test).
-     React Native     runner 0.88.1  app 0.87.0
-     Hermes bytecode  runner 99      app 98
-   Use a runner built for this app, or build your own: rnqnx project build-native --help.
-   ```
+```text
+This runner cannot load this app (runner macos-arm64-dev-test).
+  React Native     runner 0.88.1  app 0.87.0
+  Hermes bytecode  runner 99      app 98
+Use a runner built for this app, or build your own: rnqnx project build-native --help.
+```
 
 `rnqnx runner check --runtime <file> --project . --bundle <file>` runs the same
 comparison without the rest of `project run`.

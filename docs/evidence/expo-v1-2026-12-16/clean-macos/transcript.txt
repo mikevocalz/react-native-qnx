@@ -1,0 +1,102 @@
+
+### 2026-12-16T17:44:09Z  $ sw_vers; uname -m; node -v; echo HOME=$HOME; echo QNX_HOST=${QNX_HOST:-unset}; which rnqnx || echo no-rnqnx-yet
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A428
+arm64
+v26.13.0
+HOME=/Volumes/QNX/work/v1close-expo-machome/home
+QNX_HOST=unset
+no-rnqnx-yet
+### exit 0
+
+### 2026-12-16T17:44:10Z  $ shasum -a 256 /Volumes/QNX/work/v1close-expo-scratch/clipack/rn-qnx-react-native-qnx-cli-0.1.0.tgz && npm install --global /Volumes/QNX/work/v1close-expo-scratch/clipack/rn-qnx-react-native-qnx-cli-0.1.0.tgz && which rnqnx
+a725d18fd4486fd759d308b9a673073289ea19381abd6a018c7d87b2ac555c0b  /Volumes/QNX/work/v1close-expo-scratch/clipack/rn-qnx-react-native-qnx-cli-0.1.0.tgz
+npm warn Unknown env config "store-dir". This will error in a future major version of npm. See `npm help npmrc` for supported config options.
+
+added 1 package in 45s
+npm notice
+npm notice New patch version of npm available! 12.2.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+/Volumes/QNX/work/v1close-expo-machome/prefix/bin/rnqnx
+### exit 0
+
+### 2026-12-16T17:44:55Z  $ cd /Volumes/QNX/work/v1close-expo-machome/work && rnqnx project create --project /Volumes/QNX/work/v1close-expo-machome/work/notes --app-id org.example.notes --name Notes | tail -3
+  "nativeBuildVerified": false,
+  "runtimeVerified": false
+}
+### exit 0
+
+### 2026-12-16T17:45:09Z  $ cd /Volumes/QNX/work/v1close-expo-machome/work/notes && npx --yes pnpm@12.26.0 install 2>&1 | tail -3
+· 12 dependencies have newer versions: @expo/metro-runtime, @react-native/metro-config, babel-preset-expo and 9 more (see "pnpm outdated")
+
+Done in 1m 8.3s using pnpm v12.26.0
+### exit 0
+
+### 2026-12-16T17:46:25Z  $ cd /Volumes/QNX/work/v1close-expo-machome/work/notes && node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('app.json'));a.expo.name='Field Notes';a.expo.plugins[0][1].window={controls:'windows',titleBarStyle:'default'};fs.writeFileSync('app.json',JSON.stringify(a,null,2)+'\\n')" && npx expo config --type public --json | node -e "const c=JSON.parse(require('fs').readFileSync(0));console.log(c.name, JSON.stringify(c.extra.rnqnx.window))"
+npm warn Unknown env config "store-dir". This will error in a future major version of npm. See `npm help npmrc` for supported config options.
+npm notice run org.example.notes@0.0.1 npx
+npm notice run 'expo' config --type public --json
+Field Notes {"controls":"windows","titleBarStyle":"default"}
+### exit 0
+
+### 2026-12-16T18:18:42Z  $ rnqnx runner fetch --target macos-arm64 --cache /Volumes/QNX/work/v1close-expo-machome/cache
+{
+  "action": "downloaded",
+  "archive": "/Volumes/QNX/work/v1close-expo-machome/cache/cde56aa56344dfa0c9a3016c7826a6328c41ad9214d77c7a6b8e078b07cc94be/macos-arm64-14e9ce050244.tar.gz",
+  "entry": {
+    "format": "tar.gz",
+    "id": "macos-arm64-14e9ce050244",
+    "kind": "development",
+    "runtime": {
+      "hermesBytecodeVersion": 99,
+      "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d",
+      "builtins": {
+        "nitroModules": [],
+        "expoModules": [],
+        "fabricComponents": []
+      }
+    },
+    "sha256": "cde56aa56344dfa0c9a3016c7826a6328c41ad9214d77c7a6b8e078b07cc94be",
+    "size": 4301242,
+    "target": "macos-arm64",
+    "url": "macos-arm64-14e9ce050244.tar.gz",
+    "versions": {
+      "hermes": "hermes-v260318099.0.5",
+      "qt": "6.11.1",
+      "reactNative": "0.88.1",
+      "reactNativeQnx": "0.1.0",
+      "sdp": null
+    }
+  },
+  "installed": false,
+  "launched": false
+}
+### exit 0
+
+### 2026-12-16T18:18:44Z  $ mkdir -p /Volumes/QNX/work/v1close-expo-machome/runner && tar -xzf $(ls /Volumes/QNX/work/v1close-expo-machome/cache/*/macos-arm64-*.tar.gz) -C /Volumes/QNX/work/v1close-expo-machome/runner && ls /Volumes/QNX/work/v1close-expo-machome/runner && for f in /Volumes/QNX/work/v1close-expo-machome/runner/rnqnx-host /Volumes/QNX/work/v1close-expo-machome/runner/lib/*.dylib; do codesign --verify --strict $f && echo signed-ok $(basename $f); done
+lib
+licenses
+README.md
+rnqnx-host
+rnqnx-runtime.json
+signed-ok rnqnx-host
+signed-ok libhermesvm.dylib
+signed-ok libjsi.dylib
+### exit 0
+
+### 2026-12-16T18:19:14Z  note: Expo CLI started with `cd work/notes && CI=1 npx expo start --port 8082` in the background; its output is expo-start.log. /status answered packager-status:running.
+
+
+### 2026-12-16T18:19:26Z  $ DYLD_FRAMEWORK_PATH=/opt/homebrew/opt/qt/lib QT_PLUGIN_PATH=/opt/homebrew/opt/qt/share/qt/plugins QML_IMPORT_PATH=/opt/homebrew/opt/qt/share/qt/qml /Volumes/QNX/work/v1close-expo-machome/runner/rnqnx-host --app-id org.example.notes --app-name 'Field Notes' --component-name main --dev-server http://127.0.0.1:8082 --screenshot /Volumes/QNX/work/v1close-expo-machome/evidence/macos-runner.png 2>&1 | grep -v -E '^W[0-9]|^ *$' | tail -15
+qt.qpa.fonts: Populating font family aliases took 169 ms. Replace uses of missing font family "DejaVu Sans Mono" with one that exists to avoid this cost. 
+RNQNX_DEV_SERVER http://127.0.0.1:8082
+RNQNX_DEV_PACKAGER connected
+RNQNX_DEV_BUNDLE_LOADED bytes=5615665 ms=9710 url=http://127.0.0.1:8082/index.bundle?platform=qnx&dev=true&lazy=false&minify=false&modulesOnly=false&runModule=true&app=org.example.notes
+Running "main" with {"rootTag":1,"initialProps":{},"fabric":true}
+No native ExponentConstants module found, are you sure the expo-constants's module is linked properly?
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+RNQNX_PLAYGROUND_SCREENSHOT /Volumes/QNX/work/v1close-expo-machome/evidence/macos-runner.png 1280x960
+### exit 0

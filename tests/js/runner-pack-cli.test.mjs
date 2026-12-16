@@ -9,6 +9,7 @@ import {
   listTarGz,
   validateRunnerManifest,
 } from '../../packages/react-native-qnx-cli/src/runner.mjs';
+import { mergeRunnerRelease } from '../../scripts/merge-runner-release.mjs';
 import { publishMain } from '../../scripts/publish-runner-release.mjs';
 
 // Host test. `rnqnx runner pack` runs as a child process on a synthetic stage
@@ -446,6 +447,41 @@ try {
       '--draft',
     ]);
     assert.ok(args?.includes(path.join(out1, 'rnqnx-runner-manifest.json')));
+  });
+
+  await check('merge combines runners into one manifest with SHA-256 files', async () => {
+    const out2 = path.join(temporary, 'out-merge-b');
+    const second = pack(out2, ['--published-at', '2026-11-21T00:00:00Z', '--id', 'pi400-test-b']);
+    assert.equal(second.status, 0, second.stderr);
+    const merged = path.join(temporary, 'merged');
+    const result = await mergeRunnerRelease({ out: merged, dirs: [out1, out2] });
+    assert.deepEqual(
+      result.runners.map((r) => r.id),
+      ['pi400-test', 'pi400-test-b']
+    );
+    const manifest = validateRunnerManifest(
+      JSON.parse(await readFile(path.join(merged, 'rnqnx-runner-manifest.json'), 'utf8'))
+    );
+    assert.equal(manifest.runners.length, 2);
+    assert.equal(manifest.publishedAt, '2026-11-21T00:00:00Z');
+    const sums = await readFile(path.join(merged, 'SHA256SUMS'), 'utf8');
+    for (const name of await readdir(merged)) {
+      if (name === 'SHA256SUMS') continue;
+      assert.ok(sums.includes(`${sha256(await readFile(path.join(merged, name)))}  ${name}`), name);
+    }
+    assert.equal(
+      await readFile(path.join(merged, 'pi400-test.tar.gz.sha256'), 'utf8'),
+      `${sha256(archive)}  pi400-test.tar.gz\n`
+    );
+    const plan = await publish(['--dir', merged, '--tag', 'runners-test', '--gh', fakeGh]);
+    assert.equal(plan.code, 0, plan.err);
+    for (const name of ['pi400-test-b.tar.gz', 'SHA256SUMS', 'rnqnx-runtime-pi400-test.json'])
+      assert.ok(plan.out.includes(`  ${name}`), name);
+    await assert.rejects(mergeRunnerRelease({ out: merged, dirs: [out1] }), /not empty/);
+    await assert.rejects(
+      mergeRunnerRelease({ out: path.join(temporary, 'dup'), dirs: [out1, out1] }),
+      /appears twice/
+    );
   });
 
   console.log(`runner pack CLI and publish script: ${cases.length} cases passed`);
