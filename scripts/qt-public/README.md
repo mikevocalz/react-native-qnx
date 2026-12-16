@@ -30,6 +30,13 @@ rebuilt everything in a new container, not in `qnx805-build`:
 - `single-pass-build.sh` runs the stages and writes `stages.tsv` (start, end,
   wall seconds, exit code, size of the work directory) and `disk-samples.tsv`
   (one row a minute).
+- `guarded-run.sh` stops only the build it started. On Linux it tracks that
+  build with pidfds. The x86_64 container runs under Rosetta on Apple silicon,
+  and Rosetta returns `ENOSYS` for `pidfd_open`, so there the guard puts the
+  build in its own cgroup v2 leaf instead. It freezes the cgroup before sending
+  `SIGTERM` and uses `cgroup.kill` for `SIGKILL`. That needs a writable
+  `/sys/fs/cgroup`, which a `--privileged` container running as root has. With
+  neither pidfds nor a writable cgroup the guard refuses to start the build.
 
 ### Strict final-pass qualification
 
