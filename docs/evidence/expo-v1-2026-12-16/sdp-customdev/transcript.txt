@@ -1,0 +1,33 @@
+### 2026-12-16T18:37:29Z  SDP container: custom development build of org.example.notes (RNQNX_ENABLE_DEV_SUPPORT=ON)
+### 2026-12-16T18:37:29Z  $ grep -E ^RNQNX_ENABLE_(DEV_SUPPORT|WEBSOCKETS): /build/app-qnx-playground/CMakeCache.txt
+RNQNX_ENABLE_DEV_SUPPORT:BOOL=ON
+RNQNX_ENABLE_WEBSOCKETS:BOOL=ON
+### exit 0
+### 2026-12-16T18:37:29Z  $ cmake -S /build/repo -B /build/app-qnx-playground -DRNQNX_BUILD_CONSUMER_APP=ON -DRNQNX_CONSUMER_CONFIG=/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/native-app.json
+-- Configuring react-native-qnx for QNX
+-- Qt 6.12.0 found; building full React/Fabric/Qt Quick QNX targets
+-- react-native-worklets 0.14.1 from /build/repo/node_modules/.pnpm/react-native-worklets@0.14.1_@babel+core@7.29.17_supports-color@8.1.1__@react-native+me_76e1719e63b02a2b13573903e380be18/node_modules/react-native-worklets
+-- react-native-reanimated 4.8.1 from /build/repo/node_modules/.pnpm/react-native-reanimated@4.8.1_react-native-worklets@0.14.1_@babel+core@7.29.17_supports_107ff1d983fa811fbefbf133fad2b94e/node_modules/react-native-reanimated
+rngesturehandler_codegen: 11 files in /build/app-qnx-playground/generated/gesture-handler/fabric/react/renderer/components/rngesturehandler_codegen
+-- react-native-gesture-handler 3.5.1 from /build/repo/node_modules/.pnpm/react-native-gesture-handler@3.5.1_react-native@0.88.1_patch_hash=93cb95dac314df9c65228_813412192e3184f9bd2abb731bcd6479/node_modules/react-native-gesture-handler
+-- Configuring done (11.3s)
+-- Generating done (2.2s)
+-- Build files have been written to: /build/app-qnx-playground
+### exit 0
+### 2026-12-16T18:53:10Z  custom development build ok (attempt 1)
+### 2026-12-16T18:53:11Z  $ ls -la /t9/v1close-expo/customdev
+total 26160
+drwxr-xr-x  8 root root      256 Dec 16 18:53 .
+drwxr-xr-x 32 root root     1024 Dec 16 18:53 ..
+-rw-rw-r--  1 root root      456 Dec 16 18:37 ApplicationIdentity.generated.h
+-rw-rw-r--  1 root root      635 Dec 16 18:37 WindowChrome.generated.h
+-rw-r--r--  1 root root  2224291 Dec 16 18:53 app.bundle.js
+drwxr-xr-x 12 root root      384 Dec 16 18:53 icons
+-rwxr-xr-x  1 root root  8723664 Dec 16 18:53 libhermesvm.so
+-rwxr-xr-x  1 root root 15824400 Dec 16 18:53 org.example.notes
+### exit 0
+### 2026-12-16T18:53:12Z  $ sha256sum /t9/v1close-expo/customdev/org.example.notes /t9/v1close-expo/customdev/libhermesvm.so
+66016d63bc63181f6d8009c868b7d6201cf38771092b2329647ed7408a6871b2  /t9/v1close-expo/customdev/org.example.notes
+d34b389e2c705a96a721815e4af024bc82291ad6ff03c808288bbf08fafeffcc  /t9/v1close-expo/customdev/libhermesvm.so
+### exit 0
+### 2026-12-16T18:53:12Z  done-custom

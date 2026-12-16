@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "react-native-qnx/prepare-native-v1",
+  "appId": "org.example.notes",
+  "displayName": "Field Notes",
+  "componentName": "main",
+  "platform": "qnx",
+  "bundle": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/app.hbc",
+  "bundleSha256": "ed5bbba241857f537a8314de48eab250846910b15609bdd089c99eea6fe2ba5e",
+  "window": {
+    "controls": "windows",
+    "titleBarStyle": "default",
+    "initialSize": {
+      "width": 1024,
+      "height": 640
+    }
+  },
+  "shortName": "Field Notes",
+  "icon": {
+    "source": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/assets/field-notes.png",
+    "sha256": "af610afe22437c28181005aaab81d6d90f44a68286b877ffadf913818779580b",
+    "sizes": [
+      {
+        "size": 16,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-16.png",
+        "sha256": "b3c2c09aa8a9499b80372e3e60fb9cb8fe6b29f0b6da11acbd3f810bdf194d3e"
+      },
+      {
+        "size": 24,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-24.png",
+        "sha256": "0bb27b208ce0eb5df692a768dc3c2473f9b315da9f8aa10488e39e4a40ff9ac6"
+      },
+      {
+        "size": 32,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-32.png",
+        "sha256": "67d9f64f91d6c4b83aa946cdc88a8dd1a8dbc2ea62e97cbc7609d77a4598fae8"
+      },
+      {
+        "size": 48,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-48.png",
+        "sha256": "6a1c15eccd594b31fb574264727c9f37f37ba6f9e7d4c7fd884d677a501ff221"
+      },
+      {
+        "size": 64,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-64.png",
+        "sha256": "2d6269f689a213295062a253ae658e12872c1e7e18d69537f3697d6a06141e5f"
+      },
+      {
+        "size": 96,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-96.png",
+        "sha256": "49551a50e14b37880ae02012839b2dbdc6590a282061d2cd30fde0c3e43ed04f"
+      },
+      {
+        "size": 128,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-128.png",
+        "sha256": "e927f3a449014fed84ee484ef36c06dc0c0afdcecfef212d2cabdda90ef6d379"
+      },
+      {
+        "size": 192,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-192.png",
+        "sha256": "c48ea63204fd5f1b4120f25e9b2d98f7eef9b1b2eac22e6dcfebf7c4cd86fd35"
+      },
+      {
+        "size": 256,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-256.png",
+        "sha256": "b964942afd3c0a2ec31f251e9c1383c51dc2fb79580d4d2e157f4b22dd03bf03"
+      },
+      {
+        "size": 512,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-512.png",
+        "sha256": "c67eb76626a6a5121457a3fac05397f9bafc1cee491ab813626255dee79d8732"
+      }
+    ]
+  },
+  "labelFit": {
+    "target": "qnx",
+    "status": "not-measured",
+    "reason": "No QNX launcher is defined in this repository or the QNX SDP, so there is no label box to measure.",
+    "deviceMeasured": false
+  }
+}

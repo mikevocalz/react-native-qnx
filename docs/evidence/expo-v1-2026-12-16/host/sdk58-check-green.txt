@@ -1,0 +1,2 @@
+Expo SDK 58 support list matches expo 58.1.1 and the test suite (14 packages have tests).
+exit 0
