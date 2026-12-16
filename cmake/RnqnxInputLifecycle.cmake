@@ -4,6 +4,12 @@ function(rnqnx_add_input_lifecycle_probe)
   if(NOT RNQNX_ENABLE_INPUT_LIFECYCLE)
     return()
   endif()
+  # An app build (project build-native) turns the input lifecycle on for its
+  # dispatcher; it does not build these test probes unless a probe compiler
+  # is given, so app developers never need a separate hermesc.
+  if(RNQNX_BUILD_CONSUMER_APP AND NOT RNQNX_INPUT_TEST_HERMESC)
+    return()
+  endif()
   add_executable(rnqnx_input_lifecycle_probe
     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tests/cpp/QtInputLifecycleProbe.cpp")
   target_link_libraries(rnqnx_input_lifecycle_probe PRIVATE rnqnx_react_host)

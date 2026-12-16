@@ -130,22 +130,23 @@ static int ensure_touch_device(void) {
   return 0;
 }
 
-/* One contact event. POSITION is in display pixels with
- * SCREEN_FLAG_POSITION_VALID, as for the pointer. SIZE is the contact area and
- * TOUCH_PRESSURE the force; Qt divides pressure by 200, so 100 reads as 0.5. */
+/* One contact event. POSITION is in display pixels. SIZE is the contact area
+ * and TOUCH_PRESSURE the force; Qt divides pressure by 200, so 100 reads as
+ * 0.5. The property set follows the stock mtouch service's own injection. */
 static int send_touch(int type, int id, int x, int y) {
   if (ensure_touch_device()) return 1;
   screen_event_t ev;
   if (screen_create_event(&ev)) return perror("screen_create_event"), 1;
   int pos[2] = {x, y};
   int size[2] = {12, 12};
-  int flags = SCREEN_FLAG_POSITION_VALID;
   int pressure = 100, orientation = 0, touchType = SCREEN_TOUCH_FINGER;
   int sequence = fingers[id].sequence;
   screen_set_event_property_iv(ev, SCREEN_PROPERTY_TYPE, &type);
-  screen_set_event_property_pv(ev, SCREEN_PROPERTY_DEVICE, (void**)&touchDevice);
+  /* Like the stock mtouch service, a contact event carries no DEVICE and no
+   * FLAGS: with SCREEN_PROPERTY_DEVICE set, Screen hands every move and
+   * release to the window as a new touch (Qt saw only TouchBegin). The touch
+   * device still has to exist, with its display and MAXIMUM_TOUCH_ID set. */
   screen_set_event_property_pv(ev, SCREEN_PROPERTY_DISPLAY, (void**)&display);
-  screen_set_event_property_iv(ev, SCREEN_PROPERTY_FLAGS, &flags);
   screen_set_event_property_iv(ev, SCREEN_PROPERTY_POSITION, pos);
   screen_set_event_property_iv(ev, SCREEN_PROPERTY_TOUCH_ID, &id);
   screen_set_event_property_iv(ev, SCREEN_PROPERTY_SIZE, size);
@@ -154,6 +155,10 @@ static int send_touch(int type, int id, int x, int y) {
   screen_set_event_property_iv(ev, SCREEN_PROPERTY_TOUCH_TYPE, &touchType);
   screen_set_event_property_iv(ev, SCREEN_PROPERTY_SEQUENCE_ID, &sequence);
   screen_set_event_property_iv(ev, SCREEN_PROPERTY_MODIFIERS, &curMods);
+  /* The stock mtouch service sets BUTTONS on contact events: pressed while
+   * the finger is down, 0 on release. */
+  int buttons = type == SCREEN_EVENT_MTOUCH_RELEASE ? 0 : SCREEN_LEFT_MOUSE_BUTTON;
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_BUTTONS, &buttons);
   long long stamp = now_ms();
   screen_set_event_property_llv(ev, SCREEN_PROPERTY_TIMESTAMP, &stamp);
   int rc = screen_inject_event(display, ev);
