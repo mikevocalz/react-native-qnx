@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Metro configuration for the QNX React Native platform",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/react-native-qnx.git",
+    "directory": "packages/metro-config-qnx"
+  },
   "main": "src/index.js",
   "types": "src/index.d.ts",
   "files": [
@@ -19,5 +24,9 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
