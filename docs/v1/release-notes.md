@@ -69,22 +69,20 @@ candidate needs its own.
 
 ## Pending
 
-Ten of the eleven gates are `pending`. `dependencies` passed on host and hosted
-evidence ([receipt](../evidence/dependencies-2026-11-21/README.md)); it says
-nothing about a device.
+Four of the eleven gates are `pending`: `distribution`, `ci`, `cold-boot` and
+`developer-path`. The other seven are `passed`; the generated table in
+[v1 readiness](../releases/v1-readiness.md) cites each one's evidence.
+`dependencies` passed on host and hosted evidence and says nothing about a device.
+`cold-boot` waits for 20 supervised power cycles with
+`scripts/pi400-cold-boot-capture.mjs`; no per-cycle record of the December 15
+cold boots survives ([search](../evidence/pi400-cold-boot-2026-12-16/README.md)).
 
-| Gate             | What is missing                                                                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `distribution`   | A rebuilt Qt core, a source offer and package manifests; the closure check exists ([receipt](../evidence/distribution-2026-11-21/README.md))          |
-| `ci`             | Required checks passing for the release candidate on authorized runners                                                                               |
-| `cold-boot`      | 20 consecutive supervised graphics cold boots on the release board and image                                                                          |
-| `device-parity`  | A disposition for every component on stock Pi 4 QSTI, plus keyboard and touch proof                                                                   |
-| `performance`    | Startup-to-first-frame, presented-frame intervals and RSS on QNX; none are measured yet                                                               |
-| `developer-path` | A new licensed developer creating, building, deploying and running an app from the docs                                                               |
-| `documentation`  | A published immutable documentation snapshot and a review of this set by someone other than its author; see [documentation gate](#documentation-gate) |
-| `app-identity`   | Icon and short name from Expo config, with measured tile-label fit on each target launcher                                                            |
-| `window-chrome`  | Device receipts for both layouts, minimize and restore, and the close guards; host and QNX VM receipts exist                                          |
-| `expo`           | A prebuilt QNX runner, and Expo Router and a standalone package running on a device                                                                   |
+| Gate             | What is missing                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `distribution`   | A rebuilt Qt core, a source offer and package manifests; the closure check exists ([receipt](../evidence/distribution-2026-11-21/README.md)) |
+| `ci`             | Required checks passing for the release candidate on authorized runners                                                                      |
+| `cold-boot`      | 20 consecutive supervised graphics cold boots on the release board and image                                                                 |
+| `developer-path` | A new licensed developer creating, building, deploying and running an app from the docs                                                      |
 
 ## Known limits
 
