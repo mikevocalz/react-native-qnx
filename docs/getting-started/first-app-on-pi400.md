@@ -217,23 +217,36 @@ launch             done          sent /data/home/qnxuser/rnqnx-apps/notes/run-ap
 
 ## 11. Check that it runs
 
-The window opens on the board's display. From the build host, read the app's
-log and take a screenshot of its window:
+The window opens on the board's display. From the build host, check that the
+app is running and read its log:
 
 ```bash
-ssh -i $K $B 'cat /tmp/rnqnx-org.example.notes.log'
-ssh -i $K $B 'cd /data/home/qnxuser/rnqnx-apps/notes && sh ./run-app.sh --replace --screenshot /tmp/notes.png'
+ssh -i $K $B 'pidin -F "%a %N %U" | grep org.example.notes; tail /tmp/rnqnx-org.example.notes.log'
+```
+
+What you should see: one `org.example.notes` process, and `Running "main"` and
+`RNQNX_WINDOW_CHROME ... mode=native` in the log.
+
+To capture the window, run the launcher with `--screenshot`. It replaces the
+running copy, renders once, writes the PNG and exits:
+
+```bash
+ssh -i $K $B 'sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --replace --screenshot /tmp/notes.png'
 scp -i $K $B:/tmp/notes.png .
 ```
 
-The log shows the `RNQNX_WINDOW_CHROME` startup line. The screenshot shows the
-Notes window with its title bar, drawer button and tabs.
+The log line `RNQNX_PLAYGROUND_SCREENSHOT /tmp/notes.png 640x424` confirms it.
+The picture shows the Notes title bar, the drawer button and the Home,
+Explore and Controls tabs.
 
-To stop the app:
+Start the app again with `ssh -i $K $B sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh`,
+and stop it with:
 
 ```bash
-ssh -i $K $B '/data/home/qnxuser/rnqnx-apps/notes/org.example.notes --stop-running'
+ssh -i $K $B 'sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --stop-running'
 ```
+
+It prints `RNQNX_SINGLE_INSTANCE stopped org.example.notes`.
 
 ## Next
 
