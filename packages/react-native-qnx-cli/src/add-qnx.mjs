@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { CONSUMER_CONTRACT } from './consumer-contract.mjs';
 import { packPlatformPackages } from './create-project.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { validateAppIdentity } from './prepare-native.mjs';
@@ -122,6 +123,15 @@ export async function addQnx(options) {
   const manifest = JSON.parse(manifestText);
   if (!manifest.dependencies?.expo)
     throw new Error('package.json does not depend on expo; add-qnx targets existing Expo apps.');
+  // The QNX packages and runners are built against one React Native release,
+  // so the app must use exactly that one. Say so before anything is written:
+  // otherwise the package manager stops on a peer conflict after the edit.
+  const pinned = CONSUMER_CONTRACT.packages['react-native'];
+  const declared = manifest.dependencies['react-native'];
+  if (declared !== pinned)
+    throw new Error(
+      `This app depends on react-native ${declared ?? '(none)'}; React Native QNX supports react-native ${pinned} exactly. Pin it, then run add-qnx again:\n  npm install --save-exact react-native@${pinned}   (or pnpm add / yarn add with the same version)`
+    );
   // Plugins are not run: before the first install the QNX plugin (and any
   // other listed plugin) cannot be resolved, and add-qnx only needs plain
   // fields. A rerun before install therefore behaves like any other rerun.
