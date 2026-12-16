@@ -373,6 +373,14 @@ int main(int argc, char** argv) {
   const QStringList platformSpecs = rnqnx::window::platformSpecsFromArguments(
       argc, argv, qEnvironmentVariable("QT_QPA_PLATFORM"));
 #endif
+  // Qt Quick holds touch updates until the next frame and merges them. On the
+  // Pi 400 a frame can wait about 206 ms for its swap, so a quick swipe's
+  // moves and release reached a ScrollView in one batch and it did not scroll,
+  // while the same drag with the mouse (never held back) did. Deliver every
+  // touch update as it arrives, as mouse moves are. An app that sets
+  // QML_NO_TOUCH_COMPRESSION itself keeps its value.
+  if (!qEnvironmentVariableIsSet("QML_NO_TOUCH_COMPRESSION"))
+    qputenv("QML_NO_TOUCH_COMPRESSION", "1");
   QGuiApplication app(argc, argv);
   // Qt Quick can post deferred deletes while the window and QML engine are
   // being destroyed, after the last event loop has returned.
