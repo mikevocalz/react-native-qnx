@@ -54,7 +54,8 @@ jobs:
           case "$ARCHIVE" in
             *[!A-Za-z0-9._-]* | '' | .*) echo "invalid archive name" >&2; exit 1 ;;
           esac
-          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          # A draft, or a published prerelease: never a full release.
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = true
           mkdir -p runner-release
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir runner-release \
             --pattern "$ARCHIVE" --pattern rnqnx-runner-manifest.json
