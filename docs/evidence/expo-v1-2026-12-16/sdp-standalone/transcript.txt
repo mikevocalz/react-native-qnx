@@ -1,0 +1,418 @@
+### 2026-12-16T17:21:22Z  SDP container: QNX_HOST=/work/qnx800/host/linux/x86_64 QNX_TARGET=/work/qnx800/target/qnx; app copied from the clean host (no node_modules)
+### 2026-12-16T17:21:57Z  $ sha256sum app.json assets/field-notes.png package.json pnpm-lock.yaml
+ef8358b248ad24d236f9ba84acb70415044b60d5cab36982a2d3ec67e6f9f4e2  app.json
+af610afe22437c28181005aaab81d6d90f44a68286b877ffadf913818779580b  assets/field-notes.png
+003c68967f6d1873128038f9a89e70b59234f1b637929868741e5d7ca9b44bc1  package.json
+a82e24834b04f08b06de1a93eef21a9f2bb00478df24456efe86eb5c0b673368  pnpm-lock.yaml
+### exit 0
+### 2026-12-16T17:21:57Z  $ pnpm install --frozen-lockfile
+[WARN] The store at /root/.local/share/pnpm/store/v11 is not used because packages cannot be hard linked from it into this project. Using the store at /t9/.pnpm-store/v11 instead. Set storeDir to choose the store.
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /t9/.pnpm-store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +521 (100% reused)
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+✓ Lockfile passes supply-chain policies
+✓ 3 dependency builds came from the side-effects cache: expo-modules-autolinking@58.1.0, nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d and react-native@0.88.1
+· Lockfile is up to date, resolution step is skipped
+Done in 28.8s using pnpm v12.26.0
+### exit 0
+### 2026-12-16T17:22:27Z  $ pnpm run bundle:qnx
+$ metro build index.js --config metro.config.js --platform qnx --dev false --out build/qnx/app.bundle.js
+                        ▒▒▓▓▓▓▒▒
+                     ▒▓▓▓▒▒░░▒▒▓▓▓▒
+                  ▒▓▓▓▓░░░▒▒▒▒░░░▓▓▓▓▒
+                 ▓▓▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▓▓
+                 ▓▓░░░░░▒▓▓▓▓▓▓▒░░░░░▓▓
+                 ▓▓░░▓▓▒░░░▒▒░░░▒▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▒▒▒▒▓▓▓▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▓▓▓▓▓▓▓▓▒░░▓▓
+                 ▓▓▒░░▒▒▓▓▓▓▓▓▓▓▒░░░▒▓▓
+                  ▒▓▓▓▒░░░▒▓▓▒░░░▒▓▓▓▒
+                     ▒▓▓▓▒░░░░▒▓▓▓▒
+                        ▒▒▓▓▓▓▒▒
+                Welcome to Metro v0.87.3
+              Fast - Scalable - Integrated
+ BUNDLE  ./index.js 
+LOG:Writing bundle output to: build/qnx/app.bundle.js
+LOG:Done writing bundle output
+### exit 0
+### 2026-12-16T17:23:14Z  $ node_modules/.pnpm/hermes-compiler@260318099.0.5/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -O -emit-binary -out build/qnx/app.hbc build/qnx/app.bundle.js
+build/qnx/app.bundle.js:74:1211: warning: the variable "Promise" was not declared in anonymous function
+42: __d(function(g,r,i,a,m,e,d){'use strict';var n=r(d[0]).default;Object.defineProperty(e,"__esModule",{value:!0}),e.default=void 0;var t=n(r(d[1]));function o(n,o ... [2195 chars]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ^~~~~~~
+build/qnx/app.bundle.js:128:64654: warning: the variable "setTimeout" was not declared in function "_a"
+45: __d(function(e,n,t,l,r,a,u){"use strict";n(u[0]);var i,o,s=n(u[1]),c=Array.isArray,f=s.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,d=Object. ... [134041 chars]
+46:                                                                                                                                                                  ... [64663 chars]
+build/qnx/app.bundle.js:128:127884: warning: the variable "clearTimeout" was not declared in anonymous function
+48: __d(function(e,n,t,l,r,a,u){"use strict";n(u[0]);var i,o,s=n(u[1]),c=Array.isArray,f=s.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,d=Object. ... [134041 chars]
+49:                                                                                                                                                                  ... [127895 chars]
+build/qnx/app.bundle.js:128:129095: warning: the variable "Node" was not declared in anonymous function
+51: __d(function(e,n,t,l,r,a,u){"use strict";n(u[0]);var i,o,s=n(u[1]),c=Array.isArray,f=s.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,d=Object. ... [134041 chars]
+52:                                                                                                                                                                  ... [129098 chars]
+build/qnx/app.bundle.js:180:780: warning: the variable "setImmediate" was not declared in function "l"
+__d(function(g,r,_i,_a,m,e,d){'use strict';function n(){}var t=null,o={};function i(n){try{return n.then}catch(n){return t=n,o}}function u(n,i){try{return n(i)}catch(n){return t=n,o}}function f(n,i,u){try{n(i,u)}catch(n){return t=n,o}}function c(t){if('object'!=typeof this)throw new TypeError('Promises must be constructed via new');if('function'!=typeof t)throw new TypeError('Promise constructor\'s argument is not a function');this._x=0,this._y=0,this._z=null,this._A=null,t!==n&&v(t,this)}function _(t,o,i){return new t.constructor(function(u,f){var _=new c(n);_.then(u,f),s(t,new a(o,i,_))})}function s(n,t){for(;3===n._y;)n=n._z;if(c._B&&c._B(n),0===n._y)return 0===n._x?(n._x=1,void(n._A=t)):1===n._x?(n._x=2,void(n._A=[n._A,t])):void n._A.push(t);l(n,t)}function l(n,i){setImmediate(function(){var f=1===n._y?i.onFulfilled:i.onRejected;if(null!==f){var c=u(f,n._z);c===o?y(i.promise,t):h(i.promise,c)}else 1===n._y?h(i.promise,n._z):y(i.promise,n._z)})}function h(n,u){if(u===n)return y(n,new TypeError('A promise cannot be resolved with itself.'));if(u&&('object'==typeof u||'function'==typeof u)){var f=i(u);if(f===o)return y(n,t);if(f===n.then&&u instanceof c)return n._y=3,n._z=u,void p(n);if('function'==typeof f)return void v(f.bind(u),n)}n._y=1,n._z=u,p(n)}function y(n,t){n._y=2,n._z=t,c._C&&c._C(n,t),p(n)}function p(n){if(1===n._x&&(s(n,n._A),n._A=null),2===n._x){for(var t=0;t<n._A.length;t++)s(n,n._A[t]);n._A=null}}function a(n,t,o){this.onFulfilled='function'==typeof n?n:null,this.onRejected='function'==typeof t?t:null,this.promise=o}function v(n,i){var u=!1,c=f(n,function(n){u||(u=!0,h(i,n))},function(n){u||(u=!0,y(i,n))});u||c!==o||(u=!0,y(i,t))}m.exports=c,c._B=null,c._C=null,c._D=n,c.prototype.then=function(t,o){if(this.constructor!==c)return _(this,t,o);var i=new c(n);return s(this,new a(t,o,i)),i}},165);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^~~~~~~~~~~~
+build/qnx/app.bundle.js:214:295: warning: the variable "Blob" was not declared in anonymous function
+57: __d(function(_g,r,_i,a,m,_e,d){var t,e;t=this,e=function(t){'use strict';var e='undefined'!=typeof globalThis&&globalThis||'undefined'!=typeof self&&self||void  ... [10062 chars]
+                                                                                                                                                                                                                                                                                                      ^~~~
+build/qnx/app.bundle.js:214:1670: warning: the variable "FileReader" was not declared in function "v"
+60: __d(function(_g,r,_i,a,m,_e,d){var t,e;t=this,e=function(t){'use strict';var e='undefined'!=typeof globalThis&&globalThis||'undefined'!=typeof self&&self||void  ... [10062 chars]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^~~~~~~~~~
+build/qnx/app.bundle.js:214:2179: warning: the variable "FormData" was not declared in anonymous function
+63: __d(function(_g,r,_i,a,m,_e,d){var t,e;t=this,e=function(t){'use strict';var e='undefined'!=typeof globalThis&&globalThis||'undefined'!=typeof self&&self||void  ... [10062 chars]
+64:                                                                                                                                                                  ... [2186 chars]
+build/qnx/app.bundle.js:214:2239: warning: the variable "URLSearchParams" was not declared in anonymous function
+66: __d(function(_g,r,_i,a,m,_e,d){var t,e;t=this,e=function(t){'use strict';var e='undefined'!=typeof globalThis&&globalThis||'undefined'!=typeof self&&self||void  ... [10062 chars]
+67:                                                                                                                                                                  ... [2253 chars]
+build/qnx/app.bundle.js:214:7991: warning: the variable "XMLHttpRequest" was not declared in anonymous function
+69: __d(function(_g,r,_i,a,m,_e,d){var t,e;t=this,e=function(t){'use strict';var e='undefined'!=typeof globalThis&&globalThis||'undefined'!=typeof self&&self||void  ... [10062 chars]
+70:                                                                                                                                                                  ... [8004 chars]
+build/qnx/app.bundle.js:478:9308: warning: the variable "cancelAnimationFrame" was not declared in anonymous arrow function
+72: __d(function(g,r,_i,a,m,e,d){"use strict";var t,n,i,s=r(d[0]).default,o=r(d[1]).default,l=r(d[2]).default,c=r(d[3]).default,u=r(d[4]).default,p=r(d[5]).default, ... [13673 chars]
+73:                                                                                                                                                                  ... [9327 chars]
+build/qnx/app.bundle.js:532:273: warning: the variable "URL" was not declared in function "s"
+__d(function(g,r,i,a,m,e,d){"use strict";function t(t){return/^([\w\d_+.-]+:)?\/\//.test(t)}function n(t){return/^(https?|mailto|tel|sms|geo|maps|market|itmss?|itms-apps|content|file):/.test(t)}function o(o){return!o.startsWith('.')&&(t(o)||n(o))}function s(t){return new URL(t,'file:')}function u(t){try{return'string'==typeof t?decodeURIComponent(t):t}catch{return t}}Object.defineProperty(e,"__esModule",{value:!0}),(function(t,n){for(var o in n)Object.defineProperty(t,o,{enumerable:!0,get:Object.getOwnPropertyDescriptor(n,o).get})})(e,{get hasUrlProtocolPrefix(){return t},get isWellKnownUri(){return n},get parseUrlUsingCustomBase(){return s},get safeDecodeURIComponent(){return u},get shouldLinkExternally(){return o}})},497);
+                                                                                                                                                                                                                                                                                ^~~
+build/qnx/app.bundle.js:618:408: warning: Direct call to eval(), but lexical scope is not supported.
+78: __d(function(g,r,i,a,m,e,d){"use strict";var _classCallCheck=r(d[0]).default,_createClass=r(d[1]).default,_callSuper=r(d[2]).default,_inherits=r(d[3]).default,_ ... [3061 chars]
+                                                                                                                                                                                                                                                                                                                                                                                                                       ^~~~
+build/qnx/app.bundle.js:618:1941: warning: the variable "setInterval" was not declared in anonymous function
+81: __d(function(g,r,i,a,m,e,d){"use strict";var _classCallCheck=r(d[0]).default,_createClass=r(d[1]).default,_callSuper=r(d[2]).default,_inherits=r(d[3]).default,_ ... [3061 chars]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^~~~~~~~~~~
+build/qnx/app.bundle.js:618:2112: warning: the variable "clearInterval" was not declared in anonymous function
+84: __d(function(g,r,i,a,m,e,d){"use strict";var _classCallCheck=r(d[0]).default,_createClass=r(d[1]).default,_callSuper=r(d[2]).default,_inherits=r(d[3]).default,_ ... [3061 chars]
+85:                                                                                                                                                                  ... [2124 chars]
+build/qnx/app.bundle.js:793:365: warning: Direct call to eval(), but lexical scope is not supported.
+__d(function(g,r,i,a,m,e,d){function fetchThenEvalAsync(url){return(0,r(d[0]).fetchAsync)(url).then(_ref=>{var body=_ref.body,status=_ref.status,headers=_ref.headers;if(null!=headers?.has?.('Content-Type')&&headers.get('Content-Type').includes('application/json'))throw new Error(JSON.parse(body).message||`Unknown error fetching '${url}'`);if(200===status)return eval(body);throw new Error(`Failed to load split bundle from URL: ${url}\n${body}`)})}Object.defineProperty(e,"__esModule",{value:!0}),e.fetchThenEvalAsync=fetchThenEvalAsync},727,[728]);
+                                                                                                                                                                                                                                                                                                                                                                            ^~~~
+build/qnx/app.bundle.js:811:2568: warning: the variable "ResizeObserver" was not declared in anonymous arrow function
+90: __d(function(g,r,i,a,m,e,d){"use strict";function t(){var n=r(d[0]);return t=function(){return n},n}function n(){var t=h(r(d[1]));return n=function(){return t}, ... [2877 chars]
+91:                                                                                                                                                                  ... [2581 chars]
+build/qnx/app.bundle.js:831:870: warning: the variable "requestIdleCallback" was not declared in anonymous arrow function
+__d(function(g,r,i,a,m,e,d){"use strict";var t=r(d[0]).default;function n(){var t=f(r(d[1]));return n=function(){return t},t}function u(t){if("function"!=typeof WeakMap)return null;var n=new WeakMap,f=new WeakMap;return(u=function(t){return t?f:n})(t)}function f(t,n){if(!n&&t&&t.__esModule)return t;if(null===t||"object"!=typeof t&&"function"!=typeof t)return{default:t};var f=u(n);if(f&&f.has(t))return f.get(t);var l={__proto__:null},o=Object.defineProperty&&Object.getOwnPropertyDescriptor;for(var c in t)if("default"!==c&&Object.prototype.hasOwnProperty.call(t,c)){var p=o?Object.getOwnPropertyDescriptor(t,c):null;p&&(p.get||p.set)?Object.defineProperty(l,c,p):l[c]=t[c]}return l.default=t,f&&f.set(t,l),l}function l(u){var f=u.enabled,l=u.visible,o=u.children,c=n().useState(!!f&&l),p=t(c,2),s=p[0],b=p[1],y=!(f||l||s);return n().useEffect(()=>{if(!1!==y){var t=requestIdleCallback(()=>{b(!0)});return()=>cancelIdleCallback(t)}},[y]),l&&!1===s?(b(!0),o):s?o:null}Object.defineProperty(e,"__esModule",{value:!0}),Object.defineProperty(e,"Lazy",{enumerable:!0,get:function(){return l}})},765,[60,32]);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^~~~~~~~~~~~~~~~~~~
+build/qnx/app.bundle.js:831:913: warning: the variable "cancelIdleCallback" was not declared in anonymous arrow function
+__d(function(g,r,i,a,m,e,d){"use strict";var t=r(d[0]).default;function n(){var t=f(r(d[1]));return n=function(){return t},t}function u(t){if("function"!=typeof WeakMap)return null;var n=new WeakMap,f=new WeakMap;return(u=function(t){return t?f:n})(t)}function f(t,n){if(!n&&t&&t.__esModule)return t;if(null===t||"object"!=typeof t&&"function"!=typeof t)return{default:t};var f=u(n);if(f&&f.has(t))return f.get(t);var l={__proto__:null},o=Object.defineProperty&&Object.getOwnPropertyDescriptor;for(var c in t)if("default"!==c&&Object.prototype.hasOwnProperty.call(t,c)){var p=o?Object.getOwnPropertyDescriptor(t,c):null;p&&(p.get||p.set)?Object.defineProperty(l,c,p):l[c]=t[c]}return l.default=t,f&&f.set(t,l),l}function l(u){var f=u.enabled,l=u.visible,o=u.children,c=n().useState(!!f&&l),p=t(c,2),s=p[0],b=p[1],y=!(f||l||s);return n().useEffect(()=>{if(!1!==y){var t=requestIdleCallback(()=>{b(!0)});return()=>cancelIdleCallback(t)}},[y]),l&&!1===s?(b(!0),o):s?o:null}Object.defineProperty(e,"__esModule",{value:!0}),Object.defineProperty(e,"Lazy",{enumerable:!0,get:function(){return l}})},765,[60,32]);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^~~~~~~~~~~~~~~~~~
+build/qnx/app.bundle.js:999:701: warning: the variable "Headers" was not declared in anonymous function
+__d(function(g,r,i,a,m,e,d){"use strict";var t=r(d[0]).default;function n(t){var n=(0,r(d[1]).parseUrlUsingCustomBase)(t),o=n.pathname,u=n.search,c='/'===o?'/':o.replace(/\/$/,'');return`/_expo/loaders${'/'===c?'/index':c}${u}`}Object.defineProperty(e,"__esModule",{value:!0}),(function(t,n){for(var o in n)Object.defineProperty(t,o,{enumerable:!0,get:Object.getOwnPropertyDescriptor(n,o).get})})(e,{get bumpDevLoaderRevision(){return o},get fetchLoader(){return u},get getLoaderModulePath(){return n}});function o(){0}function u(t){return c.apply(this,arguments)}function c(){return c=t(function(t){var o=arguments.length>1&&void 0!==arguments[1]?arguments[1]:{};return(function*(){var u=n(t),c=new Headers(o.headers);c.set('Accept','application/json');var s=yield fetch(u,Object.assign({},o,{headers:c}));if(!s.ok)throw new Error(`Failed to fetch loader data: ${s.status}`);try{return yield s.json()}catch(t){throw new Error(`Failed to parse loader data: ${t}`)}})()}),c.apply(this,arguments)}},933,[544,497]);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ^~~~~~~
+build/qnx/app.bundle.js:999:767: warning: the variable "fetch" was not declared in anonymous function
+__d(function(g,r,i,a,m,e,d){"use strict";var t=r(d[0]).default;function n(t){var n=(0,r(d[1]).parseUrlUsingCustomBase)(t),o=n.pathname,u=n.search,c='/'===o?'/':o.replace(/\/$/,'');return`/_expo/loaders${'/'===c?'/index':c}${u}`}Object.defineProperty(e,"__esModule",{value:!0}),(function(t,n){for(var o in n)Object.defineProperty(t,o,{enumerable:!0,get:Object.getOwnPropertyDescriptor(n,o).get})})(e,{get bumpDevLoaderRevision(){return o},get fetchLoader(){return u},get getLoaderModulePath(){return n}});function o(){0}function u(t){return c.apply(this,arguments)}function c(){return c=t(function(t){var o=arguments.length>1&&void 0!==arguments[1]?arguments[1]:{};return(function*(){var u=n(t),c=new Headers(o.headers);c.set('Accept','application/json');var s=yield fetch(u,Object.assign({},o,{headers:c}));if(!s.ok)throw new Error(`Failed to fetch loader data: ${s.status}`);try{return yield s.json()}catch(t){throw new Error(`Failed to parse loader data: ${t}`)}})()}),c.apply(this,arguments)}},933,[544,497]);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ^~~~~
+build/qnx/app.bundle.js:1031:707: warning: the variable "REACT_NAVIGATION_DEVTOOLS" was not declared in anonymous arrow function
+105: __d(function(g,r,i,a,m,e,d){"use strict";var t=r(d[0]).default,n=r(d[1]).default,o=["direction","theme","linking","fallback","ref"],u=["initialState","linking", ... [2481 chars]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^~~~~~~~~~~~~~~~~~~~~~~~~
+### exit 0
+### 2026-12-16T17:23:39Z  $ sha256sum build/qnx/app.bundle.js build/qnx/app.hbc
+2b1856c0d1b5d084a6ee60d8a513dc1e086f29ad0ab92d32506c73067c13b845  build/qnx/app.bundle.js
+ed5bbba241857f537a8314de48eab250846910b15609bdd089c99eea6fe2ba5e  build/qnx/app.hbc
+### exit 0
+### 2026-12-16T17:23:40Z  done-a
+### 2026-12-16T17:23:53Z  Mac (macOS 27.0, Homebrew Qt 6.12.0): prepare-native, run twice, with rnqnx_identity_tool built from the packed CLI
+### 2026-12-16T17:23:53Z  $ rnqnx project prepare-native --project . --platform qnx --bundle build/qnx/app.hbc --identity-tool <packed CLI identity tool> (run 1)
+{
+  "action": "created",
+  "output": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/native-app.json",
+  "configuration": {
+    "schemaVersion": 1,
+    "generatedBy": "react-native-qnx/prepare-native-v1",
+    "appId": "org.example.notes",
+    "displayName": "Field Notes",
+    "componentName": "main",
+    "platform": "qnx",
+    "bundle": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/app.hbc",
+    "bundleSha256": "ed5bbba241857f537a8314de48eab250846910b15609bdd089c99eea6fe2ba5e",
+    "window": {
+      "controls": "windows",
+      "titleBarStyle": "default",
+      "initialSize": {
+        "width": 1024,
+        "height": 640
+      }
+    },
+    "shortName": "Field Notes",
+    "icon": {
+      "source": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/assets/field-notes.png",
+      "sha256": "af610afe22437c28181005aaab81d6d90f44a68286b877ffadf913818779580b",
+      "sizes": [
+        {
+          "size": 16,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-16.png",
+          "sha256": "b3c2c09aa8a9499b80372e3e60fb9cb8fe6b29f0b6da11acbd3f810bdf194d3e"
+        },
+        {
+          "size": 24,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-24.png",
+          "sha256": "0bb27b208ce0eb5df692a768dc3c2473f9b315da9f8aa10488e39e4a40ff9ac6"
+        },
+        {
+          "size": 32,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-32.png",
+          "sha256": "67d9f64f91d6c4b83aa946cdc88a8dd1a8dbc2ea62e97cbc7609d77a4598fae8"
+        },
+        {
+          "size": 48,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-48.png",
+          "sha256": "6a1c15eccd594b31fb574264727c9f37f37ba6f9e7d4c7fd884d677a501ff221"
+        },
+        {
+          "size": 64,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-64.png",
+          "sha256": "2d6269f689a213295062a253ae658e12872c1e7e18d69537f3697d6a06141e5f"
+        },
+        {
+          "size": 96,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-96.png",
+          "sha256": "49551a50e14b37880ae02012839b2dbdc6590a282061d2cd30fde0c3e43ed04f"
+        },
+        {
+          "size": 128,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-128.png",
+          "sha256": "e927f3a449014fed84ee484ef36c06dc0c0afdcecfef212d2cabdda90ef6d379"
+        },
+        {
+          "size": 192,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-192.png",
+          "sha256": "c48ea63204fd5f1b4120f25e9b2d98f7eef9b1b2eac22e6dcfebf7c4cd86fd35"
+        },
+        {
+          "size": 256,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-256.png",
+          "sha256": "b964942afd3c0a2ec31f251e9c1383c51dc2fb79580d4d2e157f4b22dd03bf03"
+        },
+        {
+          "size": 512,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-512.png",
+          "sha256": "c67eb76626a6a5121457a3fac05397f9bafc1cee491ab813626255dee79d8732"
+        }
+      ]
+    },
+    "labelFit": {
+      "target": "qnx",
+      "status": "not-measured",
+      "reason": "No QNX launcher is defined in this repository or the QNX SDP, so there is no label box to measure.",
+      "deviceMeasured": false
+    }
+  },
+  "nativeBuildVerified": false,
+  "runtimeVerified": false
+}
+### exit 0
+### 2026-12-16T17:23:54Z  $ rnqnx project prepare-native --project . --platform qnx --bundle build/qnx/app.hbc --identity-tool <packed CLI identity tool> (run 2)
+{
+  "action": "unchanged",
+  "output": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/native-app.json",
+  "configuration": {
+    "schemaVersion": 1,
+    "generatedBy": "react-native-qnx/prepare-native-v1",
+    "appId": "org.example.notes",
+    "displayName": "Field Notes",
+    "componentName": "main",
+    "platform": "qnx",
+    "bundle": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/app.hbc",
+    "bundleSha256": "ed5bbba241857f537a8314de48eab250846910b15609bdd089c99eea6fe2ba5e",
+    "window": {
+      "controls": "windows",
+      "titleBarStyle": "default",
+      "initialSize": {
+        "width": 1024,
+        "height": 640
+      }
+    },
+    "shortName": "Field Notes",
+    "icon": {
+      "source": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/assets/field-notes.png",
+      "sha256": "af610afe22437c28181005aaab81d6d90f44a68286b877ffadf913818779580b",
+      "sizes": [
+        {
+          "size": 16,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-16.png",
+          "sha256": "b3c2c09aa8a9499b80372e3e60fb9cb8fe6b29f0b6da11acbd3f810bdf194d3e"
+        },
+        {
+          "size": 24,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-24.png",
+          "sha256": "0bb27b208ce0eb5df692a768dc3c2473f9b315da9f8aa10488e39e4a40ff9ac6"
+        },
+        {
+          "size": 32,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-32.png",
+          "sha256": "67d9f64f91d6c4b83aa946cdc88a8dd1a8dbc2ea62e97cbc7609d77a4598fae8"
+        },
+        {
+          "size": 48,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-48.png",
+          "sha256": "6a1c15eccd594b31fb574264727c9f37f37ba6f9e7d4c7fd884d677a501ff221"
+        },
+        {
+          "size": 64,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-64.png",
+          "sha256": "2d6269f689a213295062a253ae658e12872c1e7e18d69537f3697d6a06141e5f"
+        },
+        {
+          "size": 96,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-96.png",
+          "sha256": "49551a50e14b37880ae02012839b2dbdc6590a282061d2cd30fde0c3e43ed04f"
+        },
+        {
+          "size": 128,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-128.png",
+          "sha256": "e927f3a449014fed84ee484ef36c06dc0c0afdcecfef212d2cabdda90ef6d379"
+        },
+        {
+          "size": 192,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-192.png",
+          "sha256": "c48ea63204fd5f1b4120f25e9b2d98f7eef9b1b2eac22e6dcfebf7c4cd86fd35"
+        },
+        {
+          "size": 256,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-256.png",
+          "sha256": "b964942afd3c0a2ec31f251e9c1383c51dc2fb79580d4d2e157f4b22dd03bf03"
+        },
+        {
+          "size": 512,
+          "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-512.png",
+          "sha256": "c67eb76626a6a5121457a3fac05397f9bafc1cee491ab813626255dee79d8732"
+        }
+      ]
+    },
+    "labelFit": {
+      "target": "qnx",
+      "status": "not-measured",
+      "reason": "No QNX launcher is defined in this repository or the QNX SDP, so there is no label box to measure.",
+      "deviceMeasured": false
+    }
+  },
+  "nativeBuildVerified": false,
+  "runtimeVerified": false
+}
+### exit 0
+### 2026-12-16T17:23:54Z  $ diff tree-after-prepare-1.txt tree-after-prepare-2.txt (every file outside node_modules: path, size, mtime, inode, mode)
+### exit 0
+### 2026-12-16T17:23:54Z  $ cat build/qnx/native-app.json
+{
+  "schemaVersion": 1,
+  "generatedBy": "react-native-qnx/prepare-native-v1",
+  "appId": "org.example.notes",
+  "displayName": "Field Notes",
+  "componentName": "main",
+  "platform": "qnx",
+  "bundle": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/app.hbc",
+  "bundleSha256": "ed5bbba241857f537a8314de48eab250846910b15609bdd089c99eea6fe2ba5e",
+  "window": {
+    "controls": "windows",
+    "titleBarStyle": "default",
+    "initialSize": {
+      "width": 1024,
+      "height": 640
+    }
+  },
+  "shortName": "Field Notes",
+  "icon": {
+    "source": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/assets/field-notes.png",
+    "sha256": "af610afe22437c28181005aaab81d6d90f44a68286b877ffadf913818779580b",
+    "sizes": [
+      {
+        "size": 16,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-16.png",
+        "sha256": "b3c2c09aa8a9499b80372e3e60fb9cb8fe6b29f0b6da11acbd3f810bdf194d3e"
+      },
+      {
+        "size": 24,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-24.png",
+        "sha256": "0bb27b208ce0eb5df692a768dc3c2473f9b315da9f8aa10488e39e4a40ff9ac6"
+      },
+      {
+        "size": 32,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-32.png",
+        "sha256": "67d9f64f91d6c4b83aa946cdc88a8dd1a8dbc2ea62e97cbc7609d77a4598fae8"
+      },
+      {
+        "size": 48,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-48.png",
+        "sha256": "6a1c15eccd594b31fb574264727c9f37f37ba6f9e7d4c7fd884d677a501ff221"
+      },
+      {
+        "size": 64,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-64.png",
+        "sha256": "2d6269f689a213295062a253ae658e12872c1e7e18d69537f3697d6a06141e5f"
+      },
+      {
+        "size": 96,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-96.png",
+        "sha256": "49551a50e14b37880ae02012839b2dbdc6590a282061d2cd30fde0c3e43ed04f"
+      },
+      {
+        "size": 128,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-128.png",
+        "sha256": "e927f3a449014fed84ee484ef36c06dc0c0afdcecfef212d2cabdda90ef6d379"
+      },
+      {
+        "size": 192,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-192.png",
+        "sha256": "c48ea63204fd5f1b4120f25e9b2d98f7eef9b1b2eac22e6dcfebf7c4cd86fd35"
+      },
+      {
+        "size": 256,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-256.png",
+        "sha256": "b964942afd3c0a2ec31f251e9c1383c51dc2fb79580d4d2e157f4b22dd03bf03"
+      },
+      {
+        "size": 512,
+        "path": "/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/icons/icon-512.png",
+        "sha256": "c67eb76626a6a5121457a3fac05397f9bafc1cee491ab813626255dee79d8732"
+      }
+    ]
+  },
+  "labelFit": {
+    "target": "qnx",
+    "status": "not-measured",
+    "reason": "No QNX launcher is defined in this repository or the QNX SDP, so there is no label box to measure.",
+    "deviceMeasured": false
+  }
+}
+### 2026-12-16T17:24:08Z  SDP container: consumer build of org.example.notes
+### 2026-12-16T17:24:08Z  $ cmake -S /build/repo -B /build/app-qnx-router -DRNQNX_CONSUMER_CONFIG=/Volumes/QNX/clones/rnqnx-qual-20261207/v1close-expo/notes/build/qnx/native-app.json
+-- Configuring react-native-qnx for QNX
+-- Qt 6.12.0 found; building full React/Fabric/Qt Quick QNX targets
+-- Configuring done (20.3s)
+-- Generating done (9.3s)
+-- Build files have been written to: /build/app-qnx-router
+### exit 0
+### 2026-12-16T17:29:10Z  SDP container: consumer build of org.example.notes
+### 2026-12-16T17:29:10Z  resumed after colima Rosetta restart
+### 2026-12-16T17:30:58Z  consumer build ok (attempt 1)
+### 2026-12-16T17:30:58Z  $ ls -la /build/app-qnx-router/consumer/qnx/org.example.notes /build/app-qnx-router/consumer/qnx/org.example.notes/icons
+/build/app-qnx-router/consumer/qnx/org.example.notes:
+total 17912
+drwxr-xr-x 3 root root     4096 Dec 16 17:30 .
+drwxr-xr-x 4 root root     4096 Dec 16 17:24 ..
+-rw-rw-r-- 1 root root      456 Dec 16 17:24 ApplicationIdentity.generated.h
+-rw-rw-r-- 1 root root      635 Dec 16 17:24 WindowChrome.generated.h
+-rw-r--r-- 1 root root  2224291 Dec 16 17:30 app.bundle.js
+drwxr-xr-x 2 root root     4096 Dec 16 17:30 icons
+-rwxr-xr-x 1 root root  4921344 Dec 16 17:30 libhermesvmlean.so
+-rwxr-xr-x 1 root root 11169032 Dec 16 17:30 org.example.notes
+/build/app-qnx-router/consumer/qnx/org.example.notes/icons:
+total 48
+drwxr-xr-x 2 root root 4096 Dec 16 17:30 .
+drwxr-xr-x 3 root root 4096 Dec 16 17:30 ..
+-rw-r--r-- 1 root root  459 Dec 16 17:30 icon-128.png
+-rw-r--r-- 1 root root  142 Dec 16 17:30 icon-16.png
+-rw-r--r-- 1 root root  679 Dec 16 17:30 icon-192.png
+-rw-r--r-- 1 root root  155 Dec 16 17:30 icon-24.png
+-rw-r--r-- 1 root root  928 Dec 16 17:30 icon-256.png
+-rw-r--r-- 1 root root  175 Dec 16 17:30 icon-32.png
+-rw-r--r-- 1 root root  215 Dec 16 17:30 icon-48.png
+-rw-r--r-- 1 root root 2271 Dec 16 17:30 icon-512.png
+-rw-r--r-- 1 root root  283 Dec 16 17:30 icon-64.png
+-rw-r--r-- 1 root root  375 Dec 16 17:30 icon-96.png
+### exit 0
+### 2026-12-16T17:30:59Z  $ sha256sum /t9/v1close-expo/standalone/org.example.notes /t9/v1close-expo/standalone/app.bundle.js /t9/v1close-expo/standalone/libhermesvmlean.so
+5583bd4f062dc71725611a6d44fb14af0b3b4f72524ca37896a1f2b95cee1807  /t9/v1close-expo/standalone/org.example.notes
+ed5bbba241857f537a8314de48eab250846910b15609bdd089c99eea6fe2ba5e  /t9/v1close-expo/standalone/app.bundle.js
+e6f0e07ee4104e81034404c55699f78b98e6218b417fd722120ee0b59abbac17  /t9/v1close-expo/standalone/libhermesvmlean.so
+### exit 0
+### 2026-12-16T17:31:00Z  done-c

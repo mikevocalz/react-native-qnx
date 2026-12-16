@@ -19,6 +19,12 @@ import { validateRuntimeInfo } from './runtime-compat.mjs';
 // files; the target image supplies the QNX libraries.
 
 export const RUNNER_MANIFEST_SCHEMA = 'rnqnx-runner-manifest/v1';
+// The prerelease this checkout's runners are published under (ADR-0018). The
+// manifest lists one archive per target; `runner fetch` checks each archive's
+// size and SHA-256 against it. --manifest or RNQNX_RUNNER_MANIFEST replace it.
+export const RUNNER_RELEASE_TAG = 'runners-0.1.0-rc.1';
+export const DEFAULT_RUNNER_MANIFEST = `https://github.com/mikevocalz/react-native-qnx/releases/download/${RUNNER_RELEASE_TAG}/rnqnx-runner-manifest.json`;
+export const DEFAULT_BOARD_RUNNER_DIR = '/data/home/qnxuser/rnqnx-runners';
 export const RUNNER_TARGETS = Object.freeze([
   'qnx-aarch64-pi400',
   'macos-arm64',
@@ -49,10 +55,12 @@ export const QNX_SDP_FILE_PATTERNS = Object.freeze([
 ]);
 
 const help = `React Native QNX prebuilt development runner
-  runner fetch --target <target> --manifest <url> [--cache <dir>]
+  runner fetch --target <target> [--manifest <url>] [--cache <dir>]
                [--react-native-qnx <v>] [--react-native <v>] [--hermes <v>]
                [--qt <v>] [--sdp <v>|none] [--target-libs <file>]
-  runner list  --manifest <url>
+  runner install --target qnx-aarch64-pi400 --device <user@host> [--dir <board dir>]
+               [--identity <ssh key>] [--known-hosts <file>] [fetch options]
+  runner list  [--manifest <url>]
   runner pack  --stage <dir> --out <dir> --id <id> --target <target> --hermesc <path>
                --hermes <v> --qt <v> --sdp <v>|none --builtins <json> [--nitro-abi <v>]
                [--react-native-qnx <v>] [--react-native <v>] [--target-libs <file>]
@@ -60,19 +68,27 @@ const help = `React Native QNX prebuilt development runner
   runner check --runtime <rnqnx-runtime.json> --project <dir> [--bundle <file>]
 
 Targets: ${RUNNER_TARGETS.join(', ')}.
-The manifest URL comes from --manifest or RNQNX_RUNNER_MANIFEST. No runner
-manifest is published yet; until one is, pass the URL of your own manifest.
+The manifest URL comes from --manifest, then RNQNX_RUNNER_MANIFEST, then the
+runners published with this release:
+  ${DEFAULT_RUNNER_MANIFEST}
 fetch prints the cached archive path. It verifies size and SHA-256 against the
 manifest and deletes any download that does not match, then lists the
 archive and refuses a QNX runner that contains QNX SDP files. Redirects are
-refused, except GitHub Release downloads to githubusercontent.com. It does
-not unpack, install or launch the runner, and it does not contact a device.
+refused, except GitHub Release downloads to githubusercontent.com. fetch
+does not unpack, install or launch the runner, and it does not contact a device.
+install fetches the same way, checks that the board has the target libraries
+the runner loads from its image, then unpacks the archive into
+<dir>/<runner id> (default dir ${DEFAULT_BOARD_RUNNER_DIR}) through a private
+staging directory. Launch apps on it with
+  rnqnx project dev --device <user@host> --runner <dir>/<runner id>
 A QNX runner loads the QNX libraries in its manifest entry's
 targetLibraries from the board. To check the board has them, run
   ls -1 /usr/lib /lib /proc/boot > target-libs.txt
 on the board, copy the file back and pass --target-libs target-libs.txt.
-Version flags default to the versions this checkout pins. Host runners use
---sdp none; QNX targets require --sdp <version>.
+React Native QNX and React Native default to the versions this checkout pins.
+Hermes, Qt and the SDP default to the one value the manifest publishes for
+the target; when it publishes more than one, pass the flag. Host runners
+have no SDP (--sdp none).
 `;
 
 /** Keys: reactNativeQnx, reactNative, hermes, qt, sdp (null for host runners). @typedef {Record<string, string | null>} RunnerVersions */
@@ -161,6 +177,32 @@ export function validateRunnerManifest(input) {
     return /** @type {RunnerEntry} */ (copy);
   });
   return { schema: RUNNER_MANIFEST_SCHEMA, publishedAt: manifest.publishedAt, runners };
+}
+
+/**
+ * The single value the manifest publishes for `key` among the development
+ * runners of `target`. A key this checkout does not pin (Hermes, Qt, SDP)
+ * defaults to it; more than one value means the caller must choose.
+ * @param {RunnerManifest} manifest @param {string} target @param {string} key
+ * @returns {string | null}
+ */
+export function publishedVersion(manifest, target, key) {
+  const values = [
+    ...new Set(
+      manifest.runners
+        .filter((r) => r.target === target && r.kind === 'development')
+        .map((r) => r.versions[key])
+    ),
+  ];
+  const flag = `--${key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}`;
+  if (values.length === 1) return /** @type {string | null} */ (values[0]);
+  if (!values.length)
+    throw new Error(
+      `The manifest publishes no ${target} development runner. Build a custom development runner instead: rnqnx project build-native --help.`
+    );
+  throw new Error(
+    `The manifest publishes ${target} runners for more than one ${key} (${values.map((v) => v ?? 'none').join(', ')}). Pass ${flag} <version> to choose one.`
+  );
 }
 
 /**
@@ -563,6 +605,10 @@ export async function runnerMain(argv, options = {}) {
       qt: { type: 'string' },
       sdp: { type: 'string' },
       'target-libs': { type: 'string' },
+      device: { type: 'string' },
+      dir: { type: 'string' },
+      identity: { type: 'string' },
+      'known-hosts': { type: 'string' },
     },
   });
   if (values.help || !positionals.length) {
@@ -570,13 +616,12 @@ export async function runnerMain(argv, options = {}) {
     return 0;
   }
   const [command, ...rest] = positionals;
-  if (rest.length || !['fetch', 'list'].includes(command))
-    throw new Error('Use runner fetch or runner list; see runner --help.');
-  const manifestSource = values.manifest ?? process.env.RNQNX_RUNNER_MANIFEST;
-  if (!manifestSource)
-    throw new Error(
-      'No runner manifest URL. No runner manifest is published yet; pass --manifest <url> or set RNQNX_RUNNER_MANIFEST, or build a custom development runner with rnqnx project build-native.'
-    );
+  if (rest.length || !['fetch', 'list', 'install'].includes(command))
+    throw new Error('Use runner fetch, runner install or runner list; see runner --help.');
+  if (command === 'install' && !values.device)
+    throw new Error('runner install needs --device <user@host>.');
+  const manifestSource =
+    values.manifest ?? process.env.RNQNX_RUNNER_MANIFEST ?? DEFAULT_RUNNER_MANIFEST;
   const { manifest, manifestUrl } = await loadRunnerManifest(manifestSource, options);
   if (command === 'list') {
     console.log(
@@ -588,7 +633,7 @@ export async function runnerMain(argv, options = {}) {
     );
     return 0;
   }
-  if (!values.target) throw new Error('runner fetch needs --target.');
+  if (!values.target) throw new Error(`runner ${command} needs --target.`);
   const pinned = await checkoutRunnerVersions();
   /** @type {Record<string, string | undefined>} */
   const flags = {
@@ -602,11 +647,12 @@ export async function runnerMain(argv, options = {}) {
   const versions = {};
   for (const key of VERSION_KEYS) {
     const flag = flags[key];
-    versions[key] = flag === undefined ? pinned[key] : flag === 'none' ? null : flag;
-    if (versions[key] === null && key !== 'sdp')
-      throw new Error(
-        `Pass --${key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())} <version>; this checkout does not pin it.`
-      );
+    versions[key] =
+      flag === undefined
+        ? (pinned[key] ?? publishedVersion(manifest, values.target, key))
+        : flag === 'none'
+          ? null
+          : flag;
   }
   if (values.target.startsWith('qnx-') && versions.sdp === null)
     throw new Error(
@@ -630,6 +676,17 @@ export async function runnerMain(argv, options = {}) {
         );
       report.targetLibrariesChecked = true;
     }
+  }
+  if (command === 'install') {
+    const { installRunner } = await import('./runner-install.mjs');
+    const installed = await installRunner(entry, result.archive, {
+      device: /** @type {string} */ (values.device),
+      dir: values.dir,
+      identity: values.identity,
+      knownHosts: values['known-hosts'],
+    });
+    console.log(JSON.stringify({ ...report, ...installed }, null, 2));
+    return 0;
   }
   console.log(JSON.stringify(report, null, 2));
   return 0;

@@ -3,7 +3,7 @@
   "sdk": 58,
   "expoVersion": "58.1.1",
   "generatedBy": "scripts/expo-sdk58-support.mjs --write",
-  "evidenceScope": "Published package contents via jsDelivr. No status is a device run.",
+  "evidenceScope": "Status: published package contents via jsDelivr. tests: repository tests that load the package, from a scan of tests/. No status is a device run.",
   "counts": {
     "unsupported": 101,
     "host-tooling": 6,
@@ -46,7 +46,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "@expo/fingerprint",
@@ -57,7 +58,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@expo/metro-runtime",
@@ -68,7 +70,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "@expo/ui",
@@ -337,7 +340,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "@expo/vector-icons",
@@ -348,7 +352,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-async-storage/async-storage",
@@ -386,7 +391,8 @@
           "/RNCAsyncStorage.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-community/datetimepicker",
@@ -440,7 +446,8 @@
           "/RNDateTimePicker.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-community/netinfo",
@@ -480,7 +487,8 @@
           "/react-native-netinfo.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-community/slider",
@@ -532,7 +540,8 @@
           "/react-native-slider.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-community/viewpager",
@@ -581,7 +590,8 @@
           "/react-native-viewpager.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-masked-view/masked-view",
@@ -605,7 +615,8 @@
           "/RNCMaskedView.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-picker/picker",
@@ -671,7 +682,8 @@
           "/RNCPicker.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@react-native-segmented-control/segmented-control",
@@ -689,7 +701,8 @@
           "/react-native-segmented-control.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@sentry/react-native",
@@ -838,7 +851,8 @@
         "moduleConfig": {
           "platforms": ["android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "@shopify/flash-list",
@@ -849,7 +863,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@shopify/react-native-skia",
@@ -1560,7 +1575,8 @@
           "/react-native-skia.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "@stripe/stripe-react-native",
@@ -1766,7 +1782,8 @@
           "/stripe-react-native.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "eslint-config-expo",
@@ -1777,7 +1794,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-analytics-amplitude",
@@ -1796,7 +1814,8 @@
           "/ios/EXAmplitude/EXAmplitude.m"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-app-auth",
@@ -1826,7 +1845,8 @@
           "/ios/EXAppAuth/EXAppAuthSessionsManager.m"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-app-intents",
@@ -1851,7 +1871,8 @@
         "moduleConfig": {
           "platforms": ["apple"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-app-loader-provider",
@@ -1874,7 +1895,8 @@
           "/ios/EXAppLoaderProvider/Interfaces/EXAppRecordInterface.h"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-app-metrics",
@@ -2060,7 +2082,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-apple-authentication",
@@ -2085,7 +2108,8 @@
         "moduleConfig": {
           "platforms": ["apple"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-application",
@@ -2110,7 +2134,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-asset",
@@ -2133,7 +2158,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-audio",
@@ -2192,7 +2218,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-auth-session",
@@ -2203,7 +2230,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-background-fetch",
@@ -2228,7 +2256,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-background-task",
@@ -2262,7 +2291,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-battery",
@@ -2286,7 +2316,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-blur",
@@ -2315,7 +2346,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-brightness",
@@ -2337,7 +2369,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-brownfield",
@@ -2369,7 +2402,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-build-properties",
@@ -2380,7 +2414,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-calendar",
@@ -2552,7 +2587,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-camera",
@@ -2623,7 +2659,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-cellular",
@@ -2644,7 +2681,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-checkbox",
@@ -2655,7 +2693,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-clipboard",
@@ -2687,7 +2726,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-constants",
@@ -2713,7 +2753,11 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": [
+        "tests/js/helpers/gallery-loader.cjs",
+        "tests/js/qnx-gallery-drawer-selection.test.mjs"
+      ]
     },
     {
       "name": "expo-contacts",
@@ -2982,7 +3026,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-crypto",
@@ -3025,7 +3070,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-dev-client",
@@ -3043,7 +3089,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-device",
@@ -3066,7 +3113,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-document-picker",
@@ -3094,7 +3142,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-eas-client",
@@ -3117,7 +3166,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-file-system",
@@ -3213,7 +3263,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-font",
@@ -3249,7 +3300,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-gl",
@@ -3288,7 +3340,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-glass-effect",
@@ -3308,7 +3361,8 @@
         "moduleConfig": {
           "platforms": ["apple"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-google-app-auth",
@@ -3319,7 +3373,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-haptics",
@@ -3341,7 +3396,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-hinge",
@@ -3365,7 +3421,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-image",
@@ -3479,7 +3536,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": ["tests/js/helpers/gallery-loader.cjs"]
     },
     {
       "name": "expo-image-loader",
@@ -3499,7 +3557,8 @@
         "moduleConfig": {
           "platforms": ["android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-image-manipulator",
@@ -3542,7 +3601,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-image-picker",
@@ -3596,7 +3656,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-insights",
@@ -3623,7 +3684,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-intent-launcher",
@@ -3644,7 +3706,8 @@
         "moduleConfig": {
           "platforms": ["android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-keep-awake",
@@ -3666,7 +3729,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-linear-gradient",
@@ -3689,7 +3753,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-linking",
@@ -3713,7 +3778,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "expo-live-photo",
@@ -3735,7 +3801,8 @@
         "moduleConfig": {
           "platforms": ["apple"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-local-authentication",
@@ -3757,7 +3824,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-localization",
@@ -3781,7 +3849,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-location",
@@ -3900,7 +3969,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-mail-composer",
@@ -3929,7 +3999,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-manifests",
@@ -3955,7 +4026,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-maps",
@@ -3990,7 +4062,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-mcp",
@@ -4001,7 +4074,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-media-library",
@@ -4158,7 +4232,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-mesh-gradient",
@@ -4184,7 +4259,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-module-template",
@@ -4204,7 +4280,8 @@
         "moduleConfig": {
           "platforms": null
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-modules-core",
@@ -4975,7 +5052,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-navigation-bar",
@@ -4996,7 +5074,8 @@
         "moduleConfig": {
           "platforms": ["android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-network",
@@ -5020,7 +5099,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-notifications",
@@ -5147,7 +5227,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-observe",
@@ -5208,7 +5289,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-print",
@@ -5244,7 +5326,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-router",
@@ -5286,7 +5369,18 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": [
+        "tests/js/expo-prebuild-idempotent.test.mjs",
+        "tests/js/expo-router-qnx.test.mjs",
+        "tests/js/fixtures/router-public-entry.mjs",
+        "tests/js/helpers/gallery-loader.cjs",
+        "tests/js/qnx-add-to-existing-expo.test.mjs",
+        "tests/js/qnx-gallery-drawer-selection.test.mjs",
+        "tests/js/qnx-project-create.test.mjs",
+        "tests/js/qnx-router-example.test.mjs",
+        "tests/js/qnx-router-keyboard-space.test.mjs"
+      ]
     },
     {
       "name": "expo-screen-capture",
@@ -5309,7 +5403,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "web"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-screen-orientation",
@@ -5342,7 +5437,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-secure-store",
@@ -5374,7 +5470,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-sensors",
@@ -5412,7 +5509,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-server",
@@ -5423,7 +5521,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-sharing",
@@ -5462,7 +5561,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-sms",
@@ -5487,7 +5587,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-speech",
@@ -5514,7 +5615,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-splash-screen",
@@ -5539,7 +5641,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-sqlite",
@@ -5612,7 +5715,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android", "devtools"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-status-bar",
@@ -5635,7 +5739,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-store-review",
@@ -5657,7 +5762,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-symbols",
@@ -5677,7 +5783,8 @@
         "moduleConfig": {
           "platforms": ["apple"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-system-ui",
@@ -5702,7 +5809,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-task-manager",
@@ -5747,7 +5855,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-tracking-transparency",
@@ -5768,7 +5877,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-updates",
@@ -6036,7 +6146,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-video",
@@ -6196,7 +6307,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-video-thumbnails",
@@ -6220,7 +6332,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-web-browser",
@@ -6251,7 +6364,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "expo-widgets",
@@ -6327,7 +6441,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "jest-expo",
@@ -6338,7 +6453,8 @@
       "evidence": {
         "files": ["/android/jest-preset.js", "/ios/jest-preset.js"],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "lottie-react-native",
@@ -6378,7 +6494,8 @@
           "/lottie-react-native.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react",
@@ -6389,7 +6506,39 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": [
+        "tests/fixtures/host-assets/OfflineAssets.js",
+        "tests/js/docs-validation.test.mjs",
+        "tests/js/fixtures/drawer-settlement.mjs",
+        "tests/js/fixtures/router-public-entry.mjs",
+        "tests/js/fixtures/window-insets.mjs",
+        "tests/js/helpers/gallery-loader.cjs",
+        "tests/js/helpers/mock-react-native.cjs",
+        "tests/js/marathon-overrides.test.mjs",
+        "tests/js/pull-to-refresh.test.mjs",
+        "tests/js/qnx-adaptive-layout.test.mjs",
+        "tests/js/qnx-consumer-doctor.test.mjs",
+        "tests/js/qnx-external-project-metro.test.mjs",
+        "tests/js/qnx-gallery-drawer-selection.test.mjs",
+        "tests/js/qnx-gallery-yoga-layout.test.mjs",
+        "tests/js/qnx-integrated-consumer.test.mjs",
+        "tests/js/qnx-public-entry-render.test.mjs",
+        "tests/js/qnx-public-entry.test.mjs",
+        "tests/js/qnx-router-example.test.mjs",
+        "tests/js/qnx-router-keyboard-space.test.mjs",
+        "tests/js/qnx-router-native-drawer.test.mjs",
+        "tests/js/qnx-router-rendering.test.mjs",
+        "tests/js/qnx-router-tab-options.test.mjs",
+        "tests/js/qnx-safe-area-inset.test.mjs",
+        "tests/js/qt-video.test.mjs",
+        "tests/js/rnsvg-overlay-render.test.mjs",
+        "tests/js/rnsvg-overlay-resolver.test.mjs",
+        "tests/js/text-input-state.test.mjs",
+        "tests/js/worklets-frame-probe.test.mjs",
+        "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js",
+        "tests/types/adaptive.ts"
+      ]
     },
     {
       "name": "react-dom",
@@ -6400,7 +6549,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "react-native",
@@ -6497,7 +6647,54 @@
           "/third-party-podspecs/ReactNativeDependencies.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": [
+        "tests/cpp/ExpoImageModuleHostTest.cpp",
+        "tests/cpp/QtReactHostHostTest.cpp",
+        "tests/fixtures/host-assets/OfflineAssets.js",
+        "tests/js/accessibility-view-config.test.mjs",
+        "tests/js/expo-cli-qnx-platform.test.mjs",
+        "tests/js/expo-prebuild-idempotent.test.mjs",
+        "tests/js/fixtures/drawer-settlement.mjs",
+        "tests/js/fixtures/window-insets.mjs",
+        "tests/js/helpers/gallery-loader.cjs",
+        "tests/js/helpers/mock-react-native.cjs",
+        "tests/js/marathon-metro-platform.test.mjs",
+        "tests/js/marathon-overrides.test.mjs",
+        "tests/js/override-paths-match-upstream.test.mjs",
+        "tests/js/pressable-cancellation.test.mjs",
+        "tests/js/pull-to-refresh.test.mjs",
+        "tests/js/qnx-adaptive-layout.test.mjs",
+        "tests/js/qnx-add-to-existing-expo.test.mjs",
+        "tests/js/qnx-appstate-optional-registry.test.mjs",
+        "tests/js/qnx-cli.test.mjs",
+        "tests/js/qnx-component-conformance.test.mjs",
+        "tests/js/qnx-expo-host-package.test.mjs",
+        "tests/js/qnx-expo-host-polyfill.test.mjs",
+        "tests/js/qnx-external-project-metro.test.mjs",
+        "tests/js/qnx-gallery-drawer-selection.test.mjs",
+        "tests/js/qnx-gallery-yoga-layout.test.mjs",
+        "tests/js/qnx-integrated-consumer.test.mjs",
+        "tests/js/qnx-performance-lab.test.mjs",
+        "tests/js/qnx-project-create.test.mjs",
+        "tests/js/qnx-public-entry-render.test.mjs",
+        "tests/js/qnx-public-entry.test.mjs",
+        "tests/js/qnx-router-example.test.mjs",
+        "tests/js/qnx-router-keyboard-space.test.mjs",
+        "tests/js/qnx-router-native-drawer.test.mjs",
+        "tests/js/qnx-router-rendering.test.mjs",
+        "tests/js/qnx-router-tab-options.test.mjs",
+        "tests/js/qnx-runner-compat.test.mjs",
+        "tests/js/qnx-safe-area-inset.test.mjs",
+        "tests/js/qt-package-exports.test.mjs",
+        "tests/js/qt-video.test.mjs",
+        "tests/js/rnsvg-layout-transport.test.mjs",
+        "tests/js/rnsvg-overlay-render.test.mjs",
+        "tests/js/shell-quote-security.test.mjs",
+        "tests/js/worklets-frame-probe.test.mjs",
+        "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js",
+        "tests/types/adaptive.ts"
+      ]
     },
     {
       "name": "react-native-bootsplash",
@@ -6547,7 +6744,8 @@
           "/RNBootSplash.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react-native-gesture-handler",
@@ -6686,7 +6884,8 @@
           "/RNGestureHandler.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "react-native-keyboard-controller",
@@ -6879,7 +7078,8 @@
           "/react-native-keyboard-controller.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react-native-maps",
@@ -7195,7 +7395,8 @@
           "/react-native-maps.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react-native-pager-view",
@@ -7239,7 +7440,8 @@
           "/react-native-pager-view.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react-native-reanimated",
@@ -7358,7 +7560,8 @@
           "/RNReanimated.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": ["tests/js/qnx-project-create.test.mjs", "tests/js/worklets-idle-wake.test.mjs"]
     },
     {
       "name": "react-native-safe-area-context",
@@ -7437,7 +7640,8 @@
           "/react-native-safe-area-context.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": ["tests/js/expo-router-qnx.test.mjs", "tests/js/qnx-router-keyboard-space.test.mjs"]
     },
     {
       "name": "react-native-screens",
@@ -8078,7 +8282,8 @@
           "/RNScreens.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": ["tests/js/expo-router-qnx.test.mjs", "tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "react-native-svg",
@@ -8442,7 +8647,15 @@
           "/RNSVG.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": [
+        "tests/js/helpers/gallery-loader.cjs",
+        "tests/js/rnsvg-layout-transport.test.mjs",
+        "tests/js/rnsvg-overlay-render.test.mjs",
+        "tests/js/rnsvg-overlay-resolver.test.mjs",
+        "tests/js/svg-selector-security.test.mjs",
+        "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js"
+      ]
     },
     {
       "name": "react-native-view-shot",
@@ -8472,7 +8685,8 @@
           "/react-native-view-shot.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react-native-web",
@@ -8483,7 +8697,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react-native-webview",
@@ -8543,7 +8758,8 @@
           "/react-native-webview.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "react-native-worklets",
@@ -8604,7 +8820,12 @@
           "/RNWorklets.podspec"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": [
+        "tests/js/qnx-project-create.test.mjs",
+        "tests/js/worklets-frame-probe.test.mjs",
+        "tests/js/worklets-idle-wake.test.mjs"
+      ]
     },
     {
       "name": "react-server-dom-webpack",
@@ -8615,7 +8836,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "sentry-expo",
@@ -8626,7 +8848,8 @@
       "evidence": {
         "files": [],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     },
     {
       "name": "unimodules-app-loader",
@@ -8650,7 +8873,8 @@
         "moduleConfig": {
           "platforms": ["apple", "android"]
         }
-      }
+      },
+      "tests": []
     },
     {
       "name": "unimodules-image-loader-interface",
@@ -8667,7 +8891,9 @@
           "/ios/UMImageLoaderInterface/UMImageLoaderInterface.h"
         ],
         "moduleConfig": null
-      }
+      },
+      "tests": []
     }
-  ]
+  ],
+  "tested": 14
 }

@@ -5,6 +5,13 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import {
+  checkRunnerDirectory,
+  prepareRunnerApp,
+  runnerAppArguments,
+  runnerLaunchScript,
+  sshBase,
+} from './runner-launch.mjs';
 
 // `project start` runs Metro for a QNX app with the endpoints the development
 // client uses: /<entry>.bundle, /hot (Fast Refresh) and /message (reload and
@@ -21,20 +28,34 @@ with --dev-server http://<this computer>:<port>.
 `;
 
 const devHelp = `React Native QNX - start Metro and launch the development client on a board
-  project dev --device <user@host> --launcher <remote script>
+  project dev --device <user@host> (--runner <board dir> | --launcher <remote script>)
               [--project <dir>] [--platform qnx|marathon] [--port 8081]
-              [--identity <ssh key>] [--known-hosts <file>]
+              [--metro expo|rnqnx] [--identity <ssh key>] [--known-hosts <file>]
               [--host-address <this computer's address as the board sees it>]
               [--reset-cache] [--dry-run]
 
-Starts Metro (as project start does), then runs
-  <launcher> --replace --dev-server http://<host-address>:<port>
-on the board over SSH. The launcher is the script that starts a build made
-with RNQNX_ENABLE_DEV_SUPPORT=ON and passes its arguments through. --replace
-makes the app quit the running copy of the same app (a release build or an
-older dev run) before it starts, so one app never has two windows. SSH uses
-BatchMode and your known_hosts (or --known-hosts); host keys are never skipped.
---dry-run prints the Metro settings and the ssh command as JSON and starts neither.
+Starts Metro, then launches the app on the board over SSH with
+  --replace --dev-server http://<host-address>:<port>
+
+--runner <dir> is a prebuilt runner that rnqnx runner install put on the
+board. Before the launch, the runner's rnqnx-runtime.json is read from the
+board and compared with the app, and the app's rnqnx-app.json and icon are
+copied into <dir>/app. The app id, name, component, icon and window chrome
+come from the app's Expo config (app.json or app.config.js/ts, config plugins
+included) and are passed to the runner as arguments. The runner compares
+rnqnx-app.json with its own native modules before any JavaScript runs.
+
+--launcher <script> is a launcher next to your own development build (made
+with RNQNX_ENABLE_DEV_SUPPORT=ON); it passes its arguments through.
+
+--metro expo (the default when the app depends on expo) runs Expo CLI,
+expo start, in this terminal: Expo CLI owns Metro, the app's logs and the
+r (reload) and m (menu) keys. --metro rnqnx runs the project start server.
+
+--replace makes the app quit the running copy of the same app before it
+starts, so one app never has two windows. SSH uses BatchMode and your
+known_hosts (or --known-hosts); host keys are never skipped. --dry-run prints
+the plan as JSON and starts nothing.
 `;
 
 /** The part of a `ws` socket this file uses (ws comes from Metro's graph).
@@ -329,6 +350,8 @@ export async function devMain(argv) {
       port: { type: 'string' },
       device: { type: 'string' },
       launcher: { type: 'string' },
+      runner: { type: 'string' },
+      metro: { type: 'string' },
       identity: { type: 'string' },
       'known-hosts': { type: 'string' },
       'host-address': { type: 'string' },
@@ -341,19 +364,38 @@ export async function devMain(argv) {
     return 0;
   }
   if (positionals.length) throw new Error('project dev accepts no positional arguments.');
-  if (!values.device || !values.launcher)
-    throw new Error('project dev needs --device and --launcher.');
+  if (!values.device || (!values.launcher && !values.runner))
+    throw new Error('project dev needs --device and either --runner or --launcher.');
+  if (values.launcher && values.runner) throw new Error('Pass --runner or --launcher, not both.');
   const port = parsePort(values.port);
+  const project = await realpath(path.resolve(values.project ?? '.'));
+  const metro = values.metro ?? ((await hasExpoCli(project)) ? 'expo' : 'rnqnx');
+  if (!['expo', 'rnqnx'].includes(metro)) throw new Error('Use --metro expo or --metro rnqnx.');
+  if (metro === 'expo' && (values.platform ?? 'qnx') !== 'qnx')
+    throw new Error('--metro expo serves the qnx platform; use --metro rnqnx for marathon.');
   const boardHost = values.device.split('@')[1].replace(/^\[|\]$/g, '');
   const hostAddress = values['host-address'] ?? (await addressTowards(boardHost));
   const url = `http://${hostAddress}:${port}`;
-  const sshArgs = launchCommand({
+  const ssh = {
     device: values.device,
-    launcher: values.launcher,
-    url,
     identity: values.identity,
     knownHosts: values['known-hosts'],
-  });
+  };
+  /** @type {string[]} */
+  let sshArgs;
+  /** @type {Awaited<ReturnType<typeof runnerAppArguments>> | null} */
+  let runnerApp = null;
+  if (values.runner) {
+    runnerApp = await runnerAppArguments(project, checkRunnerDirectory(values.runner));
+    sshArgs = [
+      ...sshBase(ssh),
+      '--',
+      values.device,
+      runnerLaunchScript(values.runner, runnerApp.args, url),
+    ];
+  } else {
+    sshArgs = launchCommand({ ...ssh, launcher: /** @type {string} */ (values.launcher), url });
+  }
 
   if (values['dry-run']) {
     console.log(
@@ -361,12 +403,19 @@ export async function devMain(argv) {
         {
           action: 'dry-run',
           metro: {
-            project: values.project ?? '.',
+            server: metro === 'expo' ? 'expo start' : 'project start',
+            project,
             platform: values.platform ?? 'qnx',
             port,
             resetCache: Boolean(values['reset-cache']),
           },
           devServer: url,
+          ...(runnerApp
+            ? {
+                runner: values.runner,
+                app: { ...runnerApp.identity, window: runnerApp.window, icon: runnerApp.icon },
+              }
+            : {}),
           ssh: { executable: 'ssh', args: sshArgs },
         },
         null,
@@ -376,23 +425,91 @@ export async function devMain(argv) {
     return 0;
   }
 
+  if (runnerApp) {
+    const prepared = await prepareRunnerApp({
+      root: project,
+      runnerDir: /** @type {string} */ (values.runner),
+      ...ssh,
+    });
+    console.log(
+      `Runner ${prepared.runner} matches ${prepared.identity.appId}` +
+        (prepared.notChecked.length ? ` (not checked: ${prepared.notChecked.join('; ')})` : '') +
+        `. Copied rnqnx-app.json and the icon to ${values.runner}/app.`
+    );
+  }
+  const launch = async () => {
+    console.log(`Launching on ${values.device} with --dev-server ${url}`);
+    const code = await run('ssh', sshArgs);
+    if (code !== 0)
+      console.error(
+        `ssh exited with ${code}; Metro keeps running. Launch the app by hand with --dev-server ${url}.`
+      );
+    else console.log('Launched. The app loads the bundle, then connects for Fast Refresh.');
+  };
+
+  if (metro === 'expo') {
+    const expo = await startExpoCli(project, port, Boolean(values['reset-cache']));
+    await waitForPackager(port, expo.exited);
+    await launch();
+    return expo.exited;
+  }
   const server = await startDevServer({
-    project: values.project ?? '.',
+    project,
     platform: values.platform,
     port,
     resetCache: values['reset-cache'],
     interactive: true,
   });
-  console.log(`Launching ${values.launcher} on ${values.device} with --dev-server ${url}`);
-  const code = await run('ssh', sshArgs);
-  if (code !== 0) {
-    console.error(
-      `ssh exited with ${code}; Metro keeps running. Launch the app by hand with --dev-server ${url}.`
-    );
-  } else {
-    console.log('Launched. The app loads the bundle, then connects for Fast Refresh.');
-  }
+  await launch();
   await untilInterrupted();
   await shutdown(server);
   return 0;
+}
+
+/** @param {string} project */
+async function hasExpoCli(project) {
+  try {
+    createRequire(path.join(project, 'package.json')).resolve('expo/bin/cli');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Run the app's own Expo CLI (`expo start`) in this terminal. Expo CLI owns
+ * Metro, prints the app's logs and handles r and m. Resolves `exited` with its
+ * exit code.
+ * @param {string} project @param {number} port @param {boolean} resetCache
+ */
+async function startExpoCli(project, port, resetCache) {
+  const cli = createRequire(path.join(project, 'package.json')).resolve('expo/bin/cli');
+  const args = [cli, 'start', '--port', String(port), ...(resetCache ? ['--clear'] : [])];
+  const child = spawn(process.execPath, args, { cwd: project, stdio: 'inherit' });
+  /** @type {Promise<number>} */
+  const exited = new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('exit', (code, signal) => resolve(code ?? (signal ? 130 : 1)));
+  });
+  return { exited };
+}
+
+/**
+ * Wait until Metro answers /status, or fail if Expo CLI exits first.
+ * @param {number} port @param {Promise<number>} exited
+ */
+async function waitForPackager(port, exited) {
+  let done = false;
+  exited.then(() => (done = true));
+  for (let attempt = 0; attempt < 240; attempt++) {
+    if (done) throw new Error('expo start exited before Metro was ready.');
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/status`);
+      if ((await response.text()).includes('packager-status:running')) return;
+    } catch {
+      // Not listening yet.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`Metro did not answer on port ${port} within 2 minutes.`);
 }

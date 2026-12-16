@@ -1,7 +1,10 @@
-import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { CONSUMER_CONTRACT } from './consumer-contract.mjs';
+import { packPlatformPackages } from './create-project.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { validateAppIdentity } from './prepare-native.mjs';
 
@@ -14,8 +17,9 @@ const help = `React Native QNX - add the QNX target to an existing Expo app
 
 Adds, and never replaces:
   metro.qnx.config.js   QNX Metro config used by project bundle for qnx
-  package.json          "qnx" script and file: links to this checkout's
-                        @rn-qnx packages (run your package manager afterwards)
+  vendor/               the @rn-qnx platform packages, packed from this CLI
+  package.json          "qnx" script and file:vendor/ links to those archives
+                        (run your package manager afterwards)
   app.json              the ${PLUGIN} plugin entry with appId and
                         componentName (app.config.js/ts: printed, not edited)
 
@@ -45,6 +49,43 @@ async function exists(file) {
 export function jsonIndent(text) {
   const match = /^[{[][^\S\n]*\n([\t ]+)\S/.exec(text);
   return match ? match[1] : '  ';
+}
+
+const VENDORED = Object.freeze(['react-native-qnx', 'metro-config-qnx', 'expo-qnx-config-plugins']);
+
+/**
+ * Pack the platform packages into a temporary directory and plan a write
+ * for each archive that is new or differs from the one in vendor/.
+ * @param {string} root @param {{file: string, action: string, detail?: string}[]} changes
+ * @param {Map<string, string | Buffer>} writes @param {boolean | undefined} dryRun
+ * @returns {Promise<Record<string, string>>} package name to archive file name
+ */
+async function vendorPlatformPackages(root, changes, writes, dryRun) {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), 'rnqnx-add-qnx-'));
+  try {
+    const out = path.join(temporary, 'vendor');
+    await mkdir(out);
+    const artifacts = await packPlatformPackages([...VENDORED], out, temporary);
+    /** @type {Record<string, string>} */
+    const files = {};
+    for (const [name, entry] of Object.entries(artifacts)) {
+      const file = path.basename(entry.file);
+      files[name] = file;
+      const target = path.join(root, 'vendor', file);
+      const data = await readFile(path.join(out, file));
+      let current = null;
+      if (await exists(target)) current = await readFile(target);
+      if (current && current.equals(data))
+        changes.push({ file: `vendor/${file}`, action: 'unchanged' });
+      else {
+        if (!dryRun) writes.set(target, data);
+        changes.push({ file: `vendor/${file}`, action: current ? 'updated' : 'created' });
+      }
+    }
+    return files;
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
 }
 
 /** @param {unknown} value @param {string} original */
@@ -82,6 +123,15 @@ export async function addQnx(options) {
   const manifest = JSON.parse(manifestText);
   if (!manifest.dependencies?.expo)
     throw new Error('package.json does not depend on expo; add-qnx targets existing Expo apps.');
+  // The QNX packages and runners are built against one React Native release,
+  // so the app must use exactly that one. Say so before anything is written:
+  // otherwise the package manager stops on a peer conflict after the edit.
+  const pinned = CONSUMER_CONTRACT.packages['react-native'];
+  const declared = manifest.dependencies['react-native'];
+  if (declared !== pinned)
+    throw new Error(
+      `This app depends on react-native ${declared ?? '(none)'}; React Native QNX supports react-native ${pinned} exactly. Pin it, then run add-qnx again:\n  npm install --save-exact react-native@${pinned}   (or pnpm add / yarn add with the same version)`
+    );
   // Plugins are not run: before the first install the QNX plugin (and any
   // other listed plugin) cannot be resolved, and add-qnx only needs plain
   // fields. A rerun before install therefore behaves like any other rerun.
@@ -91,7 +141,7 @@ export async function addQnx(options) {
 
   /** @type {{file: string, action: string, detail?: string}[]} */
   const changes = [];
-  /** @type {Map<string, string>} */
+  /** @type {Map<string, string | Buffer>} */
   const writes = new Map();
 
   // 1. metro.qnx.config.js
@@ -106,15 +156,24 @@ export async function addQnx(options) {
     changes.push({ file: 'metro.qnx.config.js', action: 'created' });
   }
 
-  // 2. package.json: script and local package links. "main" is never touched.
+  // 2. vendor/ archives and package.json links. The archives are packed from
+  // this CLI's own sources, so the app keeps working when the CLI is run
+  // with npx from a cache directory. An identical archive is left in place.
+  const packed = await vendorPlatformPackages(root, changes, writes, options.dryRun);
+  // 3. package.json: script and the links. "main" is never touched. In a
+  // checkout the script runs this checkout's CLI; from a packed CLI it runs
+  // rnqnx from PATH (npm install --global <the CLI archive>).
+  const inCheckout = await exists(path.join(checkout, '.git'));
   const bin = path.join(checkout, 'packages/react-native-qnx-cli/src/bin.mjs');
   const wanted = {
-    scripts: { qnx: `node ${JSON.stringify(bin)} project run --project .` },
-    dependencies: {
-      '@rn-qnx/react-native-qnx': `file:${path.join(checkout, 'packages/react-native-qnx')}`,
-      '@rn-qnx/metro-config-qnx': `file:${path.join(checkout, 'packages/metro-config-qnx')}`,
-      [PLUGIN]: `file:${path.join(checkout, 'packages/expo-qnx-config-plugins')}`,
+    scripts: {
+      qnx: inCheckout
+        ? `node ${JSON.stringify(bin)} project run --project .`
+        : 'rnqnx project run --project .',
     },
+    dependencies: Object.fromEntries(
+      Object.entries(packed).map(([name, file]) => [name, `file:vendor/${file}`])
+    ),
   };
   const next = { ...manifest };
   for (const [section, entries] of Object.entries(wanted)) {
@@ -136,7 +195,7 @@ export async function addQnx(options) {
     changes.push({ file: 'package.json', action: 'updated', detail: 'scripts.qnx, @rn-qnx links' });
   }
 
-  // 3. Plugin entry. Static app.json is edited; dynamic config is app code.
+  // 4. Plugin entry. Static app.json is edited; dynamic config is app code.
   const pluginOptions = { appId: options.appId, componentName };
   const pluginEntry = [PLUGIN, pluginOptions];
   /** @type {string | null} */
@@ -196,7 +255,11 @@ export async function addQnx(options) {
     }
   }
 
-  if (!options.dryRun) for (const [file, text] of writes) await writeFile(file, text);
+  if (!options.dryRun)
+    for (const [file, text] of writes) {
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, text);
+    }
   return {
     project: root,
     entry: manifest.main ?? 'index.js',

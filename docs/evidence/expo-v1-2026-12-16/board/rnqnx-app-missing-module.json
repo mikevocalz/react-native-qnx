@@ -1,0 +1,32 @@
+{
+  "schema": "rnqnx-app/v1",
+  "reactNative": "0.88.1",
+  "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d",
+  "requires": {
+    "nitroModules": [
+      {
+        "package": "react-native-nitro-example",
+        "version": "1.0.0"
+      }
+    ],
+    "expoModules": [],
+    "fabricComponents": [
+      {
+        "package": "react-native-gesture-handler",
+        "version": "3.5.1"
+      },
+      {
+        "package": "react-native-reanimated",
+        "version": "4.8.1"
+      },
+      {
+        "package": "react-native-safe-area-context",
+        "version": "5.11.1"
+      },
+      {
+        "package": "react-native-screens",
+        "version": "4.31.0"
+      }
+    ]
+  }
+}

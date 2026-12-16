@@ -4,18 +4,26 @@
 for iOS, Android or web. It adds files and entries and never replaces one.
 
 ```bash
-node /path/to/react-native-qnx/packages/react-native-qnx-cli/src/bin.mjs \
-  project add-qnx --project /path/to/your-app --app-id org.example.notes
+rnqnx project add-qnx --project /path/to/your-app --app-id org.example.notes
 ```
+
+`rnqnx` is the packed CLI (`npm install --global
+./rn-qnx-react-native-qnx-cli-<version>.tgz`) or, in this checkout,
+`node packages/react-native-qnx-cli/src/bin.mjs`. The app must depend on the
+React Native release the QNX packages are built for (0.88.1). A stock Expo
+SDK 58 app may already be on a later patch; add-qnx then stops before writing
+anything and prints the pin command, for example
+`npm install --save-exact react-native@0.88.1`.
 
 What it changes:
 
-| File                    | Change                                                                                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metro.qnx.config.js`   | New. `project bundle --platform qnx` uses it; `metro.config.js` stays Expo's config for iOS, Android and web.                                         |
-| `package.json`          | Adds `scripts.qnx` and `file:` links to this checkout's `@rn-qnx/react-native-qnx`, `@rn-qnx/metro-config-qnx` and `@rn-qnx/expo-qnx-config-plugins`. |
-| `app.json`              | Appends `["@rn-qnx/expo-qnx-config-plugins", {"appId", "componentName"}]` to `plugins`.                                                               |
-| `app.config.js` / `.ts` | Not edited. The command prints the plugin entry to add, because a dynamic config is your code.                                                        |
+| File                    | Change                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `metro.qnx.config.js`   | New. `project bundle --platform qnx` uses it; `metro.config.js` stays Expo's config for iOS, Android and web.                           |
+| `vendor/`               | New. `@rn-qnx/react-native-qnx`, `@rn-qnx/metro-config-qnx` and `@rn-qnx/expo-qnx-config-plugins`, packed from the CLI with `npm pack`. |
+| `package.json`          | Adds `scripts.qnx` and `file:vendor/` links to those archives.                                                                          |
+| `app.json`              | Appends `["@rn-qnx/expo-qnx-config-plugins", {"appId", "componentName"}]` to `plugins`.                                                 |
+| `app.config.js` / `.ts` | Not edited. The command prints the plugin entry to add, because a dynamic config is your code.                                          |
 
 It leaves `package.json` `main`, existing scripts, `ios/`, `android/`,
 `metro.config.js` and the `expo.platforms`, `expo.ios`, `expo.android` and
