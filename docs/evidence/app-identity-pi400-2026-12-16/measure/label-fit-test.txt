@@ -1,0 +1,23 @@
+********* Start testing of LabelFitTest *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.0.0
+PASS   : LabelFitTest::initTestCase()
+PASS   : LabelFitTest::qnxLauncherMatchesDeviceLabelWindows()
+PASS   : LabelFitTest::qnxLongestFittingNameAndOneGlyphOver()
+PASS   : LabelFitTest::qnxWideGlyphsCjkEmojiAndRightToLeft()
+PASS   : LabelFitTest::upstreamReferenceLabelFits()
+PASS   : LabelFitTest::longestFittingNameAndOneGlyphOver()
+PASS   : LabelFitTest::wideGlyphsFitFewerThanNarrowOnes()
+PASS   : LabelFitTest::cjkUsesFallbackAndStillMeasures()
+PASS   : LabelFitTest::emojiClustersAreOneStep()
+PASS   : LabelFitTest::rightToLeftStaysOneLine()
+PASS   : LabelFitTest::overflowIsMeasuredNotTruncated()
+PASS   : LabelFitTest::widestFaceDecides()
+PASS   : LabelFitTest::goldenWidthsPerFace()
+PASS   : LabelFitTest::fixedFitCounts()
+PASS   : LabelFitTest::marginShrinksTheBox()
+PASS   : LabelFitTest::markupIsMeasuredAsPlainTextAndFlagged()
+PASS   : LabelFitTest::faceResolvesToItsOwnFile()
+PASS   : LabelFitTest::invalidInputsThrow()
+PASS   : LabelFitTest::cleanupTestCase()
+Totals: 19 passed, 0 failed, 0 skipped, 0 blacklisted, 631ms
+********* Finished testing of LabelFitTest *********

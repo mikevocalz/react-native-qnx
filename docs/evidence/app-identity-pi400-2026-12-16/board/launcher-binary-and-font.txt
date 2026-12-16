@@ -1,0 +1,6 @@
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le
+ls: /system/share/fonts/DejaVuSansCondensed.ttf: No such file or directory
+ls: /system/share/fonts/DejaVuSansCondensed-Bold.ttf: No such file or directory
+-r--r--r--  1 root root 123348 2026-11-07 00:37 /system/share/fonts/Onest-VariableFont_wght.ttf
+494ba0ee36baaf17106004f3a55a0c3d0b53a3762d78e9e1ffa3709c343bfea8  /system/share/fonts/Onest-VariableFont_wght.ttf
+9298a2dd1f22dfd2022746ccb232a255d703a20fad7fbc446d0e9ed8b6af64f6  /system/bin/demolauncher

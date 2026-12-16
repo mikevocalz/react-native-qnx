@@ -1,0 +1,157 @@
+=== STEP 1 start: rnqnx-inject sleep 1
+=== STEP 2 tab-controls: rnqnx-inject tap 448 395
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=448 y=395 seq=1 t=104053493 rc=0
+mtouch release id=0 x=448 y=395 seq=1 t=104053554 rc=0
+=== STEP 3 pressable-tap: rnqnx-inject tap 95 356
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=95 y=356 seq=1 t=104055862 rc=0
+mtouch release id=0 x=95 y=356 seq=1 t=104055923 rc=0
+=== STEP 4 pressable-tap2: rnqnx-inject tap 95 356
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=95 y=356 seq=1 t=104058193 rc=0
+mtouch release id=0 x=95 y=356 seq=1 t=104058254 rc=0
+=== STEP 5 switch-tap: rnqnx-inject tap 53 312
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=53 y=312 seq=1 t=104060557 rc=0
+mtouch release id=0 x=53 y=312 seq=1 t=104060618 rc=0
+=== STEP 6 textinput-focus: rnqnx-inject tap 320 222
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=222 seq=1 t=104062888 rc=0
+mtouch release id=0 x=320 y=222 seq=1 t=104062949 rc=0
+=== STEP 7 textinput-type: rnqnx-inject key end type  TOUCH
+=== STEP 8 controls-drag-up: rnqnx-inject tdrag 320 330 320 170 16
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=330 seq=1 t=104067925 rc=0
+mtouch move id=0 x=320 y=320 seq=1 t=104067942 rc=0
+mtouch move id=0 x=320 y=310 seq=1 t=104067959 rc=0
+mtouch move id=0 x=320 y=300 seq=1 t=104067976 rc=0
+mtouch move id=0 x=320 y=290 seq=1 t=104067993 rc=0
+mtouch move id=0 x=320 y=280 seq=1 t=104068010 rc=0
+mtouch move id=0 x=320 y=270 seq=1 t=104068027 rc=0
+mtouch move id=0 x=320 y=260 seq=1 t=104068044 rc=0
+mtouch move id=0 x=320 y=250 seq=1 t=104068061 rc=0
+mtouch move id=0 x=320 y=240 seq=1 t=104068078 rc=0
+mtouch move id=0 x=320 y=230 seq=1 t=104068095 rc=0
+mtouch move id=0 x=320 y=220 seq=1 t=104068112 rc=0
+mtouch move id=0 x=320 y=210 seq=1 t=104068129 rc=0
+mtouch move id=0 x=320 y=200 seq=1 t=104068146 rc=0
+mtouch move id=0 x=320 y=190 seq=1 t=104068163 rc=0
+mtouch move id=0 x=320 y=180 seq=1 t=104068180 rc=0
+mtouch move id=0 x=320 y=170 seq=1 t=104068197 rc=0
+mtouch release id=0 x=320 y=170 seq=1 t=104068214 rc=0
+=== STEP 9 controls-drag-down: rnqnx-inject tdrag 320 170 320 330 16
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=170 seq=1 t=104070517 rc=0
+mtouch move id=0 x=320 y=180 seq=1 t=104070534 rc=0
+mtouch move id=0 x=320 y=190 seq=1 t=104070551 rc=0
+mtouch move id=0 x=320 y=200 seq=1 t=104070568 rc=0
+mtouch move id=0 x=320 y=210 seq=1 t=104070585 rc=0
+mtouch move id=0 x=320 y=220 seq=1 t=104070602 rc=0
+mtouch move id=0 x=320 y=230 seq=1 t=104070619 rc=0
+mtouch move id=0 x=320 y=240 seq=1 t=104070636 rc=0
+mtouch move id=0 x=320 y=250 seq=1 t=104070653 rc=0
+mtouch move id=0 x=320 y=260 seq=1 t=104070670 rc=0
+mtouch move id=0 x=320 y=270 seq=1 t=104070687 rc=0
+mtouch move id=0 x=320 y=280 seq=1 t=104070704 rc=0
+mtouch move id=0 x=320 y=290 seq=1 t=104070721 rc=0
+mtouch move id=0 x=320 y=300 seq=1 t=104070738 rc=0
+mtouch move id=0 x=320 y=310 seq=1 t=104070755 rc=0
+mtouch move id=0 x=320 y=320 seq=1 t=104070772 rc=0
+mtouch move id=0 x=320 y=330 seq=1 t=104070789 rc=0
+mtouch release id=0 x=320 y=330 seq=1 t=104070806 rc=0
+=== STEP 10 tab-documents: rnqnx-inject tap 320 395
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=395 seq=1 t=104073425 rc=0
+mtouch release id=0 x=320 y=395 seq=1 t=104073486 rc=0
+=== STEP 11 documents-drag: rnqnx-inject tdrag 320 330 320 110 20
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=330 seq=1 t=104075791 rc=0
+mtouch move id=0 x=320 y=319 seq=1 t=104075808 rc=0
+mtouch move id=0 x=320 y=308 seq=1 t=104075825 rc=0
+mtouch move id=0 x=320 y=297 seq=1 t=104075842 rc=0
+mtouch move id=0 x=320 y=286 seq=1 t=104075859 rc=0
+mtouch move id=0 x=320 y=275 seq=1 t=104075876 rc=0
+mtouch move id=0 x=320 y=264 seq=1 t=104075893 rc=0
+mtouch move id=0 x=320 y=253 seq=1 t=104075910 rc=0
+mtouch move id=0 x=320 y=242 seq=1 t=104075927 rc=0
+mtouch move id=0 x=320 y=231 seq=1 t=104075944 rc=0
+mtouch move id=0 x=320 y=220 seq=1 t=104075961 rc=0
+mtouch move id=0 x=320 y=209 seq=1 t=104075978 rc=0
+mtouch move id=0 x=320 y=198 seq=1 t=104075995 rc=0
+mtouch move id=0 x=320 y=187 seq=1 t=104076012 rc=0
+mtouch move id=0 x=320 y=176 seq=1 t=104076029 rc=0
+mtouch move id=0 x=320 y=165 seq=1 t=104076046 rc=0
+mtouch move id=0 x=320 y=154 seq=1 t=104076063 rc=0
+mtouch move id=0 x=320 y=143 seq=1 t=104076080 rc=0
+mtouch move id=0 x=320 y=132 seq=1 t=104076097 rc=0
+mtouch move id=0 x=320 y=121 seq=1 t=104076114 rc=0
+mtouch move id=0 x=320 y=110 seq=1 t=104076131 rc=0
+mtouch release id=0 x=320 y=110 seq=1 t=104076148 rc=0
+=== STEP 12 documents-row: rnqnx-inject tap 200 200
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=200 y=200 seq=1 t=104078418 rc=0
+mtouch release id=0 x=200 y=200 seq=1 t=104078479 rc=0
+=== STEP 13 pinch-two-contacts: rnqnx-inject pinch 320 240 30 110 8
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=290 y=240 seq=1 t=104080783 rc=0
+mtouch touch id=1 x=350 y=240 seq=2 t=104080783 rc=0
+mtouch move id=0 x=280 y=240 seq=1 t=104080800 rc=0
+mtouch move id=1 x=360 y=240 seq=2 t=104080800 rc=0
+mtouch move id=0 x=270 y=240 seq=1 t=104080817 rc=0
+mtouch move id=1 x=370 y=240 seq=2 t=104080817 rc=0
+mtouch move id=0 x=260 y=240 seq=1 t=104080834 rc=0
+mtouch move id=1 x=380 y=240 seq=2 t=104080834 rc=0
+mtouch move id=0 x=250 y=240 seq=1 t=104080851 rc=0
+mtouch move id=1 x=390 y=240 seq=2 t=104080851 rc=0
+mtouch move id=0 x=240 y=240 seq=1 t=104080868 rc=0
+mtouch move id=1 x=400 y=240 seq=2 t=104080868 rc=0
+mtouch move id=0 x=230 y=240 seq=1 t=104080885 rc=0
+mtouch move id=1 x=410 y=240 seq=2 t=104080885 rc=0
+mtouch move id=0 x=220 y=240 seq=1 t=104080902 rc=0
+mtouch move id=1 x=420 y=240 seq=2 t=104080902 rc=0
+mtouch move id=0 x=210 y=240 seq=1 t=104080919 rc=0
+mtouch move id=1 x=430 y=240 seq=2 t=104080919 rc=0
+mtouch release id=1 x=430 y=240 seq=2 t=104080936 rc=0
+mtouch release id=0 x=210 y=240 seq=1 t=104080936 rc=0
+=== STEP 14 drawer-open: rnqnx-inject tap 32 71
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=32 y=71 seq=1 t=104083206 rc=0
+mtouch release id=0 x=32 y=71 seq=1 t=104083267 rc=0
+=== STEP 15 drawer-close: rnqnx-inject key esc
+=== STEP 16 tab-components: rnqnx-inject tap 64 395
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=64 y=395 seq=1 t=104087876 rc=0
+mtouch release id=0 x=64 y=395 seq=1 t=104087937 rc=0
+=== STEP 17 mtouch-tab-controls: mtouch generator 0: down 448 395
+wait 80
+up 448 395
+
+=== STEP 18 mtouch-pressable: mtouch generator 0: down 95 356
+wait 80
+up 95 356
+
+=== STEP 19 mtouch-drag: mtouch generator 0: down 320 330
+wait 30
+move 320 300
+wait 30
+move 320 260
+wait 30
+move 320 220
+wait 30
+move 320 180
+wait 30
+up 320 180
+
+=== STEP 20 mouse-tab-controls: rnqnx-inject click 448 395
+=== STEP 21 mouse-pressable: rnqnx-inject click 95 356
+=== STEP 22 mouse-switch: rnqnx-inject click 53 312
+=== STEP 23 mouse-wheel-down: rnqnx-inject move 320 260 wheel 4
+=== STEP 24 mouse-wheel-up: rnqnx-inject move 320 260 wheel -4
+=== STEP 25 key-textinput: rnqnx-inject click 320 222 key end type  KEY
+=== STEP 26 mouse-tab-documents: rnqnx-inject click 320 395
+=== STEP 27 mouse-documents-row: rnqnx-inject click 200 230
+=== STEP 28 touch-documents-row2: rnqnx-inject tap 200 290
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=200 y=290 seq=1 t=104114812 rc=0
+mtouch release id=0 x=200 y=290 seq=1 t=104114873 rc=0

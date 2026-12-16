@@ -1,0 +1,9 @@
+Icon=/data/home/qnxuser/rnqnx-tile-1/icons/icon-128.png
+11e53a2303de24e74910a2d224bcc6be9d1e665f41368126ee8d18adc0ed8624  rnqnx-tile-1/icons/icon-128.png
+11e53a2303de24e74910a2d224bcc6be9d1e665f41368126ee8d18adc0ed8624  rnqnx-gallery-1215-JnUfWa/icons/icon-128.png
+#!/bin/sh
+# Guarded QNX Components launcher. Restore run-app.sh.before-JnUfWa for the earlier build.
+exec /data/home/qnxuser/rnqnx-gallery-1215-JnUfWa/run-app.sh "$@"
+        "size": 128,
+        "path": "/Volumes/QNX/qual-scratch/v1-1215.JnUfWa/source/apps/component-gallery/build/qnx/icons/icon-128.png",
+        "sha256": "11e53a2303de24e74910a2d224bcc6be9d1e665f41368126ee8d18adc0ed8624"

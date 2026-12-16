@@ -1,0 +1,15 @@
+Icon=/data/home/qnxuser/rnqnx-tile-1/icons/icon-128.png
+11e53a2303de24e74910a2d224bcc6be9d1e665f41368126ee8d18adc0ed8624  /data/home/qnxuser/rnqnx-tile-1/icons/icon-128.png
+11e53a2303de24e74910a2d224bcc6be9d1e665f41368126ee8d18adc0ed8624  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-128.png
+8466504614788784aae9edaccfd91a35ff1b23d29a2110fbd79cc020c5a23b7f  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-16.png
+cccce16e6b46215783db87a50bed5c5f01861d33ce112705c49170db7e748754  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-192.png
+39c87d0af6f5798cf3daebdd1e22c5727c0ccb15a044d85fab3a9fba8e1a65bb  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-24.png
+ad92171ea0ae30e3ea92900f6d007116ea92627f12789c12274fc4c757971633  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-256.png
+57af460328820c6a3af40950ef45742704713241dc1062d6c00b6fa8ba7e3503  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-32.png
+4e8c956e1cff7f18f07849f711f4bb27ee010b0e96b6795b75346415fd045d4d  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-48.png
+2651a1ba57573d2a1b603bba96d1cdb17e270704ad0973d084ad825cae225554  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-512.png
+4e91d5c37adcd7865bad93611c27828c48a8a29d4a9419755923e7e633e4da79  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-64.png
+4072c90fb1b565af8874d9ba4ff31155f32649aa23581837bb99a187a397f487  /data/home/qnxuser/rnqnx-gallery-1216-vd/icons/icon-96.png
+#!/bin/sh
+# Guarded QNX Components launcher. Restore run-app.sh.before-1216-vd for the earlier build.
+exec /data/home/qnxuser/rnqnx-gallery-1216-vd/run-app.sh "$@"

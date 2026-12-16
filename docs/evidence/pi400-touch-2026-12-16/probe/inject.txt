@@ -1,0 +1,181 @@
+=== STEP 1 button: tap 58 118
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=58 y=118 seq=1 t=104200497 rc=0
+mtouch release id=0 x=58 y=118 seq=1 t=104200558 rc=0
+=== STEP 2 opacity: tap 208 118
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=208 y=118 seq=1 t=104202886 rc=0
+mtouch release id=0 x=208 y=118 seq=1 t=104202947 rc=0
+=== STEP 3 highlight: tap 406 118
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=406 y=118 seq=1 t=104205278 rc=0
+mtouch release id=0 x=406 y=118 seq=1 t=104205339 rc=0
+=== STEP 4 nofeedback: tap 107 165
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=107 y=165 seq=1 t=104207673 rc=0
+mtouch release id=0 x=107 y=165 seq=1 t=104207734 rc=0
+=== STEP 5 opacity-longpress: tpress 208 118 900
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=208 y=118 seq=1 t=104210203 rc=0
+mtouch release id=0 x=208 y=118 seq=1 t=104211104 rc=0
+=== STEP 6 refresh-pull: tdrag 480 150 480 380 20
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=480 y=150 seq=1 t=104213436 rc=0
+mtouch move id=0 x=480 y=161 seq=1 t=104213453 rc=0
+mtouch move id=0 x=480 y=173 seq=1 t=104213470 rc=0
+mtouch move id=0 x=480 y=184 seq=1 t=104213487 rc=0
+mtouch move id=0 x=480 y=196 seq=1 t=104213504 rc=0
+mtouch move id=0 x=480 y=207 seq=1 t=104213521 rc=0
+mtouch move id=0 x=480 y=219 seq=1 t=104213538 rc=0
+mtouch move id=0 x=480 y=230 seq=1 t=104213555 rc=0
+mtouch move id=0 x=480 y=242 seq=1 t=104213572 rc=0
+mtouch move id=0 x=480 y=253 seq=1 t=104213589 rc=0
+mtouch move id=0 x=480 y=265 seq=1 t=104213606 rc=0
+mtouch move id=0 x=480 y=276 seq=1 t=104213623 rc=0
+mtouch move id=0 x=480 y=288 seq=1 t=104213640 rc=0
+mtouch move id=0 x=480 y=299 seq=1 t=104213657 rc=0
+mtouch move id=0 x=480 y=311 seq=1 t=104213674 rc=0
+mtouch move id=0 x=480 y=322 seq=1 t=104213691 rc=0
+mtouch move id=0 x=480 y=334 seq=1 t=104213708 rc=0
+mtouch move id=0 x=480 y=345 seq=1 t=104213725 rc=0
+mtouch move id=0 x=480 y=357 seq=1 t=104213742 rc=0
+mtouch move id=0 x=480 y=368 seq=1 t=104213759 rc=0
+mtouch move id=0 x=480 y=380 seq=1 t=104213776 rc=0
+mtouch release id=0 x=480 y=380 seq=1 t=104213793 rc=0
+=== STEP 7 refresh-pull2: tdrag 480 150 480 380 20
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=480 y=150 seq=1 t=104216122 rc=0
+mtouch move id=0 x=480 y=161 seq=1 t=104216139 rc=0
+mtouch move id=0 x=480 y=173 seq=1 t=104216156 rc=0
+mtouch move id=0 x=480 y=184 seq=1 t=104216173 rc=0
+mtouch move id=0 x=480 y=196 seq=1 t=104216190 rc=0
+mtouch move id=0 x=480 y=207 seq=1 t=104216207 rc=0
+mtouch move id=0 x=480 y=219 seq=1 t=104216224 rc=0
+mtouch move id=0 x=480 y=230 seq=1 t=104216241 rc=0
+mtouch move id=0 x=480 y=242 seq=1 t=104216258 rc=0
+mtouch move id=0 x=480 y=253 seq=1 t=104216275 rc=0
+mtouch move id=0 x=480 y=265 seq=1 t=104216292 rc=0
+mtouch move id=0 x=480 y=276 seq=1 t=104216309 rc=0
+mtouch move id=0 x=480 y=288 seq=1 t=104216326 rc=0
+mtouch move id=0 x=480 y=299 seq=1 t=104216343 rc=0
+mtouch move id=0 x=480 y=311 seq=1 t=104216360 rc=0
+mtouch move id=0 x=480 y=322 seq=1 t=104216377 rc=0
+mtouch move id=0 x=480 y=334 seq=1 t=104216394 rc=0
+mtouch move id=0 x=480 y=345 seq=1 t=104216411 rc=0
+mtouch move id=0 x=480 y=357 seq=1 t=104216428 rc=0
+mtouch move id=0 x=480 y=368 seq=1 t=104216445 rc=0
+mtouch move id=0 x=480 y=380 seq=1 t=104216462 rc=0
+mtouch release id=0 x=480 y=380 seq=1 t=104216479 rc=0
+=== STEP 8 nav-vlist: tap 240 65
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=240 y=65 seq=1 t=104218812 rc=0
+mtouch release id=0 x=240 y=65 seq=1 t=104218873 rc=0
+=== STEP 9 vlist-drag: tdrag 320 400 320 120 20
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=400 seq=1 t=104221206 rc=0
+mtouch move id=0 x=320 y=386 seq=1 t=104221223 rc=0
+mtouch move id=0 x=320 y=372 seq=1 t=104221240 rc=0
+mtouch move id=0 x=320 y=358 seq=1 t=104221257 rc=0
+mtouch move id=0 x=320 y=344 seq=1 t=104221274 rc=0
+mtouch move id=0 x=320 y=330 seq=1 t=104221291 rc=0
+mtouch move id=0 x=320 y=316 seq=1 t=104221308 rc=0
+mtouch move id=0 x=320 y=302 seq=1 t=104221325 rc=0
+mtouch move id=0 x=320 y=288 seq=1 t=104221342 rc=0
+mtouch move id=0 x=320 y=274 seq=1 t=104221359 rc=0
+mtouch move id=0 x=320 y=260 seq=1 t=104221376 rc=0
+mtouch move id=0 x=320 y=246 seq=1 t=104221393 rc=0
+mtouch move id=0 x=320 y=232 seq=1 t=104221410 rc=0
+mtouch move id=0 x=320 y=218 seq=1 t=104221427 rc=0
+mtouch move id=0 x=320 y=204 seq=1 t=104221444 rc=0
+mtouch move id=0 x=320 y=190 seq=1 t=104221461 rc=0
+mtouch move id=0 x=320 y=176 seq=1 t=104221478 rc=0
+mtouch move id=0 x=320 y=162 seq=1 t=104221495 rc=0
+mtouch move id=0 x=320 y=148 seq=1 t=104221512 rc=0
+mtouch move id=0 x=320 y=134 seq=1 t=104221529 rc=0
+mtouch move id=0 x=320 y=120 seq=1 t=104221546 rc=0
+mtouch release id=0 x=320 y=120 seq=1 t=104221563 rc=0
+=== STEP 10 vlist-drag2: tdrag 320 400 320 120 20
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=400 seq=1 t=104223897 rc=0
+mtouch move id=0 x=320 y=386 seq=1 t=104223914 rc=0
+mtouch move id=0 x=320 y=372 seq=1 t=104223931 rc=0
+mtouch move id=0 x=320 y=358 seq=1 t=104223948 rc=0
+mtouch move id=0 x=320 y=344 seq=1 t=104223965 rc=0
+mtouch move id=0 x=320 y=330 seq=1 t=104223982 rc=0
+mtouch move id=0 x=320 y=316 seq=1 t=104223999 rc=0
+mtouch move id=0 x=320 y=302 seq=1 t=104224016 rc=0
+mtouch move id=0 x=320 y=288 seq=1 t=104224033 rc=0
+mtouch move id=0 x=320 y=274 seq=1 t=104224050 rc=0
+mtouch move id=0 x=320 y=260 seq=1 t=104224067 rc=0
+mtouch move id=0 x=320 y=246 seq=1 t=104224084 rc=0
+mtouch move id=0 x=320 y=232 seq=1 t=104224101 rc=0
+mtouch move id=0 x=320 y=218 seq=1 t=104224118 rc=0
+mtouch move id=0 x=320 y=204 seq=1 t=104224135 rc=0
+mtouch move id=0 x=320 y=190 seq=1 t=104224152 rc=0
+mtouch move id=0 x=320 y=176 seq=1 t=104224169 rc=0
+mtouch move id=0 x=320 y=162 seq=1 t=104224186 rc=0
+mtouch move id=0 x=320 y=148 seq=1 t=104224203 rc=0
+mtouch move id=0 x=320 y=134 seq=1 t=104224220 rc=0
+mtouch move id=0 x=320 y=120 seq=1 t=104224237 rc=0
+mtouch release id=0 x=320 y=120 seq=1 t=104224254 rc=0
+=== STEP 11 nav-section: tap 400 65
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=400 y=65 seq=1 t=104226586 rc=0
+mtouch release id=0 x=400 y=65 seq=1 t=104226647 rc=0
+=== STEP 12 section-drag: tdrag 320 400 320 120 20
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=400 seq=1 t=104228989 rc=0
+mtouch move id=0 x=320 y=386 seq=1 t=104229006 rc=0
+mtouch move id=0 x=320 y=372 seq=1 t=104229023 rc=0
+mtouch move id=0 x=320 y=358 seq=1 t=104229040 rc=0
+mtouch move id=0 x=320 y=344 seq=1 t=104229057 rc=0
+mtouch move id=0 x=320 y=330 seq=1 t=104229074 rc=0
+mtouch move id=0 x=320 y=316 seq=1 t=104229091 rc=0
+mtouch move id=0 x=320 y=302 seq=1 t=104229108 rc=0
+mtouch move id=0 x=320 y=288 seq=1 t=104229125 rc=0
+mtouch move id=0 x=320 y=274 seq=1 t=104229142 rc=0
+mtouch move id=0 x=320 y=260 seq=1 t=104229159 rc=0
+mtouch move id=0 x=320 y=246 seq=1 t=104229176 rc=0
+mtouch move id=0 x=320 y=232 seq=1 t=104229193 rc=0
+mtouch move id=0 x=320 y=218 seq=1 t=104229210 rc=0
+mtouch move id=0 x=320 y=204 seq=1 t=104229227 rc=0
+mtouch move id=0 x=320 y=190 seq=1 t=104229244 rc=0
+mtouch move id=0 x=320 y=176 seq=1 t=104229261 rc=0
+mtouch move id=0 x=320 y=162 seq=1 t=104229278 rc=0
+mtouch move id=0 x=320 y=148 seq=1 t=104229295 rc=0
+mtouch move id=0 x=320 y=134 seq=1 t=104229312 rc=0
+mtouch move id=0 x=320 y=120 seq=1 t=104229329 rc=0
+mtouch release id=0 x=320 y=120 seq=1 t=104229346 rc=0
+=== STEP 13 nav-vsection: tap 560 65
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=560 y=65 seq=1 t=104231686 rc=0
+mtouch release id=0 x=560 y=65 seq=1 t=104231747 rc=0
+=== STEP 14 vsection-drag: tdrag 320 400 320 120 20
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=320 y=400 seq=1 t=104234084 rc=0
+mtouch move id=0 x=320 y=386 seq=1 t=104234101 rc=0
+mtouch move id=0 x=320 y=372 seq=1 t=104234118 rc=0
+mtouch move id=0 x=320 y=358 seq=1 t=104234135 rc=0
+mtouch move id=0 x=320 y=344 seq=1 t=104234152 rc=0
+mtouch move id=0 x=320 y=330 seq=1 t=104234169 rc=0
+mtouch move id=0 x=320 y=316 seq=1 t=104234186 rc=0
+mtouch move id=0 x=320 y=302 seq=1 t=104234203 rc=0
+mtouch move id=0 x=320 y=288 seq=1 t=104234220 rc=0
+mtouch move id=0 x=320 y=274 seq=1 t=104234237 rc=0
+mtouch move id=0 x=320 y=260 seq=1 t=104234254 rc=0
+mtouch move id=0 x=320 y=246 seq=1 t=104234271 rc=0
+mtouch move id=0 x=320 y=232 seq=1 t=104234288 rc=0
+mtouch move id=0 x=320 y=218 seq=1 t=104234305 rc=0
+mtouch move id=0 x=320 y=204 seq=1 t=104234322 rc=0
+mtouch move id=0 x=320 y=190 seq=1 t=104234339 rc=0
+mtouch move id=0 x=320 y=176 seq=1 t=104234356 rc=0
+mtouch move id=0 x=320 y=162 seq=1 t=104234373 rc=0
+mtouch move id=0 x=320 y=148 seq=1 t=104234390 rc=0
+mtouch move id=0 x=320 y=134 seq=1 t=104234407 rc=0
+mtouch move id=0 x=320 y=120 seq=1 t=104234424 rc=0
+mtouch release id=0 x=320 y=120 seq=1 t=104234441 rc=0
+=== STEP 15 nav-touch: tap 80 65
+mtouch device created max_touch_id=10
+mtouch touch id=0 x=80 y=65 seq=1 t=104236774 rc=0
+mtouch release id=0 x=80 y=65 seq=1 t=104236835 rc=0
+=== STEP 16 mouse-button: click 58 118
