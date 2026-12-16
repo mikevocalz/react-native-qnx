@@ -9,31 +9,69 @@ Pi 400 evidence and not release-board evidence, and TCG timings are not
 performance evidence. No lane here changes a gate in
 [v1-readiness.json](../releases/v1-readiness.json).
 
-| Workflow                                                                 | Runs on                                   | What it runs                                                                                                                                     |
-| ------------------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`qnx-cross-build.yml`](../../.github/workflows/qnx-cross-build.yml)     | `self-hosted, Linux, X64, rnqnx-qnx-sdp`  | `scripts/validate-qnx-805-cross.sh`: aarch64 Debug and Release builds of the G0 probe, `qnx_platform` and `rnqnx_playground`, with an ELF check. |
-| [`qnx-vm-validation.yml`](../../.github/workflows/qnx-vm-validation.yml) | `self-hosted, macOS, ARM64, rnqnx-qnx-vm` | `scripts/validate-qnx-vm.sh`: attach or boot the VM, run the component captures and the JS-thread test.                                          |
-| [`v1-candidate.yml`](../../.github/workflows/v1-candidate.yml)           | hosted, plus the two lanes above          | The 19 hosted required workflows as reusable workflows, both QNX lanes, and one aggregate job.                                                   |
+| Workflow                                                                 | Runs on                                   | What it runs                                                                                                                                                                         |
+| ------------------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`qnx-cross-build.yml`](../../.github/workflows/qnx-cross-build.yml)     | `self-hosted, macOS, ARM64, rnqnx-qnx805` | `scripts/validate-qnx-805-cross.sh` inside the `qnx805-build` container: aarch64 Debug and Release builds of the G0 probe, `qnx_platform` and `rnqnx_playground`, with an ELF check. |
+| [`qnx-vm-validation.yml`](../../.github/workflows/qnx-vm-validation.yml) | `self-hosted, macOS, ARM64, rnqnx-qnx805` | `scripts/validate-qnx-vm.sh`: attach or boot the VM, run the component captures and the JS-thread test.                                                                              |
+| [`v1-candidate.yml`](../../.github/workflows/v1-candidate.yml)           | hosted, plus the two lanes above          | The 19 hosted required workflows as reusable workflows, both QNX lanes, and one aggregate job.                                                                                       |
 
 ## Runner labels
 
 A job that names a label no runner carries waits until GitHub gives up on it.
 The two QNX jobs avoid that by checking a repository variable first.
 
-| Item                      | Value                                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Repository variable       | `RNQNX_SELF_HOSTED` set to `true`. Any other value, or no value, skips both QNX jobs.                                      |
-| Cross-build runner labels | `self-hosted`, `Linux`, `X64`, `rnqnx-qnx-sdp`. The runner needs the licensed QNX SDP 8.0 (ADR-0007), CMake and Ninja.     |
-| VM runner labels          | `self-hosted`, `macOS`, `ARM64`, `rnqnx-qnx-vm`. The runner needs `qemu-system-aarch64`, the VM directory and its ssh key. |
-| Optional variable         | `RNQNX_QNX_SDP_ENV`: path of `qnxsdp-env.sh` on the cross-build runner. Default `/work/qnx800/qnxsdp-env.sh`.              |
+| Item                | Value                                                                                                                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Repository variable | `RNQNX_SELF_HOSTED` set to `true`. Any other value, or no value, skips both QNX jobs.                                                                                                                                                                        |
+| Runner labels       | `self-hosted`, `macOS`, `ARM64`, `rnqnx-qnx805`. One runner on the maintainer's Mac takes both lanes. No other workflow in the repository names `rnqnx-qnx805`.                                                                                              |
+| Cross-build needs   | The Colima profile `default` and the `qnx805-build` container with the licensed QNX SDP 8.0 (ADR-0007), CMake and Ninja. The job copies a `git archive` of the commit into the container's `/tmp`, builds there, and copies only the evidence directory out. |
+| VM lane needs       | `qemu-system-aarch64`, the VM directory (default `/Volumes/QNX/qnxvm`) and its ssh key.                                                                                                                                                                      |
+| Optional variable   | `RNQNX_QNX_SDP_ENV`: path of `qnxsdp-env.sh` inside the container. Default `/work/qnx800/qnxsdp-env.sh`.                                                                                                                                                     |
 
-`.github/actionlint.yaml` lists the two custom labels so `actionlint` accepts them.
+`.github/actionlint.yaml` lists the custom label so `actionlint` accepts it.
 
-Register the runners from Settings, Actions, Runners, New self-hosted runner,
-then add the custom labels with `--labels rnqnx-qnx-sdp` or `--labels rnqnx-qnx-vm`
-when running `config.sh`. The SDP and its license stay on the runner. The
-workflows copy only evidence files (versions, ELF headers, hashes) into the
-artifact. Do not put SDP files in it.
+## Trusted events only
+
+The repository is public, and a self-hosted runner executes whatever a job
+tells it to. Both QNX jobs, and the two lanes in `v1-candidate.yml`, run only
+when all of these hold:
+
+- `RNQNX_SELF_HOSTED` is `true`;
+- `github.repository` is `mikevocalz/react-native-qnx` and the owner is `mikevocalz`;
+- `github.triggering_actor` is `mikevocalz`;
+- the event is `workflow_dispatch` or `push`, and the ref is `main` or `release/*`.
+
+`pull_request` and `pull_request_target` never match, so a pull request from a
+fork cannot start them. A fork can still edit a workflow file in its pull
+request, so the runner checks the same rules in a job-started hook that lives
+on the Mac, outside the repository. A job that fails the hook stops before its
+first step. The hook re-runs itself under `env -i` and `/bin/bash -p` with
+only the `GITHUB_*` values it checks, so variables or exported shell functions
+set by a job cannot change its answer. Checkout uses
+`persist-credentials: false`.
+
+Jobs run as the macOS user that runs the script, so trusted code on `main` or
+`release/*` can read that user's files. A dedicated macOS account for the
+runner limits that; the script does not create one.
+
+## Set up or remove the runner
+
+Run on the Mac that hosts the container, as the repository owner:
+
+```sh
+scripts/ci/setup-self-hosted-runner.sh             # foreground, one ephemeral runner per job
+scripts/ci/setup-self-hosted-runner.sh --jobs 2    # stop after two jobs
+scripts/ci/setup-self-hosted-runner.sh --uninstall # remove runner, files and variable
+```
+
+The script installs the runner into `/Volumes/QNX/work/gh-runner` (override with
+`RNQNX_RUNNER_ROOT`), checks the release SHA-256, writes the job-started hook,
+registers with the labels above and sets `RNQNX_SELF_HOSTED=true`. In the
+default mode each job gets a fresh ephemeral registration, and on exit the
+script removes the runner and sets the variable back to `false`. `--service`
+registers one persistent runner as a LaunchAgent instead. `--dry-run` prints
+what it would do. The SDP and its license stay in the container; the artifacts
+hold only evidence files (versions, ELF headers, hashes).
 
 State on 2026-11-21: `gh api repos/mikevocalz/react-native-qnx/actions/runners`
 returned `total_count: 0`. No self-hosted runner is registered, so neither QNX
