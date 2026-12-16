@@ -69,12 +69,23 @@ async function copySource(source, dest, budget) {
 
 /** @param {string} output @param {boolean} marathon */
 async function packLocalPackages(output, marathon) {
-  const names = ['react-native-qnx', 'metro-config-qnx'];
+  const names = ['react-native-qnx', 'metro-config-qnx', 'expo-qnx-config-plugins'];
   if (marathon) names.push('react-native-marathon', 'metro-config-marathon');
   else names.push('expo-router-qnx');
-  const staging = await mkdtemp(path.join(output, '.pack-'));
   const vendor = path.join(output, 'vendor');
   await mkdir(vendor);
+  return packPlatformPackages(names, vendor, output);
+}
+
+/**
+ * Pack the named @rn-qnx platform packages from this checkout (or the packed
+ * CLI, which carries the same sources) into `vendor` with `npm pack`.
+ * @param {string[]} names directory names under packages/
+ * @param {string} vendor existing directory the archives are written to
+ * @param {string} stagingParent directory for the temporary package copies
+ */
+export async function packPlatformPackages(names, vendor, stagingParent) {
+  const staging = await mkdtemp(path.join(stagingParent, '.pack-'));
   /** @type {Record<string, string>} */
   const expected = {
     ...CONSUMER_CONTRACT.packages,
@@ -99,7 +110,12 @@ async function packLocalPackages(output, marathon) {
       const manifest = structuredClone(manifests.get(packageName));
       const packageDir = path.join(staging, name);
       await mkdir(packageDir);
-      const files = name.startsWith('react-native-') ? ['index.js', 'Libraries'] : ['src'];
+      const files =
+        name === 'expo-qnx-config-plugins'
+          ? ['index.js', 'index.d.ts', 'app.plugin.js']
+          : name.startsWith('react-native-')
+            ? ['index.js', 'Libraries']
+            : ['src'];
       if (name === 'expo-router-qnx') files.push('metro.js', 'README.md');
       // expo-modules-core's polyfill entry resolves to expo/polyfill.js here.
       if (name === 'react-native-qnx') files.push('expo', 'src', 'adaptive', 'qt', 'svg');
@@ -378,6 +394,15 @@ export async function createProjectMain(argv) {
             slug: identity.appId.split('.').pop()?.toLowerCase(),
             icon: './assets/icon.png',
             ...(marathon ? {} : { scheme: identity.appId.split('.').pop()?.toLowerCase() }),
+            // Window chrome, initial size, short name and icon are options of
+            // this plugin entry; prepare-native and project dev read them back
+            // through @expo/config.
+            plugins: [
+              [
+                '@rn-qnx/expo-qnx-config-plugins',
+                { window: { controls: 'macos', titleBarStyle: 'default' } },
+              ],
+            ],
             extra: {
               rnqnx: { appId: identity.appId, componentName: identity.componentName, platforms },
             },

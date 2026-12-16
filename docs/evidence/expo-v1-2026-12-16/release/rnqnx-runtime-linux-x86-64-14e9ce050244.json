@@ -1,0 +1,19 @@
+{
+  "builtins": {
+    "expoModules": [],
+    "fabricComponents": [],
+    "nitroModules": []
+  },
+  "hermesBytecodeVersion": 99,
+  "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d",
+  "runnerId": "linux-x86-64-14e9ce050244",
+  "schema": "rnqnx-runtime/v1",
+  "target": "linux-x86_64",
+  "versions": {
+    "hermes": "hermes-v260318099.0.5",
+    "qt": "6.11.1",
+    "reactNative": "0.88.1",
+    "reactNativeQnx": "0.1.0",
+    "sdp": null
+  }
+}

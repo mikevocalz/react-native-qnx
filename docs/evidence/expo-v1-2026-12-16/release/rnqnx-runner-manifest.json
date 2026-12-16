@@ -1,0 +1,116 @@
+{
+  "publishedAt": "2026-12-16T18:20:36.000Z",
+  "runners": [
+    {
+      "format": "tar.gz",
+      "id": "qnx-aarch64-pi400-f893a17038f1",
+      "kind": "development",
+      "runtime": {
+        "builtins": {
+          "expoModules": [],
+          "fabricComponents": [
+            {
+              "package": "react-native-gesture-handler",
+              "version": "3.5.1"
+            },
+            {
+              "package": "react-native-reanimated",
+              "version": "4.8.1"
+            },
+            {
+              "package": "react-native-safe-area-context",
+              "version": "5.11.1"
+            },
+            {
+              "package": "react-native-screens",
+              "version": "4.31.0"
+            },
+            {
+              "package": "react-native-worklets",
+              "version": "0.14.1"
+            }
+          ],
+          "nitroModules": []
+        },
+        "hermesBytecodeVersion": 99,
+        "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d"
+      },
+      "sha256": "9a09e374df44121e46b1986b3e828e99b21ab1e4e8e84148fcc33314ec1e7eaf",
+      "size": 27661208,
+      "target": "qnx-aarch64-pi400",
+      "targetLibraries": [
+        "libEGL.so.1",
+        "libGLESv2.so.1",
+        "libc++.so.2",
+        "libc.so.6",
+        "libeventfd.so.1",
+        "libfsnotify.so.1",
+        "libgcc_s.so.1",
+        "libm.so.3",
+        "libscreen.so.1",
+        "libslog2.so.1",
+        "libsocket.so.4",
+        "libzstd.so.1"
+      ],
+      "url": "qnx-aarch64-pi400-f893a17038f1.tar.gz",
+      "versions": {
+        "hermes": "hermes-v260318099.0.5",
+        "qt": "6.12.0",
+        "reactNative": "0.88.1",
+        "reactNativeQnx": "0.1.0",
+        "sdp": "8.0.5"
+      }
+    },
+    {
+      "format": "tar.gz",
+      "id": "macos-arm64-14e9ce050244",
+      "kind": "development",
+      "runtime": {
+        "builtins": {
+          "expoModules": [],
+          "fabricComponents": [],
+          "nitroModules": []
+        },
+        "hermesBytecodeVersion": 99,
+        "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d"
+      },
+      "sha256": "cde56aa56344dfa0c9a3016c7826a6328c41ad9214d77c7a6b8e078b07cc94be",
+      "size": 4301242,
+      "target": "macos-arm64",
+      "url": "macos-arm64-14e9ce050244.tar.gz",
+      "versions": {
+        "hermes": "hermes-v260318099.0.5",
+        "qt": "6.11.1",
+        "reactNative": "0.88.1",
+        "reactNativeQnx": "0.1.0",
+        "sdp": null
+      }
+    },
+    {
+      "format": "tar.gz",
+      "id": "linux-x86-64-14e9ce050244",
+      "kind": "development",
+      "runtime": {
+        "builtins": {
+          "expoModules": [],
+          "fabricComponents": [],
+          "nitroModules": []
+        },
+        "hermesBytecodeVersion": 99,
+        "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d"
+      },
+      "sha256": "e0a60de2d35232ed81f035e061c601f1191cf396a527d1ae7f17a34bd50c3eaa",
+      "size": 4924216,
+      "target": "linux-x86_64",
+      "url": "linux-x86-64-14e9ce050244.tar.gz",
+      "versions": {
+        "hermes": "hermes-v260318099.0.5",
+        "qt": "6.11.1",
+        "reactNative": "0.88.1",
+        "reactNativeQnx": "0.1.0",
+        "sdp": null
+      }
+    }
+  ],
+  "schema": "rnqnx-runner-manifest/v1"
+}

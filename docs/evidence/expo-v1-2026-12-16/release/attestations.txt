@@ -1,0 +1,15 @@
+$ gh attestation verify qnx-aarch64-pi400-f893a17038f1.tar.gz -R mikevocalz/react-native-qnx
+verified: qnx-aarch64-pi400-f893a17038f1.tar.gz sha256:9a09e374df44121e46b1986b3e828e99b21ab1e4e8e84148fcc33314ec1e7eaf, rnqnx-runner-manifest.json sha256:642c5afa348da8e9e75562e10bbbc900ada29f2d0a04d00b821f8e0274fc5192
+signer: https://github.com/mikevocalz/react-native-qnx/.github/workflows/runner-release.yml@refs/heads/expo/v1-gate-close
+run: https://github.com/mikevocalz/react-native-qnx/actions/runs/49875854019/attempts/1
+
+$ gh attestation verify macos-arm64-14e9ce050244.tar.gz -R mikevocalz/react-native-qnx
+verified: macos-arm64-14e9ce050244.tar.gz sha256:cde56aa56344dfa0c9a3016c7826a6328c41ad9214d77c7a6b8e078b07cc94be, rnqnx-runner-manifest.json sha256:642c5afa348da8e9e75562e10bbbc900ada29f2d0a04d00b821f8e0274fc5192
+signer: https://github.com/mikevocalz/react-native-qnx/.github/workflows/runner-release.yml@refs/heads/expo/v1-gate-close
+run: https://github.com/mikevocalz/react-native-qnx/actions/runs/49867607050/attempts/1
+
+$ gh attestation verify linux-x86-64-14e9ce050244.tar.gz -R mikevocalz/react-native-qnx
+verified: linux-x86-64-14e9ce050244.tar.gz sha256:e0a60de2d35232ed81f035e061c601f1191cf396a527d1ae7f17a34bd50c3eaa, rnqnx-runner-manifest.json sha256:642c5afa348da8e9e75562e10bbbc900ada29f2d0a04d00b821f8e0274fc5192
+signer: https://github.com/mikevocalz/react-native-qnx/.github/workflows/runner-release.yml@refs/heads/expo/v1-gate-close
+run: https://github.com/mikevocalz/react-native-qnx/actions/runs/49872675273/attempts/1
+

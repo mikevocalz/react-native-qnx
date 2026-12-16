@@ -260,6 +260,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
       rnqnx_add_runtime_baseline_supervisor()
       add_executable(rnqnx_playground_qnx vnext/probes/playground/main.cpp)
       target_link_libraries(rnqnx_playground_qnx PRIVATE rnqnx_react_host)
+      # The prebuilt Pi 400 development runner is this target built with
+      # RNQNX_ENABLE_DEV_SUPPORT=ON; without the link it rejects --dev-server.
+      if(TARGET rnqnx_dev_support)
+        target_link_libraries(rnqnx_playground_qnx PRIVATE rnqnx_dev_support)
+      endif()
       rnqnx_link_runtime_extensions(rnqnx_playground_qnx)
       if(RNQNX_BUILD_NITRO_QNX)
         target_link_libraries(rnqnx_playground_qnx PRIVATE rnqnx_nitro_qnx)

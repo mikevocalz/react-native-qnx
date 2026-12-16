@@ -1,0 +1,4 @@
+Expo SDK 58 support list drifted:
+  expo-router tests are [] in the list but the test suite has [tests/js/expo-prebuild-idempotent.test.mjs, tests/js/expo-router-qnx.test.mjs, tests/js/fixtures/router-public-entry.mjs, tests/js/helpers/gallery-loader.cjs, tests/js/qnx-add-to-existing-expo.test.mjs, tests/js/qnx-gallery-drawer-selection.test.mjs, tests/js/qnx-project-create.test.mjs, tests/js/qnx-router-example.test.mjs, tests/js/qnx-router-keyboard-space.test.mjs]
+Regenerate: node scripts/expo-sdk58-support.mjs --write (or --write-tests when only tests changed)
+exit 1

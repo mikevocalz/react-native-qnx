@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { SUPPORT_FILE, classifyPackage, driftProblems } from '../../scripts/expo-sdk58-support.mjs';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import {
+  SUPPORT_FILE,
+  classifyPackage,
+  driftProblems,
+  testCoverage,
+} from '../../scripts/expo-sdk58-support.mjs';
 
 // Offline: the committed list must match the installed expo's SDK package set,
 // and the classifier must keep its rules. Regenerating needs the network.
@@ -12,8 +20,44 @@ const ok = (/** @type {unknown} */ v, /** @type {string} */ m) => {
   assert.ok(v, m);
   checks++;
 };
-assert.deepEqual(driftProblems(committed, { expoVersion: expoManifest.version, bundled }), []);
+const coverage = await testCoverage(committed.packages.map((/** @type {any} */ p) => p.name));
+assert.deepEqual(
+  driftProblems(committed, { expoVersion: expoManifest.version, bundled }, coverage),
+  []
+);
 checks++;
+
+// The tests column is generated from the test suite: a test that starts or
+// stops loading a package makes the committed list drift.
+ok(
+  committed.packages.find((/** @type {any} */ p) => p.name === 'expo-router').tests.length > 0,
+  'expo-router lists its tests'
+);
+const fakeRoot = await mkdtemp(path.join(tmpdir(), 'rnqnx-sdk58-tests-'));
+try {
+  await mkdir(path.join(fakeRoot, 'tests/js'), { recursive: true });
+  await writeFile(
+    path.join(fakeRoot, 'tests/js/haptics.test.mjs'),
+    "import * as Haptics from 'expo-haptics/build/Haptics';\n"
+  );
+  await writeFile(path.join(fakeRoot, 'tests/js/other.test.mjs'), '// expo-haptics in prose\n');
+  const found = await testCoverage(['expo-haptics', 'expo-sms'], fakeRoot);
+  ok(found['expo-haptics'].join() === 'tests/js/haptics.test.mjs', 'module specifier found');
+  ok(found['expo-sms'].length === 0, 'unnamed package has no tests');
+  ok(
+    driftProblems(
+      committed,
+      { expoVersion: expoManifest.version, bundled },
+      {
+        ...coverage,
+        'expo-haptics': ['tests/js/haptics.test.mjs'],
+      }
+    ).some((p) => p.startsWith('expo-haptics tests are []')),
+    'a new test is drift until the list is regenerated'
+  );
+} finally {
+  await rm(fakeRoot, { recursive: true, force: true });
+}
 
 // Drift is detected: version bump, range change, added and removed packages.
 ok(

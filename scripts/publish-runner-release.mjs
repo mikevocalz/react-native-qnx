@@ -58,37 +58,55 @@ export async function planRelease(options) {
       `${manifestFile} is not a usable runner manifest (${error instanceof Error ? error.message : error}).`
     );
   }
-  if (manifest.runners.length !== 1)
-    throw new Error(`Expected one runner in the manifest, found ${manifest.runners.length}.`);
-  const entry = manifest.runners[0];
-  const archiveFile = path.join(dir, path.basename(entry.url));
-  if (path.basename(entry.url) !== entry.url)
-    throw new Error(`The manifest url ${entry.url} must be a bare file name.`);
-  const size = await stat(archiveFile).then(
-    (info) => info.size,
-    () => {
-      throw new Error(`${archiveFile} is missing; run rnqnx runner pack first.`);
-    }
-  );
-  const archiveSha = await sha256Of(archiveFile);
-  if (archiveSha !== entry.sha256 || size !== entry.size)
-    throw new Error(
-      `${entry.url} does not match its manifest entry (sha256 ${archiveSha}, ${size} bytes; the manifest says ${entry.sha256}, ${entry.size} bytes).`
+  if (!manifest.runners.length) throw new Error('The manifest lists no runner.');
+  const files = [];
+  for (const entry of manifest.runners) {
+    const archiveFile = path.join(dir, path.basename(entry.url));
+    if (path.basename(entry.url) !== entry.url)
+      throw new Error(`The manifest url ${entry.url} must be a bare file name.`);
+    const size = await stat(archiveFile).then(
+      (info) => info.size,
+      () => {
+        throw new Error(`${archiveFile} is missing; run rnqnx runner pack first.`);
+      }
     );
-  checkRunnerContents(entry, await listTarGz(archiveFile));
-
-  const files = [archiveFile, manifestFile];
-  const descriptorFile = path.join(dir, 'rnqnx-runtime.json');
-  if (
-    await stat(descriptorFile).then(
-      () => true,
-      () => false
+    const archiveSha = await sha256Of(archiveFile);
+    if (archiveSha !== entry.sha256 || size !== entry.size)
+      throw new Error(
+        `${entry.url} does not match its manifest entry (sha256 ${archiveSha}, ${size} bytes; the manifest says ${entry.sha256}, ${entry.size} bytes).`
+      );
+    checkRunnerContents(entry, await listTarGz(archiveFile));
+    files.push(archiveFile);
+  }
+  files.push(manifestFile);
+  // One runner: rnqnx-runtime.json. Several (merge-runner-release.mjs):
+  // rnqnx-runtime-<id>.json, <archive>.sha256 and SHA256SUMS.
+  const optional = ['rnqnx-runtime.json', 'SHA256SUMS'];
+  for (const entry of manifest.runners)
+    optional.push(`rnqnx-runtime-${entry.id}.json`, `${entry.url}.sha256`);
+  for (const name of optional) {
+    const file = path.join(dir, name);
+    if (
+      await stat(file).then(
+        () => true,
+        () => false
+      )
     )
-  )
-    files.push(descriptorFile);
+      files.push(file);
+  }
   const assets = [];
   for (const file of files)
     assets.push({ name: path.basename(file), file, sha256: await sha256Of(file) });
+  const entry = manifest.runners[0];
+  const single = manifest.runners.length === 1;
+  const title = single ? `Runner ${entry.id}` : `Development runners ${options.tag}`;
+  const notes = single
+    ? `Prebuilt development runner ${entry.id} for ${entry.target}. Archive SHA-256 ${entry.sha256}. Draft until the Runner release attestation workflow has run.`
+    : [
+        `Prebuilt development runners: ${manifest.runners.map((r) => `${r.id} (${r.target}, SHA-256 ${r.sha256})`).join('; ')}.`,
+        'rnqnx runner fetch checks each archive against rnqnx-runner-manifest.json before it is used.',
+        'Draft until the Runner release attestation workflow has run.',
+      ].join(' ');
 
   const args = [
     'release',
@@ -98,16 +116,16 @@ export async function planRelease(options) {
     repo,
     '--draft',
     '--title',
-    `Runner ${entry.id}`,
+    title,
     '--notes',
-    `Prebuilt development runner ${entry.id} for ${entry.target}. Archive SHA-256 ${entry.sha256}. Draft until the Runner release attestation workflow has run.`,
+    notes,
     ...assets.map((asset) => asset.file),
   ];
   return {
     tag: options.tag,
     repo,
-    runnerId: entry.id,
-    target: entry.target,
+    runnerId: manifest.runners.map((r) => r.id).join(', '),
+    target: manifest.runners.map((r) => r.target).join(', '),
     assets,
     args,
     command: ['gh', ...args].map(quote).join(' '),
@@ -145,7 +163,8 @@ export async function publishMain(argv, io = {}) {
     const plan = await planRelease({ dir: values.dir, tag: values.tag, repo: values.repo });
     out(`Release ${plan.tag} on ${plan.repo}: runner ${plan.runnerId} (${plan.target})`);
     for (const asset of plan.assets) out(`  ${asset.sha256}  ${asset.name}`);
-    out('SHA256SUMS is added by the Runner release attestation workflow.');
+    if (!plan.assets.some((asset) => asset.name === 'SHA256SUMS'))
+      out('SHA256SUMS is added by the Runner release attestation workflow.');
     out(`Command: ${plan.command}`);
     if (!values.confirm) {
       out('Dry run: nothing was created. Pass --confirm to run the command.');

@@ -166,7 +166,7 @@ Item {
           width: errorFlick.width
           text: dev.errorText
           color: "#fde8e8"
-          wrapMode: Text.WrapAnywhere
+          wrapMode: Text.Wrap  // word boundaries first; long URLs and stack frames still break anywhere
           textFormat: Text.PlainText
           font.family: dev.mono; font.pixelSize: 14
           lineHeight: 1.2
