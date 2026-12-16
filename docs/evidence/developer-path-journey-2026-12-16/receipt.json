@@ -1,0 +1,601 @@
+{
+  "schemaVersion": 1,
+  "label": "agent-run independent journey",
+  "who": "A Claude Code agent working as a new licensed developer from the published docs. It is not a human developer, and it did not write the docs it started from.",
+  "gate": "developer-path",
+  "gateStatusAfter": "pending",
+  "startCommit": "1a40716d2fdf3b08dc78786155c36ff64022be7d",
+  "fixCommits": {
+    "pr263": "2833cc0b6241b624c96891667b53500ce9a86b3e",
+    "pr264": "28fcdf7f77e9a22ff90bd881b9445a129c205a3d"
+  },
+  "target": "Raspberry Pi 400, custom BCM2711 QNX 8.0.5 image, qnxuser@192.168.2.2 over USB Ethernet",
+  "host": {
+    "machine": "Apple silicon Mac, Colima VM default profile (aarch64, 6 CPU, 12 GiB), Rosetta for amd64 after 17:27 UTC (QEMU before)",
+    "rootfs": "ubuntu:24.04 amd64 image exported into a new ext4 image on the external volume and entered with chroot inside a privileged container, so that writes stay off the Mac's root disk",
+    "firstAttempt": "ubuntu:22.04 amd64, the then-documented canonical host; abandoned when pnpm qnx doctor failed on Ninja 1.10.1 and Python 3.10.12"
+  },
+  "sdpInstall": "QNX SDP 8.0.5 tree (qnx800/) from the owner's licensed installation, bind-mounted read-only into the rootfs; the activated seat's ~/.qnx/license/licenses copied from the qnx805-build container. No SDP file was written into the repository or the evidence.",
+  "sshKey": "The board already accepts the key ~/qnx-pi400-8.0.5/pr102-ssh/id_ed25519; it was copied into the rootfs as ~/.ssh/qnx-pi400. The runbook's ssh-copy-id branch was not run: adding a key to the board was not permitted.",
+  "journeys": {
+    "journey-1": "Exploratory. Followed the docs, stopped at each defect, fixed it on fix/developer-path-clean-host and carried on. Steps prefixed x- used either a fix not yet merged or, for the Qt for QNX tree and runtime, the 2026-11-22 public-source qualification build, because this host's own Qt build was still compiling. Ended with the created app running on the board through project run.",
+    "journey-2": "From scratch in a second new container at candidate e3048f79 (PR 263 head). Stopped in runbook step 1: Ubuntu's security mirror returned 404 for python3.12-dev 3.12.3-1ubuntu0.19 twice, and then the Colima VM crashed at 2026-12-16T20:45:23Z (VirtualMachineStateError, 'The virtual machine is no longer live'). Not completed."
+  },
+  "result": "Not passed. Journey 1 reached a running app on the board with off-doc steps. Journey 2, the clean run, did not get past bootstrap because the build VM crashed. The @rn-qnx npm scope is unclaimed.",
+  "notRun": [
+    "A clean from-scratch run of docs/getting-started/first-app-on-pi400.md on merged main with zero off-doc steps",
+    "This host's own Qt for QNX build and audit-and-stage.sh (stopped in qnx-core; the host-tools stage finished, 9544 s)",
+    "ssh-copy-id against the board",
+    "A human licensed developer run",
+    "npm publication"
+  ],
+  "observedNotFixed": [
+    "expo-router-qnx QtTabBar passes a native prop named position, which Fabric also parses as the Yoga style prop: the app log shows 'Could not parse yoga::PositionType: bottom'. The tab bar still rendered. It needs a renamed prop in QtTabBar.js and native/qt/nativeui/QtTabBar.qml plus the generated Props.",
+    "The consumer executable carries DT_RPATH with build-host paths and an empty entry; on the board those paths do not exist and the loader falls through to LD_LIBRARY_PATH."
+  ],
+  "steps": [
+    {
+      "step": "apt-git",
+      "command": "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git ca-certificates >/dev/null 2>&1; git --version",
+      "startUtc": "2026-12-16T16:56:20Z",
+      "exitCode": 127,
+      "wallSeconds": 89,
+      "log": "journey-1/logs/115620-apt-git.log",
+      "logSha256": "24be9236017074103b1ab0847b12da9360e2d0aac563d049f420a9e927e6e5c3"
+    },
+    {
+      "step": "host-facts",
+      "command": "cat /etc/os-release | head -1; uname -m; nproc; free -m | sed -n 2p; df -h / | tail -1; for t in git node pnpm cmake ninja python3 curl ssh qmake; do command -v $t || echo \"absent: $t\"; done | tail -12",
+      "startUtc": "2026-12-16T16:56:20Z",
+      "exitCode": 0,
+      "wallSeconds": 0,
+      "log": "journey-1/logs/115620-host-facts.log",
+      "logSha256": "6113fd580e71432a8a74bf2068a3cf805b4f87a13c5f90708505f7c3c1d062c8"
+    },
+    {
+      "step": "clone",
+      "command": "git clone -q https://github.com/mikevocalz/react-native-qnx.git && git -C react-native-qnx rev-parse HEAD",
+      "startUtc": "2026-12-16T16:57:49Z",
+      "exitCode": 127,
+      "wallSeconds": 0,
+      "log": "journey-1/logs/115749-clone.log",
+      "logSha256": "7c551e3b263488bb3f42678027d1e9716fdd838af878d2273c1ac0ce506bc3ab"
+    },
+    {
+      "step": "apt-git",
+      "command": "apt-get update -qq 2>&1 | tail -2; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git ca-certificates >/dev/null 2>&1; git --version",
+      "startUtc": "2026-12-16T16:57:59Z",
+      "exitCode": 0,
+      "wallSeconds": 78,
+      "log": "journey-1/logs/115759-apt-git.log",
+      "logSha256": "26be2ee0abde380fb8770017da6d433c6c188397db31245ad4134093866dac59"
+    },
+    {
+      "step": "clone",
+      "command": "git clone -q https://github.com/mikevocalz/react-native-qnx.git && git -C react-native-qnx rev-parse HEAD",
+      "startUtc": "2026-12-16T16:59:17Z",
+      "exitCode": 0,
+      "wallSeconds": 28,
+      "log": "journey-1/logs/115917-clone.log",
+      "logSha256": "cb890df6749607534db96515e95260b08b40ee06cfdff04e5a9276f27c22de2e"
+    },
+    {
+      "step": "bootstrap-host-fixed",
+      "command": "cp /xfer/bootstrap-host.sh react-native-qnx/scripts/bootstrap-host.sh && cd react-native-qnx && ./scripts/bootstrap-host.sh; rc=$?; git checkout -q scripts/bootstrap-host.sh; exit $rc",
+      "startUtc": "2026-12-16T16:59:59Z",
+      "exitCode": 0,
+      "wallSeconds": 736,
+      "log": "journey-1/logs/115959-bootstrap-host-fixed.log",
+      "logSha256": "fb94e003e11f198611fb8af3074729604fb8a18c3e88911f4ab454a2a9133dd8"
+    },
+    {
+      "step": "doctor",
+      "command": "cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm qnx doctor",
+      "startUtc": "2026-12-16T17:12:27Z",
+      "exitCode": 0,
+      "wallSeconds": 147,
+      "log": "journey-1/logs/121227-doctor.log",
+      "logSha256": "50cd393b43cd5537cf359ff8e165fc4e421a740980a47323019eb221fd36bc07"
+    },
+    {
+      "step": "qt-single-pass",
+      "command": "export QT_PUBLIC_ROOT=/root/qt-6.12.0-public QT_PUBLIC_BUILD=/root/qt-6.12.0-public/build QNX_SDP=/opt/qnx800 JOBS=5; cd react-native-qnx/scripts/qt-public && ./single-pass-build.sh",
+      "startUtc": "2026-12-16T17:15:02Z",
+      "exitCode": 1,
+      "wallSeconds": 182,
+      "log": "journey-1/logs/121502-qt-single-pass.log",
+      "logSha256": "75534d0aba23b1ef788d5ae53c9ad2455ad120b2666432a17963f9f8362a5855"
+    },
+    {
+      "step": "project-create",
+      "command": "cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project create --project ../notes-qnx --app-id org.example.notes --name \"Notes\"",
+      "startUtc": "2026-12-16T17:15:07Z",
+      "exitCode": 0,
+      "wallSeconds": 78,
+      "log": "journey-1/logs/121507-project-create.log",
+      "logSha256": "85936303501f3d64a786e1f89a064cd19bb409594e73f4eaa93a79237f151152"
+    },
+    {
+      "step": "app-install",
+      "command": "cd notes-qnx && pnpm install",
+      "startUtc": "2026-12-16T17:16:50Z",
+      "exitCode": 0,
+      "wallSeconds": 65,
+      "log": "journey-1/logs/121650-app-install.log",
+      "logSha256": "a675263d7a647c689b8dd05a16105acc0ca9e244f0e5eac9302fb09859dbd8e8"
+    },
+    {
+      "step": "hermes-prepare",
+      "command": "cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm hermes:qnx:prepare",
+      "startUtc": "2026-12-16T17:17:03Z",
+      "exitCode": 0,
+      "wallSeconds": 67,
+      "log": "journey-1/logs/121703-hermes-prepare.log",
+      "logSha256": "fd83e8b12070cfeb832fcec73b2ea49e07bc2aae21e2eb197168510eafeafeb6"
+    },
+    {
+      "step": "guard-test",
+      "command": "cd /tmp && rm -rf gt && mkdir -p gt/scripts/qt-public gt/tests/python && cp /xfer/guarded-run.py gt/scripts/qt-public/ && cp /xfer/test_qt_build_guard.py gt/tests/python/ && cd gt && python3 -I tests/python/test_qt_build_guard.py 2>&1 | tail -8",
+      "startUtc": "2026-12-16T17:19:53Z",
+      "exitCode": 0,
+      "wallSeconds": 3,
+      "log": "journey-1/logs/121952-guard-test.log",
+      "logSha256": "22981f94232dfe1235d73ec31b54546b34728ce2cdc57b49be01ba96eb57c30d"
+    },
+    {
+      "step": "guard-test-emulated",
+      "command": "cd /tmp/gt && python3 -I tests/python/test_qt_build_guard.py -v 2>&1 | grep -E \"ok$|FAIL|ERROR\"",
+      "startUtc": "2026-12-16T17:20:10Z",
+      "exitCode": 0,
+      "wallSeconds": 4,
+      "log": "journey-1/logs/122010-guard-test-emulated.log",
+      "logSha256": "f65c9331509ab9b1a36f30376f8aa1b650d11373b963e4c9455a6df7f08f2a36"
+    },
+    {
+      "step": "qt-single-pass-resume",
+      "command": "cp /xfer/guarded-run.py react-native-qnx/scripts/qt-public/guarded-run.py && export QT_PUBLIC_ROOT=/root/qt-6.12.0-public QT_PUBLIC_BUILD=/root/qt-6.12.0-public/build QNX_SDP=/opt/qnx800 JOBS=5 ONLY=\"host qnx svg imageformats\"; cd react-native-qnx/scripts/qt-public && ./single-pass-build.sh",
+      "startUtc": "2026-12-16T17:21:04Z",
+      "exitCode": 255,
+      "wallSeconds": 371,
+      "log": "journey-1/logs/122104-qt-single-pass-resume.log",
+      "logSha256": "08514a041616f4b9ca3e70bf6b563ed50f45dd7eb5cc8084059527a63ed1c326"
+    },
+    {
+      "step": "hermes-configure",
+      "command": "cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm hermes:qnx:configure",
+      "startUtc": "2026-12-16T17:21:12Z",
+      "exitCode": 1,
+      "wallSeconds": 3,
+      "log": "journey-1/logs/122112-hermes-configure.log",
+      "logSha256": "4f5bc35920297d3214eb77155b8f93f9733afdf08f9fda724afb48af1118f3c0"
+    },
+    {
+      "step": "hermes-configure-fixed",
+      "command": "cd react-native-qnx && cp /xfer/configure-hermes-qnx.sh scripts/ && source /opt/qnx800/qnxsdp-env.sh && pnpm hermes:qnx:configure",
+      "startUtc": "2026-12-16T17:21:43Z",
+      "exitCode": 0,
+      "wallSeconds": 119,
+      "log": "journey-1/logs/122143-hermes-configure-fixed.log",
+      "logSha256": "c70ce18e0a49cbd7b59f56068e5c715b2553cf722a459f91bb9c236ea25724b8"
+    },
+    {
+      "step": "hermes-build",
+      "command": "cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && cmake --build build/hermes-qnx-aarch64 --parallel 2 --target hermesvmlean jsi && ls -l build/hermes-qnx-aarch64/lib/ build/hermes-qnx-aarch64/jsi/",
+      "startUtc": "2026-12-16T17:23:53Z",
+      "exitCode": 255,
+      "wallSeconds": 202,
+      "log": "journey-1/logs/122353-hermes-build.log",
+      "logSha256": "b691b7a81387ed9e2c8b9a74cc8a1d727d28fc1e56e08fee437e832b62a441f9"
+    },
+    {
+      "step": "project-doctor",
+      "command": "cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project doctor --project ../notes-qnx",
+      "startUtc": "2026-12-16T17:23:59Z",
+      "exitCode": 0,
+      "wallSeconds": 2,
+      "log": "journey-1/logs/122359-project-doctor.log",
+      "logSha256": "c7896c476740bee70f77e4fa79952790cdfce8fc93cf637e972e3212e1e5097a"
+    },
+    {
+      "step": "project-bundle",
+      "command": "cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project bundle --project ../notes-qnx && ls -l ../notes-qnx/build/qnx/",
+      "startUtc": "2026-12-16T17:24:09Z",
+      "exitCode": 124,
+      "wallSeconds": 123,
+      "log": "journey-1/logs/122409-project-bundle.log",
+      "logSha256": "03d48dedc935cb451c3247432e5510559bbc189eb0c14e73bfaf59593dd637c3"
+    },
+    {
+      "step": "checkout-fix-branch",
+      "command": "cd react-native-qnx && git checkout -q -- . && git fetch -q origin fix/developer-path-clean-host && git checkout -q -B fix/developer-path-clean-host FETCH_HEAD && git log --oneline -1 && git status --short | head",
+      "startUtc": "2026-12-16T17:28:19Z",
+      "exitCode": 0,
+      "wallSeconds": 4,
+      "log": "journey-1/logs/122819-checkout-fix-branch.log",
+      "logSha256": "4c7d8ec3c953ba167c4dc82eadb01490379e2facc8dc04c472bf991883e05bf4"
+    },
+    {
+      "step": "hermes-build",
+      "command": "cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && cmake --build build/hermes-qnx-aarch64 --parallel 2 --target hermesvmlean jsi && ls -l build/hermes-qnx-aarch64/lib/ build/hermes-qnx-aarch64/jsi/",
+      "startUtc": "2026-12-16T17:28:30Z",
+      "exitCode": 0,
+      "wallSeconds": 2070,
+      "log": "journey-1/logs/122830-hermes-build.log",
+      "logSha256": "f0ca4cb5b46a5bf6a0a038c667d436225695bda55714ff3e5e3e03df88b7dcef"
+    },
+    {
+      "step": "qt-resume-rosetta",
+      "command": "export QT_PUBLIC_ROOT=/root/qt-6.12.0-public QT_PUBLIC_BUILD=/root/qt-6.12.0-public/build QNX_SDP=/opt/qnx800 JOBS=4 ONLY=\"host qnx svg imageformats\"; cd react-native-qnx/scripts/qt-public && ./single-pass-build.sh",
+      "startUtc": "2026-12-16T17:28:30Z",
+      "exitCode": 143,
+      "wallSeconds": 10467,
+      "log": "journey-1/logs/122830-qt-resume-rosetta.log",
+      "logSha256": "f5a6e49bfec3119eaab760774b73d2ccf9b384d1b625ba874ebf417904d98d5e"
+    },
+    {
+      "step": "project-bundle",
+      "command": "cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project bundle --project ../notes-qnx 2>&1 | grep -v \"BUNDLE \" ; ls -l ../notes-qnx/build/qnx/",
+      "startUtc": "2026-12-16T17:28:31Z",
+      "exitCode": 0,
+      "wallSeconds": 73,
+      "log": "journey-1/logs/122831-project-bundle.log",
+      "logSha256": "0563fd265f61bca800702df4de10be89d013ce37fe1aef3c7d5258c733e2e41e"
+    },
+    {
+      "step": "hermesc",
+      "command": "cd notes-qnx && HERMESC=$(ls /root/react-native-qnx/node_modules/.pnpm/hermes-compiler@260318099.0.5/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc) && \"$HERMESC\" -version | head -3 && \"$HERMESC\" -O -emit-binary -out build/qnx/app.bundle.hbc build/qnx/app.bundle.js && ls -l build/qnx/",
+      "startUtc": "2026-12-16T17:30:03Z",
+      "exitCode": 0,
+      "wallSeconds": 11,
+      "log": "journey-1/logs/123003-hermesc.log",
+      "logSha256": "b230c349a9fc689821db06484efde183ecb46ec6e975a914895c60058057c4fd"
+    },
+    {
+      "step": "prepare-native-noqt",
+      "command": "cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc",
+      "startUtc": "2026-12-16T17:30:25Z",
+      "exitCode": 1,
+      "wallSeconds": 8,
+      "log": "journey-1/logs/123025-prepare-native-noqt.log",
+      "logSha256": "6f17d3c1c8339dd727a2ba9914c6dcec8371ea62faa8c3120bdf384ee3ff249c"
+    },
+    {
+      "step": "x-prepare-native-hostqt",
+      "command": "cd react-native-qnx && CMAKE_PREFIX_PATH=/build/final/build/host-build/qtbase node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc",
+      "startUtc": "2026-12-16T18:02:36Z",
+      "exitCode": 1,
+      "wallSeconds": 74,
+      "log": "journey-1/logs/130236-x-prepare-native-hostqt.log",
+      "logSha256": "b3da305f4bb02a995f48fd9925d9ccf7721eca012c305b2328563505c1126a43"
+    },
+    {
+      "step": "x-explore-libs",
+      "command": "DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libpcre2-16-0 libxkbcommon0 libglib2.0-0t64 >/dev/null 2>&1; echo $?",
+      "startUtc": "2026-12-16T18:04:00Z",
+      "exitCode": 0,
+      "wallSeconds": 31,
+      "log": "journey-1/logs/130400-x-explore-libs.log",
+      "logSha256": "a75d528b4e5823bb7e9e93feb9ed62d97302d089e34114bf3628fb210210d80c"
+    },
+    {
+      "step": "x-prepare-native-hostqt2",
+      "command": "cd react-native-qnx && CMAKE_PREFIX_PATH=/build/final/build/host-build/qtbase node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc",
+      "startUtc": "2026-12-16T18:04:31Z",
+      "exitCode": 1,
+      "wallSeconds": 9,
+      "log": "journey-1/logs/130431-x-prepare-native-hostqt2.log",
+      "logSha256": "ba7d42652d7f866eaeeba0f7feed20e1ced84ed80df265d97861d4f41102f9b2"
+    },
+    {
+      "step": "x-offscreen-plugin",
+      "command": "cd /build/final/build/host-build && cmake --build . --target QOffscreenIntegrationPlugin --parallel 2 2>&1 | tail -3; ls qtbase/plugins/platforms/",
+      "startUtc": "2026-12-16T18:05:00Z",
+      "exitCode": 0,
+      "wallSeconds": 2,
+      "log": "journey-1/logs/130459-x-offscreen-plugin.log",
+      "logSha256": "2cc5636aa454c8cf9e5562dbba9eafafc36c9f3162c625d3faeb67d26bdc15c2"
+    },
+    {
+      "step": "x-prepare-native-hostqt3",
+      "command": "cd react-native-qnx && CMAKE_PREFIX_PATH=/build/final/build/host-build/qtbase node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc",
+      "startUtc": "2026-12-16T18:05:01Z",
+      "exitCode": 1,
+      "wallSeconds": 6,
+      "log": "journey-1/logs/130501-x-prepare-native-hostqt3.log",
+      "logSha256": "d40f71c56c816fc34f2a19e29456e166b0ea97adaf337f245de55c873cf24a64"
+    },
+    {
+      "step": "x-apply-wip",
+      "command": "cd react-native-qnx && git apply --check /xfer/wip.patch && git apply /xfer/wip.patch && git status --short",
+      "startUtc": "2026-12-16T18:07:16Z",
+      "exitCode": 0,
+      "wallSeconds": 5,
+      "log": "journey-1/logs/130716-x-apply-wip.log",
+      "logSha256": "3130921baede647b18fb5678d79d66aebdc2d5debd4aeabddc61458a278fc92b"
+    },
+    {
+      "step": "x-build-native",
+      "command": "cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm qnx project build-native --project /Volumes/QNX/work/devpath-explore/notes-qnx --window-chrome --qt /build/final/build/qnx-build/qtbase --qt-host /build/final/build/host-build/qtbase 2>&1 | grep -v \"^\\[\" | tail -40",
+      "startUtc": "2026-12-16T18:07:21Z",
+      "exitCode": 0,
+      "wallSeconds": 591,
+      "log": "journey-1/logs/130721-x-build-native.log",
+      "logSha256": "d30b8d5616e43942a4c7b6b78da6e94b65057c058b9fdfc66f96f616c197b3bc"
+    },
+    {
+      "step": "x-build-native-original-flags",
+      "command": "cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && rm -rf /tmp/orig-cfg && cmake --preset qnx-aarch64-debug -S . -B /tmp/orig-cfg -DRNQNX_BUILD_CONSUMER_APP=ON -DRNQNX_CONSUMER_CONFIG=/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json -DRNQNX_BUILD_REACT_QNX=ON -DRNQNX_BUILD_HERMES_QNX=ON -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON 2>&1 | grep -E \"Qt6|Error|error|not found\" | head -12; rm -rf /tmp/orig-cfg",
+      "startUtc": "2026-12-16T18:14:12Z",
+      "exitCode": 0,
+      "wallSeconds": 21,
+      "log": "journey-1/logs/131412-x-build-native-original-flags.log",
+      "logSha256": "214720f71b6540b2978977fce8eb924f4876614b4c40db13c8dbc79795bdabe6"
+    },
+    {
+      "step": "x-hermes-default-check",
+      "command": "cd /tmp && rm -rf hq && cp -a /root/react-native-qnx/cmake hq-cmake 2>/dev/null; cd /root/react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && cp cmake/dependencies/HermesQNX.cmake /tmp/HermesQNX.cmake.bak && cp /xfer/HermesQNX.cmake cmake/dependencies/ && cmake --preset qnx-aarch64-debug -S . -B /tmp/orig-cfg -DRNQNX_BUILD_CONSUMER_APP=ON -DRNQNX_CONSUMER_CONFIG=/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json -DRNQNX_BUILD_REACT_QNX=ON -DRNQNX_BUILD_HERMES_QNX=ON -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON 2>&1 | grep -E -A3 \"CMake Error|Qt6\" | head -14; cp /tmp/HermesQNX.cmake.bak cmake/dependencies/HermesQNX.cmake; rm -rf /tmp/orig-cfg /tmp/hq-cmake",
+      "startUtc": "2026-12-16T18:14:58Z",
+      "exitCode": 0,
+      "wallSeconds": 21,
+      "log": "journey-1/logs/131458-x-hermes-default-check.log",
+      "logSha256": "745f6818d53954e9dab06a492f72c83c285842ce3de7e23856c00e38ff3cf9d9"
+    },
+    {
+      "step": "x-build-native-2",
+      "command": "cd react-native-qnx && cp /xfer/qnx-aarch64le.toolchain.cmake vnext/cmake/ && cp /xfer/HermesQNX.cmake cmake/dependencies/ && rm -rf /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native && source /opt/qnx800/qnxsdp-env.sh >/dev/null && pnpm qnx project build-native --project /Volumes/QNX/work/devpath-explore/notes-qnx --window-chrome --qt /build/final/build/qnx-build/qtbase --qt-host /build/final/build/host-build/qtbase 2>&1 | grep -v \"^\\[\" | tail -40",
+      "startUtc": "2026-12-16T18:18:31Z",
+      "exitCode": 0,
+      "wallSeconds": 1453,
+      "log": "journey-1/logs/131831-x-build-native-2.log",
+      "logSha256": "e5b301c2238c7e13218a83c4449f6f5b401140a87f52d1f87eb47288122f5ba4"
+    },
+    {
+      "step": "x-build-native-3",
+      "command": "cd react-native-qnx && cp /xfer/qnx-aarch64le.toolchain.cmake vnext/cmake/ && cp /xfer/build-native.mjs packages/react-native-qnx-cli/src/ && rm -rf /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native && source /opt/qnx800/qnxsdp-env.sh >/dev/null && pnpm qnx project build-native --project /Volumes/QNX/work/devpath-explore/notes-qnx --window-chrome --qt /build/final/build/qnx-build/qtbase --qt-host /build/final/build/host-build/qtbase 2>&1 | grep -v \"^\\[\" | grep -v \"^-- \\[download\" | tail -40",
+      "startUtc": "2026-12-16T18:44:28Z",
+      "exitCode": null,
+      "wallSeconds": null,
+      "log": "journey-1/logs/134428-x-build-native-3.log",
+      "logSha256": "d438ab79da22ad97b9ac7a26d667f2105bd19eea5bc8c1966f66ebb94701d601"
+    },
+    {
+      "step": "x-build-native-4",
+      "command": "cd react-native-qnx && cp /xfer/build-native.mjs packages/react-native-qnx-cli/src/ && source /opt/qnx800/qnxsdp-env.sh >/dev/null && CMAKE_BUILD_PARALLEL_LEVEL=4 pnpm qnx project build-native --project /Volumes/QNX/work/devpath-explore/notes-qnx --window-chrome --qt /build/final/build/qnx-build/qtbase --qt-host /build/final/build/host-build/qtbase 2>&1 | grep -v \"^\\[\" | grep -v \"^-- \\[download\" | tail -40",
+      "startUtc": "2026-12-16T19:00:39Z",
+      "exitCode": 0,
+      "wallSeconds": 1165,
+      "log": "journey-1/logs/140039-x-build-native-4.log",
+      "logSha256": "0d36e28b94fb39b9d07168f81b04a935cc827e71ee41a36ee1a0dbd8bf4508fc"
+    },
+    {
+      "step": "x-build-native-5",
+      "command": "cd react-native-qnx && cp /xfer/qnx-aarch64le.toolchain.cmake vnext/cmake/ && rm -rf /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native && source /opt/qnx800/qnxsdp-env.sh >/dev/null && CMAKE_BUILD_PARALLEL_LEVEL=4 pnpm qnx project build-native --project /Volumes/QNX/work/devpath-explore/notes-qnx --window-chrome --qt /build/final/build/qnx-build/qtbase --qt-host /build/final/build/host-build/qtbase 2>&1 | grep -v \"^\\[\" | grep -v \"^-- \\[download\" | tail -40",
+      "startUtc": "2026-12-16T19:21:10Z",
+      "exitCode": 0,
+      "wallSeconds": 1122,
+      "log": "journey-1/logs/142110-x-build-native-5.log",
+      "logSha256": "86991cf545b9f2e996c3a37d7b2a15fd3f0c763d201f1d81c67d3d61090935a0"
+    },
+    {
+      "step": "x-ssh-client",
+      "command": "DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openssh-client >/dev/null 2>&1; ssh -V",
+      "startUtc": "2026-12-16T19:40:41Z",
+      "exitCode": 0,
+      "wallSeconds": 4,
+      "log": "journey-1/logs/144041-x-ssh-client.log",
+      "logSha256": "afdc089fb2a47a58d66ca492d52e9cd0963e86a064e34adc54a77f373efb5f7f"
+    },
+    {
+      "step": "x-ssh-check",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; ssh -o StrictHostKeyChecking=accept-new -i $K $B uname -a && ssh -i $K $B \"ls -l /dev/io-hid/io-hid /dev/drm/card0 /dev/drm/renderD128; id; ls -d /data/home/qnxuser/rnqnx-qt /data/home/qnxuser/rnqnx-apps 2>&1; df -h /data | tail -1; pidin -F \\\"%a %N %U\\\" | grep -E \\\"org\\\\.\\\" \"",
+      "startUtc": "2026-12-16T19:40:55Z",
+      "exitCode": 0,
+      "wallSeconds": 1,
+      "log": "journey-1/logs/144055-x-ssh-check.log",
+      "logSha256": "234cc40954db4c992757979df563b4d98b0f77bfd90637a660fe18f397dd701b"
+    },
+    {
+      "step": "x-deploy-runtime",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; QT_PUBLIC_ROOT=/build/final/public; cd react-native-qnx; tar -C \"$QT_PUBLIC_ROOT\" -czf /tmp/qt612-runtime.tgz runtime && ls -l /tmp/qt612-runtime.tgz && scp -i $K /tmp/qt612-runtime.tgz $B:/data/home/qnxuser/ && ssh -i $K $B \"cd /data/home/qnxuser && mkdir -p rnqnx-qt && tar -xzf qt612-runtime.tgz -C rnqnx-qt && rm qt612-runtime.tgz && ls rnqnx-qt/runtime\"",
+      "startUtc": "2026-12-16T19:41:04Z",
+      "exitCode": 0,
+      "wallSeconds": 20,
+      "log": "journey-1/logs/144104-x-deploy-runtime.log",
+      "logSha256": "b81e4717e6739199cc09de21a7934f9e181c2d52de67834c994d828c7da9c0ca"
+    },
+    {
+      "step": "x-desktop-entry",
+      "command": "cd react-native-qnx && grep -c qt-root packages/react-native-qnx-cli/src/desktop-entry.mjs && node packages/react-native-qnx-cli/src/bin.mjs project desktop-entry --project /Volumes/QNX/work/devpath-explore/notes-qnx --app-dir /data/home/qnxuser/rnqnx-apps/notes --qt-root /data/home/qnxuser/rnqnx-qt/runtime --run-as qnxuser && grep -n \"^QT_ROOT\" /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/desktop/run-app.sh",
+      "startUtc": "2026-12-16T19:41:37Z",
+      "exitCode": 0,
+      "wallSeconds": 2,
+      "log": "journey-1/logs/144137-x-desktop-entry.log",
+      "logSha256": "5a757545aead925433813d222407e1331184dd91245c1212b467d19951e8a140"
+    },
+    {
+      "step": "x-copy-launcher",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; ssh -i $K $B \"mkdir -p /data/home/qnxuser/rnqnx-apps/notes\" && scp -i $K /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/desktop/run-app.sh $B:/data/home/qnxuser/rnqnx-apps/notes/ && ssh -i $K $B \"ls -l /data/home/qnxuser/rnqnx-apps/notes/\"",
+      "startUtc": "2026-12-16T19:41:45Z",
+      "exitCode": 0,
+      "wallSeconds": 1,
+      "log": "journey-1/logs/144145-x-copy-launcher.log",
+      "logSha256": "934ce532fffcb96235cdfb10f29788f6cfebe3d621859bf31d00b4a0e3ba7e70"
+    },
+    {
+      "step": "x-project-run",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && export RNQNX_QT_QNX=/build/final/build/qnx-build/qtbase RNQNX_QT_HOST=/build/final/build/host-build/qtbase CMAKE_PREFIX_PATH=/build/final/build/host-build/qtbase CMAKE_BUILD_PARALLEL_LEVEL=4 && pnpm qnx project run --project /Volumes/QNX/work/devpath-explore/notes-qnx --device $B --identity $K --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh 2>&1 | grep -v \"^\\[\" | tail -20",
+      "startUtc": "2026-12-16T19:41:52Z",
+      "exitCode": 0,
+      "wallSeconds": 4,
+      "log": "journey-1/logs/144152-x-project-run.log",
+      "logSha256": "fca825902fe1e6c2e965322851989d0d9c7db4558f7f41bc8bbd1f081674e051"
+    },
+    {
+      "step": "x-manual-payload",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; C=/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/consumer/qnx/org.example.notes; D=/data/home/qnxuser/rnqnx-apps/notes; cd $C && tar -czf /tmp/payload.tgz org.example.notes app.bundle.js libhermesvmlean.so icons && cp /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json /tmp/ && cat /tmp/payload.tgz | ssh -i $K $B \"cd $D && tar -xzf - && ls -l\"",
+      "startUtc": "2026-12-16T19:42:17Z",
+      "exitCode": 0,
+      "wallSeconds": 4,
+      "log": "journey-1/logs/144217-x-manual-payload.log",
+      "logSha256": "c7026da9d7795ea919a1cf1d4a06508ef3d46c1cda5d9ba1dcb2008e1afbd890"
+    },
+    {
+      "step": "x-screenshot-run",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; ssh -i $K $B \"cd /data/home/qnxuser/rnqnx-apps/notes && sh ./run-app.sh --replace --screenshot /tmp/notes.png; echo exit=\\$?; tail -30 /tmp/rnqnx-org.example.notes.log 2>/dev/null; ls -l /tmp/notes.png\"",
+      "startUtc": "2026-12-16T19:42:27Z",
+      "exitCode": 0,
+      "wallSeconds": 5,
+      "log": "journey-1/logs/144227-x-screenshot-run.log",
+      "logSha256": "2b76e879e2918e10ec37b470d053b6b9d00e5d1223d747bc50a143560dfb807d"
+    },
+    {
+      "step": "x-checkout-pr-head",
+      "command": "cd react-native-qnx && git checkout -q -- . && git clean -q -f -- core 2>/dev/null; git fetch -q origin fix/developer-path-clean-host && git checkout -q -B fix/developer-path-clean-host FETCH_HEAD && git log --oneline -1 && git status --short | head -5",
+      "startUtc": "2026-12-16T20:09:11Z",
+      "exitCode": 0,
+      "wallSeconds": 3,
+      "log": "journey-1/logs/150911-x-checkout-pr-head.log",
+      "logSha256": "5672c97792e47d4db70867144bb8d780deac43c3c47f299a64913241de371a12"
+    },
+    {
+      "step": "x-offscreen-plugin-own",
+      "command": "cd /root/qt-6.12.0-public/build/host-build && cmake --build . --target QOffscreenIntegrationPlugin --parallel 4 2>&1 | tail -2; ls qtbase/plugins/platforms/",
+      "startUtc": "2026-12-16T20:09:14Z",
+      "exitCode": 0,
+      "wallSeconds": 19,
+      "log": "journey-1/logs/150914-x-offscreen-plugin-own.log",
+      "logSha256": "54220aa6feaa83d4cf187b88e42caf9754e4797bfe0fd13cd869871b608b3acc"
+    },
+    {
+      "step": "x-prepare-native-ownqt",
+      "command": "cd react-native-qnx && rm -rf build/identity-tool && CMAKE_PREFIX_PATH=/root/qt-6.12.0-public/build/host-build/qtbase node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc 2>&1 | grep -v \"^ \\|^    \\|sha256\\|\\\"path\\\"\" | tail -14; ls ../notes-qnx/build/qnx",
+      "startUtc": "2026-12-16T20:09:42Z",
+      "exitCode": 0,
+      "wallSeconds": 51,
+      "log": "journey-1/logs/150942-x-prepare-native-ownqt.log",
+      "logSha256": "6e1cb35f035bb3f61c184183f566ab90c43642d57468d9a06e8885e452d05c09"
+    },
+    {
+      "step": "x-project-run-2",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && rm -f /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json && export RNQNX_QT_QNX=/build/final/build/qnx-build/qtbase RNQNX_QT_HOST=/root/qt-6.12.0-public/build/host-build/qtbase CMAKE_PREFIX_PATH=/root/qt-6.12.0-public/build/host-build/qtbase CMAKE_BUILD_PARALLEL_LEVEL=4 && pnpm qnx project run --project /Volumes/QNX/work/devpath-explore/notes-qnx --device $B --identity $K --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh > /tmp/run.out 2>&1; echo \"run-exit=$?\"; grep -v \"^\\[\" /tmp/run.out | tail -12",
+      "startUtc": "2026-12-16T20:10:48Z",
+      "exitCode": 0,
+      "wallSeconds": 247,
+      "log": "journey-1/logs/151048-x-project-run-2.log",
+      "logSha256": "f1772102e7c6d7cca7002e605795a529bd063eb4adba067be7260d6d43071fcb"
+    },
+    {
+      "step": "x-checkout-pr-head-2",
+      "command": "cd react-native-qnx && git fetch -q origin fix/developer-path-clean-host && git checkout -q -B fix/developer-path-clean-host FETCH_HEAD && git log --oneline -1",
+      "startUtc": "2026-12-16T20:17:06Z",
+      "exitCode": 0,
+      "wallSeconds": 3,
+      "log": "journey-1/logs/151706-x-checkout-pr-head-2.log",
+      "logSha256": "a8e7c2150bfecf773c7aaeff7e5060828cba5f6d92c98e79433866b9c14d80f8"
+    },
+    {
+      "step": "x-project-run-3",
+      "command": "B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && export RNQNX_QT_QNX=/build/final/build/qnx-build/qtbase RNQNX_QT_HOST=/root/qt-6.12.0-public/build/host-build/qtbase CMAKE_PREFIX_PATH=/root/qt-6.12.0-public/build/host-build/qtbase CMAKE_BUILD_PARALLEL_LEVEL=4 && pnpm qnx project run --project /Volumes/QNX/work/devpath-explore/notes-qnx --device $B --identity $K --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh > /tmp/run.out 2>&1; echo \"run-exit=$?\"; grep -v \"^\\[\" /tmp/run.out | grep -E \"chrome|done|failed|needs\" | tail -8",
+      "startUtc": "2026-12-16T20:17:09Z",
+      "exitCode": 0,
+      "wallSeconds": 256,
+      "log": "journey-1/logs/151709-x-project-run-3.log",
+      "logSha256": "75b80d5e3307eff78f02dcc816fe394537574a9fd0256fd13eb381217a0ec3f9"
+    }
+  ],
+  "stepCount": 52,
+  "failedSteps": [
+    "apt-git",
+    "clone",
+    "qt-single-pass",
+    "qt-single-pass-resume",
+    "hermes-configure",
+    "hermes-build",
+    "project-bundle",
+    "qt-resume-rosetta",
+    "prepare-native-noqt",
+    "x-prepare-native-hostqt",
+    "x-prepare-native-hostqt2",
+    "x-prepare-native-hostqt3"
+  ],
+  "totalWallSeconds": 20050,
+  "defects": [
+    "D1 build-and-deploy.md says scripts/bootstrap-host.sh installs CMake; it does not. On clean Ubuntu 22.04 it apt-installs then exits 1: \"CMake 3.31.9 or newer is required. Install a current official Kitware release, then rerun this script.\" (apt cmake on 22.04 is 3.22). 442 s wasted before the stop. Also: NodeSource step pipes to `sudo -E bash -` even as root (no sudo in a minimal image).",
+    "D0 (minor) git + ca-certificates must exist before clone; docs list \"a GitHub account\" only.",
+    "D1b confirmed: bootstrap-host.sh line 79 `curl ... | sudo -E bash -` -> \"sudo: command not found\", exit 127, on a root shell in a minimal image.",
+    "D1 cost: bootstrap-nocmake ran 984 s (apt) before exiting 1 on the missing CMake.",
+    "D2 doctor on the documented canonical host (Ubuntu 22.04 after bootstrap-host.sh): \"ERROR: ninja 1.10.1 is too old; >=1.11\", \"ERROR: python3 3.10.12 is too old; >=3.11\"; each Fix line says \"with ./scripts/bootstrap-host.sh\", which installs neither. All QNX build evidence (qnx805-build, qt-dist3-build) is Ubuntu 24.04. Fix: canonical host = Ubuntu 24.04; bootstrap refuses older releases before apt runs.",
+    "D1c pnpm installed by `npm install -g` has its install scripts blocked (npm warn install-scripts), so spawnSync users of pnpm hit ENOEXEC (README note). bootstrap should run pnpm's install.js.",
+    "D3 scripts/qt-public/guarded-run.py exits at once under QEMU user-mode amd64 emulation (Colima/Docker on Apple silicon without Rosetta): \"Linux build guard requires usable pidfds: [Errno 38] Function not implemented\". single-pass-build host-tools stage exit 1 after 2 s. Fix: ENOSYS falls back to a checked kill() session scan; other pidfd errors still refuse; tests added.",
+    "D4 scripts/configure-hermes-qnx.sh resolves hermes-compiler from the workspace root; pnpm does not hoist it there: MODULE_NOT_FOUND, 'Could not locate host hermesc'. pack-*-host-runner.sh already resolve it through react-native. Fix: same resolution.",
+    "D5 set-up-toolchain.mdx and first-device-run.mdx: 'Hermes for QNX is built with pnpm hermes:qnx:prepare and pnpm hermes:qnx:configure'. configure only configures; the build command (cmake --build build/hermes-qnx-aarch64 --target hermesvmlean jsi) appears only in the script's output.",
+    "D6 project bundle: hard-coded 120 s Metro watchdog, exit 124 with no message, on the first bundle of a project-create app (Ubuntu 24.04 amd64, 6 CPUs, QEMU-emulated, Qt build running in parallel). Fix: RNQNX_BUNDLE_TIMEOUT_S, default 600 s, message on timeout.",
+    "D7 prepare-native needs a host Qt >= 6.11.1 with the offscreen platform plugin (rnqnx_identity_tool starts a QGuiApplication on QT_QPA_PLATFORM=offscreen). No Linux install path is documented that provides one; the qt-public host build makes host_tools only, so the tool fails with 'Could not find the Qt platform plugin \"offscreen\"'. Fix: configure-host.sh also builds QOffscreenIntegrationPlugin; runbook passes CMAKE_PREFIX_PATH=$QT_PUBLIC_BUILD/host-build/qtbase.",
+    "D8 No doc says how to give the build host SSH access to the board (deploy-over-ssh assumes \"SSH key or agent authentication\"). Fix: runbook section with ssh-keygen + ssh-copy-id + check.",
+    "D9 project build-native (QNX) cannot configure on a clean host: (a) cmake/dependencies/HermesQNX.cmake defaults to build/hermes-qnx-${QNX_TARGET_ARCH}, empty under the qnx-aarch64-* presets -> \"QNX Hermes build tree not found: .../build/hermes-qnx-\"; (b) with that fixed, find_package(Qt6) fails: the CLI never passes the public Qt build, and the QNX toolchain confines packages to the SDP sysroot. Docs (pi400-desktop-app, first-device-run, ship-a-release-build) give the bare command. Fix: --qt/--qt-host/--hermes (+ RNQNX_QT_QNX/RNQNX_QT_HOST/RNQNX_HERMES_QNX_DIR), toolchain RNQNX_QT_QNX_PREFIX, HermesQNX default from CMAKE_SYSTEM_PROCESSOR.",
+    "D10 project desktop-entry writes run-app.sh with QT_ROOT hard-coded to this lab board's /data/home/qnxuser/qt612-public-o2; project run launches it over ssh with no way to choose another runtime. Fix: desktop-entry --qt-root.",
+    "D11 No doc covers copying the Qt runtime to a new board (pi400-desktop-app lists exe, bundle, icons, libhermesvmlean only; the board in the guide already had /data/home/qnxuser/qt612-public). Fix: runbook step 9.",
+    "D12 No single doc goes from project create to a running app on the board; the device tutorial uses apps/component-gallery and pi400-hello-world.md is a history, not a runbook; clean-host-checklist says \"a created init app has no route to a native build\". Fix: docs/getting-started/first-app-on-pi400.md, linked from README and the site tutorial.",
+    "D13 project build-native (Debug preset) stops in the first Qt-including file: \"#warning _FORTIFY_SOURCE > 0 requires compiling with optimization enabled (-O); applying 0 instead [-Werror=cpp]\". Qt6::Platform for QNX exports _FORTIFY_SOURCE=2 unconditionally. Fix: QNX toolchain undefines it in Debug flags.",
+    "D14 bootstrap-host.sh installs no ssh/scp (openssh-client), which deploy and project run need; a minimal Ubuntu 24.04 has neither. Fix: add openssh-client.",
+    "D15 project build-native hard-codes the qnx-aarch64-debug preset; React Native Debug-only code (RN_DEBUG_STRING_CONVERTIBLE toString switches in accessibilityPropsConversions.h) fails QCC -Werror=return-type. Every board build used Release -O2 with the GCC 12 false-positive demotions in scripts/qt-public/build-app-qnx.sh. Fix: build-native uses qnx-aarch64-release; the QNX toolchain carries the demotion list in CMAKE_CXX_FLAGS_RELEASE_INIT.",
+    "D16 project build-native hard-codes cmake --build --parallel 2. Fix: CMAKE_BUILD_PARALLEL_LEVEL sets it (default 2).",
+    "D17 the QNX toolchain's release flags: CMake's QCC module appends -O3 -DNDEBUG to CMAKE_CXX_FLAGS_RELEASE_INIT, so the app built at -O3 and hit -Werror=alloc-size-larger-than in RN AttributedString.cpp, a case the board builds (-O2 via explicit CMAKE_CXX_FLAGS_RELEASE) never saw. Fix: toolchain sets the Release/Debug flag cache entries.",
+    "D18 project run calls build-native without --window-chrome, so it rebuilt the app without the chrome; that build rejects the launcher's --replace ('rnqnx-playground: Unknown option replace') and the app never starts, while project run reports launch done. Fix: project run builds QNX with --window-chrome (nativeBuildArgs, tested)."
+  ],
+  "journey2Steps": [
+    {
+      "step": "host-facts",
+      "exitCode": 0,
+      "wallSeconds": 0,
+      "command": "head -1 /etc/os-release; uname -m; nproc; free -m | sed -n 2p; df -h / | tail -1; for t in git node pnpm cmake ninja python3 curl ssh qmake qtpaths; do command -v $t >/dev/null || echo \"absent: $t\"; done; ls ~/qnx800 | head -2; ls ~/.qnx/license"
+    },
+    {
+      "step": "s1-apt-git",
+      "exitCode": 0,
+      "wallSeconds": 61,
+      "command": "apt-get update && apt-get install -y git ca-certificates > /tmp/apt.log 2>&1; tail -1 /tmp/apt.log; git --version"
+    },
+    {
+      "step": "s1-clone",
+      "exitCode": 0,
+      "wallSeconds": 10,
+      "command": "cd ~ && git clone https://github.com/mikevocalz/react-native-qnx.git 2>&1 | tail -1 && cd react-native-qnx && git rev-parse HEAD"
+    },
+    {
+      "step": "s1-checkout-candidate",
+      "exitCode": 0,
+      "wallSeconds": 1,
+      "command": "cd ~/react-native-qnx && git fetch -q origin e3048f79ed7b38faff8753d9b1cb73cbbb1930d7 && git checkout -q e3048f79ed7b38faff8753d9b1cb73cbbb1930d7 && git rev-parse HEAD"
+    },
+    {
+      "step": "s1-bootstrap",
+      "exitCode": 100,
+      "wallSeconds": 25,
+      "command": "cd ~/react-native-qnx && ./scripts/bootstrap-host.sh"
+    },
+    {
+      "step": "s1-bootstrap",
+      "exitCode": 100,
+      "wallSeconds": 515,
+      "command": "cd ~/react-native-qnx && ./scripts/bootstrap-host.sh"
+    },
+    {
+      "step": "s1-bootstrap",
+      "exitCode": 255,
+      "wallSeconds": 1099,
+      "command": "cd ~/react-native-qnx && ./scripts/bootstrap-host.sh"
+    },
+    {
+      "step": "s1-bootstrap",
+      "exitCode": 1,
+      "wallSeconds": 0,
+      "command": "cd ~/react-native-qnx && ./scripts/bootstrap-host.sh"
+    }
+  ],
+  "packages": {
+    "review": "package-review.json",
+    "scope": "@rn-qnx unclaimed (registry: Scope not found); all 12 @rn-qnx names and the unscoped names return E404",
+    "ownerAction": "Create the npm organization rn-qnx at https://www.npmjs.com/org/create while signed in as mikevocalz."
+  }
+}
