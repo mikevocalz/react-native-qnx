@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
-"""Own one build: Linux uses pidfd session cleanup; Darwin uses group cleanup."""
+"""Own one build: Linux uses pidfd session cleanup; Darwin uses group cleanup.
+
+Where the kernel has no pidfd syscalls (ENOSYS: QEMU user-mode emulation, as in
+an amd64 container on Apple silicon without Rosetta, or Linux before 5.3), the
+Linux session scan signals with kill() instead, re-reading each process's
+session immediately before the signal. Any other pidfd failure still refuses.
+"""
 import datetime
+import errno
 import math
 import os
 from pathlib import Path
@@ -25,6 +32,7 @@ def main():
         return info.f_bavail * info.f_frsize // 1024
 
     linux_sessions = sys.platform.startswith('linux')
+    use_pidfd = linux_sessions
     if linux_sessions:
         # Refuse Linux builds when identity-safe session cleanup is unavailable.
         if not hasattr(os, 'pidfd_open') or not hasattr(signal, 'pidfd_send_signal'):
@@ -33,9 +41,14 @@ def main():
             probe = os.pidfd_open(os.getpid())
             os.close(probe)
         except OSError as error:
-            raise SystemExit(f'Linux build guard requires usable pidfds: {error}') from error
+            if error.errno != errno.ENOSYS:
+                raise SystemExit(f'Linux build guard requires usable pidfds: {error}') from error
+            use_pidfd = False
 
     with open(sys.argv[2], 'a', buffering=1) as log:
+        if linux_sessions and not use_pidfd:
+            log.write('GUARD: this kernel has no pidfd syscalls (ENOSYS); '
+                      'session cleanup re-checks each process before kill()\n')
         # Refuse before starting work as well as during the build.
         free = available()
         if free < minimum:
@@ -79,6 +92,16 @@ def main():
                     continue
                 pid = int(entry.name)
                 if not member(pid):
+                    continue
+                if not use_pidfd:
+                    # No descriptor to anchor the PID: re-read the session right
+                    # before the signal. The unreaped leader keeps the session ID.
+                    if member(pid):
+                        try:
+                            os.kill(pid, signum)
+                            count += 1
+                        except ProcessLookupError:
+                            pass
                     continue
                 try:
                     descriptor = os.pidfd_open(pid)

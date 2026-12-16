@@ -133,14 +133,14 @@ if [[ "${HOST_OS}" == "Linux" ]]; then
   ok "Host OS is Linux ($(uname -srm))"
 else
   warn "Host OS is ${HOST_OS}. QNX SDP 8.0 ships Linux and Windows host tools only, so qcc cannot run here." \
-    "use this host for JavaScript work and host validation; run configure/build on x86-64 Ubuntu 22.04 (${GUIDE}, \"macOS remote-development option\")"
+    "use this host for JavaScript work and host validation; run configure/build on x86-64 Ubuntu 24.04 (${GUIDE}, \"macOS remote-development option\")"
 fi
 
 if [[ "$(uname -m)" == "x86_64" ]]; then
   ok "Host architecture is x86-64"
 else
   warn "Host architecture is $(uname -m). The QNX SDP host tools are x86-64 binaries." \
-    "build QNX targets on an x86-64 Ubuntu 22.04 host"
+    "build QNX targets on an x86-64 Ubuntu 24.04 host"
 fi
 
 echo ""
@@ -170,7 +170,7 @@ if [[ ${SDP_READY} -eq 1 ]]; then
           "export PATH=\"\${QNX_HOST}/usr/bin:\${PATH}\", or source qnxsdp-env.sh again"
       elif [[ "${HOST_OS}" != "Linux" ]]; then
         fail "${tool} is not available for ${HOST_OS}: QNX_HOST selects ${QNX_HOST}, which has no runnable ${tool}." \
-          "run QNX configure/build on x86-64 Ubuntu 22.04 with the SDP installed there (${GUIDE})"
+          "run QNX configure/build on x86-64 Ubuntu 24.04 with the SDP installed there (${GUIDE})"
       else
         fail "${tool} is missing from \${QNX_HOST}/usr/bin." \
           "repair or reinstall QNX SDP 8.0.5 with QNX Software Center, then ${SDP_FIX}"

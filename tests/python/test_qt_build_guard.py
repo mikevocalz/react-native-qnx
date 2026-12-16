@@ -15,6 +15,20 @@ from unittest.mock import patch
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/qt-public/guarded-run.py'
 
 
+def kernel_has_pidfd():
+    """False under QEMU user-mode emulation, where pidfd_open is ENOSYS."""
+    if not hasattr(os, 'pidfd_open'):
+        return False
+    try:
+        os.close(os.pidfd_open(os.getpid()))
+    except OSError:
+        return False
+    return True
+
+
+PIDFD = sys.platform.startswith('linux') and kernel_has_pidfd()
+
+
 class BuildGuardTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -81,6 +95,8 @@ class BuildGuardTest(unittest.TestCase):
         unrelated.wait(timeout=5)
         self.assertIn('EXIT=guard-stopped', self.log.read_text())
 
+    @unittest.skipIf(sys.platform.startswith('linux') and not PIDFD,
+                     'this Linux kernel has no pidfd syscalls')
     def test_interrupt_during_launch_cleans_up_started_child(self):
         real_popen = subprocess.Popen
         children = []
@@ -139,7 +155,7 @@ class BuildGuardTest(unittest.TestCase):
                 self.run_guard('exit 0\n', lambda _: self.free(1000))
         self.assertEqual(kill.call_args.args[0], fake.pid)
 
-    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux pidfd/session contract')
+    @unittest.skipUnless(PIDFD, 'Linux pidfd/session contract')
     def test_linux_stops_term_ignoring_command_subgroup(self):
         unrelated = subprocess.Popen(['sleep', '30'], start_new_session=True)
         def clean_unrelated():
@@ -202,6 +218,51 @@ while True:
         except FileNotFoundError:
             state = None
         self.assertIn(state, (None, 'Z'), 'owned command is still live')
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux pidfd/session contract')
+    def test_linux_without_pidfd_syscalls_uses_checked_kill(self):
+        # QEMU user-mode emulation reports ENOSYS for pidfd_open.
+        unrelated = subprocess.Popen(['sleep', '30'], start_new_session=True)
+        def clean_unrelated():
+            if unrelated.poll() is None:
+                unrelated.terminate()
+            unrelated.wait(timeout=5)
+        self.addCleanup(clean_unrelated)
+        marker = self.root / 'nopidfd'
+        heartbeat = self.root / 'nopidfd-heartbeat'
+        calls = 0
+
+        def free(_):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return self.free(1000)
+            deadline = time.monotonic() + 5
+            while not (marker.exists() and heartbeat.exists()) and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(marker.exists(), 'fixture did not start')
+            return self.free(0)
+
+        body = (f"sh -c 'trap \"\" TERM; echo $$ > \"{marker}\"; "
+                f"while :; do echo tick >> \"{heartbeat}\"; sleep 0.01; done' &\nwait\n")
+        unavailable = OSError(38, 'Function not implemented')
+        unavailable.errno = 38
+        with patch('os.pidfd_open', side_effect=unavailable, create=True), \
+             patch.object(signal, 'pidfd_send_signal', create=True) as descriptor_signal:
+            self.assertEqual(self.run_guard(body, free), 99)
+        descriptor_signal.assert_not_called()
+        self.assertIsNone(unrelated.poll(), 'another session was signalled')
+        size = heartbeat.stat().st_size
+        time.sleep(0.2)
+        self.assertEqual(heartbeat.stat().st_size, size, 'owned descendant survived cleanup')
+        self.assertIn('no pidfd syscalls (ENOSYS)', self.log.read_text())
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux pidfd/session contract')
+    def test_linux_pidfd_failure_other_than_enosys_still_refuses(self):
+        denied = OSError(1, 'Operation not permitted')
+        with patch('os.pidfd_open', side_effect=denied, create=True):
+            with self.assertRaisesRegex(SystemExit, 'requires usable pidfds'):
+                self.run_guard('exit 0\n', lambda _: self.free(1000))
 
 
 if __name__ == '__main__':

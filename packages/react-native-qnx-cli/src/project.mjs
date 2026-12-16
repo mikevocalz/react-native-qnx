@@ -166,11 +166,24 @@ export async function planProject(argv, cwd = process.cwd()) {
   };
 }
 
+/** Metro watchdog in seconds: RNQNX_BUNDLE_TIMEOUT_S, default 600. A cold
+ * first bundle on a slow or emulated host takes several minutes. */
+export function bundleTimeoutSeconds(env = process.env) {
+  const raw = env.RNQNX_BUNDLE_TIMEOUT_S;
+  if (raw === undefined || raw === '') return 600;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1 || value > 86400) {
+    throw new Error('RNQNX_BUNDLE_TIMEOUT_S must be a whole number of seconds from 1 to 86400.');
+  }
+  return value;
+}
+
 /** @param {string} executable @param {string[]} args @param {string} cwd */
 async function runMetro(executable, args, cwd) {
   if (!['linux', 'darwin'].includes(process.platform)) {
     throw new Error('This experimental bundle supervisor supports Linux and macOS hosts only.');
   }
+  const limit = bundleTimeoutSeconds();
   return new Promise((/** @type {(code: number) => void} */ resolve, reject) => {
     const child = spawn(executable, args, { cwd, shell: false, stdio: 'inherit', detached: true });
     let forcedCode = 0;
@@ -194,7 +207,13 @@ async function runMetro(executable, args, cwd) {
     };
     const interrupt = () => stop(130, 'SIGINT');
     const terminate = () => stop(143, 'SIGTERM');
-    const timeout = setTimeout(() => stop(124, 'SIGTERM'), 120000);
+    const timeout = setTimeout(() => {
+      console.error(
+        `rnqnx: Metro did not finish within ${limit} s and was stopped. ` +
+          'Set RNQNX_BUNDLE_TIMEOUT_S to a larger number of seconds and bundle again.'
+      );
+      stop(124, 'SIGTERM');
+    }, limit * 1000);
     const cleanup = () => {
       clearTimeout(timeout);
       clearTimeout(killTimer);
