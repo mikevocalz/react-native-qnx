@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "expo-router on React Native QNX: Metro resolver, native Qt drawer and tab bar adapters, JS fallbacks",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/react-native-qnx.git",
+    "directory": "packages/expo-router-qnx"
+  },
   "main": "src/index.js",
   "files": [
     "src",
@@ -20,5 +25,9 @@
     "react-native-safe-area-context": "5.11.1",
     "react-native-screens": "4.31.0",
     "zustand": "5.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

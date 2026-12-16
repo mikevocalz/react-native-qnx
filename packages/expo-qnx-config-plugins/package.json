@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Expo config helpers for react-native-qnx",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/react-native-qnx.git",
+    "directory": "packages/expo-qnx-config-plugins"
+  },
   "main": "index.js",
   "types": "index.d.ts",
   "files": [
@@ -12,5 +17,9 @@
   ],
   "peerDependencies": {
     "expo": "58.1.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

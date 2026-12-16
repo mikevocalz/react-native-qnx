@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "QNX registration of the ExpoImage native module and view config for expo-image",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/react-native-qnx.git",
+    "directory": "packages/expo-image-qnx"
+  },
   "files": [
     "cpp",
     "CMakeLists.txt",
@@ -17,5 +22,9 @@
       "target": "expo_image_qnx",
       "initializer": "rnqnx::expo::image::registerModule"
     }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
