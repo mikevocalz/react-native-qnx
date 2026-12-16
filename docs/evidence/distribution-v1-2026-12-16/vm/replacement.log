@@ -1,0 +1,18 @@
+runtime files: 201 ok, 0 bad
+user library sha256: b272edbacffbc4c82d725cf64fb1008b06a3313271cb8bd58650c82e209aa9ce
+--- shipped (LD_LIBRARY_PATH=/data/v1dist/sys)
+qVersion=6.12.0
+QtCore=/data/qt612-public/lib/libQt6Core.so.6.12.0
+exit=0
+--- replacement (LD_LIBRARY_PATH=/data/v1dist/repl:/data/v1dist/sys)
+qVersion=6.12.0-user-rebuild
+QtCore=/data/v1dist/repl/libQt6Core.so.6
+exit=0
+--- replacement copied over the runtime file
+qVersion=6.12.0-user-rebuild
+QtCore=/data/qt612-public/lib/libQt6Core.so.6.12.0
+exit=0
+--- restored (de075a9995b63a2aebc4b0c33bcfdbd4375b49b95fbf7950849daa4262cc2bee)
+qVersion=6.12.0
+QtCore=/data/qt612-public/lib/libQt6Core.so.6.12.0
+exit=0
