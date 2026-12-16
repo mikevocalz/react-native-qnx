@@ -17,6 +17,7 @@ import {
   prepareNativeMain,
 } from '../../packages/react-native-qnx-cli/src/prepare-native.mjs';
 import { planNativeBuild } from '../../packages/react-native-qnx-cli/src/build-native.mjs';
+import { qnxNativeInputsForTests } from './helpers/qnx-native-inputs.mjs';
 import { inspectConsumer } from '../../packages/react-native-qnx-cli/src/doctor.mjs';
 import { useIdentityToolInEnvironment } from './helpers/identity-tool.mjs';
 
@@ -203,7 +204,8 @@ try {
   process.env.QNX_HOST = temporary;
   process.env.QNX_TARGET = temporary;
   try {
-    const plan = await planNativeBuild(project, 'qnx');
+    const inputs = await qnxNativeInputsForTests(path.join(temporary, 'native-inputs'));
+    const plan = await planNativeBuild(project, 'qnx', false, false, inputs);
     assert.ok(plan.configure.includes('-DRNQNX_BUILD_NITRO_QNX=ON'));
     assert.deepEqual(plan.nitroModules, ['@acme/nitro-gauge', 'react-native-qnx-battery']);
     checks += 2;

@@ -39,7 +39,7 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 
 - **Symptom:** `pnpm qnx doctor` exits 1 on a Mac with the SDP sourced, and `configure-qnx` fails with `Could not find CMAKE_C_COMPILER using the following names: qcc, qcc.exe`.
 - **Cause:** SDP 8.0 ships Linux and Windows host tools only. Sourcing the environment script on macOS sets `QNX_HOST` to the Windows host directory, so no runnable `qcc` exists for the OS.
-- **Fix:** Edit and bundle on the Mac, and run doctor, configure, build and deploy on an x86-64 Linux host (Ubuntu 22.04 is the canonical one) with the licensed SDP. Doctor distinguishes "no runnable `qcc` for this OS" from "`qcc` exists in `${QNX_HOST}/usr/bin` but is not on PATH". If `qcc` is only off PATH, add `${QNX_HOST}/usr/bin`.
+- **Fix:** Edit and bundle on the Mac, and run doctor, configure, build and deploy on an x86-64 Linux host (Ubuntu 24.04 is the canonical one) with the licensed SDP. Doctor distinguishes "no runnable `qcc` for this OS" from "`qcc` exists in `${QNX_HOST}/usr/bin` but is not on PATH". If `qcc` is only off PATH, add `${QNX_HOST}/usr/bin`.
 - **Evidence:** `docs/evidence/clean-host-sim-2026-11-12-b51b49c.md` (steps 14 and 15, D6, D9), `docs/getting-started/build-and-deploy.md` ("`qcc` is not found").
 
 ### Cross-build from a Windows PC does not work as written

@@ -172,7 +172,7 @@ File: `CMakePresets.json`, `version` 6, `cmakeMinimumRequired` 3.31.9. All confi
 
 Build presets exist for every configure preset above with the same name. `qnx-pi4` and `qnx-pi` build only the target `rnqnx_g0_cxx20_probe`. `linux-host-renderer` sets `jobs` to 2. Test presets exist for `macos-host-tests`, `linux-host-tests` (both with `outputOnFailure`) and `linux-host-renderer` (`noTestsAction` `error`, `timeout` 180 seconds).
 
-`pnpm qnx configure-qnx` and `build-qnx` select `qnx-<arch>-<config>`; `project build-native` selects `qnx-aarch64-debug` or `linux-host-renderer`.
+`pnpm qnx configure-qnx` and `build-qnx` select `qnx-<arch>-<config>`; `project build-native` selects `qnx-aarch64-release` or `linux-host-renderer`.
 
 ## CMake cache variables
 

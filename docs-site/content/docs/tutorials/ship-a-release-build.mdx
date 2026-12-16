@@ -19,7 +19,7 @@ By the end you will have a release build of an app: Hermes bytecode instead of a
 
 ## Prerequisites
 
-- Everything in [first device run](/docs/tutorials/first-device-run): x86-64 Ubuntu 22.04 build host, QNX SDP 8.0.5 sourced, Qt 6.12.0 public-source build, Hermes for QNX, a Pi 400 reachable over SSH.
+- Everything in [first device run](/docs/tutorials/first-device-run): x86-64 Ubuntu 24.04 build host, QNX SDP 8.0.5 sourced, Qt 6.12.0 public-source build, Hermes for QNX, a Pi 400 reachable over SSH.
 - A clean git checkout. The dossier tool needs tracked files unmodified.
 - Node 26.13.0 and pnpm 12.26.0 on the build host.
 
@@ -61,7 +61,8 @@ cmake --build build/identity
 node packages/react-native-qnx-cli/src/bin.mjs project prepare-native \
   --project apps/component-gallery --platform qnx --bundle build/qnx/app.hbc \
   --identity-tool build/identity/rnqnx_identity_tool
-pnpm qnx project build-native --project apps/component-gallery --window-chrome
+pnpm qnx project build-native --project apps/component-gallery --window-chrome \
+  --qt "$QT_PUBLIC_BUILD/qnx-build/qtbase" --qt-host "$QT_PUBLIC_BUILD/host-build/qtbase"
 ```
 
 Always pass the identity tool. It writes the 16 to 512 px icon set that the window and title bar use, and `--skip-identity-tool` builds an app with none. The output is the executable (named after the app id), `app.bundle.js` and `icons/` under `apps/component-gallery/build/qnx/native/consumer/qnx/org.rnqnx.showcase/`. [Set the icon and name](/docs/how-to/icons-and-app-name) covers the fields.

@@ -77,13 +77,21 @@ node packages/react-native-qnx-cli/src/bin.mjs project prepare-native \
   --project apps/component-gallery --platform qnx --bundle build/qnx/app.hbc \
   --identity-tool build/identity/rnqnx_identity_tool
 
-# 3. The native host with the title bar compiled in.
-pnpm qnx project build-native --project apps/component-gallery --window-chrome
+# 3. The native host with the title bar compiled in, linked against the Qt
+#    and Hermes builds from scripts/qt-public and pnpm hermes:qnx:*.
+pnpm qnx project build-native --project apps/component-gallery --window-chrome \
+  --qt "$QT_PUBLIC_BUILD/qnx-build/qtbase" --qt-host "$QT_PUBLIC_BUILD/host-build/qtbase"
 ```
 
-The 2026-11-12 build ran the same CMake configure directly with the
-`qnx-aarch64-release` preset, a toolchain wrapper that appends the public Qt
-build to `CMAKE_FIND_ROOT_PATH` (it lives outside the SDP sysroot), and
+To build a new app of your own from scratch, follow
+[Your first app on a Raspberry Pi 400](first-app-on-pi400.md), which runs every
+step from a clean host.
+
+`--qt` and `--qt-host` (or `RNQNX_QT_QNX` and `RNQNX_QT_HOST`) tell CMake where
+the public Qt builds are: they live outside the SDP sysroot, where the QNX
+toolchain looks for packages. The 2026-11-12 build ran the same CMake configure
+directly with the `qnx-aarch64-release` preset, a toolchain wrapper that
+appended the public Qt build to `CMAKE_FIND_ROOT_PATH`, and
 `-DRNQNX_ENABLE_WINDOW_CHROME=ON -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON`.
 
 `$HERMESC` is `hermesc` from the pinned `hermes-compiler@260318099.0.5`

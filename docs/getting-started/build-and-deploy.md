@@ -5,7 +5,7 @@ This document separates the freely reproducible host-validation path from the li
 ## Supported paths
 
 - **macOS or Linux host validation:** formatting, TypeScript, dependency/source-contract audit, JavaScript checks, and sanitizer-backed C++ host tests. QNX SDP is not required.
-- **QNX build and target validation:** canonical x86-64 Ubuntu 22.04 with a
+- **QNX build and target validation:** canonical x86-64 Ubuntu 24.04 with a
   licensed QNX SDP 8.0 installation, followed by deployment to the QSTI Pi.
 
 Host tests compile the concrete Screen wrapper against a test-only implementation of the documented Screen C API. They validate ownership and call sequencing, but they do not establish QNX header, ABI, driver, compositor, or runtime compatibility.
@@ -43,7 +43,7 @@ See `raspberry-pi-today.md` for the full runbook.
 
 ## QNX host requirements
 
-- x86-64 Ubuntu 22.04 LTS for the canonical QNX/Qt cross-build
+- x86-64 Ubuntu 24.04 LTS for the canonical QNX/Qt cross-build (22.04 ships Ninja and Python older than `pnpm qnx doctor` accepts)
 - QNX SDP 8.0.5 for the current Pi QSTI lane (or the exact installed SDP used
   for a reproducible historical validation), with package/build identity recorded
 - An active QNX license

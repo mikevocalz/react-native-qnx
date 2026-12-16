@@ -61,10 +61,10 @@ If you install pnpm into a prefix instead of globally, put it first on your PATH
 Append `-platform offscreen --screenshot build/dashboard.png` to the last command for a headless
 capture. Run `pnpm qnx doctor` to see which QNX prerequisites your machine lacks.
 
-To run on the Pi 400, follow [the Pi 400 guide](docs/getting-started/raspberry-pi-400.md), then
-[runtime bring-up](docs/getting-started/pi400-hello-world.md) and
-[the desktop app guide](docs/getting-started/pi400-desktop-app.md). The commands in those guides
-are not part of the verified quick start above. For a stock Pi 4 or Pi 5 on QSTI 0.5.0 build 50, see
+To build your own app and run it on a Pi 400, follow
+[Your first app on a Raspberry Pi 400](docs/getting-started/first-app-on-pi400.md). It goes from
+a clean Ubuntu 24.04 host to a window on the board, and every command in it was run in order.
+Board bring-up is in [the Pi 400 guide](docs/getting-started/raspberry-pi-400.md). For a stock Pi 4 or Pi 5 on QSTI 0.5.0 build 50, see
 [the QSTI guide](docs/getting-started/raspberry-pi-today.md).
 
 ## Status
@@ -123,7 +123,7 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 
 - Host for JavaScript work: macOS or Linux, Node 26 or newer, pnpm 12.26.0.
 - Host renderer: Qt 6.11.1 or newer, CMake and Ninja. On Ubuntu, full-renderer builds with Qt 6.12.1 Multimedia also need the VA-API libraries (`libva2` and `libva-drm2`). The quick start commands were run on macOS with Qt 6.12.0, CMake 4.4.5 and Ninja 1.13.2 ([receipt](docs/evidence/quickstart-host-2026-11-19.md)).
-- QNX cross-builds: an x86-64 Linux host (Ubuntu 22.04 is the canonical one) with a licensed QNX SDP
+- QNX cross-builds: an x86-64 Linux host (Ubuntu 24.04 is the canonical one) with a licensed QNX SDP
   8.0.5, because SDP 8.0 ships Linux and Windows host tools only. `pnpm qnx doctor` reports gaps.
 - Target: a Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 image, or a stock Pi 4 or Pi 5 on QSTI
   0.5.0 build 50 (no results recorded for the stock images). Qt for the target is built from open

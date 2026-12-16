@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # scripts/bootstrap-host.sh
-# Prepares the canonical x86-64 Ubuntu 22.04 build workstation with non-QNX dependencies.
+# Prepares the canonical x86-64 Ubuntu 24.04 build workstation with non-QNX dependencies.
 # QNX SDP itself must be installed separately via QNX Software Center.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -36,11 +36,24 @@ echo "Bootstrapping react-native-qnx build host..."
 echo "Note: This script only installs freely redistributable tools."
 echo "      Install QNX SDP 8.0 and QNX Software Center separately."
 
-if [[ "$(id -u)" -eq 0 ]]; then
-  APT="apt-get"
-else
-  APT="sudo apt-get"
+# Ubuntu 22.04 ships Ninja 1.10 and Python 3.10, below the floors that
+# scripts/doctor.sh enforces (Ninja 1.11, Python 3.11). Stop before apt runs.
+if [[ -r /etc/os-release ]]; then
+  # shellcheck source=/dev/null
+  . /etc/os-release
+  if [[ "${ID:-}" == "ubuntu" ]] && ! version_at_least "${VERSION_ID:-0}" "24.04"; then
+    echo "Ubuntu ${VERSION_ID} is not supported: its Ninja and Python are older than this repository needs."
+    echo "Use Ubuntu 24.04 LTS x86-64, the canonical build host (QNX SDP 8.0.5 supports it)."
+    exit 1
+  fi
 fi
+
+if [[ "$(id -u)" -eq 0 ]]; then
+  SUDO=""
+else
+  SUDO="sudo"
+fi
+APT="${SUDO:+${SUDO} }apt-get"
 
 ${APT} update
 ${APT} install -y \
@@ -56,19 +69,40 @@ ${APT} install -y \
   clang \
   lld \
   zip \
-  unzip
+  unzip \
+  openssh-client
 
-if ! command -v cmake >/dev/null 2>&1; then
-  echo "CMake ${MINIMUM_CMAKE_VERSION} or newer is required."
-  echo "Install a current official Kitware release, then rerun this script."
-  exit 1
+# CMake: Ubuntu 24.04 ships 3.28, below the floor. Install the official Kitware
+# release into /opt and link it into /usr/local/bin, checking its SHA-256.
+CMAKE_INSTALL_VERSION="3.31.9"
+CMAKE_INSTALL_SHA256_X86_64="312d78e0b7c5c9b4a97a87a46c3e525aa84895fe8135c238c4616bba73dc9518"
+cmake_ok() {
+  command -v cmake >/dev/null 2>&1 || return 1
+  local version
+  version="$(cmake --version | head -n1 | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n1)"
+  [[ -n "${version}" ]] && version_at_least "${version}" "${MINIMUM_CMAKE_VERSION}"
+}
+if ! cmake_ok; then
+  if [[ "$(uname -m)" != "x86_64" ]]; then
+    echo "CMake ${MINIMUM_CMAKE_VERSION} or newer is required. Install it from https://cmake.org/download/ and rerun."
+    exit 1
+  fi
+  echo "Installing CMake ${CMAKE_INSTALL_VERSION} from the Kitware release..."
+  CMAKE_ARCHIVE="cmake-${CMAKE_INSTALL_VERSION}-linux-x86_64.tar.gz"
+  CMAKE_TMP="$(mktemp -d)"
+  curl -fsSL -o "${CMAKE_TMP}/${CMAKE_ARCHIVE}" \
+    "https://github.com/Kitware/CMake/releases/download/v${CMAKE_INSTALL_VERSION}/${CMAKE_ARCHIVE}"
+  echo "${CMAKE_INSTALL_SHA256_X86_64}  ${CMAKE_TMP}/${CMAKE_ARCHIVE}" | sha256sum -c -
+  ${SUDO} tar -xzf "${CMAKE_TMP}/${CMAKE_ARCHIVE}" -C /opt
+  rm -rf "${CMAKE_TMP}"
+  for tool in cmake ctest cpack; do
+    ${SUDO} ln -sf "/opt/cmake-${CMAKE_INSTALL_VERSION}-linux-x86_64/bin/${tool}" "/usr/local/bin/${tool}"
+  done
+  hash -r
 fi
-
-CMAKE_VERSION="$(cmake --version | head -n1 | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n1)"
-if [[ -z "${CMAKE_VERSION}" ]] ||
-  ! version_at_least "${CMAKE_VERSION}" "${MINIMUM_CMAKE_VERSION}"; then
-  echo "CMake ${CMAKE_VERSION:-unknown} is too old; require ${MINIMUM_CMAKE_VERSION} or newer."
-  echo "The floor includes the QNX qcc C++ language-flag fix."
+if ! cmake_ok; then
+  echo "CMake on PATH is older than ${MINIMUM_CMAKE_VERSION}: $(command -v cmake)."
+  echo "Put /usr/local/bin before it on PATH and rerun this script."
   exit 1
 fi
 
@@ -76,7 +110,7 @@ fi
 if ! command -v node >/dev/null 2>&1 ||
   ! version_at_least "$(node --version | sed 's/^v//')" "${MINIMUM_NODE_VERSION}"; then
   echo "Installing Node.js 26..."
-  curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
+  curl -fsSL https://deb.nodesource.com/setup_26.x | ${SUDO:+${SUDO} -E} bash -
   ${APT} install -y nodejs
 fi
 if ! version_at_least "$(node --version | sed 's/^v//')" "${MINIMUM_NODE_VERSION}"; then
@@ -87,7 +121,10 @@ fi
 # pnpm: the exact version is part of the repository's reproducibility contract.
 if ! command -v pnpm >/dev/null 2>&1 || [[ "$(pnpm --version)" != "${REQUIRED_PNPM_VERSION}" ]]; then
   echo "Installing pnpm ${REQUIRED_PNPM_VERSION}..."
-  npm install --global "pnpm@${REQUIRED_PNPM_VERSION}"
+  ${SUDO:+${SUDO} }npm install --global "pnpm@${REQUIRED_PNPM_VERSION}"
+  # npm blocks pnpm's install script, which leaves a shell stub that programs
+  # starting pnpm with spawnSync cannot execute (ENOEXEC). Run it once here.
+  ${SUDO:+${SUDO} }node "$(npm root --global)/pnpm/install.js"
 fi
 if [[ "$(pnpm --version)" != "${REQUIRED_PNPM_VERSION}" ]]; then
   echo "pnpm must be exactly ${REQUIRED_PNPM_VERSION}."
