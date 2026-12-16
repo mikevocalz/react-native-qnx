@@ -21,7 +21,8 @@ const HELP = [
   'lib/cmake/Qt6), --qt-host the host Qt with the same version (it holds',
   'libexec/ or bin/ tools), --hermes the QNX Hermes build tree (default',
   'build/hermes-qnx-aarch64 in this checkout). RNQNX_QT_QNX, RNQNX_QT_HOST and',
-  'RNQNX_HERMES_QNX_DIR set the same values.',
+  'RNQNX_HERMES_QNX_DIR set the same values. CMAKE_BUILD_PARALLEL_LEVEL sets',
+  'the number of compile jobs (default 2).',
   'QNX defaults to the QNX toolchain; --host-preview is an explicit Linux-only',
   'QNX app preview. Marathon builds a separate Linux executable using Qt/Wayland.',
   '--window-chrome compiles the experimental title bar from native-app.json',
@@ -44,6 +45,17 @@ async function smallRegular(file) {
     throw new Error('Expected a nonempty native descriptor under 64 KiB.');
   }
   return readFile(file, 'utf8');
+}
+
+/** Compile jobs: CMAKE_BUILD_PARALLEL_LEVEL when set (CMake's own variable),
+ * otherwise 2, which fits a 4 GB build host.
+ * @param {NodeJS.ProcessEnv} env */
+export function buildJobs(env = process.env) {
+  const raw = env.CMAKE_BUILD_PARALLEL_LEVEL;
+  if (raw === undefined || raw === '') return '2';
+  if (!/^[1-9][0-9]{0,3}$/.test(raw))
+    throw new Error('CMAKE_BUILD_PARALLEL_LEVEL must be a whole number of jobs from 1 to 9999.');
+  return raw;
 }
 
 /** Qt for QNX, host Qt and QNX Hermes locations for a real QNX build.
@@ -187,7 +199,15 @@ export async function planNativeBuild(
     buildDir,
     output,
     configure: ['cmake', '--preset', preset, '-S', platformRoot, '-B', buildDir, ...flags],
-    build: ['cmake', '--build', buildDir, '--target', 'rnqnx_consumer_app', '--parallel', '2'],
+    build: [
+      'cmake',
+      '--build',
+      buildDir,
+      '--target',
+      'rnqnx_consumer_app',
+      '--parallel',
+      buildJobs(),
+    ],
     nativeBuildVerified: false,
     runtimeVerified: false,
   };

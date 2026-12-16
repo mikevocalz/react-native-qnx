@@ -135,14 +135,15 @@ export RNQNX_QT_QNX=$QT_PUBLIC_BUILD/qnx-build/qtbase
 export RNQNX_QT_HOST=$QT_PUBLIC_BUILD/host-build/qtbase
 CMAKE_PREFIX_PATH=$RNQNX_QT_HOST node packages/react-native-qnx-cli/src/bin.mjs \
   project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc
-pnpm qnx project build-native --project ../notes-qnx --window-chrome
+CMAKE_BUILD_PARALLEL_LEVEL=4 pnpm qnx project build-native --project ../notes-qnx --window-chrome
 ```
 
 `prepare-native` builds `rnqnx_identity_tool` against the host Qt the first
 time, generates the icon set and writes `build/qnx/native-app.json`.
 `build-native` reads `RNQNX_QT_QNX`, `RNQNX_QT_HOST` and the Hermes build from
 step 4 (or `--qt`, `--qt-host` and `--hermes`), builds with the
-`qnx-aarch64-release` preset (`-O2`), and ends with JSON that names the
+`qnx-aarch64-release` preset (`-O2`) and `CMAKE_BUILD_PARALLEL_LEVEL` jobs
+(default 2; each job can use 1 GB of memory), and ends with JSON that names the
 executable and its SHA-256:
 `../notes-qnx/build/qnx/native/consumer/qnx/org.example.notes/org.example.notes`.
 

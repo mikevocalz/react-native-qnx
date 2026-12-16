@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
+  buildJobs,
   planNativeBuild,
   buildNativeMain,
 } from '../../packages/react-native-qnx-cli/src/build-native.mjs';
@@ -179,6 +180,10 @@ try {
       assert.ok(plan.configure.includes('-DQT_HOST_PATH=' + qtHost));
       assert.ok(plan.configure.includes('-DRNQNX_HERMES_QNX_DIR=' + hermes));
       assert.equal(plan.configure[2], 'qnx-aarch64-release');
+      assert.deepEqual(plan.build.slice(-2), ['--parallel', buildJobs()]);
+      assert.equal(buildJobs({}), '2');
+      assert.equal(buildJobs({ CMAKE_BUILD_PARALLEL_LEVEL: '6' }), '6');
+      assert.throws(() => buildJobs({ CMAKE_BUILD_PARALLEL_LEVEL: '0' }), /whole number/);
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_REACT_QNX=ON'));
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_HERMES_QNX=ON'));
       assert.ok(!plan.configure.includes('-DRNQNX_CONSUMER_HOST_PREVIEW=ON'));
