@@ -57,13 +57,16 @@ jobs:
             --pattern "$ARCHIVE" --pattern rnqnx-runner-manifest.json
       - name: Check archive against manifest and SDP boundary
         run: node scripts/verify-runner-archive.mjs runner-release/rnqnx-runner-manifest.json "runner-release/$ARCHIVE"
-      - name: Write SHA256SUMS
+      - name: Write the archive checksum
         working-directory: runner-release
-        run: sha256sum "$ARCHIVE" rnqnx-runner-manifest.json > SHA256SUMS
+        # One file per archive, so attesting each runner of a multi-runner
+        # release does not overwrite the others. The release's SHA256SUMS
+        # (scripts/merge-runner-release.mjs) lists every asset.
+        run: sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             runner-release/${{ inputs.archive }}
             runner-release/rnqnx-runner-manifest.json
-      - name: Attach SHA256SUMS to the draft release
-        run: gh release upload "$TAG" runner-release/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Attach the archive checksum to the draft release
+        run: gh release upload "$TAG" "runner-release/$ARCHIVE.sha256" --repo "$GITHUB_REPOSITORY" --clobber
