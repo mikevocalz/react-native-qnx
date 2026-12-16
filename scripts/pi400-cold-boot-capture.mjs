@@ -3,8 +3,10 @@
 //
 // Run it once from the repository root on the Mac that reaches the board. With
 // --plug shelly:<ip> or --plug kasa:<ip> it switches the board's smart plug off,
-// waits 10 s and switches it on for every cycle; without --plug it asks a
-// person to pull the power cable, wait and plug it back in. For every cycle it waits for SSH, reads the boot identity, the
+// waits 10 s and switches it on for every cycle. Without --plug it speaks each
+// step through the Mac's `say` ("unplug now", "plug in now", "cycle 7 passed,
+// 7 of 20 in a row") and detects the power loss and the boot itself, so the
+// person only pulls and reinserts the cable when it speaks; no keypresses. For every cycle it waits for SSH, reads the boot identity, the
 // boot log, uptime and the desktop processes, checks that the board booted to
 // the stock desktop with no app and with unchanged boot files, takes a Screen
 // capture, launches the app by hand over SSH, checks it is running, captures
@@ -15,7 +17,7 @@
 // It never reboots the board, never edits a boot file and never starts
 // anything at boot. Nothing here runs unless you start it.
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -48,6 +50,7 @@ const USAGE = `usage: node scripts/pi400-cold-boot-capture.mjs [options]
                         shelly:<ip> (Gen1 /relay/0 or Gen2 /rpc/Switch.Set) or
                         kasa:<ip> (python-kasa CLI if installed, else TCP 9999)
   --off-seconds S       time the plug stays off per cycle (default 10)
+  --quiet               print the prompts only; do not speak them with macOS say
   --check-only          run one cycle's checks on the current boot without a power
                         cycle, to confirm the setup; the result does not count
 `;
@@ -72,6 +75,7 @@ const { values } = parseArgs({
     'boot-timeout': { type: 'string', default: '300' },
     'check-only': { type: 'boolean', default: false },
     plug: { type: 'string' },
+    quiet: { type: 'boolean', default: false },
     'off-seconds': { type: 'string', default: '10' },
     help: { type: 'boolean', default: false },
   },
@@ -138,6 +142,28 @@ const sha256 = (/** @type {Buffer | string} */ data) =>
   createHash('sha256').update(data).digest('hex');
 const say = (/** @type {string} */ text) =>
   process.stdout.write(`${new Date().toISOString()} ${text}\n`);
+/** Print and, on macOS without --quiet, speak a prompt. `say` runs detached so
+ * capture never waits for speech. */
+const speak = (/** @type {string} */ text) => {
+  say(text);
+  if (process.platform === 'darwin' && !values.quiet)
+    spawn('say', [text], { stdio: 'ignore', detached: true }).unref();
+};
+/** The board's address answers ping (2 s). Faster than SSH at noticing a cut. */
+const pings = () =>
+  spawnSync(
+    'ping',
+    [
+      '-c',
+      '1',
+      process.platform === 'darwin' ? '-t' : '-W',
+      '2',
+      String(values.board).split('@').pop() ?? '',
+    ],
+    {
+      stdio: 'ignore',
+    }
+  ).status === 0;
 const git = (/** @type {string[]} */ args) =>
   spawnSync('git', args, { cwd: root, encoding: 'utf8' }).stdout.trim();
 
@@ -168,6 +194,10 @@ async function waitFor(
 
 // Baseline before the first cycle: the boot files and the app binary.
 say(`Pi 400 cold-boot capture into ${out}`);
+if (!checkOnly && !plug)
+  speak(
+    `Cold boot capture starting. ${wanted} power cycles. I will tell you when to unplug and plug in the Pi.`
+  );
 const baseline = ssh(
   `uname -a; sha256sum ${BOOT_FILES.join(' ')} ${values['app-dir']}/${appId} ${values['app-dir']}/app.bundle.js 2>&1`
 );
@@ -205,12 +235,22 @@ while (trailingPasses(attempts) < wanted && attempts.length < maxAttempts) {
     );
     plugLines.push(`${new Date().toISOString()} ${await setPlug(plug, false)}`);
   } else if (!checkOnly) {
-    say(
-      `Cycle ${sequence}: unplug the Pi 400 power cable now (${trailingPasses(attempts)}/${wanted} consecutive so far).`
-    );
+    speak(`Cycle ${sequence}. Unplug the Pi now.`);
   }
   if (!checkOnly) {
-    const lost = await waitFor(() => !ssh('true', 8000).ok, plug ? 60000 : 30 * 60 * 1000);
+    // Repeat the spoken prompt every minute until the board drops off the network.
+    let nextReminder = Date.now() + 60000;
+    const lost = await waitFor(
+      () => {
+        if (!pings() && !ssh('true', 8000).ok) return true;
+        if (!plug && Date.now() > nextReminder) {
+          speak('Still waiting. Unplug the Pi now.');
+          nextReminder = Date.now() + 60000;
+        }
+        return false;
+      },
+      plug ? 60000 : 30 * 60 * 1000
+    );
     if (!lost)
       throw new Error(`Cycle ${sequence}: the board still answers SSH; power was not cut.`);
   }
@@ -218,14 +258,27 @@ while (trailingPasses(attempts) < wanted && attempts.length < maxAttempts) {
   if (!checkOnly && plug) {
     await new Promise((resolve) => setTimeout(resolve, offSeconds * 1000));
     plugLines.push(`${new Date().toISOString()} ${await setPlug(plug, true)}`);
-  } else if (!checkOnly)
-    say(`Cycle ${sequence}: power is off. Wait 10 seconds, then plug it back in.`);
+  } else if (!checkOnly) {
+    say(`Cycle ${sequence}: power loss detected; waiting ${offSeconds} s before asking for power.`);
+    await sleep(offSeconds * 1000);
+    speak('Plug the Pi back in now.');
+  }
   const lines = [
     `cycle ${sequence}`,
     ...plugLines,
     `power loss observed ${startedAt.toISOString()}`,
   ];
-  const up = await waitFor(() => ssh('true', 8000).ok, bootTimeout);
+  // A Pi 400 reaches SSH about a minute after power returns; remind once at 2 min.
+  const remindAt = Date.now() + 120000;
+  let reminded = checkOnly || Boolean(plug);
+  const up = await waitFor(() => {
+    if (ssh('true', 8000).ok) return true;
+    if (!reminded && Date.now() > remindAt && !pings()) {
+      speak('Still waiting for the Pi to start. Check that it is plugged in.');
+      reminded = true;
+    }
+    return false;
+  }, bootTimeout);
   const sshUpAt = new Date();
   lines.push(`ssh reachable ${up ? sshUpAt.toISOString() : 'never'}`);
   let bootId = `unreachable-${sequence}-${startedAt.toISOString()}`;
@@ -326,6 +379,12 @@ while (trailingPasses(attempts) < wanted && attempts.length < maxAttempts) {
   });
   attempts.push(attempt);
   say(`Cycle ${sequence}: ${attempt.status}${problems.length ? ` (${problems.join('; ')})` : ''}`);
+  if (!checkOnly)
+    speak(
+      attempt.status === 'passed'
+        ? `Cycle ${sequence} passed, ${trailingPasses(attempts)} of ${wanted} in a row.`
+        : `Cycle ${sequence} failed. The count starts again.`
+    );
 }
 
 /** @param {string} suffix */
@@ -377,4 +436,9 @@ writeFileSync(
 );
 process.stdout.write(check.stdout + check.stderr);
 say(`qualify-qnx-evidence exit ${check.status}. Results in ${out}.`);
+speak(
+  check.status === 0
+    ? 'Cold boot capture finished and qualified. You can leave the Pi running.'
+    : 'Cold boot capture finished but did not qualify. See the terminal.'
+);
 process.exitCode = check.status ?? 1;
