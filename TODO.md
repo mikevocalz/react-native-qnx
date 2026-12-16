@@ -10,7 +10,11 @@ covers the named Pi 400 build and a separate VM run. [ADR-0023](docs/adr/0023-pi
 selects the Pi 400 with the stock desktop. Label its custom image accurately.
 A stock Pi 4 QSTI run belongs in a separate record.
 
-## Before the board is available
+## Candidate review
+
+Start with the [December 15 reconciliation](docs/evidence/v1-987efee8/README.md).
+The Pi 400 is the accepted board. Recover the existing cold-boot logs before
+scheduling any repeat. Compare the captured revision and image with the candidate.
 
 | Gate             | Owner                | Work                                                                                                                                                                                                                                                                                   |
 | ---------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,11 +33,11 @@ node scripts/qualify-qnx-evidence.mjs artifacts/qualification/capture.json --mat
 Review the [raw evidence](docs/getting-started/release-evidence.md) before
 changing any gate. Passing the integrity checks alone cannot close a gate.
 
-## With the Pi 400
+## Pi 400 evidence review
 
 | Gate             | Owner                          | Evidence still needed                                                                                                                                                                                   |
 | ---------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cold-boot`      | QNX regression                 | Record 20 consecutive supervised power cycles to the stock desktop with recovery available, manual launches and logs. Leave startup unchanged.                                                          |
+| `cold-boot`      | QNX regression                 | Check the existing logs for 20 consecutive supervised power cycles to the stock desktop with recovery available, manual launches and logs. Leave startup unchanged.                                     |
 | `device-parity`  | QNX regression and Qt Quick    | Check the [component matrix](docs/component-support.md) against the candidate. Preserve keyboard and pointer evidence and collect physical touch results using a touchscreen.                           |
 | `app-identity`   | Qt Quick and Expo tooling      | Follow the [launcher measurement procedure](docs/releases/app-identity-launcher-tile-procedure.md) for short and maximum-length labels. Capture custom icons across launcher, window and task switcher. |
 | `expo`           | Expo tooling                   | On the clean host without the SDP, edit name, icon and chrome in Expo config and verify the downloaded runner and Fast Refresh on the board. With the SDP, build and launch the standalone package.     |

@@ -38,10 +38,29 @@ try {
   const baseline = await syncDocs(temporary);
   assert.equal(baseline.components, 24);
   assert.equal(baseline.gates, 11);
-  await assert.rejects(
-    syncDocs(temporary, false, true),
-    /v1 is not release-ready:[\s\S]*distribution[\s\S]*cold-boot[\s\S]*developer-path/
+  // Exercise the actual pending set without requiring specific gates to stay open.
+  const gateFile = path.join(temporary, 'docs/releases/v1-readiness.json');
+  const gates = await readFile(gateFile, 'utf8');
+  const pending = JSON.parse(gates).gates.filter(
+    (/** @type {{status: string}} */ gate) => gate.status !== 'passed'
   );
+  if (pending.length) {
+    await assert.rejects(syncDocs(temporary, false, true), (error) => {
+      assert.ok(error instanceof Error);
+      const [heading, ...rows] = error.message.split('\n');
+      assert.equal(heading, 'v1 is not release-ready:');
+      assert.deepEqual(
+        rows,
+        pending.map(
+          (/** @type {{id: string, status: string, title: string}} */ gate) =>
+            `  ${gate.id} ${gate.status}: ${gate.title}`
+        )
+      );
+      return true;
+    });
+  } else {
+    await syncDocs(temporary, false, true);
+  }
   const stateFile = path.join(temporary, '.project-state.json');
   const state = await readFile(stateFile, 'utf8');
   await writeFile(stateFile, state.replace('0.88.1', '0.88.0-rc.3'));
@@ -76,9 +95,8 @@ try {
   await writeFile(supportFile, JSON.stringify(invalid));
   await assert.rejects(syncDocs(temporary), /duplicate component/);
   await writeFile(supportFile, support);
-  const gateFile = path.join(temporary, 'docs/releases/v1-readiness.json');
-  const gates = await readFile(gateFile, 'utf8');
   const unproven = JSON.parse(gates);
+  unproven.gates[0].evidence = [];
   unproven.gates[0].status = 'passed';
   await writeFile(gateFile, JSON.stringify(unproven));
   await assert.rejects(syncDocs(temporary), /Passed release gate requires evidence/);
