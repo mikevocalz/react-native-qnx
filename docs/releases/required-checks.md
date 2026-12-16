@@ -78,14 +78,15 @@ Rerun all four on the candidate as usual.
 Required. `qnx-cross-build.yml` runs `scripts/validate-qnx-805-cross.sh`
 (aarch64 Debug and Release builds of the G0 probe, `qnx_platform` and
 `rnqnx_playground`, plus an ELF check) on a self-hosted runner that holds the
-licensed SDP, labels `self-hosted, Linux, X64, rnqnx-qnx-sdp`. It runs only when
-the repository variable `RNQNX_SELF_HOSTED` is `true`. No runner is registered
+licensed SDP, labels `self-hosted, macOS, ARM64, rnqnx-qnx805`. It runs only when
+the repository variable `RNQNX_SELF_HOSTED` is `true`, and only for an
+owner-started dispatch or a push to `main` or `release/*`. No runner is registered
 today, so the workflow has not run on GitHub and the check is unmet. The gate
 cannot pass until it runs green on the candidate commit. Hosted results do not
 stand in for it. It does not build Qt or the showcase app.
 
-`qnx-vm-validation.yml` is a second self-hosted lane (`self-hosted, macOS,
-ARM64, rnqnx-qnx-vm`). It labels its results "QNX VM (QEMU, TCG, software
+`qnx-vm-validation.yml` is a second self-hosted lane on the same runner
+(`self-hosted, macOS, ARM64, rnqnx-qnx805`), with the same trust rules. It labels its results "QNX VM (QEMU, TCG, software
 render)". It is not device evidence and does not replace the device gates.
 
 (`websocket-host.yml` used to confirm that the build refused WebSockets on QNX;
@@ -167,8 +168,8 @@ maintainer.
 
 ## Owner actions
 
-- Authorize a self-hosted runner with the licensed QNX SDP, give it the labels
-  above, and set the repository variable `RNQNX_SELF_HOSTED` to `true`. The
-  workflows exist; they have not run.
+- Authorize the self-hosted runner: `scripts/ci/setup-self-hosted-runner.sh`
+  registers it with the labels above and sets `RNQNX_SELF_HOSTED` to `true`
+  (see [QNX lanes](../ci/qnx-vm-lane.md)).
 - After the optional workflows are pinned too, turn on the Actions setting
   that requires SHA-pinned actions (`sha_pinning_required` is `false` today).
