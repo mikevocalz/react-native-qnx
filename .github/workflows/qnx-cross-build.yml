@@ -1,10 +1,18 @@
 name: QNX cross-build (self-hosted)
 
 # Cross-builds the QNX aarch64 targets with the licensed QNX SDP (ADR-0007).
-# The SDP never touches a hosted runner. The job runs only when the repository
-# variable RNQNX_SELF_HOSTED is 'true'; otherwise it is skipped, so it never
-# queues for a runner that does not exist. Not a required check.
-# Runner labels and setup: docs/ci/qnx-vm-lane.md.
+# The SDP never touches a hosted runner. It lives in the qnx805-build container
+# (Colima, linux/amd64 under Rosetta) on the maintainer's Mac; the runner on
+# that Mac copies the checked-out commit into the container, builds there and
+# copies the evidence back. Setup: scripts/ci/setup-self-hosted-runner.sh.
+#
+# Trust boundary: this repository is public, so the job runs only for trusted
+# events. It needs the repository variable RNQNX_SELF_HOSTED set to 'true', this
+# repository and owner, a run started by the owner, and a dispatch or a push
+# on main or release/*. It never runs for pull_request or
+# pull_request_target. The runner's job-started hook checks the same rules
+# again, because a pull request from a fork could edit this file.
+# Runner labels: docs/ci/qnx-vm-lane.md.
 
 on:
   workflow_dispatch:
@@ -20,35 +28,73 @@ concurrency:
 jobs:
   cross-build:
     name: QNX aarch64 cross-build (SDP 8.0.5, self-hosted)
-    if: ${{ vars.RNQNX_SELF_HOSTED == 'true' }}
-    runs-on: [self-hosted, Linux, X64, rnqnx-qnx-sdp]
+    if: >-
+      ${{ vars.RNQNX_SELF_HOSTED == 'true'
+      && github.repository == 'mikevocalz/react-native-qnx'
+      && github.repository_owner == 'mikevocalz'
+      && github.triggering_actor == 'mikevocalz'
+      && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+      && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+      && (github.event.pull_request == null
+      || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [self-hosted, macOS, ARM64, rnqnx-qnx805]
     timeout-minutes: 120
     env:
       RNQNX_QNX_CONFIGS: Debug Release
       RNQNX_QNX_SDP_LABEL: '8.0.5'
+      QNX_SDK_CONTAINER: qnx805-build
+      # Path of qnxsdp-env.sh inside the container. Set the repository variable
+      # RNQNX_QNX_SDP_ENV to override the default.
+      SDP_ENV: ${{ vars.RNQNX_QNX_SDP_ENV || '/work/qnx800/qnxsdp-env.sh' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: Cross-build and check the ELF output
-        env:
-          # Path of qnxsdp-env.sh on the runner. Set the repository variable
-          # RNQNX_QNX_SDP_ENV to override the default.
-          SDP_ENV: ${{ vars.RNQNX_QNX_SDP_ENV || '/work/qnx800/qnxsdp-env.sh' }}
-          RNQNX_QNX_EVIDENCE_DIR: ${{ runner.temp }}/qnx-cross
+      - name: Start the SDK container
         run: |
           set -euo pipefail
-          # shellcheck disable=SC1090
-          source "$SDP_ENV"
-          bash scripts/validate-qnx-805-cross.sh
+          bash scripts/qnx-sdk-container.sh start
+
+      - name: Cross-build in the container and check the ELF output
+        run: |
+          set -euo pipefail
+          unset DOCKER_CONTEXT
+          export DOCKER_HOST="unix://${HOME}/.colima/${COLIMA_PROFILE:-default}/docker.sock"
+          dir="/tmp/rnqnx-ci/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "CONTAINER_DIR=${dir}" >> "$GITHUB_ENV"
+          docker exec "$QNX_SDK_CONTAINER" rm -rf "$dir"
+          docker exec "$QNX_SDK_CONTAINER" mkdir -p "$dir/src" "$dir/evidence"
+          # Tracked files of the checked-out commit only. Nothing from the
+          # container comes back except the evidence directory.
+          git archive --format=tar HEAD | docker exec -i "$QNX_SDK_CONTAINER" tar -x -C "$dir/src"
+          docker exec \
+            -e RNQNX_QNX_CONFIGS -e RNQNX_QNX_SDP_LABEL \
+            -e RNQNX_QNX_EVIDENCE_DIR="$dir/evidence" \
+            -w "$dir/src" "$QNX_SDK_CONTAINER" \
+            bash -c 'set -euo pipefail; source "$1"; bash scripts/validate-qnx-805-cross.sh' _ "$SDP_ENV"
+
+      - name: Copy the evidence out and remove the build tree
+        if: ${{ always() && env.CONTAINER_DIR != '' }}
+        run: |
+          set -euo pipefail
+          unset DOCKER_CONTEXT
+          export DOCKER_HOST="unix://${HOME}/.colima/${COLIMA_PROFILE:-default}/docker.sock"
+          evidence="${RUNNER_TEMP}/qnx-cross"
+          rm -rf "$evidence"
+          mkdir -p "$evidence"
+          status=0
+          docker cp "${QNX_SDK_CONTAINER}:${CONTAINER_DIR}/evidence/." "$evidence/" || status=$?
+          docker exec "$QNX_SDK_CONTAINER" rm -rf "$CONTAINER_DIR"
+          exit "$status"
 
       - name: Hash the evidence
         if: ${{ always() }}
         working-directory: ${{ runner.temp }}/qnx-cross
         run: |
           set -euo pipefail
-          find . -type f | LC_ALL=C sort | xargs sha256sum > ../SHA256SUMS.tmp
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 > ../SHA256SUMS.tmp
           mv ../SHA256SUMS.tmp SHA256SUMS
 
       - name: Upload evidence

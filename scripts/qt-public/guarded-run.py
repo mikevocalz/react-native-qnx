@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Own one build: Linux uses pidfd session cleanup; Darwin uses group cleanup."""
+"""Own one build: Linux uses pidfd session cleanup, or a cgroup v2 leaf where
+pidfds are unavailable; Darwin uses group cleanup."""
 import datetime
 import math
 import os
@@ -7,7 +8,82 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import tempfile
 import time
+
+
+def pidfd_problem():
+    """Return why pidfds cannot be used here, or None when they can."""
+    if not hasattr(os, 'pidfd_open') or not hasattr(signal, 'pidfd_send_signal'):
+        return 'pidfd_open or pidfd_send_signal missing'
+    try:
+        os.close(os.pidfd_open(os.getpid()))
+    except OSError as error:
+        return str(error)
+    return None
+
+
+class OwnedCgroup:
+    """A cgroup v2 leaf that holds only the guarded build.
+
+    The documented qnx805-build container is x86_64 on an aarch64 Colima VM.
+    Its qemu-x86_64 7.0 user-mode emulator returns ENOSYS for pidfd_open, so
+    pidfds cannot be used there. A cgroup keeps
+    the same guarantee: membership is inherited by every descendant, whatever
+    session or process group it moves to, and a frozen member cannot exit, so
+    its PID cannot be reused while it is signalled.
+    """
+
+    def __init__(self):
+        line = next(l for l in Path('/proc/self/cgroup').read_text().splitlines()
+                    if l.startswith('0::'))
+        parent = Path('/sys/fs/cgroup') / line[3:].lstrip('/')
+        self.path = Path(tempfile.mkdtemp(prefix='rnqnx-guard-', dir=parent))
+        self._procs = str(self.path / 'cgroup.procs')
+
+    def enter(self):
+        # Runs in the child between fork and exec, before it can fork again.
+        with open(self._procs, 'w') as procs:
+            procs.write('0')
+
+    def _events(self):
+        return dict(l.split() for l in (self.path / 'cgroup.events').read_text().splitlines())
+
+    def populated(self):
+        return self._events().get('populated') == '1'
+
+    def _wait(self, key, value, timeout):
+        deadline = time.monotonic() + timeout
+        while self._events().get(key) != value:
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(0.01)
+        return True
+
+    def signal(self, signum):
+        if signum == signal.SIGKILL:
+            (self.path / 'cgroup.kill').write_text('1')
+            return
+        (self.path / 'cgroup.freeze').write_text('1')
+        try:
+            if not self._wait('frozen', '1', 5):
+                raise RuntimeError(f'owned cgroup did not freeze: {self.path}')
+            for pid in (self.path / 'cgroup.procs').read_text().split():
+                try:
+                    os.kill(int(pid), signum)
+                except ProcessLookupError:
+                    pass
+        finally:
+            (self.path / 'cgroup.freeze').write_text('0')
+
+    def wait_empty(self, timeout):
+        return self._wait('populated', '0', timeout)
+
+    def remove(self, log):
+        if self.populated():
+            log.write(f'GUARD: owned processes outlived the build; cgroup kept at {self.path}\n')
+            return
+        self.path.rmdir()
 
 
 def main():
@@ -25,21 +101,24 @@ def main():
         return info.f_bavail * info.f_frsize // 1024
 
     linux_sessions = sys.platform.startswith('linux')
+    owned = None
     if linux_sessions:
-        # Refuse Linux builds when identity-safe session cleanup is unavailable.
-        if not hasattr(os, 'pidfd_open') or not hasattr(signal, 'pidfd_send_signal'):
-            raise SystemExit('Linux build guard requires pidfd session cleanup support')
-        try:
-            probe = os.pidfd_open(os.getpid())
-            os.close(probe)
-        except OSError as error:
-            raise SystemExit(f'Linux build guard requires usable pidfds: {error}') from error
+        # Refuse Linux builds when no identity-safe cleanup is available.
+        problem = pidfd_problem()
+        if problem:
+            try:
+                owned = OwnedCgroup()
+            except (OSError, StopIteration) as error:
+                raise SystemExit(f'Linux build guard requires usable pidfds ({problem}) '
+                                 f'or a writable cgroup v2 ({error})') from error
 
     with open(sys.argv[2], 'a', buffering=1) as log:
         # Refuse before starting work as well as during the build.
         free = available()
         if free < minimum:
             log.write(f'GUARD: host free {free}KiB < {minimum}KiB; build not started\n')
+            if owned is not None:
+                owned.remove(log)
             return 99
         child = None
         stopping = False
@@ -98,6 +177,14 @@ def main():
         def stop():
             nonlocal stopping
             stopping = True
+            if owned is not None:
+                owned.signal(signal.SIGTERM)
+                time.sleep(grace)
+                owned.signal(signal.SIGKILL)
+                if not owned.wait_empty(max(grace, 1.0) + 5):
+                    raise RuntimeError('Owned build cgroup did not empty after SIGKILL')
+                child.wait()
+                return
             # start_new_session completes before Popen returns. The group ID
             # belongs to this child and its descendants, not another ninja.
             signal_owned_session(signal.SIGTERM) if linux_sessions else signal_owned_group(signal.SIGTERM)
@@ -129,7 +216,8 @@ def main():
         signal.signal(signal.SIGINT, interrupted)
         try:
             child = subprocess.Popen([sys.argv[1]], stdout=log, stderr=log,
-                                     start_new_session=True)
+                                     start_new_session=True,
+                                     preexec_fn=owned.enter if owned is not None else None)
             if pending:
                 interrupted(pending[0], None)
             while child.poll() is None:
@@ -152,6 +240,8 @@ def main():
         finally:
             for sig, handler in original.items():
                 signal.signal(sig, handler)
+            if owned is not None and (child is None or child.returncode is not None):
+                owned.remove(log)
 
 
 if __name__ == '__main__':
