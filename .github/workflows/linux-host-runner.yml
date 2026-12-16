@@ -44,7 +44,10 @@ jobs:
       - run: |
           npm install --global pnpm@12.26.0
           pnpm install --frozen-lockfile
-          sudo apt-get update
+          # The image ships a packages.microsoft.com source these jobs never use;
+          # its 403s failed apt-get update, so drop it before updating.
+          { grep -rl 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | xargs -r sudo rm -f
+          sudo apt-get update -o Acquire::Retries=3
           sudo apt-get install -y clang ninja-build patchelf libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libclang-dev libicu-dev
           python3 -m pip install --user --break-system-packages cmake==3.31.10
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -86,7 +89,10 @@ jobs:
       - run: |
           npm install --global pnpm@12.26.0
           pnpm install --frozen-lockfile
-          sudo apt-get update
+          # The image ships a packages.microsoft.com source these jobs never use;
+          # its 403s failed apt-get update, so drop it before updating.
+          { grep -rl 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | xargs -r sudo rm -f
+          sudo apt-get update -o Acquire::Retries=3
           sudo apt-get install -y libgl1-mesa-dev libegl1 libxcb-cursor0 libxkbcommon0 python3-venv
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:

@@ -1,0 +1,12 @@
+[0/2] Re-checking globbed directories...
+[1/13] Automatic MOC for target rnqnx_views_qt
+[2/11] Automatic MOC for target rnqnx_fabric_adapter
+[3/9] Automatic MOC for target rnqnx_react_host
+[4/7] Building CXX object CMakeFiles/rnqnx_consumer_app.dir/vnext/probes/timing/QnxProcessMemory.cpp.o
+[0/2] Re-checking globbed directories...
+[1/12] Automatic MOC for target rnqnx_views_qt
+[2/10] Automatic MOC for target rnqnx_fabric_adapter
+[3/8] Automatic MOC for target rnqnx_react_host
+[4/6] Building CXX object CMakeFiles/rnqnx_consumer_app.dir/vnext/probes/playground/TimingProbe.cpp.o
+[5/6] Building CXX object CMakeFiles/rnqnx_consumer_app.dir/vnext/probes/playground/main.cpp.o
+[6/6] Linking CXX executable consumer/qnx/org.example.notes/org.example.notes

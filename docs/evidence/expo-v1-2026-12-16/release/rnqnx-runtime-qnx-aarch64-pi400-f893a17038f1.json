@@ -1,0 +1,40 @@
+{
+  "builtins": {
+    "expoModules": [],
+    "fabricComponents": [
+      {
+        "package": "react-native-gesture-handler",
+        "version": "3.5.1"
+      },
+      {
+        "package": "react-native-reanimated",
+        "version": "4.8.1"
+      },
+      {
+        "package": "react-native-safe-area-context",
+        "version": "5.11.1"
+      },
+      {
+        "package": "react-native-screens",
+        "version": "4.31.0"
+      },
+      {
+        "package": "react-native-worklets",
+        "version": "0.14.1"
+      }
+    ],
+    "nitroModules": []
+  },
+  "hermesBytecodeVersion": 99,
+  "nitroAbi": "1.0.0-nightly.141.gd8c0fd3b1c0d",
+  "runnerId": "qnx-aarch64-pi400-f893a17038f1",
+  "schema": "rnqnx-runtime/v1",
+  "target": "qnx-aarch64-pi400",
+  "versions": {
+    "hermes": "hermes-v260318099.0.5",
+    "qt": "6.12.0",
+    "reactNative": "0.88.1",
+    "reactNativeQnx": "0.1.0",
+    "sdp": "8.0.5"
+  }
+}

@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "JavaScript platform implementation for React Native on QNX",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/react-native-qnx.git",
+    "directory": "packages/react-native-qnx"
+  },
   "main": "index.js",
   "files": [
     "index.js",
@@ -26,5 +31,9 @@
     "react-native-svg": {
       "optional": true
     }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

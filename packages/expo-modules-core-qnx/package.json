@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "QNX JSI bootstrap for Expo Modules Core",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/react-native-qnx.git",
+    "directory": "packages/expo-modules-core-qnx"
+  },
   "main": "index.js",
   "types": "index.d.ts",
   "files": [
@@ -14,5 +19,9 @@
   "peerDependencies": {
     "expo-modules-core": "58.2.1",
     "react-native": "0.88.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

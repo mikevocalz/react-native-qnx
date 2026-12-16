@@ -1,0 +1,9 @@
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le
+crw-rw----  1 36 root 0,   1 1970-01-01 00:00 /dev/io-hid/io-hid
+6f6f0b69cdd808505637c685d10d041ee41168bf2eb4e171edd4a01bbf67c4e6  /data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-f893a17038f1/rnqnx-host
+1ef151ca2702a3daf391b573ddca579f36ba6f7ee5245190d2488affa93d0c1b  /data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-f893a17038f1/lib/libQt6WebSockets.so.6
+d34b389e2c705a96a721815e4af024bc82291ad6ff03c808288bbf08fafeffcc  /data/home/qnxuser/rnqnx-runners/qnx-aarch64-pi400-f893a17038f1/lib/libhermesvm.so
+qnx-aarch64-pi400-af53a482a015
+qnx-aarch64-pi400-f893a17038f1
+no rnqnx-host or org.example process running
+no org.example.notes or rnqnx-host process running
