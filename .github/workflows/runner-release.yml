@@ -46,6 +46,9 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 26.14.0
+          # The checkout declares pnpm as its package manager; this job installs
+          # nothing, so skip the package-manager cache that would look for it.
+          package-manager-cache: false
       - name: Download draft release assets
         run: |
           case "$ARCHIVE" in
