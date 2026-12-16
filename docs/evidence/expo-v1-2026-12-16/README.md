@@ -54,6 +54,10 @@ and SHA-256 before use (`release/rnqnx-runner-manifest.json`,
   cancelled by a later push, so the macOS archive was checked on this Mac,
   below). The Linux verify job's log and screenshot are
   `release/ci-linux-verify-runner.log` and `release/ci-linux-external-app.png`.
+- Source commits: the runner ids name commits on this branch before it was
+  rebased onto `main` for merging (`14e9ce05`, `f893a170`). Tag
+  `runners-0.1.0-rc.1-source` points at `f893a170`, which has both in its
+  history.
 - Provenance: the Runner release attestation workflow attested the archives
   with the manifest. `gh attestation verify <archive> -R mikevocalz/react-native-qnx`
   checks them (`release/attestations.txt`).
