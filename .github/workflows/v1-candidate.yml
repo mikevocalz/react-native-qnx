@@ -9,7 +9,8 @@ name: v1 candidate
 #   qnx-cross     qnx-cross-build.yml, self-hosted, licensed QNX SDP.
 #   qnx-vm        qnx-vm-validation.yml, self-hosted, "QNX VM (QEMU, TCG, software render)".
 # The two self-hosted lanes run only when the repository variable
-# RNQNX_SELF_HOSTED is 'true'. Without a runner they are skipped and the
+# RNQNX_SELF_HOSTED is 'true' and the run is an owner-started dispatch or a
+# push to main or release/*. Without a runner they are skipped and the
 # aggregate says so; with require_qnx_lanes (the default) a skipped lane fails
 # the aggregate, because the ci gate needs the QNX cross-build.
 # Device results are not CI checks. Runner labels: docs/ci/qnx-vm-lane.md.
@@ -93,11 +94,29 @@ jobs:
   performance-budgets:
     if: ${{ github.event_name == 'push' || inputs.run_hosted }}
     uses: ./.github/workflows/performance-budgets.yml
+  # Self-hosted lanes: same trust rules as the called workflows (owner-started
+  # dispatch or push to main/release/*, never a pull request).
   qnx-cross:
-    if: ${{ vars.RNQNX_SELF_HOSTED == 'true' }}
+    if: >-
+      ${{ vars.RNQNX_SELF_HOSTED == 'true'
+      && github.repository == 'mikevocalz/react-native-qnx'
+      && github.repository_owner == 'mikevocalz'
+      && github.triggering_actor == 'mikevocalz'
+      && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+      && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+      && (github.event.pull_request == null
+      || github.event.pull_request.head.repo.full_name == github.repository) }}
     uses: ./.github/workflows/qnx-cross-build.yml
   qnx-vm:
-    if: ${{ vars.RNQNX_SELF_HOSTED == 'true' }}
+    if: >-
+      ${{ vars.RNQNX_SELF_HOSTED == 'true'
+      && github.repository == 'mikevocalz/react-native-qnx'
+      && github.repository_owner == 'mikevocalz'
+      && github.triggering_actor == 'mikevocalz'
+      && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+      && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+      && (github.event.pull_request == null
+      || github.event.pull_request.head.repo.full_name == github.repository) }}
     uses: ./.github/workflows/qnx-vm-validation.yml
 
   aggregate:

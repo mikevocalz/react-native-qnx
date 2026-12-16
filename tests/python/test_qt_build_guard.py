@@ -15,18 +15,18 @@ from unittest.mock import patch
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/qt-public/guarded-run.py'
 
 
-def kernel_has_pidfd():
-    """False under QEMU user-mode emulation, where pidfd_open is ENOSYS."""
-    if not hasattr(os, 'pidfd_open'):
-        return False
+def cgroup_parent():
+    line = next(l for l in Path('/proc/self/cgroup').read_text().splitlines() if l.startswith('0::'))
+    return Path('/sys/fs/cgroup') / line[3:].lstrip('/')
+
+
+def cgroup_writable():
     try:
-        os.close(os.pidfd_open(os.getpid()))
-    except OSError:
+        probe = Path(tempfile.mkdtemp(prefix='rnqnx-guard-probe-', dir=cgroup_parent()))
+    except (OSError, StopIteration):
         return False
+    probe.rmdir()
     return True
-
-
-PIDFD = sys.platform.startswith('linux') and kernel_has_pidfd()
 
 
 class BuildGuardTest(unittest.TestCase):
@@ -37,6 +37,8 @@ class BuildGuardTest(unittest.TestCase):
         self.script = self.root / 'build.sh'
         self.log = self.root / 'build.log'
         self.main = runpy.run_path(str(SCRIPT))['main']
+        # run_path returns a copy; main resolves helpers through its own globals.
+        self.module = self.main.__globals__
 
     def run_guard(self, body, available):
         self.script.write_text('#!/bin/sh\n' + body)
@@ -95,8 +97,6 @@ class BuildGuardTest(unittest.TestCase):
         unrelated.wait(timeout=5)
         self.assertIn('EXIT=guard-stopped', self.log.read_text())
 
-    @unittest.skipIf(sys.platform.startswith('linux') and not PIDFD,
-                     'this Linux kernel has no pidfd syscalls')
     def test_interrupt_during_launch_cleans_up_started_child(self):
         real_popen = subprocess.Popen
         children = []
@@ -135,9 +135,11 @@ class BuildGuardTest(unittest.TestCase):
         self.assertIsNotNone(children[0].returncode)
         self.assertIs(signal.getsignal(signal.SIGTERM), handler)
         self.assertIs(signal.getsignal(signal.SIGINT), int_handler)
-        if sys.platform.startswith('linux'):
+        if sys.platform.startswith('linux') and self.module['pidfd_problem']() is None:
             self.assertTrue(descriptors)
             self.assertEqual(signalled, [], 'Linux must use identity-safe session descriptors')
+        elif sys.platform.startswith('linux'):
+            self.assertEqual((descriptors, signalled), ([], []), 'cgroup fallback must not signal by PID group')
         else:
             self.assertEqual([pgid for pgid, _ in signalled], [children[0].pid] * 2)
 
@@ -155,8 +157,10 @@ class BuildGuardTest(unittest.TestCase):
                 self.run_guard('exit 0\n', lambda _: self.free(1000))
         self.assertEqual(kill.call_args.args[0], fake.pid)
 
-    @unittest.skipUnless(PIDFD, 'Linux pidfd/session contract')
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux pidfd/session contract')
     def test_linux_stops_term_ignoring_command_subgroup(self):
+        if self.module['pidfd_problem']() is not None:
+            self.skipTest('pidfds unavailable; the cgroup fallback tests cover this host')
         unrelated = subprocess.Popen(['sleep', '30'], start_new_session=True)
         def clean_unrelated():
             if unrelated.poll() is None:
@@ -219,19 +223,42 @@ while True:
             state = None
         self.assertIn(state, (None, 'Z'), 'owned command is still live')
 
-    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux pidfd/session contract')
-    def test_linux_without_pidfd_syscalls_uses_checked_kill(self):
-        # QEMU user-mode emulation reports ENOSYS for pidfd_open.
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux cgroup fallback')
+    def test_refuses_without_pidfd_or_cgroup(self):
+        self.module['pidfd_problem'] = lambda: 'fixture: no pidfd'
+        def no_cgroup(*args, **kwargs):
+            raise PermissionError('fixture: read-only cgroup')
+        marker = self.root / 'started'
+        with patch('tempfile.mkdtemp', side_effect=no_cgroup):
+            with self.assertRaisesRegex(SystemExit, 'pidfds .*fixture: no pidfd.*writable cgroup v2'):
+                self.run_guard(f'touch "{marker}"\n', lambda _: self.free(1000))
+        self.assertFalse(marker.exists())
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and cgroup_writable(),
+                         'needs a writable cgroup v2 (root in a privileged container)')
+    def test_cgroup_fallback_stops_escaped_descendants_only(self):
+        # qemu-x86_64 user-mode emulation returns ENOSYS for pidfd_open.
+        self.module['pidfd_problem'] = lambda: 'fixture: ENOSYS'
         unrelated = subprocess.Popen(['sleep', '30'], start_new_session=True)
         def clean_unrelated():
             if unrelated.poll() is None:
                 unrelated.terminate()
             unrelated.wait(timeout=5)
         self.addCleanup(clean_unrelated)
-        marker = self.root / 'nopidfd'
-        heartbeat = self.root / 'nopidfd-heartbeat'
+        marker = self.root / 'escaped'
+        heartbeat = self.root / 'escaped-heartbeat'
+        # A TERM-ignoring descendant that leaves the build's session entirely.
+        code = f"""import os, signal, time
+os.setsid()
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+with open({str(marker)!r}, 'w') as handle:
+    handle.write(str(os.getpid()))
+while True:
+    with open({str(heartbeat)!r}, 'a') as handle:
+        handle.write('tick\\n')
+    time.sleep(0.01)
+"""
         calls = 0
-
         def free(_):
             nonlocal calls
             calls += 1
@@ -240,29 +267,30 @@ while True:
             deadline = time.monotonic() + 5
             while not (marker.exists() and heartbeat.exists()) and time.monotonic() < deadline:
                 time.sleep(0.01)
-            self.assertTrue(marker.exists(), 'fixture did not start')
+            self.assertTrue(marker.exists() and heartbeat.exists(), 'escaped descendant did not start')
             return self.free(0)
-
-        body = (f"sh -c 'trap \"\" TERM; echo $$ > \"{marker}\"; "
-                f"while :; do echo tick >> \"{heartbeat}\"; sleep 0.01; done' &\nwait\n")
-        unavailable = OSError(38, 'Function not implemented')
-        unavailable.errno = 38
-        with patch('os.pidfd_open', side_effect=unavailable, create=True), \
-             patch.object(signal, 'pidfd_send_signal', create=True) as descriptor_signal:
-            self.assertEqual(self.run_guard(body, free), 99)
-        descriptor_signal.assert_not_called()
-        self.assertIsNone(unrelated.poll(), 'another session was signalled')
+        body = f'{shlex.quote(sys.executable)} -c {shlex.quote(code)} &\nwait\n'
+        before = set(cgroup_parent().iterdir())
+        self.assertEqual(self.run_guard(body, free), 99)
+        self.assertIsNone(unrelated.poll(), 'an unrelated session was signalled')
         size = heartbeat.stat().st_size
         time.sleep(0.2)
-        self.assertEqual(heartbeat.stat().st_size, size, 'owned descendant survived cleanup')
-        self.assertIn('no pidfd syscalls (ENOSYS)', self.log.read_text())
+        self.assertEqual(heartbeat.stat().st_size, size, 'escaped descendant survived cleanup')
+        try:
+            state = Path(f'/proc/{marker.read_text()}/stat').read_text().rsplit(')', 1)[1].split()[0]
+        except FileNotFoundError:
+            state = None
+        self.assertIn(state, (None, 'Z'), 'escaped descendant is still live')
+        self.assertEqual(set(cgroup_parent().iterdir()), before, 'owned cgroup was not removed')
+        self.assertIn('EXIT=guard-stopped', self.log.read_text())
 
-    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux pidfd/session contract')
-    def test_linux_pidfd_failure_other_than_enosys_still_refuses(self):
-        denied = OSError(1, 'Operation not permitted')
-        with patch('os.pidfd_open', side_effect=denied, create=True):
-            with self.assertRaisesRegex(SystemExit, 'requires usable pidfds'):
-                self.run_guard('exit 0\n', lambda _: self.free(1000))
+    @unittest.skipUnless(sys.platform.startswith('linux') and cgroup_writable(),
+                         'needs a writable cgroup v2 (root in a privileged container)')
+    def test_cgroup_fallback_preserves_exit_and_removes_cgroup(self):
+        self.module['pidfd_problem'] = lambda: 'fixture: ENOSYS'
+        before = set(cgroup_parent().iterdir())
+        self.assertEqual(self.run_guard('exit 7\n', lambda _: self.free(1000)), 7)
+        self.assertEqual(set(cgroup_parent().iterdir()), before)
 
 
 if __name__ == '__main__':
