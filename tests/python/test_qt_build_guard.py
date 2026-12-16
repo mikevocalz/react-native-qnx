@@ -237,7 +237,7 @@ while True:
     @unittest.skipUnless(sys.platform.startswith('linux') and cgroup_writable(),
                          'needs a writable cgroup v2 (root in a privileged container)')
     def test_cgroup_fallback_stops_escaped_descendants_only(self):
-        # Rosetta-emulated x86_64 containers return ENOSYS for pidfd_open.
+        # qemu-x86_64 user-mode emulation returns ENOSYS for pidfd_open.
         self.module['pidfd_problem'] = lambda: 'fixture: ENOSYS'
         unrelated = subprocess.Popen(['sleep', '30'], start_new_session=True)
         def clean_unrelated():

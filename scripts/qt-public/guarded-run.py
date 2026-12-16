@@ -26,8 +26,9 @@ def pidfd_problem():
 class OwnedCgroup:
     """A cgroup v2 leaf that holds only the guarded build.
 
-    x86_64 containers running under Rosetta (the documented qnx805-build
-    container on Apple silicon) return ENOSYS for pidfd_open. A cgroup keeps
+    The documented qnx805-build container is x86_64 on an aarch64 Colima VM.
+    Its qemu-x86_64 7.0 user-mode emulator returns ENOSYS for pidfd_open, so
+    pidfds cannot be used there. A cgroup keeps
     the same guarantee: membership is inherited by every descendant, whatever
     session or process group it moves to, and a frozen member cannot exit, so
     its PID cannot be reused while it is signalled.
