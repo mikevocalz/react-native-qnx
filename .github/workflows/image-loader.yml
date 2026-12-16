@@ -19,7 +19,10 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Install native build dependencies
         run: |
-          sudo apt-get update
+          # The image ships a packages.microsoft.com source these jobs never use;
+          # its 403s failed apt-get update, so drop it before updating.
+          { grep -rl 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | xargs -r sudo rm -f
+          sudo apt-get update -o Acquire::Retries=3
           sudo apt-get install -y ninja-build libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev
       - name: Install exact host Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0

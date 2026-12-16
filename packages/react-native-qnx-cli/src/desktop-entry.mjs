@@ -8,10 +8,13 @@ import { boundedFile, projectPath } from './project-path.mjs';
 const guardedLauncher = fileURLToPath(new URL('../../../template/qnx/run-app.sh', import.meta.url));
 /** Name the tile's launcher script has in the app directory. */
 export const LAUNCHER_NAME = 'run-app.sh';
+/** Qt runtime directory run-app.sh uses when --qt-root is not given. */
+export const DEFAULT_QT_ROOT = '/data/home/qnxuser/qt612-public-o2';
 
 const help = `React Native QNX desktop launcher tile
   project desktop-entry --project <directory> --app-dir <device directory>
                         [--exec <device script>] [--run-as <user>]
+                        [--qt-root <device directory>]
                         [--row 1|2] [--order <n>] [--dry-run]
 
 Reads build/qnx/native-app.json (written by project prepare-native with the
@@ -30,6 +33,9 @@ identity tool) and writes, under build/qnx/desktop/:
 It defaults to <app-dir>/run-app.sh, the guarded launcher written here; a
 script of your own should do what run-app.sh does (see
 docs/getting-started/pi400-desktop-app.md).
+--qt-root is the device directory of the Qt runtime (lib/, plugins/, qml/)
+that run-app.sh uses; RNQNX_QT_ROOT on the device still overrides it. Default:
+${DEFAULT_QT_ROOT}.
 --app-dir is the absolute device directory that holds the app's icons/; the
 tile uses icons/icon-128.png, the size of the stock QNX tiles.
 The tile goes in row 1 after the stock Developer Desktop, Terminal and Readme
@@ -63,7 +69,7 @@ function entryValue(value, label) {
 
 /** Desktop entry and launcher block for one app.
  * @param {{appId: string, shortName?: string, displayName: string, icon?: {sizes?: {size: number}[]}}} descriptor
- * @param {{exec?: string, appDir: string, runAs?: string, row?: number, order?: number}} options */
+ * @param {{exec?: string, appDir: string, runAs?: string, qtRoot?: string, row?: number, order?: number}} options */
 export function desktopEntry(descriptor, options) {
   const appId = descriptor.appId;
   if (
@@ -138,7 +144,10 @@ chmod 755 "${launcherPath}"
 }echo "Installed $D/$F. The launcher reads tiles when it starts:"
 echo "  slay demolauncher; on -d demolauncher -a $D"
 `;
-  const launcherScript = readFileSync(guardedLauncher, 'utf8').replaceAll('__APP_ID__', appId);
+  const qtRoot = devicePath(options.qtRoot ?? DEFAULT_QT_ROOT, '--qt-root');
+  const launcherScript = readFileSync(guardedLauncher, 'utf8')
+    .replaceAll('__APP_ID__', appId)
+    .replaceAll('__QT_ROOT__', qtRoot);
   return { fileName, desktop, launcher, install, launcherScript, icon, exec, name };
 }
 
@@ -173,6 +182,7 @@ export async function desktopEntryMain(argv) {
       exec: { type: 'string' },
       'app-dir': { type: 'string' },
       'run-as': { type: 'string' },
+      'qt-root': { type: 'string' },
       row: { type: 'string' },
       order: { type: 'string' },
       'dry-run': { type: 'boolean' },
@@ -192,6 +202,7 @@ export async function desktopEntryMain(argv) {
     exec: values.exec,
     appDir: values['app-dir'],
     runAs: values['run-as'],
+    qtRoot: values['qt-root'],
     row: values.row === undefined ? undefined : Number(values.row),
     order: values.order === undefined ? undefined : Number(values.order),
   });

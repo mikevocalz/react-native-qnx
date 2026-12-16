@@ -68,8 +68,17 @@ try {
   );
   const qnxArtifacts = JSON.parse(await readFile(path.join(qnx, 'platform-packages.json'), 'utf8'));
   const qnxArtifacts0 = qnxArtifacts.artifacts;
-  assert.equal(Object.keys(qnxArtifacts.artifacts).length, 3);
+  assert.equal(Object.keys(qnxArtifacts.artifacts).length, 4);
   assert.ok(qnxArtifacts.artifacts['@rn-qnx/expo-router-qnx']);
+  // Native configuration comes from the config plugin entry in app.json.
+  assert.ok(qnxArtifacts.artifacts['@rn-qnx/expo-qnx-config-plugins']);
+  assert.ok(qnxManifest.dependencies['@rn-qnx/expo-qnx-config-plugins'].startsWith('file:vendor/'));
+  assert.deepEqual(JSON.parse(await readFile(path.join(qnx, 'app.json'), 'utf8')).expo.plugins, [
+    [
+      '@rn-qnx/expo-qnx-config-plugins',
+      { window: { controls: 'macos', titleBarStyle: 'default' } },
+    ],
+  ]);
   for (const artifact of Object.values(qnxArtifacts.artifacts)) {
     const data = await readFile(path.join(qnx, artifact.file));
     assert.equal(createHash('sha256').update(data).digest('hex'), artifact.sha256);
@@ -211,7 +220,7 @@ try {
       'getMarathonMetroConfig'
     )
   );
-  assert.equal((await readdir(path.join(marathon, 'vendor'))).length, 4);
+  assert.equal((await readdir(path.join(marathon, 'vendor'))).length, 5);
   assert.ok(
     (await readFile(path.join(marathon, 'index.js'), 'utf8')).includes("from 'react-native'")
   );

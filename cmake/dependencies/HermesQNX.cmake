@@ -12,6 +12,11 @@ set(RNQNX_HERMES_QNX_TAG "hermes-v260318099.0.5"
 set(RNQNX_HERMES_QNX_SOURCE_DIR
   "${CMAKE_CURRENT_SOURCE_DIR}/third-party/hermes-260318099.0.5"
   CACHE PATH "Patched Hermes source tree for QNX")
+# cmake/toolchains/qnx-8.0.cmake sets QNX_TARGET_ARCH; the aarch64le toolchain
+# behind the qnx-aarch64-* presets sets only CMAKE_SYSTEM_PROCESSOR.
+if(NOT QNX_TARGET_ARCH)
+  set(QNX_TARGET_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+endif()
 set(RNQNX_HERMES_QNX_DIR
   "${CMAKE_CURRENT_SOURCE_DIR}/build/hermes-qnx-${QNX_TARGET_ARCH}"
   CACHE PATH "QNX Hermes build tree")

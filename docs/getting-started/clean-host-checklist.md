@@ -88,7 +88,8 @@ pnpm qnx deploy-bundle --app dashboard --run --runner <runner-name>
       not write the docs, and that person's name belongs in the record.
 - [ ] Anything you had to guess. Each guess is a documentation defect.
 
-Known gaps at the time of writing, none of them closed by this checklist: a created
-`init` app has no route to a native build of its own, the permanent npm
-organization is undecided, and H21 (a fresh Linux/amd64 licensed cross-build with a
-docs receipt) has not been run.
+A created `init` app runs in the stock playground runner. For an app with its own
+native build, create it with `project create` and follow
+[Your first app on a Raspberry Pi 400](first-app-on-pi400.md), which runs the
+whole path from a clean Ubuntu 24.04 host. The permanent npm organization is
+still undecided.

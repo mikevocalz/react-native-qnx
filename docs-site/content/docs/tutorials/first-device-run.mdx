@@ -3,7 +3,7 @@ title: First device run
 description: Take an app from source to a window on a Raspberry Pi 400 running QNX 8.0.5, with the exact build, deploy and launch commands from the repository guides and the evidence behind each one.
 ---
 
-By the end you will have the component gallery, or your own app, running as a window on the QNX desktop of a Raspberry Pi 400. This tutorial walks the path in order and states what each step needs. It does not repeat the full device runbooks. They stay in the repository and are linked at each step.
+By the end you will have the component gallery, or your own app, running as a window on the QNX desktop of a Raspberry Pi 400. To start from nothing, with a new app made by `project create`, follow [Your first app on a Raspberry Pi 400](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/first-app-on-pi400.md): it runs every step from a clean Ubuntu 24.04 host, in order. This tutorial walks the path in order and states what each step needs. It does not repeat the full device runbooks. They stay in the repository and are linked at each step.
 
 <Callout type="warn">
   Not run in this docs pass: every command on this page that talks to a board or needs a QNX SDP.
@@ -23,15 +23,15 @@ That screenshot is from the run 2 receipt. It is what step 7 should leave you wi
 
 ## Prerequisites
 
-| Need           | Version                        | Notes                                                                                                                        |
-| -------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Build host     | x86-64 Ubuntu 22.04            | Also supported by the SDP: Ubuntu 24.04, RHEL 9, Windows 11. No macOS and no ARM host.                                       |
-| QNX SDP        | 8.0.5                          | Licensed, installed by you. The repository never ships it.                                                                   |
-| Node, pnpm     | 26 or newer, 12.26.0           | On the build host.                                                                                                           |
-| CMake, Ninja   | 3.31.9 or newer, 1.11 or newer | `pnpm qnx doctor` checks both.                                                                                               |
-| Qt for QNX     | 6.12.0                         | Public-source build from [`scripts/qt-public/`](https://github.com/mikevocalz/react-native-qnx/tree/main/scripts/qt-public). |
-| Hermes for QNX | `hermes-v260318099.0.5`        | Built by `pnpm hermes:qnx:prepare` and `pnpm hermes:qnx:configure`.                                                          |
-| The board      | Pi 400, custom image           | Reachable over SSH as `qnxuser`. The recorded runs used a USB Ethernet link, board `192.168.2.2`.                            |
+| Need           | Version                        | Notes                                                                                                                            |
+| -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Build host     | x86-64 Ubuntu 24.04            | Also supported by the SDP: RHEL 9, Windows 11. No macOS and no ARM host.                                                         |
+| QNX SDP        | 8.0.5                          | Licensed, installed by you. The repository never ships it.                                                                       |
+| Node, pnpm     | 26 or newer, 12.26.0           | On the build host.                                                                                                               |
+| CMake, Ninja   | 3.31.9 or newer, 1.11 or newer | `pnpm qnx doctor` checks both.                                                                                                   |
+| Qt for QNX     | 6.12.0                         | Public-source build from [`scripts/qt-public/`](https://github.com/mikevocalz/react-native-qnx/tree/main/scripts/qt-public).     |
+| Hermes for QNX | `hermes-v260318099.0.5`        | `pnpm hermes:qnx:prepare`, `pnpm hermes:qnx:configure`, then `cmake --build build/hermes-qnx-aarch64 --target hermesvmlean jsi`. |
+| The board      | Pi 400, custom image           | Reachable over SSH as `qnxuser`. The recorded runs used a USB Ethernet link, board `192.168.2.2`.                                |
 
 A Mac is a fine place to edit and run the host render from the [quick start](/docs/tutorials/quick-start). QNX builds run on the Ubuntu host. The repository's own Mac setup does that inside a Colima container named `qnx805-build`. See [cross-build](/docs/how-to/cross-build).
 
@@ -96,7 +96,8 @@ node packages/react-native-qnx-cli/src/bin.mjs project prepare-native \
   --identity-tool build/identity/rnqnx_identity_tool
 
 # The native host, with the title bar compiled in.
-pnpm qnx project build-native --project apps/component-gallery --window-chrome
+pnpm qnx project build-native --project apps/component-gallery --window-chrome \
+  --qt "$QT_PUBLIC_BUILD/qnx-build/qtbase" --qt-host "$QT_PUBLIC_BUILD/host-build/qtbase"
 ```
 
 `$HERMESC` is the `hermesc` from the pinned `hermes-compiler@260318099.0.5` package. The bytecode must come from the same Hermes version as `libhermesvmlean.so` on the board. The `hermesc` that the host build makes in `build/playground/bin/` is the same Hermes source, and it compiled a 724 KB sample bundle to 1 MB of bytecode, which the host renderer then loaded and drew, on a Mac with exit 0. That is a host check only.

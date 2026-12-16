@@ -11,7 +11,11 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { planProject, projectMain } from '../../packages/react-native-qnx-cli/src/project.mjs';
+import {
+  bundleTimeoutSeconds,
+  planProject,
+  projectMain,
+} from '../../packages/react-native-qnx-cli/src/project.mjs';
 
 // planProject resolves the project with realpath on purpose (symlinked build
 // paths are rejected), so expectations are built from the real temporary path.
@@ -121,6 +125,23 @@ fs.writeFileSync(args[args.indexOf('--out') + 1], JSON.stringify(args));
   checks += 1;
   await writeFile(metroFile, `require('node:fs').writeFileSync(process.argv.at(-1), '');`);
   await assert.rejects(projectMain([...args, '--out', 'build/empty.js']), /nonempty/);
+  checks += 1;
+
+  // The Metro watchdog: 600 s by default, RNQNX_BUNDLE_TIMEOUT_S overrides it,
+  // and a stopped Metro exits 124.
+  equal(bundleTimeoutSeconds({}), 600);
+  equal(bundleTimeoutSeconds({ RNQNX_BUNDLE_TIMEOUT_S: '1800' }), 1800);
+  assert.throws(() => bundleTimeoutSeconds({ RNQNX_BUNDLE_TIMEOUT_S: '0' }), /whole number/);
+  assert.throws(() => bundleTimeoutSeconds({ RNQNX_BUNDLE_TIMEOUT_S: '2.5' }), /whole number/);
+  checks += 2;
+  await writeFile(metroFile, 'setTimeout(() => {}, 60000);');
+  process.env.RNQNX_BUNDLE_TIMEOUT_S = '1';
+  try {
+    equal(await projectMain([...args, '--out', 'build/slow.js']), 124);
+  } finally {
+    delete process.env.RNQNX_BUNDLE_TIMEOUT_S;
+  }
+  await assert.rejects(readFile(path.join(project, 'build/slow.js')), /ENOENT/);
   checks += 1;
 
   // The bundle process must not overwrite a destination created after planning.

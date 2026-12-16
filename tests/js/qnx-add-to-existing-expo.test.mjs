@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
   copyFile,
+  lstat,
   mkdir,
   mkdtemp,
   readFile,
@@ -14,7 +15,11 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { addQnx } from '../../packages/react-native-qnx-cli/src/add-qnx.mjs';
-import { NEEDS_DEVICE_EXIT, runProject } from '../../packages/react-native-qnx-cli/src/run.mjs';
+import {
+  NEEDS_DEVICE_EXIT,
+  nativeBuildArgs,
+  runProject,
+} from '../../packages/react-native-qnx-cli/src/run.mjs';
 import { planProject } from '../../packages/react-native-qnx-cli/src/project.mjs';
 import { useIdentityToolInEnvironment } from './helpers/identity-tool.mjs';
 
@@ -132,9 +137,20 @@ try {
   );
   ok(/project run --project \.$/.test(nextManifest.scripts.qnx), 'qnx script added');
   ok(
-    nextManifest.dependencies['@rn-qnx/metro-config-qnx'].startsWith('file:'),
+    nextManifest.dependencies['@rn-qnx/metro-config-qnx'].startsWith('file:vendor/'),
     'metro config linked'
   );
+  // The links point at archives inside the app, not at this checkout, so the
+  // app works when add-qnx ran from the packed CLI (npx) and the cache is gone.
+  for (const name of [
+    '@rn-qnx/react-native-qnx',
+    '@rn-qnx/metro-config-qnx',
+    '@rn-qnx/expo-qnx-config-plugins',
+  ]) {
+    const link = nextManifest.dependencies[name];
+    ok(/^file:vendor\/rn-qnx-[a-z-]+-\d+\.\d+\.\d+\.tgz$/.test(link), `${name} vendored`);
+    await lstat(path.join(app, link.slice('file:'.length)));
+  }
   const nextApp = JSON.parse(await readFile(path.join(app, 'app.json'), 'utf8'));
   assert.deepEqual(
     { ...nextApp.expo, plugins: undefined },
@@ -146,18 +162,34 @@ try {
     ['@rn-qnx/expo-qnx-config-plugins', { appId: 'org.example.existing', componentName: 'main' }],
   ]);
   checks++;
-  const snapshot = await hashTree(['package.json', 'app.json', 'metro.qnx.config.js']);
+  const vendored = Object.values(nextManifest.dependencies)
+    .filter((link) => String(link).startsWith('file:vendor/'))
+    .map((link) => String(link).slice('file:'.length));
+  const snapshot = await hashTree(['package.json', 'app.json', 'metro.qnx.config.js', ...vendored]);
   const second = await addQnx({ project: app, appId: 'org.example.existing' });
   ok(
     second.changes.every((c) => c.action === 'unchanged'),
     'second run reports no changes'
   );
   ok(
-    (await hashTree(['package.json', 'app.json', 'metro.qnx.config.js'])) === snapshot,
+    (await hashTree(['package.json', 'app.json', 'metro.qnx.config.js', ...vendored])) === snapshot,
     'second run is byte-identical'
   );
 
   await assert.rejects(() => addQnx({ project: app, appId: 'org.example.other' }), /not replacing/);
+  // An app on another React Native patch release is refused before any write.
+  const otherRn = path.join(temporary, 'other-rn');
+  await mkdir(otherRn);
+  await writeFile(
+    path.join(otherRn, 'package.json'),
+    JSON.stringify({ name: 'other', dependencies: { expo: '58.1.1', 'react-native': '0.88.2' } })
+  );
+  await writeFile(path.join(otherRn, 'app.json'), JSON.stringify({ expo: { name: 'Other' } }));
+  await assert.rejects(
+    () => addQnx({ project: otherRn, appId: 'org.example.other' }),
+    /react-native 0\.88\.2; React Native QNX supports react-native 0\.88\.1 exactly[\s\S]*npm install --save-exact react-native@0\.88\.1/
+  );
+  ok((await readdir(otherRn)).sort().join() === 'app.json,package.json', 'refusal writes nothing');
   await assert.rejects(() => addQnx({ project: app, appId: 'not-reverse-dns' }));
   checks += 2;
 
@@ -166,6 +198,18 @@ try {
   await symlink(path.resolve('node_modules/metro'), path.join(app, 'node_modules/metro'));
   const plan = await planProject(['inspect', '--project', app]);
   ok(plan?.config.endsWith('metro.qnx.config.js'), 'bundle uses metro.qnx.config.js');
+
+  // project run builds QNX with the window chrome: its launch passes --replace,
+  // which only the chrome build of the app host accepts.
+  ok(
+    JSON.stringify(nativeBuildArgs('/app', 'qnx')) ===
+      JSON.stringify(['--project', '/app', '--platform', 'qnx', '--window-chrome']),
+    'QNX native build includes --window-chrome'
+  );
+  ok(
+    !nativeBuildArgs('/app', 'marathon').includes('--window-chrome'),
+    'Marathon build has no chrome'
+  );
 
   // project run: config resolves, then it stops at the missing bundle.
   let run = await runProject({ project: app, env: {} });
@@ -234,7 +278,7 @@ try {
   await mkdir(fresh);
   await writeFile(
     path.join(fresh, 'package.json'),
-    '{\n\t"name": "fresh",\n\t"main": "index.js",\n\t"dependencies": {\n\t\t"expo": "58.1.1"\n\t}\n}\n'
+    '{\n\t"name": "fresh",\n\t"main": "index.js",\n\t"dependencies": {\n\t\t"expo": "58.1.1",\n\t\t"react-native": "0.88.1"\n\t}\n}\n'
   );
   await writeFile(
     path.join(fresh, 'app.json'),
@@ -267,7 +311,7 @@ try {
   await mkdir(dynamic);
   await writeFile(
     path.join(dynamic, 'package.json'),
-    JSON.stringify({ name: 'dyn', dependencies: { expo: '58.0.22' } })
+    JSON.stringify({ name: 'dyn', dependencies: { expo: '58.0.22', 'react-native': '0.88.1' } })
   );
   const configSource =
     "module.exports = ({ config }) => ({ ...config, name: 'Dyn', slug: 'dyn' });\n";
@@ -287,7 +331,7 @@ try {
   await mkdir(dynamicListed);
   await writeFile(
     path.join(dynamicListed, 'package.json'),
-    JSON.stringify({ name: 'dyn2', dependencies: { expo: '58.1.1' } })
+    JSON.stringify({ name: 'dyn2', dependencies: { expo: '58.1.1', 'react-native': '0.88.1' } })
   );
   await writeFile(
     path.join(dynamicListed, 'app.config.js'),

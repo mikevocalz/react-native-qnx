@@ -88,9 +88,9 @@ try {
   await assert.rejects(packVerified('qnx', copy), /changed without a version bump/);
   const registryPath = path.join(copy, 'template/templates.json');
   const edited = JSON.parse(await readFile(registryPath, 'utf8'));
-  edited.templates.qnx.version = '1.0.1';
+  edited.templates.qnx.version = '1.0.2';
   await writeFile(registryPath, JSON.stringify(edited));
-  await assert.rejects(packVerified('qnx', copy), /pins 1\.0\.0/);
+  await assert.rejects(packVerified('qnx', copy), /pins 1\.0\.1/);
 
   // CLI: init prints the version and hash; --template selects; a wrong name fails.
   const workspace = path.join(temporary, 'ws');
@@ -102,7 +102,7 @@ try {
   assert.equal(init.status, 0, init.stderr);
   assert.match(
     init.stdout,
-    new RegExp(`Template qnx 1\\.0\\.0, content sha256 ${lock.qnx.contentSha256}`)
+    new RegExp(`Template qnx 1\\.0\\.1, content sha256 ${lock.qnx.contentSha256}`)
   );
   assert.notEqual(run(workspace, ['init', 'other', '--template', 'qnx-router']).status, 0);
   const list = run(workspace, ['templates', 'pack', '--out', path.join(temporary, 'out')]);
@@ -114,7 +114,7 @@ try {
     manifest.templates.map((/** @type {{template: string}} */ t) => t.template),
     ['qnx', 'qnx-router']
   );
-  const tgz = await readFile(path.join(temporary, 'out/qnx-1.0.0.tgz'));
+  const tgz = await readFile(path.join(temporary, 'out/qnx-1.0.1.tgz'));
   assert.equal(createHash('sha256').update(tgz).digest('hex'), manifest.templates[0].tarballSha256);
 
   // project create --dry-run reports the selected template.

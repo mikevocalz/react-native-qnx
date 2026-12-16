@@ -21,7 +21,7 @@ The repository's helper scripts are POSIX shell. Nothing shows `pnpm qnx build-q
 
 ## The path that is verified
 
-Ubuntu 22.04 on x86-64 is the host the project builds on. Its cross-builds run in a `qnx805-build` container with the licensed SDP. The steps are in [cross-build for QNX](/docs/how-to/cross-build). On macOS, `pnpm qnx doctor` reports that `qcc` is unavailable even with the SDP sourced, because `QNX_HOST` selects Windows host tools. That error is correct for that host.
+Ubuntu 24.04 on x86-64 is the host the project builds on. Its cross-builds run in a `qnx805-build` container with the licensed SDP. The steps are in [cross-build for QNX](/docs/how-to/cross-build). On macOS, `pnpm qnx doctor` reports that `qcc` is unavailable even with the SDP sourced, because `QNX_HOST` selects Windows host tools. That error is correct for that host.
 
 ## If you try Windows anyway
 

@@ -261,7 +261,7 @@
     { "id": "documentation", "status": "passed" },
     { "id": "app-identity", "status": "pending" },
     { "id": "window-chrome", "status": "passed" },
-    { "id": "expo", "status": "pending" },
+    { "id": "expo", "status": "passed" },
     { "id": "dependencies", "status": "passed" }
   ],
   "historicalState": "docs/handoff/HISTORY_THROUGH_2026_11_07.md"

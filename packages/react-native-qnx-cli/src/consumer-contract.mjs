@@ -17,6 +17,9 @@ export const CONSUMER_CONTRACT = Object.freeze({
     '@react-native/metro-config': '0.88.1',
     '@rn-qnx/react-native-qnx': '0.1.0',
     '@rn-qnx/metro-config-qnx': '0.1.0',
+    // Native configuration (window chrome, short name, icon) comes from this
+    // config plugin's entry in app.json.
+    '@rn-qnx/expo-qnx-config-plugins': '0.1.0',
   }),
   // The drawer and tabs starter (qnx-only projects) adds these.
   routerPackages: Object.freeze({

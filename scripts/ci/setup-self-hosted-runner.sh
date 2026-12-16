@@ -12,8 +12,10 @@
 # the next one. Ctrl-C (or --jobs N reached) removes the runner and sets
 # RNQNX_SELF_HOSTED back to false, so no job queues for a runner that is gone.
 # --service registers one persistent runner and installs it as a LaunchAgent
-# with the runner's own svc.sh. --uninstall removes the runner, the
-# LaunchAgent, the install directory and the variable.
+# with the runner's own svc.sh. launchd may not execute files on an external
+# volume such as /Volumes/QNX (macOS privacy protection), so --service needs
+# RNQNX_RUNNER_ROOT on the internal disk and refuses otherwise. --uninstall
+# removes the runner, the LaunchAgent, the install directory and the variable.
 #
 # The repository is public. Workflow files only run the QNX jobs for an
 # owner-started dispatch or push on main or release/*, but a pull request
@@ -350,14 +352,47 @@ run_foreground() {
   done
 }
 
+# A LaunchAgent started by launchd cannot execute runsvc.sh from an external
+# volume: macOS privacy protection (TCC) answers "Operation not permitted"
+# and the agent exits at once. Refuse that layout before installing anything.
+check_service_root() {
+  local parent
+  mkdir -p "$(dirname "$ROOT")"
+  parent="$(cd "$(dirname "$ROOT")" && pwd -P)"
+  case "${parent}/" in
+    /Volumes/*)
+      die "--service cannot run from ${ROOT}: launchd may not execute files on an external volume (runsvc.sh fails with 'Operation not permitted'). Run without --service to keep the runner in the foreground, or set RNQNX_RUNNER_ROOT to a directory on the internal disk with ${MIN_FREE_GIB} GiB free."
+      ;;
+  esac
+}
+
+runner_status() {
+  gh api "repos/${REPO}/actions/runners" --paginate \
+    --jq ".runners[] | select(.name == \"${NAME}\") | .status" 2>/dev/null | head -n 1
+}
+
 run_service() {
   configure_runner 0
   log "Installing the LaunchAgent"
   if ((dry_run)); then
     printf '[dry-run] (cd %s && ./svc.sh install && ./svc.sh start)\n' "$RUNNER_DIR"
-  else
-    (cd "$RUNNER_DIR" && ./svc.sh install && ./svc.sh start)
+    set_variable true
+    return
   fi
+  (cd "$RUNNER_DIR" && ./svc.sh install && ./svc.sh start)
+  # svc.sh start returns once launchd accepts the agent, not once the runner
+  # connects. Wait for GitHub to report it online before turning the lanes on.
+  local tries=0
+  until [[ "$(runner_status)" == online ]]; do
+    tries=$((tries + 1))
+    if ((tries > 12)); then
+      log "Runner ${NAME} did not come online within 60 seconds. Service log:"
+      tail -n 20 "${HOME}"/Library/Logs/actions.runner.*/stderr.log 2>/dev/null || true
+      (cd "$RUNNER_DIR" && ./svc.sh stop; ./svc.sh uninstall) || true
+      die "the LaunchAgent did not start; the lanes stay off"
+    fi
+    sleep 5
+  done
   set_variable true
   log "Runner ${NAME} runs as a LaunchAgent. Remove it with: $0 --uninstall"
 }
@@ -393,6 +428,7 @@ main() {
       uninstall
       ;;
     foreground | service)
+      [[ "$mode" == service ]] && check_service_root
       preflight_install
       install_runner
       write_hook
