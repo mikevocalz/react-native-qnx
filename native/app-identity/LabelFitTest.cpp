@@ -54,6 +54,10 @@ qsizetype checkBoundary(const QString& text, const LabelBox& box = marathonBox()
       const auto alone = measureLabel(cluster, box);
       if (!fitting.fits() || !(next.overflowPx() > 0) ||
           next.overflowPx() > alone.widthPx + 0.5 || next.lineCount != 1) {
+        qWarning().noquote() << "boundary check failed at" << count << "prefix" << fitting.widthPx
+                             << fitting.fits() << "next" << next.widthPx << next.overflowPx()
+                             << next.lineCount << "cluster" << cluster << alone.widthPx
+                             << "limit" << next.limitPx();
         return -1;
       }
       return count;
