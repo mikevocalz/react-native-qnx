@@ -604,13 +604,15 @@ int main(int argc, char** argv) {
           QCoreApplication::applicationDirPath() + QStringLiteral("/icons"),
           rnqnx::runtime::configuredIconSizes()));
       // Read back what QGuiApplication now holds, so a device log shows the
-      // window icon came from this app's set and not Qt's default. stderr, so
-      // stdout stays the JSON that --describe-app prints.
-      QStringList held;
-      for (const QSize& size : QGuiApplication::windowIcon().availableSizes())
-        held.append(QString::number(size.width()));
-      std::fprintf(stderr, "RNQNX_APP_ICON window icon sizes %s\n",
-          held.join(QLatin1Char(',')).toUtf8().constData());
+      // window icon came from this app's set and not Qt's default.
+      // --describe-app prints only its JSON, so it skips this line.
+      if (!parser.isSet(QStringLiteral("describe-app"))) {
+        QStringList held;
+        for (const QSize& size : QGuiApplication::windowIcon().availableSizes())
+          held.append(QString::number(size.width()));
+        std::fprintf(stderr, "RNQNX_APP_ICON window icon sizes %s\n",
+            held.join(QLatin1Char(',')).toUtf8().constData());
+      }
     } catch (const std::exception& error) {
       std::fprintf(stderr, "RNQNX_APP_ICON_WARNING %s\n", error.what());
     }
