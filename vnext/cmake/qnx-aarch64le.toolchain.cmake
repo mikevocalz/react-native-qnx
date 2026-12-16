@@ -82,8 +82,12 @@ set(CMAKE_CXX_FLAGS "-V${RNQNX_QCC_TARGET} -D_QNX_SOURCE" CACHE STRING "Initial 
 # optimization enabled (-O); applying 0 instead", which -Werror turns into an
 # error. Fortify is already off at -O0, so undefine it in Debug: the flags come
 # after the definitions on the compile line.
-set(CMAKE_C_FLAGS_DEBUG_INIT "-g -U_FORTIFY_SOURCE")
-set(CMAKE_CXX_FLAGS_DEBUG_INIT "-g -U_FORTIFY_SOURCE")
+#
+# These are cache entries, not *_INIT values: CMake's QCC module appends its own
+# "-O3 -DNDEBUG" to *_FLAGS_RELEASE_INIT, which would override -O2 below. A -D
+# on the command line still wins.
+set(CMAKE_C_FLAGS_DEBUG "-g -U_FORTIFY_SOURCE" CACHE STRING "C flags for Debug")
+set(CMAKE_CXX_FLAGS_DEBUG "-g -U_FORTIFY_SOURCE" CACHE STRING "C++ flags for Debug")
 
 # React Native builds its own sources with -Werror. At -O2, QCC 12.2.0 (GCC 12)
 # reports false maybe-uninitialized and related diagnostics in them. Keep them
@@ -91,8 +95,9 @@ set(CMAKE_CXX_FLAGS_DEBUG_INIT "-g -U_FORTIFY_SOURCE")
 # scripts/qt-public/build-app-qnx.sh and the 2026-11-19 PR 149 build used.
 set(RNQNX_QCC_O2_WARNING_DEMOTIONS
   "-Wno-error=maybe-uninitialized -Wno-error=array-bounds -Wno-error=stringop-overflow -Wno-error=restrict -Wno-error=free-nonheap-object -Wno-error=dangling-pointer -Wno-error=use-after-free -Wno-error=null-dereference -Wno-error=stringop-overread -Wno-error=uninitialized")
-set(CMAKE_C_FLAGS_RELEASE_INIT "-O2 -DNDEBUG")
-set(CMAKE_CXX_FLAGS_RELEASE_INIT "-O2 -DNDEBUG ${RNQNX_QCC_O2_WARNING_DEMOTIONS}")
+set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG" CACHE STRING "C flags for Release")
+set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG ${RNQNX_QCC_O2_WARNING_DEMOTIONS}"
+  CACHE STRING "C++ flags for Release")
 
 set(CMAKE_FIND_ROOT_PATH "${RNQNX_QNX_TARGET}")
 # Qt for QNX is built outside the SDP sysroot (scripts/qt-public). Packages are
