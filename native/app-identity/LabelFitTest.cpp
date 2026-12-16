@@ -125,8 +125,12 @@ class LabelFitTest final : public QObject {
     const auto narrow = checkBoundary(QString(80, QLatin1Char('i')), box);
     QVERIFY(wide > 0 && narrow > 0);
     QVERIFY2(wide * 2 < narrow, qPrintable(QStringLiteral("W=%1 i=%2").arg(wide).arg(narrow)));
-    const QString cjk = QStringLiteral("学習ノート管理アプリケーション");
-    QVERIFY(checkBoundary(cjk, box) >= 0);
+    // Repeated so the sample overflows even where the host's fallback for
+    // these code points is narrow (a runner without a CJK font draws them
+    // with a missing-glyph box); the fallback itself is reported below.
+    const QString cjk = QStringLiteral("学習ノート管理アプリケーション").repeated(3);
+    const auto cjkFit = checkBoundary(cjk, box);
+    QVERIFY2(cjkFit >= 0, qPrintable(QString::number(cjkFit)));
     QVERIFY(measureLabel(cjk, box).fallbackCodePoints.contains(U'学'));
     const QString family = QString::fromUtf8("\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x92\xBB");
     QVERIFY(checkBoundary(family.repeated(20), box) >= 0);
