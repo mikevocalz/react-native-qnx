@@ -69,9 +69,10 @@ ${APT} install -y \
   clang \
   lld \
   zip \
-  unzip
+  unzip \
+  openssh-client
 
-# CMake: Ubuntu 22.04 ships 3.22, below the floor. Install the official Kitware
+# CMake: Ubuntu 24.04 ships 3.28, below the floor. Install the official Kitware
 # release into /opt and link it into /usr/local/bin, checking its SHA-256.
 CMAKE_INSTALL_VERSION="3.31.9"
 CMAKE_INSTALL_SHA256_X86_64="312d78e0b7c5c9b4a97a87a46c3e525aa84895fe8135c238c4616bba73dc9518"

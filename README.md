@@ -61,10 +61,10 @@ If you install pnpm into a prefix instead of globally, put it first on your PATH
 Append `-platform offscreen --screenshot build/dashboard.png` to the last command for a headless
 capture. Run `pnpm qnx doctor` to see which QNX prerequisites your machine lacks.
 
-To run on the Pi 400, follow [the Pi 400 guide](docs/getting-started/raspberry-pi-400.md), then
-[runtime bring-up](docs/getting-started/pi400-hello-world.md) and
-[the desktop app guide](docs/getting-started/pi400-desktop-app.md). The commands in those guides
-are not part of the verified quick start above. For a stock Pi 4 or Pi 5 on QSTI 0.5.0 build 50, see
+To build your own app and run it on a Pi 400, follow
+[Your first app on a Raspberry Pi 400](docs/getting-started/first-app-on-pi400.md). It goes from
+a clean Ubuntu 24.04 host to a window on the board, and every command in it was run in order.
+Board bring-up is in [the Pi 400 guide](docs/getting-started/raspberry-pi-400.md). For a stock Pi 4 or Pi 5 on QSTI 0.5.0 build 50, see
 [the QSTI guide](docs/getting-started/raspberry-pi-today.md).
 
 ## Status

@@ -61,7 +61,8 @@ cmake --build build/identity
 node packages/react-native-qnx-cli/src/bin.mjs project prepare-native \
   --project apps/component-gallery --platform qnx --bundle build/qnx/app.hbc \
   --identity-tool build/identity/rnqnx_identity_tool
-pnpm qnx project build-native --project apps/component-gallery --window-chrome
+pnpm qnx project build-native --project apps/component-gallery --window-chrome \
+  --qt "$QT_PUBLIC_BUILD/qnx-build/qtbase" --qt-host "$QT_PUBLIC_BUILD/host-build/qtbase"
 ```
 
 Always pass the identity tool. It writes the 16 to 512 px icon set that the window and title bar use, and `--skip-identity-tool` builds an app with none. The output is the executable (named after the app id), `app.bundle.js` and `icons/` under `apps/component-gallery/build/qnx/native/consumer/qnx/org.rnqnx.showcase/`. [Set the icon and name](/docs/how-to/icons-and-app-name) covers the fields.

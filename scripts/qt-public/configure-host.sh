@@ -12,4 +12,7 @@ mkdir -p "$build"; cd "$build"
   -DFEATURE_dbus=OFF -DFEATURE_widgets=OFF -DFEATURE_printsupport=OFF \
   -DFEATURE_sql=OFF -DFEATURE_icu=OFF -DFEATURE_fontconfig=OFF \
   -DFEATURE_system_freetype=OFF -DFEATURE_system_harfbuzz=OFF
-cmake --build . --target host_tools --parallel "${JOBS:-2}"
+# QOffscreenIntegrationPlugin: rnqnx_identity_tool (project prepare-native)
+# starts a QGuiApplication on the offscreen platform, so this host Qt can build
+# and run it on a Linux host with no other Qt installed.
+cmake --build . --target host_tools QOffscreenIntegrationPlugin --parallel "${JOBS:-2}"
