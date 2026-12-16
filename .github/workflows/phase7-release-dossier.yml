@@ -3,6 +3,7 @@ name: Candidate release evidence integrity
 on:
   pull_request:
     paths:
+      - 'docs/releases/v1-readiness.json'
       - 'scripts/qnx-release-dossier.mjs'
       - 'tests/js/qnx-release-dossier.test.mjs'
       - 'docs/getting-started/release-dossier.md'
@@ -57,11 +58,19 @@ jobs:
           assert.deepEqual(report.openGates, pending);
           assert.equal(report.receiptCount, 0);
           NODE
-          if pnpm validate:v1 > build/release-candidate/release-gate.txt 2>&1; then
-            echo 'Unexpected release approval: these experimental phases have no physical qualification.'
-            exit 1
+          # The dossier never authorizes publication. The validator must agree
+          # with the recorded gates, including when the last one closes.
+          gate_log=build/release-candidate/release-gate.txt
+          open_count=$(node -p "require('./build/release-candidate/verification.json').openGates.length")
+          if [ "$open_count" -eq 0 ]; then
+            pnpm validate:v1 > "$gate_log" 2>&1
+          else
+            if pnpm validate:v1 > "$gate_log" 2>&1; then
+              echo 'Unexpected validation success with open gates.'
+              exit 1
+            fi
+            grep -F 'v1 is not release-ready' "$gate_log"
           fi
-          grep -F 'v1 is not release-ready' build/release-candidate/release-gate.txt
           git diff --exit-code -- docs/releases/v1-readiness.json pnpm-lock.yaml
           git rev-parse HEAD > build/release-candidate/tested-commit.txt
           sha256sum build/release-candidate/dossier.json build/release-candidate/verification.json > build/release-candidate/SHA256SUMS
