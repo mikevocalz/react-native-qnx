@@ -1328,17 +1328,9 @@ static void on_display_property(screen_event_t ev) {
   if (m && !m->launcher && !m->minimized && front_window() != m) raise_window(m);
 }
 
-static void on_dock_pointer(screen_event_t ev) {
-  static int last_buttons;
-  int buttons = 0, pos[2] = {0, 0};
-  screen_get_event_property_iv(ev, SCREEN_PROPERTY_BUTTONS, &buttons);
-  /* On this Screen build a pointer event delivered to the manager carries
-   * display coordinates in POSITION (SOURCE_POSITION is window-relative);
-   * the dock's hit areas are kept in display coordinates. */
-  screen_get_event_property_iv(ev, SCREEN_PROPERTY_POSITION, pos);
-  bool pressed = (buttons & SCREEN_LEFT_MOUSE_BUTTON) && !(last_buttons & SCREEN_LEFT_MOUSE_BUTTON);
-  last_buttons = buttons;
-  if (!pressed) return;
+/* A left-button press or a touch contact at display position pos on the dock
+ * or the switcher. */
+static void on_dock_press(const int pos[2]) {
   if (switcher_open && pos[0] >= switcher_rect[0] && pos[0] < switcher_rect[0] + switcher_rect[2] &&
       pos[1] >= switcher_rect[1] && pos[1] < switcher_rect[1] + switcher_rect[3]) {
     /* A click on a switcher tile switches to it. */
@@ -1374,6 +1366,29 @@ static void on_dock_pointer(screen_event_t ev) {
       minimize_window(target);
     return;
   }
+}
+
+static void on_dock_pointer(screen_event_t ev) {
+  static int last_buttons;
+  int buttons = 0, pos[2] = {0, 0};
+  screen_get_event_property_iv(ev, SCREEN_PROPERTY_BUTTONS, &buttons);
+  /* On this Screen build a pointer event delivered to the manager carries
+   * display coordinates in POSITION (SOURCE_POSITION is window-relative);
+   * the dock's hit areas are kept in display coordinates. */
+  screen_get_event_property_iv(ev, SCREEN_PROPERTY_POSITION, pos);
+  bool pressed = (buttons & SCREEN_LEFT_MOUSE_BUTTON) && !(last_buttons & SCREEN_LEFT_MOUSE_BUTTON);
+  last_buttons = buttons;
+  if (pressed) on_dock_press(pos);
+}
+
+/* A finger down on the dock or the switcher acts like a click, so a
+ * touchscreen can raise, minimise and switch windows. POSITION is in display
+ * coordinates, as for the pointer. */
+static void on_dock_touch(screen_event_t ev) {
+  int pos[2] = {0, 0};
+  screen_get_event_property_iv(ev, SCREEN_PROPERTY_POSITION, pos);
+  LOG("dock touch at %d,%d", pos[0], pos[1]);
+  on_dock_press(pos);
 }
 
 static void handle_event(screen_event_t ev) {
@@ -1444,6 +1459,12 @@ static void handle_event(screen_event_t ev) {
        * event that reaches this context is for one of them. */
       on_dock_pointer(ev);
       break;
+    case SCREEN_EVENT_MTOUCH_TOUCH:
+      on_dock_touch(ev);
+      break;
+    case SCREEN_EVENT_MTOUCH_MOVE:
+    case SCREEN_EVENT_MTOUCH_RELEASE:
+      break; /* the press already acted */
     case SCREEN_EVENT_KEYBOARD:
       on_keyboard(ev);
       break;

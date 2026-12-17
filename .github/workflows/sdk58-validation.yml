@@ -17,8 +17,10 @@ on:
 permissions:
   contents: read
 
+# github.workflow is the caller's name when v1-candidate.yml calls this file,
+# so a push to main does not cancel the candidate's copy of these jobs.
 concurrency:
-  group: sdk58-validation-${{ github.ref }}
+  group: sdk58-validation-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -56,6 +56,19 @@ assert.match(
 assert.ok(!entry.install.includes('run-app.sh'), 'a custom --exec script is left alone');
 assert.match(guarded.launcherScript, /^APP_ID=org\.rnqnx\.showcase$/m);
 assert.ok(!guarded.launcherScript.includes('__APP_ID__'));
+// The Qt runtime path is baked in: the default, or --qt-root.
+assert.ok(!guarded.launcherScript.includes('__QT_ROOT__'));
+assert.match(
+  guarded.launcherScript,
+  /^QT_ROOT=\$\{RNQNX_QT_ROOT:-\/data\/home\/qnxuser\/qt612-public-o2\}$/m
+);
+const ownQt = desktopEntry(descriptor, { ...options, qtRoot: '/data/home/dev/qt612-public' });
+assert.match(
+  ownQt.launcherScript,
+  /^QT_ROOT=\$\{RNQNX_QT_ROOT:-\/data\/home\/dev\/qt612-public\}$/m
+);
+assert.throws(() => desktopEntry(descriptor, { ...options, qtRoot: 'relative/qt' }), /--qt-root/);
+assert.throws(() => desktopEntry(descriptor, { ...options, qtRoot: '/data/$(id)' }), /--qt-root/);
 assert.equal(spawnSync('sh', ['-n'], { input: guarded.launcherScript }).status, 0);
 
 // The launcher runs as root; --run-as drops to the app's user.

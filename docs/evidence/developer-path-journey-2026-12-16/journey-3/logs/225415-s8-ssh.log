@@ -1,0 +1,7 @@
+### step: s8-ssh
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; ssh -o StrictHostKeyChecking=accept-new -i $K $B uname -a 2>&1 | grep -v -E "post-quantum|store now|upgraded"
+### start: 2026-12-17T03:54:15Z
+Warning: Permanently added '192.168.2.2' (ED25519) to the list of known hosts.
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le
+### exit: 0  wall: 1s

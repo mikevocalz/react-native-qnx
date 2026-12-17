@@ -1,0 +1,29 @@
+### step: s3-audit-and-stage
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: export QT_PUBLIC_ROOT=~/qt-6.12.0-public QT_PUBLIC_BUILD=~/qt-6.12.0-public/build QNX_SDP=~/qnx800; cd ~/react-native-qnx/scripts/qt-public && ./audit-and-stage.sh; rc=$?; ls "$QT_PUBLIC_ROOT/runtime"; exit $rc
+### start: 2026-12-17T03:35:59Z
+{
+  "entries": 221,
+  "elf": 26,
+  "non_qt_system_libraries": [
+    "libEGL.so.1",
+    "libGLESv2.so.1",
+    "libc++.so.2",
+    "libc.so.6",
+    "libeventfd.so.1",
+    "libfsnotify.so.1",
+    "libgcc_s.so.1",
+    "libm.so.3",
+    "libscreen.so.1",
+    "libslog2.so.1",
+    "libsocket.so.4",
+    "libzstd.so.1"
+  ]
+}
+lib
+licenses
+manifest.json
+needed.json
+plugins
+qml
+### exit: 0  wall: 83s

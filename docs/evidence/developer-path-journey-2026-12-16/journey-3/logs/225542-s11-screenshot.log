@@ -1,0 +1,8 @@
+### step: s11-screenshot
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; ssh -i $K $B "sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --replace --screenshot /tmp/notes.png" 2>&1 | grep -v -E "post-quantum|store now|upgraded"; scp -i $K $B:/tmp/notes.png . && ls -l notes.png && sha256sum notes.png && ssh -i $K $B "grep RNQNX_PLAYGROUND_SCREENSHOT /tmp/rnqnx-org.example.notes.log | tail -1" 2>&1 | grep RNQNX
+### start: 2026-12-17T03:55:42Z
+-rw-r--r-- 1 root root 28146 Dec 17 03:55 notes.png
+7a2fdbb6d01f8f5c9bcc4d4175bc77f1170aa329e154f4aca14b01484ad5e12a  notes.png
+RNQNX_PLAYGROUND_SCREENSHOT /tmp/notes.png 640x424
+### exit: 0  wall: 4s

@@ -1,0 +1,6 @@
+### step: qt-single-pass-resume
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cp /xfer/guarded-run.py react-native-qnx/scripts/qt-public/guarded-run.py && export QT_PUBLIC_ROOT=/root/qt-6.12.0-public QT_PUBLIC_BUILD=/root/qt-6.12.0-public/build QNX_SDP=/opt/qnx800 JOBS=5 ONLY="host qnx svg imageformats"; cd react-native-qnx/scripts/qt-public && ./single-pass-build.sh
+### start: 2026-12-16T17:21:04Z
+=== host-tools start 2026-12-16T17:21:05Z
+### exit: 255  wall: 371s

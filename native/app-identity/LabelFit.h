@@ -27,6 +27,13 @@ struct LabelBox {
   // Kept free at the end of the box so device font rendering, which this host
   // measurement cannot see, has room. A label fits when width <= box - margin.
   qreal marginPx{0};
+  // How the launcher adds up the text width. QML Text (Marathon) lays text out
+  // with kerning and unrounded advances. The QNX demolauncher adds up each
+  // glyph's hinted FreeType advance with no kerning; on the Pi 400 every label
+  // came out at or below the sum of design advances rounded to whole pixels,
+  // so that sum is measured instead ("Terminal": 102 px on the device, 102 px
+  // here, against 100.5 px kerned).
+  bool wholePixelAdvances{false};
 };
 
 struct LabelMeasurement {

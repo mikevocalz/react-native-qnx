@@ -1,0 +1,2 @@
+qtbase-qnx-offscreen-surface.patch
+qtbase-qnx-resize-swap.patch

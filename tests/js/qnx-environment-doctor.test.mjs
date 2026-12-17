@@ -146,7 +146,7 @@ try {
   r = await run({ os: 'Darwin', arch: 'arm64', qcc: 'none' });
   assert.equal(r.status, 1);
   assert.match(r.out, /ERROR: qcc is not available for Darwin/);
-  assert.match(r.out, /Fix: run QNX configure\/build on x86-64 Ubuntu 22\.04/);
+  assert.match(r.out, /Fix: run QNX configure\/build on x86-64 Ubuntu 24\.04/);
   assert.match(r.out, /WARNING: Host OS is Darwin/);
   checks += 1;
 

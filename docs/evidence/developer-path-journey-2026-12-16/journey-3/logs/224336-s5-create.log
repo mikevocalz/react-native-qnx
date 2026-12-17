@@ -1,0 +1,10 @@
+### step: s5-create
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: cd ~/react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project create --project ../notes-qnx --app-id org.example.notes --name "Notes" | grep -E "action|template\"|version|appId"
+### start: 2026-12-17T03:43:36Z
+  "action": "created",
+    "appId": "org.example.notes",
+  "template": {
+    "template": "qnx-router",
+    "version": "1.0.1",
+### exit: 0  wall: 7s

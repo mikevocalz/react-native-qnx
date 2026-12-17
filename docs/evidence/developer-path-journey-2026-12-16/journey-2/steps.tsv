@@ -1,0 +1,8 @@
+host-facts	0	0	head -1 /etc/os-release; uname -m; nproc; free -m | sed -n 2p; df -h / | tail -1; for t in git node pnpm cmake ninja python3 curl ssh qmake qtpaths; do command -v $t >/dev/null || echo "absent: $t"; done; ls ~/qnx800 | head -2; ls ~/.qnx/license
+s1-apt-git	0	61	apt-get update && apt-get install -y git ca-certificates > /tmp/apt.log 2>&1; tail -1 /tmp/apt.log; git --version
+s1-clone	0	10	cd ~ && git clone https://github.com/mikevocalz/react-native-qnx.git 2>&1 | tail -1 && cd react-native-qnx && git rev-parse HEAD
+s1-checkout-candidate	0	1	cd ~/react-native-qnx && git fetch -q origin e3048f79ed7b38faff8753d9b1cb73cbbb1930d7 && git checkout -q e3048f79ed7b38faff8753d9b1cb73cbbb1930d7 && git rev-parse HEAD
+s1-bootstrap	100	25	cd ~/react-native-qnx && ./scripts/bootstrap-host.sh
+s1-bootstrap	100	515	cd ~/react-native-qnx && ./scripts/bootstrap-host.sh
+s1-bootstrap	255	1099	cd ~/react-native-qnx && ./scripts/bootstrap-host.sh
+s1-bootstrap	1	0	cd ~/react-native-qnx && ./scripts/bootstrap-host.sh

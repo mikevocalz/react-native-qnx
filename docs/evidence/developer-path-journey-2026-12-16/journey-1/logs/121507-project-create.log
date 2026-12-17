@@ -1,0 +1,33 @@
+### step: project-create
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project create --project ../notes-qnx --app-id org.example.notes --name "Notes"
+### start: 2026-12-16T17:15:07Z
+{
+  "action": "created",
+  "destination": "/root/notes-qnx",
+  "identity": {
+    "appId": "org.example.notes",
+    "displayName": "Notes",
+    "componentName": "main"
+  },
+  "platforms": [
+    "qnx"
+  ],
+  "template": {
+    "template": "qnx-router",
+    "version": "1.0.1",
+    "contentSha256": "1749c078107747516da545b48aafd753ab4d6b5d492ccf29a59da4728056cb65",
+    "tarballSha256": "f22b547a46c2b7029191fbaefd75fbe0d8d3cd88284edbe5af540f805256a791",
+    "tarballBytes": 3456,
+    "files": 13
+  },
+  "archives": [
+    "@rn-qnx/react-native-qnx",
+    "@rn-qnx/metro-config-qnx",
+    "@rn-qnx/expo-router-qnx"
+  ],
+  "dependenciesInstalled": false,
+  "nativeBuildVerified": false,
+  "runtimeVerified": false
+}
+### exit: 0  wall: 78s

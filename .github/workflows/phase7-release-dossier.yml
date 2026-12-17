@@ -14,8 +14,10 @@ on:
 permissions:
   contents: read
 
+# github.workflow is the caller's name when v1-candidate.yml calls this file,
+# so a push to main does not cancel the candidate's copy of these jobs.
 concurrency:
-  group: phase7-dossier-${{ github.ref }}
+  group: phase7-dossier-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -69,22 +69,25 @@ candidate needs its own.
 
 ## Pending
 
-Ten of the eleven gates are `pending`. `dependencies` passed on host and hosted
-evidence ([receipt](../evidence/dependencies-2026-11-21/README.md)); it says
-nothing about a device.
+Two of the eleven gates are `pending`: `ci` and `developer-path`. `cold-boot`
+is `waived`, which is not `passed`. The other eight are `passed`; the generated
+table in [v1 readiness](../releases/v1-readiness.md) cites each one's evidence.
+`dependencies` passed on host and hosted evidence and says nothing about a device.
+`distribution` passed on a clean public-source Qt build; its runtime has not
+run on the Pi 400 ([receipt](../evidence/distribution-v1-2026-12-16/README.md)).
 
-| Gate             | What is missing                                                                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `distribution`   | A rebuilt Qt core, a source offer and package manifests; the closure check exists ([receipt](../evidence/distribution-2026-11-21/README.md))          |
-| `ci`             | Required checks passing for the release candidate on authorized runners                                                                               |
-| `cold-boot`      | 20 consecutive supervised graphics cold boots on the release board and image                                                                          |
-| `device-parity`  | A disposition for every component on stock Pi 4 QSTI, plus keyboard and touch proof                                                                   |
-| `performance`    | Startup-to-first-frame, presented-frame intervals and RSS on QNX; none are measured yet                                                               |
-| `developer-path` | A new licensed developer creating, building, deploying and running an app from the docs                                                               |
-| `documentation`  | A published immutable documentation snapshot and a review of this set by someone other than its author; see [documentation gate](#documentation-gate) |
-| `app-identity`   | Icon and short name from Expo config, with measured tile-label fit on each target launcher                                                            |
-| `window-chrome`  | Device receipts for both layouts, minimize and restore, and the close guards; host and QNX VM receipts exist                                          |
-| `expo`           | A prebuilt QNX runner, and Expo Router and a standalone package running on a device                                                                   |
+The owner waived `cold-boot` on 2026-12-16 so that it does not hold v1. About 20
+supervised cold boots ran on the Pi 400 on 2026-12-15, but none were captured,
+and no per-cycle record survives ([search](../evidence/pi400-cold-boot-2026-12-16/README.md)).
+v1 makes no claim about repeatable cold boot. The gate becomes `passed` after 20
+consecutive cycles are captured with `scripts/pi400-cold-boot-capture.mjs` at the
+release commit.
+
+| Gate             | Status  | What is missing                                                                         |
+| ---------------- | ------- | --------------------------------------------------------------------------------------- |
+| `ci`             | pending | Required checks passing for the release candidate on authorized runners                 |
+| `cold-boot`      | waived  | 20 consecutive supervised graphics cold boots on the release board and image            |
+| `developer-path` | pending | A new licensed developer creating, building, deploying and running an app from the docs |
 
 ## Known limits
 

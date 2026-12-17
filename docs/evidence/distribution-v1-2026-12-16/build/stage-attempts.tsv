@@ -1,0 +1,8 @@
+stage	start_utc	end_utc	wall_s	exit	stage_log	build_log
+extract	2026-12-16T17:29:03Z	2026-12-16T17:30:05Z	62	0	/build-v1dist/r/logs/attempt-T83b7kRv/extract.log	-
+cve-patches	2026-12-16T17:30:06Z	2026-12-16T17:30:08Z	3	0	/build-v1dist/r/logs/attempt-T83b7kRv/cve-patches.log	-
+qnx-patches	2026-12-16T17:30:10Z	2026-12-16T17:30:12Z	2	0	/build-v1dist/r/logs/attempt-T83b7kRv/qnx-patches.log	-
+host-tools	2026-12-16T17:30:13Z	2026-12-16T19:27:48Z	7055	0	/build-v1dist/r/logs/attempt-T83b7kRv/host-tools.log	/build-v1dist/r/logs/attempt-T83b7kRv/host-build.log
+qnx-core	2026-12-16T19:27:48Z	2026-12-16T20:32:50Z	3902	0	/build-v1dist/r/logs/attempt-T83b7kRv/qnx-core.log	/build-v1dist/r/logs/attempt-T83b7kRv/qnx-build.log
+qtsvg	2026-12-16T20:32:50Z	2026-12-16T20:34:06Z	76	0	/build-v1dist/r/logs/attempt-T83b7kRv/qtsvg.log	-
+qtimageformats	2026-12-16T20:34:06Z	2026-12-16T20:35:05Z	59	0	/build-v1dist/r/logs/attempt-T83b7kRv/qtimageformats.log	-

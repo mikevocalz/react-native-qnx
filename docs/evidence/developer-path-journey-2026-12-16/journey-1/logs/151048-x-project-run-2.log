@@ -1,0 +1,18 @@
+### step: x-project-run-2
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && rm -f /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json && export RNQNX_QT_QNX=/build/final/build/qnx-build/qtbase RNQNX_QT_HOST=/root/qt-6.12.0-public/build/host-build/qtbase CMAKE_PREFIX_PATH=/root/qt-6.12.0-public/build/host-build/qtbase CMAKE_BUILD_PARALLEL_LEVEL=4 && pnpm qnx project run --project /Volumes/QNX/work/devpath-explore/notes-qnx --device $B --identity $K --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh > /tmp/run.out 2>&1; echo "run-exit=$?"; grep -v "^\[" /tmp/run.out | tail -12
+### start: 2026-12-16T20:10:48Z
+run-exit=0
+-- Configuring react-native-qnx for QNX
+-- Qt 6.12.0 found; building full React/Fabric/Qt Quick QNX targets
+-- Consumer window chrome is not drawn: RNQNX_ENABLE_WINDOW_CHROME=OFF
+-- Configuring done (3.2s)
+-- Generating done (1.0s)
+-- Build files have been written to: /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native
+config             done          Notes from app.json via @expo/config 58.0.13
+bundle             done          build/qnx/app.bundle.hbc
+native-descriptor  done          build/qnx/native-app.json and icon set for org.example.notes
+native-build       done          build/qnx/native
+deploy             done          payload copied to qnxuser@192.168.2.2:/data/home/qnxuser/rnqnx-apps/notes
+launch             done          sent /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --replace to qnxuser@192.168.2.2; startup not checked
+### exit: 0  wall: 247s

@@ -42,7 +42,7 @@ try {
   const gateFile = path.join(temporary, 'docs/releases/v1-readiness.json');
   const gates = await readFile(gateFile, 'utf8');
   const pending = JSON.parse(gates).gates.filter(
-    (/** @type {{status: string}} */ gate) => gate.status !== 'passed'
+    (/** @type {{status: string}} */ gate) => !['passed', 'waived'].includes(gate.status)
   );
   if (pending.length) {
     await assert.rejects(syncDocs(temporary, false, true), (error) => {
@@ -104,7 +104,37 @@ try {
   incomplete.gates.pop();
   await writeFile(gateFile, JSON.stringify(incomplete));
   await assert.rejects(syncDocs(temporary), /retain every required release gate/);
+  const waiver = {
+    by: 'Owner',
+    at: '2026-12-16',
+    reason: 'Test reason.',
+    followUp: 'Test follow-up.',
+  };
+  const unsigned = JSON.parse(gates);
+  unsigned.gates[0].status = 'waived';
+  unsigned.gates[0].waiver = { ...waiver, followUp: ' ' };
+  await writeFile(gateFile, JSON.stringify(unsigned));
+  await assert.rejects(syncDocs(temporary), /Waived release gate requires waiver/);
+  const stray = JSON.parse(gates);
+  stray.gates[0].status = 'pending';
+  stray.gates[0].waiver = waiver;
+  await writeFile(gateFile, JSON.stringify(stray));
+  await assert.rejects(syncDocs(temporary), /Only a waived release gate may carry a waiver/);
+  const waived = JSON.parse(gates);
+  for (const gate of waived.gates) {
+    gate.status = 'passed';
+    delete gate.waiver;
+  }
+  waived.gates[0].status = 'waived';
+  waived.gates[0].waiver = waiver;
+  await writeFile(gateFile, JSON.stringify(waived));
+  await syncDocs(temporary, true);
+  const result = await syncDocs(temporary, false, true);
+  assert.deepEqual(result.waived, [
+    `${waived.gates[0].id}: waived by Owner on 2026-12-16. Test reason. Follow-up: Test follow-up.`,
+  ]);
   await writeFile(gateFile, gates);
+  await syncDocs(temporary, true);
   const readmeFile = path.join(temporary, 'README.md');
   const readme = await readFile(readmeFile, 'utf8');
   const staleSummary = readme.replace(

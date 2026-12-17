@@ -1,0 +1,8 @@
+### step: x-build-native-original-flags
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && rm -rf /tmp/orig-cfg && cmake --preset qnx-aarch64-debug -S . -B /tmp/orig-cfg -DRNQNX_BUILD_CONSUMER_APP=ON -DRNQNX_CONSUMER_CONFIG=/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json -DRNQNX_BUILD_REACT_QNX=ON -DRNQNX_BUILD_HERMES_QNX=ON -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON 2>&1 | grep -E "Qt6|Error|error|not found" | head -12; rm -rf /tmp/orig-cfg
+### start: 2026-12-16T18:14:12Z
+CMake Error at cmake/dependencies/HermesQNX.cmake:25 (message):
+  QNX Hermes build tree not found: /root/react-native-qnx/build/hermes-qnx-
+-- Configuring incomplete, errors occurred!
+### exit: 0  wall: 21s

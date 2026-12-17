@@ -1,0 +1,6 @@
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le
+1fe80e8eaa5d7b8cb6c5dd50aa6ff9c897c70cfa996d57516ffc09e73432ae51  /system/etc/startup/full_startup.sh
+7133ccbd464eb8018b8cb7cb15f4d086ef1bc2bac190bf1ab423de07b5a50651  /system/etc/startup/rnqnx-desktop.sh
+aedbddc086618b19fc54f260fa36cc1bf37309bb44e31bb2f8531fa1a6b306bf  /system/etc/startup/post_startup.sh
+5e95f02259cbd72f55420e016daadca69f194066110227b25002b41756235a08  /data/home/qnxuser/rnqnx-tile-1/org.rnqnx.showcase
+742ed3a5832315887bbba23aee830b0a43c9daa31bb8e0605daa55be60eb945d  /data/home/qnxuser/rnqnx-tile-1/app.bundle.js

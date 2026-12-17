@@ -18,6 +18,8 @@ if (
     console.log(
       `Documentation ${args.includes('--write') ? 'updated' : 'validated'}: ${result.components} components, ${result.gates} release gates.`
     );
+    // Waived gates are not passed; say so every time.
+    for (const line of result.waived) console.log(`Not passed, owner waiver: ${line}`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

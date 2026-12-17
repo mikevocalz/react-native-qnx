@@ -15,7 +15,11 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { addQnx } from '../../packages/react-native-qnx-cli/src/add-qnx.mjs';
-import { NEEDS_DEVICE_EXIT, runProject } from '../../packages/react-native-qnx-cli/src/run.mjs';
+import {
+  NEEDS_DEVICE_EXIT,
+  nativeBuildArgs,
+  runProject,
+} from '../../packages/react-native-qnx-cli/src/run.mjs';
 import { planProject } from '../../packages/react-native-qnx-cli/src/project.mjs';
 import { useIdentityToolInEnvironment } from './helpers/identity-tool.mjs';
 
@@ -194,6 +198,18 @@ try {
   await symlink(path.resolve('node_modules/metro'), path.join(app, 'node_modules/metro'));
   const plan = await planProject(['inspect', '--project', app]);
   ok(plan?.config.endsWith('metro.qnx.config.js'), 'bundle uses metro.qnx.config.js');
+
+  // project run builds QNX with the window chrome: its launch passes --replace,
+  // which only the chrome build of the app host accepts.
+  ok(
+    JSON.stringify(nativeBuildArgs('/app', 'qnx')) ===
+      JSON.stringify(['--project', '/app', '--platform', 'qnx', '--window-chrome']),
+    'QNX native build includes --window-chrome'
+  );
+  ok(
+    !nativeBuildArgs('/app', 'marathon').includes('--window-chrome'),
+    'Marathon build has no chrome'
+  );
 
   // project run: config resolves, then it stops at the missing bundle.
   let run = await runProject({ project: app, env: {} });

@@ -232,12 +232,13 @@
     {
       "id": "distribution",
       "title": "Open-source runtime packaging",
-      "status": "pending",
+      "status": "passed",
       "acceptance": "Qualify the eligible public Qt source build, exact module/QPA notices and hashes, shared-library/plugin closure and applicable source/library replacement materials. Keep evaluation and QNX SDK payloads separate. No paid Qt subscription prerequisite.",
       "evidence": [
-        "docs/evidence/distribution-one-pass-2026-11-23/runtime/verify.txt",
-        "docs/evidence/v1-predevice-2026-12-06/README.md",
-        "docs/evidence/v1-987efee8/README.md"
+        "docs/evidence/distribution-v1-2026-12-16/README.md",
+        "docs/evidence/distribution-v1-2026-12-16/runtime/verify.txt",
+        "docs/evidence/distribution-v1-2026-12-16/vm/replacement.log",
+        "docs/evidence/distribution-v1-2026-12-16/checks/separation.txt"
       ]
     },
     {
@@ -253,16 +254,26 @@
     {
       "id": "cold-boot",
       "title": "Repeatable graphics cold boot",
-      "status": "pending",
+      "status": "waived",
       "acceptance": "20 consecutive supervised cold boots on the named release board/image (the Pi 400 per ADR-0023, booting to the stock QNX desktop with no boot hook), with recovery and logs. Application relaunch trials do not count as cold boots.",
-      "evidence": ["docs/evidence/v1-987efee8/README.md"]
+      "evidence": [
+        "docs/evidence/pi400-cold-boot-2026-12-16/README.md",
+        "docs/evidence/v1-987efee8/README.md"
+      ],
+      "waiver": {
+        "by": "Mike Allen (owner)",
+        "at": "2026-12-16",
+        "reason": "The owner ran about 20 supervised cold boots on the Pi 400 on 2026-12-15 without per-cycle capture. A search of the board and the Mac proved 0 of them (docs/evidence/pi400-cold-boot-2026-12-16/README.md). The owner chose not to hold v1 for a recapture.",
+        "followUp": "Run node scripts/pi400-cold-boot-capture.mjs on the Pi 400 at the release commit, commit the qualified capture and set this gate to passed."
+      }
     },
     {
       "id": "device-parity",
       "title": "Device component and input results",
-      "status": "pending",
+      "status": "passed",
       "acceptance": "Every component has a device disposition and tested limits on the Pi 400 (ADR-0023, owner Mike, 2026-11-23); prove keyboard/touch and the selected interaction scope. Receipts name the board as Pi 400, never as a stock Pi 4 QSTI.",
       "evidence": [
+        "docs/evidence/pi400-touch-2026-12-16/README.md",
         "docs/evidence/pi400-v1-gates-2026-11-24/README.md",
         "docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md",
         "docs/evidence/pi400-v1-qualification-2026-12-08/README.md"
@@ -287,7 +298,8 @@
       "acceptance": "A new licensed developer can create, build, deploy and run an app from documented prerequisites. Verify actual package ownership and contents before any npm publication.",
       "evidence": [
         "docs/evidence/s11-developer-path-h14-host-2026-11-22/receipt.json",
-        "docs/evidence/v1-987efee8/README.md"
+        "docs/evidence/v1-987efee8/README.md",
+        "docs/evidence/developer-path-journey-2026-12-16/README.md"
       ]
     },
     {
@@ -303,9 +315,10 @@
     {
       "id": "app-identity",
       "title": "App identity: icon and name",
-      "status": "pending",
+      "status": "passed",
       "acceptance": "Read the Expo icon field (optional extra.rnqnx.icon override), reject any source that is not a square PNG of at least 1024×1024 in prepare-native and doctor, generate the size set each target needs at build time, listed in the docs, and hash it into native-app.json, and apply it to the launcher tile, title bar, task switcher and QGuiApplication::setWindowIcon (Marathon: app manifest). Ship a default template icon and use it, with a one-line notice naming expo.icon, when no icon is configured; every prepared app gets a generated icon set, prepare-native builds the host identity tool when it is missing and fails on hosts where it cannot be built, and no path ships the platform's blank default icon; never bake corner masks. Enforce tile-name fit by measured rendered width in the launcher font, where the tile label is extra.rnqnx.shortName when set and expo.name otherwise, and expo.name stays the title bar and About name; record the measured label box (width, font, size, line count) for each target launcher; fail with the measured overflow instead of truncating; keep the label single-line with elision. Tests cover longest fitting name, one glyph over, wide glyphs, CJK, emoji and RTL. Host and device receipts show the custom icon in every location and a tile grid where a maximum-length name and a short name produce identical tile sizes.",
       "evidence": [
+        "docs/evidence/app-identity-pi400-2026-12-16/README.md",
         "docs/evidence/app-identity-host-vm-2026-11-21/README.md",
         "docs/evidence/pi400-v1-gates-2026-11-24/README.md"
       ]

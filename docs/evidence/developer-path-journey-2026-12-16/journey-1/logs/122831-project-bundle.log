@@ -1,0 +1,45 @@
+### step: project-bundle
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project bundle --project ../notes-qnx 2>&1 | grep -v "BUNDLE " ; ls -l ../notes-qnx/build/qnx/
+### start: 2026-12-16T17:28:31Z
+
+                        ▒▒▓▓▓▓▒▒
+                     ▒▓▓▓▒▒░░▒▒▓▓▓▒
+                  ▒▓▓▓▓░░░▒▒▒▒░░░▓▓▓▓▒
+                 ▓▓▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▓▓
+                 ▓▓░░░░░▒▓▓▓▓▓▓▒░░░░░▓▓
+                 ▓▓░░▓▓▒░░░▒▒░░░▒▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▒▒▒▒▓▓▓▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▓▓▓▓▓▓▓▓▒░░▓▓
+                 ▓▓▒░░▒▒▓▓▓▓▓▓▓▓▒░░░▒▓▓
+                  ▒▓▓▓▒░░░▒▓▓▒░░░▒▓▓▓▒
+                     ▒▓▓▓▒░░░░▒▓▓▓▒
+                        ▒▒▓▓▓▓▒▒
+
+
+                Welcome to Metro v0.87.3
+              Fast - Scalable - Integrated
+
+
+LOG:Writing bundle output to: /root/notes-qnx/build/qnx/.rnqnx-bundle-2pRJ0v/bundle.js
+LOG:Done writing bundle output
+{
+  "command": "bundle",
+  "platform": "qnx",
+  "project": "/root/notes-qnx",
+  "projectName": "org.example.notes",
+  "entry": "/root/notes-qnx/index.js",
+  "config": "/root/notes-qnx/metro.config.js",
+  "output": "/root/notes-qnx/build/qnx/app.bundle.js",
+  "executable": "/usr/bin/node",
+  "metroCli": "/root/notes-qnx/node_modules/.pnpm/metro@0.88.1_supports-color@8.1.1/node_modules/metro/src/cli.js",
+  "metroVersion": "0.88.1",
+  "dryRun": false,
+  "nativeBuildVerified": false,
+  "runtimeVerified": false,
+  "action": "bundled",
+  "bytes": 1457132
+}
+total 1424
+-rw------- 1 root root 1457132 Dec 16 17:29 app.bundle.js
+### exit: 0  wall: 73s

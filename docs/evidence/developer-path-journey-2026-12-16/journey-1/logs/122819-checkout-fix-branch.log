@@ -1,0 +1,6 @@
+### step: checkout-fix-branch
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && git checkout -q -- . && git fetch -q origin fix/developer-path-clean-host && git checkout -q -B fix/developer-path-clean-host FETCH_HEAD && git log --oneline -1 && git status --short | head
+### start: 2026-12-16T17:28:19Z
+a8763563 Make the clean Ubuntu build host path work as documented
+### exit: 0  wall: 4s

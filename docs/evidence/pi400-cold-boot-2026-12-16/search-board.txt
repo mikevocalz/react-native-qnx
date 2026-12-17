@@ -1,0 +1,14 @@
+CPU:AARCH64 Release:8.0.0  FreeMem:3578MB/4032MB BootTime:Dec 15 12:50:06 UTC 2026
+-rw-r--r--   1 root    root    8294522 2026-11-07 00:06 after-coldboot.bmp
+-rw-r--r--   1 root    root    3145850 2026-12-07 03:39 boot.bmp
+-rw-r--r--   1 root    root    1228922 2026-12-16 16:48 coldboot-app.bmp
+-rw-r--r--   1 root    root    1228922 2026-12-16 16:48 coldboot-desktop.bmp
+-rw-rw-rw-   1 root    root          0 1970-01-01 01:18 pi400-currentboot-drm.log
+-rw-rw-rw-   1 root    root        121 1970-01-01 01:20 pi400-currentboot-input-setup.log
+-rw-rw-rw-   1 root    root         30 1970-01-01 01:20 pi400-currentboot-launcher-setup.log
+-rw-rw-rw-   1 root    root        209 1970-01-01 03:24 pi400-currentboot-launcher.log
+-rw-rw-rw-   1 root    root         42 1970-01-01 01:18 pi400-currentboot-recovery.log
+-rw-rw-rw-   1 root    root          0 1970-01-01 01:18 pi400-currentboot-screen.log
+-rw-rw-rw-   1 root    root        490 1970-01-01 03:25 pi400-currentboot-winmgr.log
+-rw-r--r--   1 root    root          0 2026-11-21 21:10 reboot.log
+-rw-r--r--   1 root    root    8294522 1970-01-01 00:00 rnqnx-autostart-4f8472a5-coldboot.bmp

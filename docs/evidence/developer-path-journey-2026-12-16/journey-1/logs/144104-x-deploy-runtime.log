@@ -1,0 +1,13 @@
+### step: x-deploy-runtime
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; QT_PUBLIC_ROOT=/build/final/public; cd react-native-qnx; tar -C "$QT_PUBLIC_ROOT" -czf /tmp/qt612-runtime.tgz runtime && ls -l /tmp/qt612-runtime.tgz && scp -i $K /tmp/qt612-runtime.tgz $B:/data/home/qnxuser/ && ssh -i $K $B "cd /data/home/qnxuser && mkdir -p rnqnx-qt && tar -xzf qt612-runtime.tgz -C rnqnx-qt && rm qt612-runtime.tgz && ls rnqnx-qt/runtime"
+### start: 2026-12-16T19:41:04Z
+-rw-r--r-- 1 root root 19864734 Dec 16 19:41 /tmp/qt612-runtime.tgz
+SHA256SUMS
+lib
+licenses
+manifest.json
+needed.json
+plugins
+qml
+### exit: 0  wall: 20s

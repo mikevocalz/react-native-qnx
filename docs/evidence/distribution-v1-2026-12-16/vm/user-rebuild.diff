@@ -1,0 +1,11 @@
+--- /build-v1dist/out/qlibraryinfo.cpp.orig	2026-06-04 16:29:11.000000000 +0000
++++ /build-v1dist/r/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/global/qlibraryinfo.cpp	2026-12-16 20:39:29.526754955 +0000
+@@ -1107,7 +1107,7 @@
+ 
+ const char *qVersion() noexcept
+ {
+-    return QT_VERSION_STR;
++    return QT_VERSION_STR "-user-rebuild";
+ }
+ 
+ #if QT_DEPRECATED_SINCE(6, 9)

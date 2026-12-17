@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "react-native-qnx/prepare-native-v1",
+  "appId": "org.rnqnx.showcase",
+  "displayName": "QNX Components",
+  "componentName": "RNQnxPlayground",
+  "platform": "qnx",
+  "bundle": "apps/component-gallery/build/qnx/app.bundle.hbc",
+  "bundleSha256": "6ab7687139beacbe12aaa32fca88cf6b978561058046e28bf535d7fe59f20bcb",
+  "window": {
+    "controls": "macos",
+    "titleBarStyle": "default",
+    "initialSize": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "expoModules": [
+    {
+      "package": "@rn-qnx/expo-constants-qnx",
+      "version": "0.1.0",
+      "root": "packages/expo-constants-qnx",
+      "cmakeLists": "packages/expo-constants-qnx/CMakeLists.txt",
+      "target": "expo_constants_qnx",
+      "initializer": "rnqnx::expo::constants::registerModule"
+    },
+    {
+      "package": "@rn-qnx/expo-image-qnx",
+      "version": "0.1.0",
+      "root": "packages/expo-image-qnx",
+      "cmakeLists": "packages/expo-image-qnx/CMakeLists.txt",
+      "target": "expo_image_qnx",
+      "initializer": "rnqnx::expo::image::registerModule"
+    }
+  ],
+  "expoConfig": {
+    "name": "QNX Components",
+    "slug": "qnx-components",
+    "icon": "./assets/icon.png",
+    "extra": {
+      "rnqnx": {
+        "appId": "org.rnqnx.showcase",
+        "componentName": "RNQnxPlayground",
+        "platforms": ["qnx"],
+        "window": {
+          "controls": "macos",
+          "titleBarStyle": "default",
+          "initialSize": {
+            "width": 1280,
+            "height": 800
+          }
+        }
+      }
+    },
+    "scheme": "rnqnx-gallery",
+    "version": "0.1.0",
+    "description": "Expo Router component gallery (drawer + tabs) for QNX, run on the Pi 400",
+    "sdkVersion": "58.0.0",
+    "platforms": ["ios", "android", "web"]
+  },
+  "shortName": "QNX Components",
+  "icon": {
+    "source": "apps/component-gallery/assets/icon.png",
+    "sha256": "cab067bf7b80610d922299070b649dc414b7939294b16f4f396adbeaf122ff02",
+    "sizes": [
+      {
+        "size": 16,
+        "path": "apps/component-gallery/build/qnx/icons/icon-16.png",
+        "sha256": "8466504614788784aae9edaccfd91a35ff1b23d29a2110fbd79cc020c5a23b7f"
+      },
+      {
+        "size": 24,
+        "path": "apps/component-gallery/build/qnx/icons/icon-24.png",
+        "sha256": "39c87d0af6f5798cf3daebdd1e22c5727c0ccb15a044d85fab3a9fba8e1a65bb"
+      },
+      {
+        "size": 32,
+        "path": "apps/component-gallery/build/qnx/icons/icon-32.png",
+        "sha256": "57af460328820c6a3af40950ef45742704713241dc1062d6c00b6fa8ba7e3503"
+      },
+      {
+        "size": 48,
+        "path": "apps/component-gallery/build/qnx/icons/icon-48.png",
+        "sha256": "4e8c956e1cff7f18f07849f711f4bb27ee010b0e96b6795b75346415fd045d4d"
+      },
+      {
+        "size": 64,
+        "path": "apps/component-gallery/build/qnx/icons/icon-64.png",
+        "sha256": "4e91d5c37adcd7865bad93611c27828c48a8a29d4a9419755923e7e633e4da79"
+      },
+      {
+        "size": 96,
+        "path": "apps/component-gallery/build/qnx/icons/icon-96.png",
+        "sha256": "4072c90fb1b565af8874d9ba4ff31155f32649aa23581837bb99a187a397f487"
+      },
+      {
+        "size": 128,
+        "path": "apps/component-gallery/build/qnx/icons/icon-128.png",
+        "sha256": "11e53a2303de24e74910a2d224bcc6be9d1e665f41368126ee8d18adc0ed8624"
+      },
+      {
+        "size": 192,
+        "path": "apps/component-gallery/build/qnx/icons/icon-192.png",
+        "sha256": "cccce16e6b46215783db87a50bed5c5f01861d33ce112705c49170db7e748754"
+      },
+      {
+        "size": 256,
+        "path": "apps/component-gallery/build/qnx/icons/icon-256.png",
+        "sha256": "ad92171ea0ae30e3ea92900f6d007116ea92627f12789c12274fc4c757971633"
+      },
+      {
+        "size": 512,
+        "path": "apps/component-gallery/build/qnx/icons/icon-512.png",
+        "sha256": "2651a1ba57573d2a1b603bba96d1cdb17e270704ad0973d084ad825cae225554"
+      }
+    ]
+  },
+  "labelFit": {
+    "target": "qnx",
+    "status": "measured",
+    "launcher": "qnx-demolauncher-pi400-8.0.0",
+    "launcherSource": "demolauncher on the Pi 400 QNX 8.0.0 image, measured from its Screen windows on 2026-12-16 (docs/evidence/app-identity-pi400-2026-12-16/README.md)",
+    "fontNames": ["Onest"],
+    "pixelSize": 26,
+    "boxWidthPx": 225,
+    "marginPx": 2,
+    "lineCount": 1,
+    "widthPx": 214,
+    "fallbackCodePoints": [],
+    "deviceMeasured": true
+  }
+}

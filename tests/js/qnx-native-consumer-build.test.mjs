@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
+  buildJobs,
   planNativeBuild,
   buildNativeMain,
 } from '../../packages/react-native-qnx-cli/src/build-native.mjs';
@@ -131,6 +132,7 @@ try {
       assert.equal(plan.configure[2], 'linux-host-renderer');
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_MARATHON_HOST=ON'));
       assert.ok(plan.configure.includes('-DRNQNX_ENABLE_WINDOW_CHROME=OFF'));
+      assert.ok(plan.configure.includes('-DRNQNX_ENABLE_INPUT_LIFECYCLE=ON'));
       assert.ok(!plan.configure.includes('-DRNQNX_CONSUMER_HOST_PREVIEW=ON'));
       assert.ok(plan.output.includes('/marathon/'));
     },
@@ -153,8 +155,36 @@ try {
       await assert.rejects(planNativeBuild(project, 'qnx'), /QNX_HOST and QNX_TARGET/);
       process.env.QNX_HOST = '/placeholder/qnx-host';
       process.env.QNX_TARGET = '/placeholder/qnx-target';
-      const plan = await planNativeBuild(project, 'qnx');
-      assert.equal(plan.configure[2], 'qnx-aarch64-debug');
+      // Qt for QNX, host Qt and the QNX Hermes tree must be named and exist.
+      const inputs = path.join(root, 'native-inputs');
+      const qt = path.join(inputs, 'qt-qnx');
+      const qtHost = path.join(inputs, 'qt-host');
+      const hermes = path.join(inputs, 'hermes-qnx');
+      await assert.rejects(planNativeBuild(project, 'qnx'), /--qt or RNQNX_QT_QNX/);
+      await assert.rejects(
+        planNativeBuild(project, 'qnx', false, false, { qt, qtHost, hermes }),
+        /lib\/cmake\/Qt6\/Qt6Config\.cmake/
+      );
+      for (const prefix of [qt, qtHost]) {
+        await mkdir(path.join(prefix, 'lib/cmake/Qt6'), { recursive: true });
+        await writeFile(path.join(prefix, 'lib/cmake/Qt6/Qt6Config.cmake'), '');
+      }
+      await assert.rejects(
+        planNativeBuild(project, 'qnx', false, false, { qt, qtHost, hermes }),
+        /hermes:qnx:prepare/
+      );
+      await mkdir(path.join(hermes, 'lib'), { recursive: true });
+      await writeFile(path.join(hermes, 'lib/libhermesvmlean.so'), '');
+      const plan = await planNativeBuild(project, 'qnx', false, false, { qt, qtHost, hermes });
+      assert.ok(plan.configure.includes('-DRNQNX_QT_QNX_PREFIX=' + qt));
+      assert.ok(plan.configure.includes('-DQt6_DIR=' + path.join(qt, 'lib/cmake/Qt6')));
+      assert.ok(plan.configure.includes('-DQT_HOST_PATH=' + qtHost));
+      assert.ok(plan.configure.includes('-DRNQNX_HERMES_QNX_DIR=' + hermes));
+      assert.equal(plan.configure[2], 'qnx-aarch64-release');
+      assert.deepEqual(plan.build.slice(-2), ['--parallel', buildJobs()]);
+      assert.equal(buildJobs({}), '2');
+      assert.equal(buildJobs({ CMAKE_BUILD_PARALLEL_LEVEL: '6' }), '6');
+      assert.throws(() => buildJobs({ CMAKE_BUILD_PARALLEL_LEVEL: '0' }), /whole number/);
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_REACT_QNX=ON'));
       assert.ok(plan.configure.includes('-DRNQNX_BUILD_HERMES_QNX=ON'));
       assert.ok(!plan.configure.includes('-DRNQNX_CONSUMER_HOST_PREVIEW=ON'));

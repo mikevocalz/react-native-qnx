@@ -34,7 +34,9 @@ resolve_hermesc() {
 
   local root
   root="$(
-    node -e "const p=require('path'); console.log(p.dirname(require.resolve('hermes-compiler/package.json')))"
+    # hermes-compiler is a dependency of react-native, not of this workspace
+    # root, so pnpm does not hoist it here. Resolve it from react-native.
+    node -p "require('path').dirname(require('module').createRequire(require.resolve('react-native/package.json')).resolve('hermes-compiler/package.json'))"
   )"
 
   local candidates=()

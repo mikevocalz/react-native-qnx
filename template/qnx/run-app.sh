@@ -15,13 +15,14 @@
 # instead of starting a second copy.
 #
 # Environment: RNQNX_APP_DIR (default: this script's directory) holds the app
-# executable; RNQNX_QT_ROOT is the Qt runtime; RNQNX_LOG the log file;
+# executable; RNQNX_QT_ROOT is the Qt runtime (default: the --qt-root given to
+# project desktop-entry); RNQNX_LOG the log file;
 # RNQNX_PIDIN the pidin command.
 
 APP_ID=__APP_ID__
 HERE=$(cd "$(dirname "$0")" && pwd)
 APP_DIR=${RNQNX_APP_DIR:-$HERE}
-QT_ROOT=${RNQNX_QT_ROOT:-/data/home/qnxuser/qt612-public-o2}
+QT_ROOT=${RNQNX_QT_ROOT:-__QT_ROOT__}
 LOG=${RNQNX_LOG:-/tmp/rnqnx-$APP_ID.log}
 PIDIN=${RNQNX_PIDIN:-pidin}
 BIN=$APP_DIR/$APP_ID

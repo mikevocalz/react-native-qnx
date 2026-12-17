@@ -1,0 +1,19 @@
+### step: s3-qt-download
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: export QT_PUBLIC_ROOT=~/qt-6.12.0-public QT_PUBLIC_BUILD=~/qt-6.12.0-public/build QNX_SDP=~/qnx800; mkdir -p "$QT_PUBLIC_ROOT/download/cve-patches" && cd "$QT_PUBLIC_ROOT/download" && curl -fLO https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz 2>&1 | tail -1 && cd cve-patches && for f in CVE-2026-116337-qtbase-6.12-0001.diff CVE-2026-116337-qtbase-6.12-0002.diff CVE-2026-105924-qtbase-6.12.diff; do curl -fLO "https://download.qt.io/official_releases/qt/6.12/$f" 2>&1 | tail -1; done; ls -l .. .
+### start: 2026-12-17T02:27:11Z
+  0  422M    0 4319k    0     0  4713k      0  0:01:31 --:--:--  0:01:31 4713k 16  422M   16 67.6M    0     0  36.0M      0  0:00:11  0:00:01  0:00:10 66.0M 20  422M   20 86.3M    0     0  29.9M      0  0:00:14  0:00:02  0:00:12 41.8M 36  422M   36  154M    0     0  39.8M      0  0:00:10  0:00:03  0:00:07 50.7M 52  422M   52  221M    0     0  45.4M      0  0:00:09  0:00:04  0:00:05 54.8M 62  422M   62  265M    0     0  45.1M      0  0:00:09  0:00:05  0:00:04 52.6M 74  422M   74  315M    0     0  45.6M      0  0:00:09  0:00:06  0:00:03 49.1M 77  422M   77  325M    0     0  41.0M      0  0:00:10  0:00:07  0:00:03 47.2M 90  422M   90  383M    0     0  43.1M      0  0:00:09  0:00:08  0:00:01 45.7M100  422M  100  422M    0     0  43.4M      0  0:00:09  0:00:09 --:--:-- 41.4M
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  3262  100  3262    0     0   5473      0 --:--:-- --:--:-- --:--:--  5519
+100  5186  100  5186    0     0   8520      0 --:--:-- --:--:-- --:--:--  8520
+100  5019  100  5019    0     0   7357      0 --:--:-- --:--:-- --:--:--  7357
+.:
+total 20
+-rw-r--r-- 1 root root 5019 Dec 17 02:27 CVE-2026-105924-qtbase-6.12.diff
+-rw-r--r-- 1 root root 3262 Dec 17 02:27 CVE-2026-116337-qtbase-6.12-0001.diff
+-rw-r--r-- 1 root root 5186 Dec 17 02:27 CVE-2026-116337-qtbase-6.12-0002.diff
+
+..:
+total 433008
+drwxr-xr-x 2 root root      4096 Dec 17 02:27 cve-patches
+-rw-r--r-- 1 root root 443394020 Dec 17 02:27 qt-everywhere-src-6.12.0.tar.xz
+### exit: 0  wall: 12s

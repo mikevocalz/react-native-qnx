@@ -1,0 +1,33 @@
+host-facts	0	0	head -1 /etc/os-release; uname -m; nproc; free -m | sed -n 2p; df -h / | tail -1; for t in git node pnpm cmake ninja python3 curl ssh qmake qtpaths; do command -v $t >/dev/null || echo "absent: $t"; done; ls ~/qnx800 | head -2; ls ~/.qnx/license
+s1-apt-git	0	43	apt-get update > /tmp/u.log 2>&1 && apt-get install -y git ca-certificates > /tmp/apt.log 2>&1; tail -1 /tmp/apt.log; git --version
+s1-clone	0	8	cd ~ && git clone https://github.com/mikevocalz/react-native-qnx.git 2>&1 | tail -1 && git -C react-native-qnx rev-parse HEAD
+s1-bootstrap	0	488	cd ~/react-native-qnx && ./scripts/bootstrap-host.sh
+s2-doctor	0	4	cd ~/react-native-qnx && source ~/qnx800/qnxsdp-env.sh && pnpm qnx doctor
+s3-qt-download	0	12	export QT_PUBLIC_ROOT=~/qt-6.12.0-public QT_PUBLIC_BUILD=~/qt-6.12.0-public/build QNX_SDP=~/qnx800; mkdir -p "$QT_PUBLIC_ROOT/download/cve-patches" && cd "$QT_PUBLIC_ROOT/download" && curl -fLO https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz 2>&1 | tail -1 && cd cve-patches && for f in CVE-2026-116337-qtbase-6.12-0001.diff CVE-2026-116337-qtbase-6.12-0002.diff CVE-2026-105924-qtbase-6.12.diff; do curl -fLO "https://download.qt.io/official_releases/qt/6.12/$f" 2>&1 | tail -1; done; ls -l .. .
+s3-qt-single-pass	0	4110	export QT_PUBLIC_ROOT=~/qt-6.12.0-public QT_PUBLIC_BUILD=~/qt-6.12.0-public/build QNX_SDP=~/qnx800; cd ~/react-native-qnx/scripts/qt-public && JOBS=4 ./single-pass-build.sh
+s3-audit-and-stage	0	83	export QT_PUBLIC_ROOT=~/qt-6.12.0-public QT_PUBLIC_BUILD=~/qt-6.12.0-public/build QNX_SDP=~/qnx800; cd ~/react-native-qnx/scripts/qt-public && ./audit-and-stage.sh; rc=$?; ls "$QT_PUBLIC_ROOT/runtime"; exit $rc
+s4-hermes-prepare	0	17	source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/react-native-qnx && pnpm hermes:qnx:prepare
+s4-hermes-configure	0	49	source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/react-native-qnx && pnpm hermes:qnx:configure
+s4-hermes-build	0	284	source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/react-native-qnx && cmake --build build/hermes-qnx-aarch64 --parallel 4 --target hermesvmlean jsi > /tmp/hb.log 2>&1; rc=$?; tail -2 /tmp/hb.log; ls -l build/hermes-qnx-aarch64/lib/libhermesvmlean.so; exit $rc
+s5-create	0	7	cd ~/react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project create --project ../notes-qnx --app-id org.example.notes --name "Notes" | grep -E "action|template\"|version|appId"
+s5-install	0	14	cd ~/notes-qnx && pnpm install 2>&1 | tail -2
+s6-bundle	0	23	cd ~/react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project bundle --project ../notes-qnx 2>&1 | grep -E "\"action\"|\"bytes\"|stopped|rror"
+s6-hermesc	0	6	cd ~/react-native-qnx && HERMESC=node_modules/.pnpm/hermes-compiler@260318099.0.5/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc && "$HERMESC" -O -emit-binary -out ../notes-qnx/build/qnx/app.bundle.hbc ../notes-qnx/build/qnx/app.bundle.js > /tmp/hc.log 2>&1; rc=$?; ls -l ../notes-qnx/build/qnx/; exit $rc
+s7-prepare-native	0	18	source ~/journey-env.sh; CMAKE_PREFIX_PATH=$RNQNX_QT_HOST node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc > /tmp/pn.log 2>&1; rc=$?; grep -E "rnqnx:|\"appId\"|rror" /tmp/pn.log | head -5; ls ../notes-qnx/build/qnx; exit $rc
+s7-build-native	0	519	source ~/journey-env.sh; CMAKE_BUILD_PARALLEL_LEVEL=4 pnpm qnx project build-native --project ../notes-qnx --window-chrome > /tmp/bn.log 2>&1; rc=$?; grep -E "error|FAILED" /tmp/bn.log | head -5; tail -10 /tmp/bn.log; exit $rc
+s8-ssh	0	1	source ~/journey-env.sh; ssh -o StrictHostKeyChecking=accept-new -i $K $B uname -a 2>&1 | grep -v -E "post-quantum|store now|upgraded"
+s8-board-check	0	0	source ~/journey-env.sh; ssh -i $K $B "ls -l /dev/io-hid/io-hid /dev/drm/card0 /dev/drm/renderD128; id; pidin -F \"%a %N %U\" | grep org.example || echo no-notes-running; ls -d /data/home/qnxuser/rnqnx-qt /data/home/qnxuser/rnqnx-apps 2>&1" 2>&1 | grep -v -E "post-quantum|store now|upgraded"
+s9-runtime-and-launcher	0	22	source ~/journey-env.sh; set -e
+tar -C "$QT_PUBLIC_ROOT" -czf /tmp/qt612-runtime.tgz runtime
+scp -i $K /tmp/qt612-runtime.tgz $B:/data/home/qnxuser/
+ssh -i $K $B "cd /data/home/qnxuser && mkdir -p rnqnx-qt && tar -xzf qt612-runtime.tgz -C rnqnx-qt && rm qt612-runtime.tgz"
+node packages/react-native-qnx-cli/src/bin.mjs project desktop-entry --project ../notes-qnx --app-dir /data/home/qnxuser/rnqnx-apps/notes --qt-root /data/home/qnxuser/rnqnx-qt/runtime --run-as qnxuser
+ssh -i $K $B "mkdir -p /data/home/qnxuser/rnqnx-apps/notes"
+scp -i $K ../notes-qnx/build/qnx/desktop/run-app.sh $B:/data/home/qnxuser/rnqnx-apps/notes/
+ssh -i $K $B "ls /data/home/qnxuser/rnqnx-qt/runtime; ls -l /data/home/qnxuser/rnqnx-apps/notes"
+s10-project-run	0	7	source ~/journey-env.sh; CMAKE_PREFIX_PATH=$RNQNX_QT_HOST pnpm qnx project run --project ../notes-qnx --device $B --identity $K --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh > /tmp/run.out 2>&1; rc=$?; grep -E "^(config|bundle|native-descriptor|native-build|deploy|launch) " /tmp/run.out; exit $rc
+s11-check	0	0	source ~/journey-env.sh; ssh -i $K $B "pidin -F \"%a %N %U\" | grep org.example.notes; tail /tmp/rnqnx-org.example.notes.log" 2>&1 | grep -v -E "post-quantum|store now|upgraded"
+s11-screenshot	0	4	source ~/journey-env.sh; ssh -i $K $B "sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --replace --screenshot /tmp/notes.png" 2>&1 | grep -v -E "post-quantum|store now|upgraded"; scp -i $K $B:/tmp/notes.png . && ls -l notes.png && sha256sum notes.png && ssh -i $K $B "grep RNQNX_PLAYGROUND_SCREENSHOT /tmp/rnqnx-org.example.notes.log | tail -1" 2>&1 | grep RNQNX
+s10-project-run-again	0	7	source ~/journey-env.sh; CMAKE_PREFIX_PATH=$RNQNX_QT_HOST pnpm qnx project run --project ../notes-qnx --device $B --identity $K --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh > /tmp/run2.out 2>&1; rc=$?; grep -E "^(deploy|launch) " /tmp/run2.out; exit $rc
+s11-running	0	1	source ~/journey-env.sh; ssh -i $K $B "pidin -F \"%a %N %U\" | grep org.example.notes" 2>&1 | grep -v -E "post-quantum|store now|upgraded"
+s11-stop	0	3	source ~/journey-env.sh; ssh -i $K $B "sh /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --stop-running; echo stop-exit=\$?; sleep 2; pidin -F \"%a %N %U\" | grep org.example.notes || echo no-notes-process" 2>&1 | grep -v -E "post-quantum|store now|upgraded"

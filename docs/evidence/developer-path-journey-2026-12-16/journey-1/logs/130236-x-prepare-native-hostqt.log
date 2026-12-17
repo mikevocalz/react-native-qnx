@@ -1,0 +1,16 @@
+### step: x-prepare-native-hostqt
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && CMAKE_PREFIX_PATH=/build/final/build/host-build/qtbase node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc
+### start: 2026-12-16T18:02:36Z
+rnqnx: building rnqnx_identity_tool in /root/react-native-qnx/build/identity-tool (first run only).
+rnqnx: Cannot build rnqnx_identity_tool, which generates the app icon set; "cmake --build" failed:
+/usr/bin/ld: /build/final/build/host-build/qtbase/lib/libQt6Core.so.6.12.0: undefined reference to `pcre2_jit_stack_free_16'
+/usr/bin/ld: /build/final/build/host-build/qtbase/lib/libQt6Gui.so.6.12.0: undefined reference to `xkb_keymap_min_keycode@V_0.5.0'
+/usr/bin/ld: /build/final/build/host-build/qtbase/lib/libQt6Core.so.6.12.0: undefined reference to `g_main_context_unref'
+collect2: error: ld returned 1 exit status
+gmake[3]: *** [CMakeFiles/rnqnx_identity_tool.dir/build.make:104: rnqnx_identity_tool] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:122: CMakeFiles/rnqnx_identity_tool.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:129: CMakeFiles/rnqnx_identity_tool.dir/rule] Error 2
+gmake: *** [Makefile:144: rnqnx_identity_tool] Error 2
+It needs CMake 3.31.9 or later and Qt 6.11.1 or later (Core and Gui); point CMAKE_PREFIX_PATH at Qt if CMake cannot find it. Or pass --identity-tool with a tool built on another machine of the same OS. No native-app.json was written.
+### exit: 1  wall: 74s

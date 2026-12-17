@@ -1,0 +1,7 @@
+### step: s1-apt-git
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: apt-get update > /tmp/u.log 2>&1 && apt-get install -y git ca-certificates > /tmp/apt.log 2>&1; tail -1 /tmp/apt.log; git --version
+### start: 2026-12-17T02:17:47Z
+Processing triggers for libc-bin (2.39-0ubuntu8.13) ...
+git version 2.43.0
+### exit: 0  wall: 43s

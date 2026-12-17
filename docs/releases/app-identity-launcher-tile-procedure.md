@@ -1,6 +1,7 @@
 # App identity: launcher tile measurement on the Pi 400
 
-Status: procedure, written 2026-11-24 and not run. No command in this file ran on the Pi 400 when it was written.
+Status: procedure, written 2026-11-24. Parts A and B ran on the Pi 400 on 2026-12-16; see
+[the receipt](../evidence/app-identity-pi400-2026-12-16/README.md), which also reads the label box from Screen's window list instead of from pixels.
 
 Labels: **Pi 400** is `qnxuser@192.168.2.2`, QNX 8.0.0 `RaspberryPi400 aarch64le` ([ADR-0023](../adr/0023-pi400-stands-in-for-device-parity.md)).
 **host** is the Mac that runs `ssh`, `scp`, `sips` and the measuring script. **QNX VM** is not used here. Nothing in this procedure

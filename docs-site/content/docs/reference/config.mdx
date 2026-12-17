@@ -36,7 +36,7 @@ Keys the CLI reads from the resolved Expo config. Identity keys can also be set 
 
 Plugin option values `appId`, `componentName`, `shortName` and `icon` must be nonempty strings, else `@rn-qnx/expo-qnx-config-plugins option <key> must be a nonempty string.`
 
-The CLI measures the tile label only when a launcher profile exists for the platform. For `qnx` the source says `No QNX launcher is defined in this repository or the QNX SDP, so there is no label box to measure.` `project doctor` therefore reports the `tile-label` check as `not-checked` for QNX. The help text's statement that the label "must fit the target launcher on one line" has no measured QNX box behind it.
+The CLI measures the tile label against a launcher profile for each platform. For `qnx` the profile is the stock `demolauncher` measured on the Pi 400: Onest at 26 px, a 225 px box with 2 px kept free, one line, whole-pixel advances with no kerning. A label that does not fit fails `prepare-native` with the measured overflow.
 
 ### Plugin-only options
 
@@ -172,7 +172,7 @@ File: `CMakePresets.json`, `version` 6, `cmakeMinimumRequired` 3.31.9. All confi
 
 Build presets exist for every configure preset above with the same name. `qnx-pi4` and `qnx-pi` build only the target `rnqnx_g0_cxx20_probe`. `linux-host-renderer` sets `jobs` to 2. Test presets exist for `macos-host-tests`, `linux-host-tests` (both with `outputOnFailure`) and `linux-host-renderer` (`noTestsAction` `error`, `timeout` 180 seconds).
 
-`pnpm qnx configure-qnx` and `build-qnx` select `qnx-<arch>-<config>`; `project build-native` selects `qnx-aarch64-debug` or `linux-host-renderer`.
+`pnpm qnx configure-qnx` and `build-qnx` select `qnx-<arch>-<config>`; `project build-native` selects `qnx-aarch64-release` or `linux-host-renderer`.
 
 ## CMake cache variables
 

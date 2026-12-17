@@ -1,0 +1,802 @@
+{
+  "schema": 1,
+  "generated": "2026-12-16T16:10:35.020Z",
+  "repository": "https://github.com/mikevocalz/react-native-qnx",
+  "commit": "1a40716d2fdf3b08dc78786155c36ff64022be7d",
+  "tools": {
+    "node": "v26.13.0",
+    "npm": "12.2.1",
+    "pnpm": "12.26.0"
+  },
+  "published": false,
+  "npmAuth": "not logged in (npm whoami: ENEEDAUTH)",
+  "scope": {
+    "name": "@rn-qnx",
+    "registryStatus": "unclaimed",
+    "evidence": [
+      "GET https://registry.npmjs.org/-/org/rn-qnx/package -> 404 {\"error\":\"Scope not found\"}",
+      "GET https://registry.npmjs.org/-/user/rn-qnx/package -> 404 {\"error\":\"Scope not found\"}",
+      "npm access list packages @rn-qnx -> E404 Scope not found",
+      "npm org ls rn-qnx -> E404 Scope not found (GET /-/org/rn-qnx/user)",
+      "control: GET /-/org/expo/package -> 200 with package map; GET /-/user/mikevocalz/package -> 200 {} (user exists, owns no packages)",
+      "www.npmjs.com/org/rn-qnx -> 403, and the control www.npmjs.com/org/expo -> 403 too (bot wall), so the website check is inconclusive"
+    ],
+    "repoIntent": "docs/packaging.md \"npm packages\", CONTRIBUTING.md and docs/releases/release-units.json: @rn-qnx is provisional; do not publish until the owner names the npm organization, package owners, provenance/auth policy and CODEOWNERS."
+  },
+  "otherNamesChecked": {
+    "rnqnx": "404",
+    "rn-qnx": "404",
+    "@rnqnx scope": "404 Scope not found"
+  },
+  "packages": {
+    "@rn-qnx/expo-constants-qnx": {
+      "dir": "packages/expo-constants-qnx",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": null,
+      "types": null,
+      "bin": null,
+      "exports": null,
+      "filesField": ["cpp", "CMakeLists.txt", "README.md"],
+      "filesCount": 5,
+      "npmPackEntryCount": 4,
+      "tarballSize": 2296,
+      "unpackedSize": 6061,
+      "npmPackShasum": "e9876c6367e7acc02ba2d7e909b6886dbdf97594",
+      "referencedBy": ["release-units.json member; README tells apps to add it (workspace:*)"],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/expo-constants-qnx/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/expo-constants-qnx\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "native-only-no-js-entry",
+          "severity": "note",
+          "detail": "cpp + CMakeLists.txt only; consumed by path from CMake/prepare-native, no main."
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "expo-constants-qnx: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/expo-image-qnx": {
+      "dir": "packages/expo-image-qnx",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": null,
+      "types": null,
+      "bin": null,
+      "exports": null,
+      "filesField": ["cpp", "CMakeLists.txt", "README.md"],
+      "filesCount": 9,
+      "npmPackEntryCount": 8,
+      "tarballSize": 8763,
+      "unpackedSize": 38362,
+      "npmPackShasum": "e8162e65e44371e4abf65240e610dcc73006e3e6",
+      "referencedBy": ["release-units.json member; README tells apps to add it (workspace:*)"],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/expo-image-qnx/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/expo-image-qnx\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "native-only-no-js-entry",
+          "severity": "note",
+          "detail": "cpp + CMakeLists.txt only; consumed by path from CMake/prepare-native, no main."
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "expo-image-qnx: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/expo-modules-core-qnx": {
+      "dir": "packages/expo-modules-core-qnx",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "index.js",
+      "types": "index.d.ts",
+      "bin": null,
+      "exports": null,
+      "filesField": ["index.js", "index.d.ts", "cpp", "CMakeLists.txt"],
+      "filesCount": 11,
+      "npmPackEntryCount": 10,
+      "tarballSize": 6483,
+      "unpackedSize": 19576,
+      "npmPackShasum": "639cbb63db8c14aec6b1253d154cbc6d28abea4a",
+      "referencedBy": ["release-units.json member"],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/expo-modules-core-qnx/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/expo-modules-core-qnx\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "expo-modules-core-qnx: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/expo-qnx-autolinking": {
+      "dir": "packages/expo-qnx-autolinking",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "src/index.js",
+      "types": "src/index.d.ts",
+      "bin": {
+        "expo-qnx-autolinking": "bin/expo-qnx-autolinking.js"
+      },
+      "exports": null,
+      "filesField": ["bin", "src"],
+      "filesCount": 5,
+      "npmPackEntryCount": 4,
+      "tarballSize": 3051,
+      "unpackedSize": 9170,
+      "npmPackShasum": "d8895f0b25d463714929be81108b6ae7dd25c718",
+      "referencedBy": ["release-units.json member"],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/expo-qnx-autolinking/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/expo-qnx-autolinking\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "expo-qnx-autolinking: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/expo-qnx-config-plugins": {
+      "dir": "packages/expo-qnx-config-plugins",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "index.js",
+      "types": "index.d.ts",
+      "bin": null,
+      "exports": null,
+      "filesField": ["index.js", "index.d.ts", "app.plugin.js"],
+      "filesCount": 5,
+      "npmPackEntryCount": 4,
+      "tarballSize": 2813,
+      "unpackedSize": 8012,
+      "npmPackShasum": "040b28aac8e0850fff7a1bc7415e4f9de2f9d1eb",
+      "referencedBy": [
+        "project add-qnx (file: link + app.json plugin)",
+        "docs/getting-started/expo-add-to-existing.md"
+      ],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/expo-qnx-config-plugins/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/expo-qnx-config-plugins\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "expo-qnx-config-plugins: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/expo-router-qnx": {
+      "dir": "packages/expo-router-qnx",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "src/index.js",
+      "types": null,
+      "bin": null,
+      "exports": null,
+      "filesField": ["src", "metro.js", "README.md"],
+      "filesCount": 26,
+      "npmPackEntryCount": 25,
+      "tarballSize": 19785,
+      "unpackedSize": 64537,
+      "npmPackShasum": "86314ff76daaea1584b934e4b92b04f073225162",
+      "referencedBy": [
+        "project create default qnx-router starter (vendor/ tarball)",
+        "docs/getting-started/expo-project-create.md",
+        "CONSUMER_CONTRACT.routerPackages"
+      ],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/expo-router-qnx/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/expo-router-qnx\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "workspace-protocol-dependency",
+          "severity": "defect",
+          "detail": "dependencies.@rn-qnx/metro-config-qnx = \"workspace:*\". pnpm pack rewrites it to \"0.1.0\"; npm pack ships \"workspace:*\" unchanged (verified), which no consumer can install.",
+          "fix": "Publish only with pnpm publish / pnpm pack, or pin \"0.1.0\" in the manifest"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "expo-router-qnx: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/metro-config-marathon": {
+      "dir": "packages/metro-config-marathon",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "src/index.js",
+      "types": "src/index.d.ts",
+      "bin": null,
+      "exports": null,
+      "filesField": ["src", "README.md"],
+      "filesCount": 5,
+      "npmPackEntryCount": 4,
+      "tarballSize": 3016,
+      "unpackedSize": 8267,
+      "npmPackShasum": "42e43c7288b96d80d5246746fa388c5ac7363a9b",
+      "referencedBy": [
+        "project create --with-marathon (vendor/ tarball)",
+        "CONSUMER_CONTRACT.marathonPackages"
+      ],
+      "releaseUnitMember": false,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/metro-config-marathon/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/metro-config-marathon\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "workspace-protocol-dependency",
+          "severity": "defect",
+          "detail": "dependencies.@rn-qnx/react-native-qnx = \"workspace:*\". pnpm pack rewrites it to \"0.1.0\"; npm pack ships \"workspace:*\" unchanged (verified), which no consumer can install.",
+          "fix": "Publish only with pnpm publish / pnpm pack, or pin \"0.1.0\" in the manifest"
+        },
+        {
+          "id": "workspace-protocol-dependency",
+          "severity": "defect",
+          "detail": "dependencies.@rn-qnx/react-native-marathon = \"workspace:*\". pnpm pack rewrites it to \"0.1.0\"; npm pack ships \"workspace:*\" unchanged (verified), which no consumer can install.",
+          "fix": "Publish only with pnpm publish / pnpm pack, or pin \"0.1.0\" in the manifest"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "metro-config-marathon: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/metro-config-qnx": {
+      "dir": "packages/metro-config-qnx",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "src/index.js",
+      "types": "src/index.d.ts",
+      "bin": null,
+      "exports": null,
+      "filesField": ["src", "public-entry.js", "public-entry.d.ts"],
+      "filesCount": 11,
+      "npmPackEntryCount": 11,
+      "tarballSize": 7736,
+      "unpackedSize": 25420,
+      "npmPackShasum": "364584ff18829b4a33bf1257ae2973fa79c96376",
+      "referencedBy": [
+        "project create (vendor/ tarball, both modes)",
+        "project add-qnx (file: link)",
+        "docs/getting-started/expo-add-to-existing.md",
+        "CONSUMER_CONTRACT.packages"
+      ],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "no-license-file-in-tarball",
+          "severity": "defect",
+          "detail": "Neither npm pack nor pnpm pack puts a LICENSE at the package root.",
+          "fix": "cp LICENSE packages/metro-config-qnx/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/metro-config-qnx\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "workspace-protocol-dependency",
+          "severity": "defect",
+          "detail": "dependencies.@rn-qnx/react-native-qnx = \"workspace:*\". pnpm pack rewrites it to \"0.1.0\"; npm pack ships \"workspace:*\" unchanged (verified), which no consumer can install.",
+          "fix": "Publish only with pnpm publish / pnpm pack, or pin \"0.1.0\" in the manifest"
+        },
+        {
+          "id": "pnpm-pack-omits-license",
+          "severity": "defect",
+          "detail": "pnpm pack injects the root LICENSE into the other 11 tarballs but not this one, because src/animation/LICENSE.reanimated, LICENSE.worklets and LICENSE.react-native-linux already match its license-file check. npm pack ships no LICENSE for any package.",
+          "fix": "cp LICENSE packages/metro-config-qnx/LICENSE (and the same for every package dir)"
+        },
+        {
+          "id": "add-qnx-file-link-breaks-pnpm",
+          "severity": "defect",
+          "detail": "project add-qnx writes file:<checkout>/packages/metro-config-qnx. Its manifest depends on \"@rn-qnx/react-native-qnx\": \"workspace:*\". In a consumer app outside the monorepo, pnpm 12.26.0 fails: ERR_PNPM_WORKSPACE_PKG_NOT_FOUND ... while installing the dependencies of @rn-qnx/metro-config-qnx@0.1.0. npm 12.2.1 installs because it links file: dirs without resolving their dependencies.",
+          "fix": "packages/react-native-qnx-cli/src/add-qnx.mjs: vendor tarballs with workspace: rewritten, reusing packLocalPackages() from create-project.mjs, instead of file: directory links"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "metro-config-qnx: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/qnx-nitro-runtime": {
+      "dir": "packages/qnx-nitro-runtime",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "index.js",
+      "types": "index.d.ts",
+      "bin": null,
+      "exports": null,
+      "filesField": [
+        "index.js",
+        "index.d.ts",
+        "cpp",
+        "CMakeLists.txt",
+        "window.js",
+        "specs",
+        "window.d.ts"
+      ],
+      "filesCount": 36,
+      "npmPackEntryCount": 35,
+      "tarballSize": 20839,
+      "unpackedSize": 97267,
+      "npmPackShasum": "b3521743bf7b761300455e7e399ebc9c06adfdf1",
+      "referencedBy": ["release-units.json member"],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/qnx-nitro-runtime/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/qnx-nitro-runtime\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "qnx-nitro-runtime: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/react-native-marathon": {
+      "dir": "packages/react-native-marathon",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "index.js",
+      "types": "index.d.ts",
+      "bin": null,
+      "exports": null,
+      "filesField": ["index.js", "index.d.ts", "Libraries", "README.md"],
+      "filesCount": 10,
+      "npmPackEntryCount": 9,
+      "tarballSize": 5357,
+      "unpackedSize": 14681,
+      "npmPackShasum": "0ec649c60f92a6b904ce7e74a088bd3f45dc1e7f",
+      "referencedBy": [
+        "project create --with-marathon (vendor/ tarball)",
+        "CONSUMER_CONTRACT.marathonPackages"
+      ],
+      "releaseUnitMember": false,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/react-native-marathon/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/react-native-marathon\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "vendored-tarball-missing-types",
+          "severity": "defect",
+          "detail": "project create --with-marathon packs vendor/rn-qnx-react-native-marathon-0.1.0.tgz with files [index.js, Libraries, LICENSE]; package.json \"types\": \"index.d.ts\" is not in it.",
+          "fix": "packages/react-native-qnx-cli/src/create-project.mjs packLocalPackages(): add `if (name === 'react-native-marathon') files.push('index.d.ts');`"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "react-native-marathon: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/react-native-qnx": {
+      "dir": "packages/react-native-qnx",
+      "version": "0.1.0",
+      "private": false,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": "index.js",
+      "types": null,
+      "bin": null,
+      "exports": null,
+      "filesField": ["index.js", "Libraries", "expo", "src", "adaptive", "qt", "svg"],
+      "filesCount": 84,
+      "npmPackEntryCount": 83,
+      "tarballSize": 47553,
+      "unpackedSize": 186997,
+      "npmPackShasum": "5a8305ae0525afc098693f12496aeec40929351d",
+      "referencedBy": [
+        "project create (vendor/ tarball, both modes)",
+        "project add-qnx (file: link)",
+        "docs/getting-started/expo-add-to-existing.md",
+        "CONSUMER_CONTRACT.packages"
+      ],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/react-native-qnx/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/react-native-qnx\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "video-dir-not-shipped",
+          "severity": "note",
+          "detail": "packages/react-native-qnx/video/index.js is not in \"files\". Its header says Metro aliases react-native-video to it; no such alias exists in metro-config-qnx/src at this commit, so nothing reaches it today.",
+          "fix": "none needed unless the alias is added; then add \"video\" to files"
+        }
+      ],
+      "verdict": "contents clean; fix manifest defects before publish",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "react-native-qnx: unclaimed (404)",
+        "maintainers": []
+      }
+    },
+    "@rn-qnx/react-native-qnx-cli": {
+      "dir": "packages/react-native-qnx-cli",
+      "version": "0.1.0",
+      "private": true,
+      "license": "MIT",
+      "repository": null,
+      "publishConfig": null,
+      "main": null,
+      "types": null,
+      "bin": {
+        "rnqnx": "src/bin.mjs"
+      },
+      "exports": null,
+      "filesField": null,
+      "filesCount": 30,
+      "npmPackEntryCount": 29,
+      "tarballSize": 81591,
+      "unpackedSize": 292589,
+      "npmPackShasum": "e536af5e77c975a2d29dde7e3d42098d79cfa179",
+      "referencedBy": [
+        "rnqnx bin; docs run it from the checkout (node packages/react-native-qnx-cli/src/bin.mjs)"
+      ],
+      "releaseUnitMember": true,
+      "contentScan": {
+        "secrets": 0,
+        "elfOrStaticLibs": 0,
+        "qnx800": 0,
+        "absoluteUsersOrVolumesPaths": 0,
+        "qnxOrQtCopyrightHeaders": 0
+      },
+      "issues": [
+        {
+          "id": "license-file-only-via-pnpm",
+          "severity": "defect",
+          "detail": "No LICENSE in the package dir. npm pack/publish ships none; pnpm pack copies the root LICENSE in.",
+          "fix": "cp LICENSE packages/react-native-qnx-cli/LICENSE"
+        },
+        {
+          "id": "no-repository-field",
+          "severity": "defect",
+          "detail": "Needed for npm provenance and OIDC trusted publishing.",
+          "fix": "\"repository\": {\"type\": \"git\", \"url\": \"git+https://github.com/mikevocalz/react-native-qnx.git\", \"directory\": \"packages/react-native-qnx-cli\"}"
+        },
+        {
+          "id": "no-publishConfig-access",
+          "severity": "defect",
+          "detail": "Scoped packages publish as restricted by default; a first publish without --access public fails (E402 on a free org).",
+          "fix": "\"publishConfig\": {\"access\": \"public\", \"provenance\": true}"
+        },
+        {
+          "id": "content-scan",
+          "severity": "none",
+          "detail": "Only matches are the env var names QNX_HOST/QNX_TARGET and RNQNX_HOST_HERMESC in CLI error messages; no paths or secrets.",
+          "hits": [
+            "src/build-native.mjs:115 string:QNX_HOST",
+            "src/build-native.mjs:116 string:QNX_HOST",
+            "src/deploy-bundle.mjs:15 string:QNX_HOST",
+            "src/deploy-bundle.mjs:31 string:QNX_HOST",
+            "src/deploy-bundle.mjs:45 string:QNX_HOST",
+            "src/run.mjs:196 string:QNX_HOST",
+            "src/run.mjs:201 string:QNX_HOST"
+          ]
+        },
+        {
+          "id": "not-standalone-publishable",
+          "severity": "blocker-if-published",
+          "detail": "private: true and no files allowlist. src/bin.mjs imports ../../qnx-devtools/src/marathon.mjs (outside the package; qnx-devtools has no package.json), and create-project.mjs, templates.mjs and app-identity.mjs resolve sourceRoot = ../../.. (the checkout: template/, LICENSE, packages/). A published tarball would fail at import. release-units.json still lists it as a member of rn-qnx-npm-packages.",
+          "fix": "Keep private and drop it from docs/releases/release-units.json members, or move qnx-devtools/src/marathon.mjs into the package and ship template/ before publishing"
+        }
+      ],
+      "verdict": "not publishable as-is (private, depends on checkout layout)",
+      "ownership": {
+        "registryStatus": "unclaimed (404)",
+        "unscopedName": "react-native-qnx-cli: unclaimed (404)",
+        "maintainers": []
+      }
+    }
+  },
+  "createProjectVendorCheck": {
+    "qnxRouter": "vendor/: react-native-qnx, metro-config-qnx, expo-router-qnx tarballs; each has package/LICENSE, workspace: rewritten to 0.1.0, main/types present, platform-packages.json SHA-256 matches shasum -a 256",
+    "withMarathon": "vendor/: react-native-qnx, metro-config-qnx, react-native-marathon, metro-config-marathon; react-native-marathon types index.d.ts missing (see that package)",
+    "sha256": {
+      "rn-qnx-react-native-qnx-0.1.0.tgz": "4b9d4ed9215f980d559a6ad617389eb8ed5d34a703bdc93ef181a29e1eefd9c8",
+      "rn-qnx-metro-config-qnx-0.1.0.tgz": "9110978fb04b784357076ddb97778b2edb43f1b56314e0f8cd19ed1e4cef2c45",
+      "rn-qnx-expo-router-qnx-0.1.0.tgz": "346aa29fe8b04dd6e041541577236a523f997883318c407bd8069f1671cb620a",
+      "rn-qnx-react-native-marathon-0.1.0.tgz": "944f3853cfa813b6c5b27baf3f2fbdbf5069b2eef0ea47c57473a91199ee0dd5",
+      "rn-qnx-metro-config-marathon-0.1.0.tgz": "fd6ca680408b01af95e1da5488dea3b77881645a274b613d538ff6610126869a"
+    }
+  },
+  "externalDependencyPins": "All 16 pinned external dependency/peer versions resolve on the registry (see package-review.txt).",
+  "notInspected": [
+    "packages/expo-qnx, packages/qnx-devtools: no package.json (not packages)",
+    "packages/react-native-qnx-codegen: empty dir",
+    "apps/*: private",
+    "template/: no package.json; packed by rnqnx templates, not npm"
+  ]
+}

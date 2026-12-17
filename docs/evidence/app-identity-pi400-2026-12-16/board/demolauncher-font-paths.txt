@@ -1,0 +1,3 @@
+/system/share/fonts/DejaVuSansCondensed-Bold.ttf
+/system/share/fonts/DejaVuSansCondensed.ttf
+/system/share/fonts/Onest-VariableFont_wght.ttf

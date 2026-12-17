@@ -1,0 +1,16 @@
+### step: s11-check
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; ssh -i $K $B "pidin -F \"%a %N %U\" | grep org.example.notes; tail /tmp/rnqnx-org.example.notes.log" 2>&1 | grep -v -E "post-quantum|store now|upgraded"
+### start: 2026-12-17T03:55:35Z
+485314596 org.example.notes        1000
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+RNQNX_APP_ICON window icon sizes 16,24,32,48,64,96,128,192,256,512
+Running "main"
+No native ExponentConstants module found, are you sure the expo-constants's module is linked properly?
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+E1217 03:55:21.633195     1 conversions.h:368] Could not parse yoga::PositionType: bottom
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=640x480 mode=native
+RNQNX_WINDOW_CHROME platform=qnx hidden=maximize reason=the app has no initialSize, so there is no window size to return to
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+### exit: 0  wall: 0s

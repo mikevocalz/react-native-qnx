@@ -1,0 +1,13 @@
+container: qnx805-build, x86_64 under Rosetta on the aarch64 colima VM
+x86_64
+Ubuntu 24.04.5 LTS
+cpus: 6
+cmake version 3.31.9
+ninja 1.11.1
+Python 3.12.3
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cc: targets available in /work/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntox86_64	(default)
+SDP: host ~/qnx-pi400-8.0.5 mounted read-only at /work; QNX_SDP=/work/qnx800
+recipe commit: 3d53b3a039283e23f533d9224ec28d2f79a3eb20
+QNX_SOFTWARE_GRAB=0 JOBS=4 REQUIRE_CLEAN=1

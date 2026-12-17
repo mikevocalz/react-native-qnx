@@ -1,0 +1,6 @@
+### step: x-checkout-pr-head
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && git checkout -q -- . && git clean -q -f -- core 2>/dev/null; git fetch -q origin fix/developer-path-clean-host && git checkout -q -B fix/developer-path-clean-host FETCH_HEAD && git log --oneline -1 && git status --short | head -5
+### start: 2026-12-16T20:09:11Z
+445a91c5 Merge origin/main; keep its Qt build guard
+### exit: 0  wall: 3s

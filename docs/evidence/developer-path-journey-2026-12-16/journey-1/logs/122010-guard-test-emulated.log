@@ -1,0 +1,15 @@
+### step: guard-test-emulated
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd /tmp/gt && python3 -I tests/python/test_qt_build_guard.py -v 2>&1 | grep -E "ok$|FAIL|ERROR" 
+### start: 2026-12-16T17:20:10Z
+test_interrupt_during_launch_cleans_up_started_child (__main__.BuildGuardTest.test_interrupt_during_launch_cleans_up_started_child) ... FAIL
+test_linux_pidfd_failure_other_than_enosys_still_refuses (__main__.BuildGuardTest.test_linux_pidfd_failure_other_than_enosys_still_refuses) ... ok
+test_linux_stops_term_ignoring_command_subgroup (__main__.BuildGuardTest.test_linux_stops_term_ignoring_command_subgroup) ... ERROR
+test_linux_without_pidfd_syscalls_uses_checked_kill (__main__.BuildGuardTest.test_linux_without_pidfd_syscalls_uses_checked_kill) ... ok
+test_low_space_stops_only_owned_group (__main__.BuildGuardTest.test_low_space_stops_only_owned_group) ... ok
+test_permission_error_does_not_hide_live_group (__main__.BuildGuardTest.test_permission_error_does_not_hide_live_group) ... ok
+test_refuses_before_start_and_preserves_exit (__main__.BuildGuardTest.test_refuses_before_start_and_preserves_exit) ... ok
+ERROR: test_linux_stops_term_ignoring_command_subgroup (__main__.BuildGuardTest.test_linux_stops_term_ignoring_command_subgroup)
+FAIL: test_interrupt_during_launch_cleans_up_started_child (__main__.BuildGuardTest.test_interrupt_during_launch_cleans_up_started_child)
+FAILED (failures=1, errors=1)
+### exit: 0  wall: 4s

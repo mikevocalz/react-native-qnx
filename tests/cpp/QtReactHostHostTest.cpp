@@ -1180,6 +1180,47 @@ void mouseCaptureCancellationDoesNotCreateHoverTouches() {
   )JS", "mouse-cancel-check.js"));
 }
 
+// QGuiApplication turns a touch no item accepts into a synthesized left-button
+// press, move and release on the same window. The touch already reached React,
+// so the copy must not start a second touch on the same view (Pi 400, December
+// 2026: one stock-mtouch tap produced a TouchBegin/TouchEnd pair and then the
+// synthesized mouse pair on QQuickWindow).
+void synthesizedMouseFromTouchIsNotDispatchedTwice() {
+  for (const bool lifecycle : {true, false}) {
+    Fixture fixture(lifecycle);
+    mountTouchFixture(fixture);
+    const QPointF point(20, 10);
+    sendTouch(fixture, QEvent::TouchBegin, {QEventPoint(0, QEventPoint::Pressed, point, point)});
+    QMouseEvent press(QEvent::MouseButtonPress, point, point, point, Qt::LeftButton,
+                      Qt::LeftButton, Qt::NoModifier, Qt::MouseEventSynthesizedByQt);
+    QCoreApplication::sendEvent(&fixture.touchInputSource(), &press);
+    sendTouch(fixture, QEvent::TouchEnd, {QEventPoint(0, QEventPoint::Released, point, point)});
+    QMouseEvent release(QEvent::MouseButtonRelease, point, point, point, Qt::LeftButton,
+                        Qt::NoButton, Qt::NoModifier, Qt::MouseEventSynthesizedByQt);
+    QCoreApplication::sendEvent(&fixture.touchInputSource(), &release);
+    flushTouchEvents(fixture);
+    EXPECT(fixture.host().evaluate(R"JS(
+      if (touchEvents.length !== 2 || touchEvents[0].type !== 'topTouchStart' ||
+          touchEvents[1].type !== 'topTouchEnd')
+        throw new Error('synthesized mouse from a touch reached React a second time: ' +
+                        touchEvents.map(e => e.type).join(','));
+    )JS", "touch-synthesized-mouse-check.js"));
+    // A real mouse click still reaches React.
+    QMouseEvent realPress(QEvent::MouseButtonPress, point, point, Qt::LeftButton,
+                          Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&fixture.touchInputSource(), &realPress);
+    QMouseEvent realRelease(QEvent::MouseButtonRelease, point, point, Qt::LeftButton,
+                            Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&fixture.touchInputSource(), &realRelease);
+    flushTouchEvents(fixture);
+    EXPECT(fixture.host().evaluate(R"JS(
+      if (touchEvents.length !== 4 || touchEvents[2].type !== 'topTouchStart' ||
+          touchEvents[3].type !== 'topTouchEnd')
+        throw new Error('a real mouse click no longer reaches React');
+    )JS", "touch-real-mouse-check.js"));
+  }
+}
+
 void mouseReleaseClearsCaptureBeforeNativeListeners() {
   Fixture fixture(true);
   mountTouchFixture(fixture);
@@ -2975,6 +3016,7 @@ int main(int argc, char** argv) {
       {"forgettingTouchTargetCancelsAndClearsResponder", forgettingTouchTargetCancelsAndClearsResponder},
       {"windowDeactivationCancelsTouchStream", windowDeactivationCancelsTouchStream},
       {"mouseCaptureCancellationDoesNotCreateHoverTouches", mouseCaptureCancellationDoesNotCreateHoverTouches},
+      {"synthesizedMouseFromTouchIsNotDispatchedTwice", synthesizedMouseFromTouchIsNotDispatchedTwice},
       {"mouseReleaseClearsCaptureBeforeNativeListeners", mouseReleaseClearsCaptureBeforeNativeListeners},
       {"decoratedViewTargetsNearestRegisteredAncestor", decoratedViewTargetsNearestRegisteredAncestor},
 #if RNQNX_ENABLE_FRAME_TRACE

@@ -252,14 +252,14 @@
   },
   "activeMilestone": "v1 preparation; release gates remain open",
   "releaseGates": [
-    { "id": "distribution", "status": "pending" },
+    { "id": "distribution", "status": "passed" },
     { "id": "ci", "status": "passed" },
-    { "id": "cold-boot", "status": "pending" },
-    { "id": "device-parity", "status": "pending" },
+    { "id": "cold-boot", "status": "waived" },
+    { "id": "device-parity", "status": "passed" },
     { "id": "performance", "status": "passed" },
     { "id": "developer-path", "status": "pending" },
     { "id": "documentation", "status": "passed" },
-    { "id": "app-identity", "status": "pending" },
+    { "id": "app-identity", "status": "passed" },
     { "id": "window-chrome", "status": "passed" },
     { "id": "expo", "status": "passed" },
     { "id": "dependencies", "status": "passed" }
