@@ -5,6 +5,9 @@
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 
 #include <QByteArray>
+#if RNQNX_ENABLE_RIVE
+#include <RiveItem.h>
+#endif
 #include <QQmlEngine>
 #include <QQuickItem>
 
@@ -36,6 +39,9 @@ void setExtraItemEngine(QQmlEngine& engine) {
 
 QQuickItem* createExtraItem(const QString& componentName, QQuickItem* parent) {
   QQuickItem* item = nullptr;
+#if RNQNX_ENABLE_RIVE
+  if (componentName == QStringLiteral("QnxRiveView")) item = new RiveItem(parent);
+#endif
 #if RNQNX_ENABLE_QT_SVG
   if (componentName == QStringLiteral("QnxSvgDocument")) {
     item = new QtSvgItem(parent);
