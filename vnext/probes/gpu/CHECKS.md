@@ -48,3 +48,21 @@ presentation and device recovery remain outstanding.
 - The installed QNX Qt 6.12 SDK reports QT_FEATURE_vulkan = -1. A Vulkan
   build of Qt and QNX builds of matching Dawn and Graphite are required.
   The QNX GPU playground was not linked.
+
+## R1 graphics profile, QNX 8 ARM64 guest
+
+The [probe output](../../../docs/evidence/r1-gpu-probe-2026-12-17/arm64-guest.log) is from QEMU with the R1 Screen configuration. Its software display and virtual machine do not prove that the physical board can or cannot enumerate a GPU.
+
+The R1 image used by the owner runs Qt offscreen with the software backend. Its Screen configuration selects software blits, standard buffers and dummy WFD. The board tree describes an RGX interrupt on the MediaTek graphics block. The installed QNX 8 AArch64 SDK has a Broadcom ICD for drm-rpi5 and no matching R1 PowerVR driver or ICD. Qt 6.12 reports `QT_FEATURE_vulkan = -1`. Its target build does not include Qt Quick 3D. The diagnostic image adds the SDK Vulkan loader without a foreign ICD. No partition update is required to build it.
+
+| Existing probe                                    | ARM64 guest result                                                           | Exit |
+| ------------------------------------------------- | ---------------------------------------------------------------------------- | ---- |
+| `qnx_gpu_probe vk`                                | Loader 1.4.321, instance creation returned -9. Enumeration was never reached | 1    |
+| `qnx_gpu_probe egl`                               | EGL initialization failed with 0x3008                                        | 1    |
+| `qnx_gpu_probe wnd`                               | No EGL display. Stopped before choosing a config                             | 1    |
+| `qnx_gpu_probe vkicd /proc/boot/not-installed.so` | Deliberately missing driver rejected                                         | 1    |
+| Unknown command                                   | Invalid arguments                                                            | 2    |
+
+Build with `bash scripts/webgpu/build-probe.sh` in the QNX 8 SDK. Run the explicit API modes when checking a result. The no-argument inventory still collects both paths even on a single-API system. A successful Vulkan query means devices were enumerated. Check device type, API and queue support separately. A successful window probe requires a blue pixel and an EGL swap. It cannot prove physical panel output.
+
+The 15 JavaScript interop tests and the C++ verdict tests with ASan and UBSan passed again. The existing Qt Quick 3D scene check loaded the 320 × 240 cube on host Qt 6.12.0 without drawing it. Neither result qualifies the target GPU. Hardware acceptance still requires a QNX graphics driver with board power, clock, interrupt and memory integration, a matching Vulkan ICD, Vulkan-enabled target Qt, Quick 3D and compatible ARM64 QNX Dawn and Graphite libraries. Check the Qt frame, compute readback, Graphite, WebGPU, TypeGPU, Three.js, live Fabric Canvas and device recovery in order. The Linux software baseline remains separate.
