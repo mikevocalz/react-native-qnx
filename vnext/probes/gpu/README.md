@@ -24,11 +24,34 @@ It is never linked to the React Native playground.
 
 ## 1. Qt Quick on the target
 
-With the QNX 8 SDK environment active and a Vulkan-enabled Qt 6.12 target prefix:
+With QNX SDP 8 active, use a Qt 6.12 target configured for Vulkan. The
+[public Qt build](../../../scripts/qt-public/README.md) defaults to Vulkan off.
+After preparing its sources, patches and host tools, run the following from
+the repository root in the SDK build container.
 
 ```sh
-cmake --preset qnx-aarch64-debug -DRNQNX_ENABLE_VULKAN=ON -DCMAKE_PREFIX_PATH="$QNX_QT_PREFIX" -DQT_HOST_PATH="$QT_HOST_PATH"
-cmake --build build/qnx-aarch64-debug --target rnqnx_vulkan_probe
+source scripts/qt-public/layout.sh
+mkdir -p "$QT_PUBLIC_ROOT/logs"
+RNQNX_QT_VULKAN=ON GUARD_PATH="$QT_PUBLIC_BUILD" MIN_KB=4194304 \
+  scripts/qt-public/guarded-run.sh scripts/qt-public/configure-qnx.sh \
+  "$QT_PUBLIC_ROOT/logs/qnx-vulkan.log"
+export QNX_QT_PREFIX="$QT_PUBLIC_BUILD/qnx-vulkan-build/qtbase"
+export QT_HOST_PATH="$QT_PUBLIC_BUILD/host-build/qtbase"
+```
+
+The opt-in variant uses separate build and staging directories. The release
+pass refuses the opt-in setting. Keep its default build and packaging unchanged.
+Building Qt does not install a Vulkan driver or change any device.
+
+With those two prefixes set, configure the probe in a fresh directory. The
+QNX toolchain restricts package lookup to its roots, so pass the target Qt
+prefix to the toolchain as well as CMake.
+
+```sh
+cmake --preset qnx-aarch64-debug -B build/qnx-vulkan-probe \
+  -DRNQNX_ENABLE_VULKAN=ON -DRNQNX_QT_QNX_PREFIX="$QNX_QT_PREFIX" \
+  -DCMAKE_PREFIX_PATH="$QNX_QT_PREFIX" -DQT_HOST_PATH="$QT_HOST_PATH"
+cmake --build build/qnx-vulkan-probe --target rnqnx_vulkan_probe
 ```
 
 Use the existing deployment procedure. Record the board, image, driver, Qt
@@ -60,6 +83,7 @@ Use a fresh build directory and the same SDK as step 1.
 cmake --preset qnx-aarch64-debug -B build/qnx-dawn \
   -DRNQNX_ENABLE_VULKAN=ON -DRNQNX_BUILD_DAWN_PROBE=ON \
   -DRNQNX_VULKAN_LOADER="$VULKAN_SONAME" -DRNQNX_DAWN_SOURCE_DIR="$DAWN" \
+  -DRNQNX_QT_QNX_PREFIX="$QNX_QT_PREFIX" \
   -DCMAKE_PREFIX_PATH="$QNX_QT_PREFIX" -DQT_HOST_PATH="$QT_HOST_PATH"
 cmake --build build/qnx-dawn --target rnqnx_dawn_probe
 ```

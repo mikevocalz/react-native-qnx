@@ -66,3 +66,28 @@ The R1 image used by the owner runs Qt offscreen with the software backend. Its 
 Build with `bash scripts/webgpu/build-probe.sh` in the QNX 8 SDK. Run the explicit API modes when checking a result. The no-argument inventory still collects both paths even on a single-API system. A successful Vulkan query means devices were enumerated. Check device type, API and queue support separately. A successful window probe requires a blue pixel and an EGL swap. It cannot prove physical panel output.
 
 The 15 JavaScript interop tests and the C++ verdict tests with ASan and UBSan passed again. The existing Qt Quick 3D scene check loaded the 320 × 240 cube on host Qt 6.12.0 without drawing it. Neither result qualifies the target GPU. Hardware acceptance still requires a QNX graphics driver with board power, clock, interrupt and memory integration, a matching Vulkan ICD, Vulkan-enabled target Qt, Quick 3D and compatible ARM64 QNX Dawn and Graphite libraries. Check the Qt frame, compute readback, Graphite, WebGPU, TypeGPU, Three.js, live Fabric Canvas and device recovery in order. The Linux software baseline remains separate.
+
+## Opt-in Qt 6.12.0 cross-build
+
+The existing public Qt build still reports `QT_FEATURE_vulkan:INTERNAL=OFF`.
+An isolated QNX SDP 8.0.5 build with `RNQNX_QT_VULKAN=ON` configured
+Vulkan and OpenGL ES 2 with Release optimization at `-O2`. The QNX target
+header reports `QT_FEATURE_vulkan 1`. Configuring the Vulkan probe against
+the original Qt build now stops at the feature check. Five host script tests
+passed, including cache and staging separation, feature mismatch, invalid
+selection and release isolation.
+
+QCC 12.2.0 initially failed at the case-sensitive `QVulkanFunctions`
+include. The Qt build tree exposes the generated
+`QtGui/qvulkanfunctions.h`. The [CMake object log](../../../docs/evidence/r1-gpu-probe-2026-12-17/qt-probe-objects.log)
+records ARM64 compilation of the existing Vulkan and Quick 3D probes and
+the cube resource after correcting the include. The Qt host tool
+`qvkgen` generated the Vulkan header from the matching Qt registry.
+Both projects used the QNX toolchain with warnings as errors. Quick 3D
+used the separately configured Qt 6.12.0 module and matching host tools
+package metadata. The cube uses no imported models.
+
+These are object files. The result covers compilation only. Linking,
+loading the plugins, creating the device, inspecting a swap and reading back
+the cube still require separate evidence. The target driver and ICD remain
+absent from the R1 runtime.

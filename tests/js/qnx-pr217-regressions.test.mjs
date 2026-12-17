@@ -26,6 +26,51 @@ function temporary(t) {
   t.after(() => rmSync(path, { recursive: true, force: true }));
   return path;
 }
+
+test('Qt Vulkan diagnostics isolate the cache and stage and cannot enter a release pass', (t) => {
+  const dir = temporary(t);
+  const src = join(dir, 'src/qt-everywhere-src-6.12.0');
+  mkdirSync(src, { recursive: true });
+  writeFileSync(join(dir, 'qnxsdp-env.sh'), '');
+  writeFileSync(join(dir, 'cmake'), '#!/bin/sh\necho "$@" >> built\n', { mode: 0o755 });
+  writeFileSync(
+    join(src, 'configure'),
+    `#!/bin/sh
+printf '%s\\n' "$@" > args
+printf 'QT_FEATURE_vulkan:INTERNAL=%s\\n' "$CONFIGURED" > CMakeCache.txt
+printf 'CMAKE_C_FLAGS_RELEASE:STRING=-O2\\nCMAKE_CXX_FLAGS_RELEASE:STRING=-O2\\n' >> CMakeCache.txt
+`,
+    { mode: 0o755 }
+  );
+  const env = {
+    ...process.env,
+    QNX_SDP: dir,
+    QT_PUBLIC_ROOT: dir,
+    QT_PUBLIC_BUILD: dir,
+    PATH: `${dir}:${process.env.PATH}`,
+  };
+  const configure = join(scripts, 'configure-qnx.sh');
+  for (const [variant, enabled] of [
+    ['qnx', 'OFF'],
+    ['qnx-vulkan', 'ON'],
+  ]) {
+    const result = run('bash', [configure], {
+      env: { ...env, RNQNX_QT_VULKAN: enabled === 'ON' ? 'ON' : undefined, CONFIGURED: enabled },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const build = join(dir, variant + '-build');
+    const args = readFileSync(join(build, 'args'), 'utf8').split('\n');
+    assert.ok(args.includes('-DFEATURE_vulkan=' + enabled));
+    assert.equal(args[args.indexOf('-extprefix') + 1], join(dir, variant + '-stage'));
+    const targets = readFileSync(join(build, 'built'), 'utf8');
+    assert.match(targets, /QQnxIntegrationPlugin/);
+    assert.equal(targets.includes('ShaderTools'), enabled === 'ON');
+  }
+  const vulkan = { ...env, RNQNX_QT_VULKAN: 'ON', CONFIGURED: 'OFF' };
+  assert.equal(run('bash', [configure], { env: vulkan }).status, 1);
+  assert.equal(run('bash', [join(scripts, 'single-pass-build.sh')], { env: vulkan }).status, 2);
+  assert.equal(run('bash', [configure], { env: { ...env, RNQNX_QT_VULKAN: 'bad' } }).status, 2);
+});
 /** @param {import('node:test').TestContext} t */
 function hasCmake(t) {
   if (run('cmake', ['--version']).status === 0) return true;

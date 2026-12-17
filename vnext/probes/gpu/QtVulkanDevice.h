@@ -5,8 +5,8 @@
 #include <QJsonObject>
 #include <QQuickWindow>
 #include <QSGRendererInterface>
-#include <QVulkanFunctions>
 #include <QVulkanInstance>
+#include <QtGui/qvulkanfunctions.h>
 
 #if !QT_CONFIG(vulkan)
 #error "RNQNX_ENABLE_VULKAN needs a Vulkan-enabled Qt build"

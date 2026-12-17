@@ -14,15 +14,22 @@
 # QNX, so the flag is in the toolchain file instead.
 set -euo pipefail
 source "$(dirname "$0")/layout.sh"
+# Keep the experimental graphics build out of the release cache and stage.
+vulkan=${RNQNX_QT_VULKAN:-OFF}
+case "$vulkan" in
+  OFF) variant=qnx ;;
+  ON) variant=qnx-vulkan ;;
+  *) echo 'RNQNX_QT_VULKAN must be ON or OFF' >&2; exit 2 ;;
+esac
 source "$QNX_SDP/qnxsdp-env.sh" >/dev/null
 export LANG=C.UTF-8
 host=$QT_PUBLIC_BUILD/host-build/qtbase
 export LD_LIBRARY_PATH=$host/lib
 src=$QT_PUBLIC_SRC
-build=$QT_PUBLIC_BUILD/qnx-build
+build=$QT_PUBLIC_BUILD/$variant-build
 mkdir -p "$build"; cd "$build"
 "$src/configure" -developer-build -release -no-pch -nomake tests -nomake examples \
-  -prefix /data/qt612-public -extprefix "$QT_PUBLIC_BUILD/qnx-stage" \
+  -prefix /data/qt612-public -extprefix "$QT_PUBLIC_BUILD/$variant-stage" \
   -opengl es2 -openssl-runtime -qt-host-path "$host" -submodules qtbase,qtshadertools,qtdeclarative -- \
   -DCMAKE_TOOLCHAIN_FILE="$QT_PUBLIC_SCRIPTS/qt612-public-qnx-aarch64le.cmake" \
   -DCMAKE_SYSTEM_VERSION=800 -DFEATURE_no_prefix=OFF \
@@ -30,9 +37,13 @@ mkdir -p "$build"; cd "$build"
   -DFEATURE_dbus=OFF -DFEATURE_icu=OFF -DFEATURE_fontconfig=OFF \
   -DFEATURE_system_freetype=OFF -DFEATURE_system_harfbuzz=OFF \
   -DFEATURE_system_zlib=OFF -DFEATURE_system_png=OFF -DFEATURE_system_jpeg=OFF \
-  -DFEATURE_system_pcre2=OFF -DFEATURE_vulkan=OFF -DFEATURE_qml_debug=OFF \
+  -DFEATURE_system_pcre2=OFF -DFEATURE_vulkan="$vulkan" -DFEATURE_qml_debug=OFF \
   -DFEATURE_qqnx_imf=OFF -DFEATURE_optimize_size=OFF -DFEATURE_optimize_full=OFF \
   -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON
+if ! grep -Fxq "QT_FEATURE_vulkan:INTERNAL=$vulkan" CMakeCache.txt; then
+  echo "Qt did not configure the requested Vulkan setting ($vulkan)" >&2
+  exit 1
+fi
 for lang in C CXX; do
   flags=$(sed -n "s/^CMAKE_${lang}_FLAGS_RELEASE:STRING=//p" CMakeCache.txt)
   case " $flags " in
@@ -44,3 +55,7 @@ cmake --build . --parallel "${JOBS:-3}" --target \
   Core Network Gui Qml Quick QuickShapes QQnxIntegrationPlugin \
   qmlplugin modelsplugin workerscriptplugin qtquick2plugin qmlshapesplugin \
   QTlsBackendOpenSSLPlugin QJpegPlugin QGifPlugin
+if [[ "$vulkan" == ON ]]; then
+  # Qt Quick 3D compiles materials at runtime through this module.
+  cmake --build . --parallel "${JOBS:-3}" --target ShaderTools
+fi

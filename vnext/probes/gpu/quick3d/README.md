@@ -8,11 +8,25 @@ Review distribution obligations for any build that includes it.
 
 Use the QNX SDK and Qt settings from the [Vulkan diagnostic](../README.md).
 Include Qt 6.12 Quick 3D, its QML plugins and their runtime dependencies.
+Keep the Quick 3D source and build outside the public Qt runtime. The
+diagnostic needs the target ShaderTools library for runtime materials.
+The host and target Quick 3D packages must match Qt 6.12.0.
+
+For a split build set `QUICK3D_QNX_PREFIX` to the target Quick 3D build
+directory containing `lib/cmake/Qt6Quick3D`. Set `QUICK3D_HOST_PREFIX` to
+the host prefix containing `lib/cmake/Qt6Quick3DTools`. If the modules are
+already installed alongside their Qt builds, use the corresponding Qt
+prefixes. The package paths below keep host tools and target libraries
+separate.
 
 ```sh
+target_paths="$QNX_QT_PREFIX;${QUICK3D_QNX_PREFIX:-$QNX_QT_PREFIX}"
 cmake --preset qnx-aarch64-debug -B build/qnx-quick3d \
   -DRNQNX_ENABLE_VULKAN=ON -DRNQNX_BUILD_QUICK3D_PROBE=ON \
-  -DCMAKE_PREFIX_PATH="$QNX_QT_PREFIX" -DQT_HOST_PATH="$QT_HOST_PATH"
+  -DRNQNX_QT_QNX_PREFIX="$target_paths" -DCMAKE_PREFIX_PATH="$target_paths" \
+  -DQT_ADDITIONAL_PACKAGES_PREFIX_PATH="${QUICK3D_QNX_PREFIX:-$QNX_QT_PREFIX}" \
+  -DQt6Quick3DTools_DIR="${QUICK3D_HOST_PREFIX:-$QT_HOST_PATH}/lib/cmake/Qt6Quick3DTools" \
+  -DQT_HOST_PATH="$QT_HOST_PATH"
 cmake --build build/qnx-quick3d --target rnqnx_quick3d_probe
 ```
 

@@ -1,0 +1,12 @@
+ninja: Entering directory `probes'
+[1/1] Building CXX object CMakeFiles/rnqnx_vulkan_probe.dir/vnext/probes/gpu/VulkanProbe.cpp.o
+ninja: Entering directory `cube'
+[1/3] Running rcc for resource quick3d_scene
+[2/3] Building CXX object vnext/probes/gpu/quick3d/CMakeFiles/rnqnx_quick3d_probe.dir/main.cpp.o
+[3/3] Building CXX object vnext/probes/gpu/quick3d/CMakeFiles/rnqnx_quick3d_probe.dir/.qt/rcc/qrc_quick3d_scene.cpp.o
+probes/CMakeFiles/rnqnx_vulkan_probe.dir/vnext/probes/gpu/VulkanProbe.cpp.o:                      ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), with debug_info, not stripped
+cube/vnext/probes/gpu/quick3d/CMakeFiles/rnqnx_quick3d_probe.dir/main.cpp.o:                      ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), with debug_info, not stripped
+cube/vnext/probes/gpu/quick3d/CMakeFiles/rnqnx_quick3d_probe.dir/.qt/rcc/qrc_quick3d_scene.cpp.o: ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), with debug_info, not stripped
+5e381b24b9747913022100db8e176232fe2ff29d5d6e79e25d111577f90de474  probes/CMakeFiles/rnqnx_vulkan_probe.dir/vnext/probes/gpu/VulkanProbe.cpp.o
+ae4dd918d30ef96ba5f569c8c8beb9ee2dddfacaba8138fccd101baa8db142b8  cube/vnext/probes/gpu/quick3d/CMakeFiles/rnqnx_quick3d_probe.dir/main.cpp.o
+9f7e16f23703720ccaf3d4fcd8e92f260f400643048dfa37382e1c01029f5567  cube/vnext/probes/gpu/quick3d/CMakeFiles/rnqnx_quick3d_probe.dir/.qt/rcc/qrc_quick3d_scene.cpp.o
