@@ -5,8 +5,8 @@
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #if RNQNX_ENABLE_TEXT_INPUT_CONTRACT
 #include "react-native-qnx/fabric/QtTextInputBridge.h"
-#include "react-native-qnx/fabric/TextInputImeHints.h"
 #endif
+#include "react-native-qnx/fabric/TextInputImeHints.h"
 
 #include "react-native-qnx/fabric/QtImageBridge.h"
 #include "react-native-qnx/fabric/QtScrollBridge.h"
