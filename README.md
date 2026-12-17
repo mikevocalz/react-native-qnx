@@ -126,6 +126,13 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 - `expo-image`: animated GIF start and stop, and the resize and API card ([2026-11-13 receipt](docs/evidence/expo-image-device-2026-11-13), `df434d5`). Animated WebP frames and the resize card with `startAnimating` are in the [run 2 receipt](docs/evidence/pr149-pi400-run2-2026-11-19/README.md), `22039ec`.
 - Keyboard: Escape closed a Modal and the drawer, and a held Down key moved a focus ring. The
   key events were synthetic Screen events, not a USB keyboard. Same receipt, `22039ec`.
+- Software keyboard on Marathon (Linux/Wayland): a focused `TextInput` asks Qt's input method for
+  the panel, the host emits `keyboardWillShow`/`DidShow`/`WillHide`/`DidHide` with the covered
+  rectangle, and `KeyboardAvoidingView` is React Native's own, so `behavior`,
+  `keyboardVerticalOffset` and `enabled` apply. Host and CI tests only; it has not run on a
+  Marathon device or against Marathon-Shell's keyboard
+  ([details](docs/component-support.md#software-keyboard-on-marathon)). The QNX image has no
+  software keyboard, so `KeyboardAvoidingView` stays a no-op there, as the table says.
 - Audio: no component named QtAudio exists in the code. QtVideo plays audio files through Qt AudioOutput, and run 2 did not build it in.
   [Media receipt](docs/evidence/media-2026-11-13.md), `1a9e181`.
 

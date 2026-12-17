@@ -132,6 +132,12 @@ struct TextInputStyle {
   bool secure{false};
   bool multiline{false};
   int maxLength{0};
+  /// Qt::InputMethodHints and Qt::EnterKeyType from keyboardType,
+  /// returnKeyType, secureTextEntry, autoCapitalize and autoCorrect
+  /// (TextInputImeHints.h). An input method reads them through the field's
+  /// Qt::ImHints and Qt::ImEnterKeyType queries.
+  int inputMethodHints{0};
+  int enterKeyType{0};
   QString placeholder;
   QString fontFamily;
   /// Padding plus border from Yoga's content insets: where the text starts

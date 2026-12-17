@@ -14,9 +14,12 @@ on:
       - 'tests/cpp/QtNitroDispatcherTest.cpp'
       - 'tests/cpp/MarathonBackKeyTest.cpp'
       - 'tests/cpp/MainThreadStackTest.cpp'
+      - 'tests/cpp/MarathonKeyboardTest.cpp'
+      - 'tests/cpp/TextInputImeHintsTest.cpp'
       - 'tests/fixtures/nitro-qt/**'
       - 'tests/native/marathon-wayland/**'
       - 'tests/js/marathon-native-host-contract.test.mjs'
+      - 'tests/js/marathon-keyboard-avoiding-view.test.mjs'
       - 'pnpm-lock.yaml'
       - '.github/workflows/marathon-qt-host.yml'
   push:
@@ -33,9 +36,12 @@ on:
       - 'tests/cpp/QtNitroDispatcherTest.cpp'
       - 'tests/cpp/MarathonBackKeyTest.cpp'
       - 'tests/cpp/MainThreadStackTest.cpp'
+      - 'tests/cpp/MarathonKeyboardTest.cpp'
+      - 'tests/cpp/TextInputImeHintsTest.cpp'
       - 'tests/fixtures/nitro-qt/**'
       - 'tests/native/marathon-wayland/**'
       - 'tests/js/marathon-native-host-contract.test.mjs'
+      - 'tests/js/marathon-keyboard-avoiding-view.test.mjs'
       - 'pnpm-lock.yaml'
       - '.github/workflows/marathon-qt-host.yml'
   workflow_dispatch:
@@ -111,7 +117,8 @@ jobs:
             -DRNQNX_MARATHON_HOST_NITRO=ON \
             -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON
           cmake --build build/marathon-host --target rnqnx_marathon_host rnqnx_nitro_qt_test \
-            rnqnx_nitro_release_receiver_test rnqnx_marathon_back_key_test rnqnx_marathon_main_stack_test -j 4
+            rnqnx_nitro_release_receiver_test rnqnx_marathon_back_key_test rnqnx_marathon_main_stack_test \
+            rnqnx_marathon_keyboard_test rnqnx_marathon_text_input_hints_test -j 4
       - name: Marathon host offscreen run with Nitro proof
         run: |
           ./build/marathon-host/bin/rnqnx_marathon_host -platform offscreen --nitro-proof \
@@ -125,7 +132,7 @@ jobs:
           test -s build/marathon-host/evidence/marathon-offscreen.png
           git rev-parse HEAD > build/marathon-host/evidence/commit.txt
           sha256sum build/marathon-host/evidence/marathon-offscreen.png > build/marathon-host/evidence/SHA256SUMS
-      - name: Qt Nitro dispatcher, Marathon Back key and main-thread stack tests
+      - name: Qt Nitro dispatcher, Marathon Back key, keyboard and main-thread stack tests
         run: |
           ctest --test-dir build/marathon-host -R '^rnqnx_(nitro|marathon)_' --output-on-failure \
             > build/marathon-host/evidence/nitro-ctest.log
@@ -133,6 +140,8 @@ jobs:
           grep -F 'rnqnx_nitro_qt_test' build/marathon-host/evidence/nitro-ctest.log
           grep -F 'rnqnx_marathon_back_key_test' build/marathon-host/evidence/nitro-ctest.log
           grep -F 'rnqnx_marathon_main_stack_test' build/marathon-host/evidence/nitro-ctest.log
+          grep -F 'rnqnx_marathon_keyboard_test' build/marathon-host/evidence/nitro-ctest.log
+          grep -F 'rnqnx_marathon_text_input_hints_test' build/marathon-host/evidence/nitro-ctest.log
       - name: Verify changed image invalidates the Marathon bundle
         run: |
           set -euo pipefail
