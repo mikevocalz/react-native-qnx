@@ -1,9 +1,9 @@
 ---
 title: Performance model
-description: How the renderer spends time, which numbers exist from a Raspberry Pi 400, and which performance questions have no measurement yet.
+description: How the renderer spends time, the Raspberry Pi 400 numbers behind the v1 performance gate, and which performance questions have no measurement yet.
 ---
 
-The performance gate in the [release gates](/docs/reference/release-gates) is pending, and `docs/releases/v1-readiness.json` describes performance as "unmeasured on QNX". This page separates three things: how the design spends time, the numbers that exist, and what has not been measured. Every number below comes from one Raspberry Pi 400 running a custom QNX 8.0.5 image. No stock Pi 4 result exists.
+The performance gate in the [release gates](/docs/reference/release-gates) passed on Pi 400 measurements from 2026-12-08: all six ADR-0025 ceilings pass for Hello World and the 1,000-row list. This page separates three things: how the design spends time, the numbers that exist, and what has not been measured. Every number below comes from one Raspberry Pi 400 running a custom QNX 8.0.5 image. No stock Pi 4 result exists.
 
 ## Where time goes by design
 
@@ -39,6 +39,21 @@ The fix drops `-optimize-size` and checks after configure that both Release flag
 ADR-0017 states that "no timing, size or frame-pacing measurement exists for this build". No benchmark of the -O0 runtime against the -O2 runtime appears in the docs read for this page, so the effect on speed is unknown. The ADR says the 2026-11-12 runtime is unoptimised and that its Pi 400 runs (Hello World, Nitro/Qt, Pressable) must be repeated on the rebuilt runtime before their hashes count as qualified. The earlier public-source build used the same configure options as the evaluation build, so receipts from the first week of November probably ran on similar flags. No record confirms that.
 
 ## Numbers that exist
+
+### v1 qualification, 2026-12-08
+
+`docs/evidence/pi400-v1-qualification-2026-12-08/README.md` is the performance gate's device evidence. It ran 10 timed runs per workload on the Pi 400 with the Qt 6.12.0 public-source runtime, from `main` at `1c7b76ee` plus a compile-flag fix, React Native 0.88.1 and Nitro `1.0.0-nightly.141.gd8c0fd3b1c0d`.
+
+| Metric                                        | ADR-0025 ceiling | Measured (10 runs)                | Verdict |
+| --------------------------------------------- | ---------------- | --------------------------------- | ------- |
+| hello-world startup to first frame            | 1255 ms          | 437.2–695.6 ms, median 596.9      | PASS    |
+| hello-world peak RSS                          | 178356 KiB       | 136232–136468 KiB                 | PASS    |
+| list-1000 startup to first frame              | 1262 ms          | 666.4–742.0 ms, median 685.4      | PASS    |
+| list-1000 frame interval p95 (per-run median) | 71 ms            | per-run 50.0–66.7 ms, median 66.6 | PASS    |
+| list-1000 frame interval max (per-run median) | 114 ms           | per-run median 66.7 ms            | PASS    |
+| list-1000 peak RSS                            | 212592 KiB       | 155512–157120 KiB                 | PASS    |
+
+Frame intervals are gaps between `QQuickWindow::frameSwapped` instants inside the posted-input window, and the receipt notes that "a swap is not a display presentation". Two list-1000 runs each recorded one gap of about 116 ms; the check compares the per-run median, so the gate passes. A physical drawer drag ran 10 times with first frames of 644.7–719.8 ms and no dropped frames. ADR-0025 sets no ceiling for it.
 
 ### Runtime trace, 2026-11-07
 
@@ -116,15 +131,14 @@ The gallery app's `RemoteImageCard` logged load times for one Unsplash URL in se
 
 ## What has not been measured
 
-The gate text in `docs/releases/v1-readiness.json` asks for startup-to-first-frame, presented-frame intervals and RSS for Hello World, a 1000-row list and drawer drag, each with revision, sample size and capture limits. None exists. In addition:
+The 2026-12-08 run covers the gate's workloads. These remain unmeasured:
 
-- No frame-pacing or presentation-latency measurement from the QNX compositor.
+- No presentation-latency measurement from the QNX compositor. The frame intervals above are Qt swaps.
 - No input-to-pixel latency distribution. The trace receipt marks interaction latency "Not run".
-- No memory figure for any app on the target.
 - No comparison of `-O0` and `-O2` Qt, and no `-O3` evaluation.
-- No cold-boot timing. The cold-boot gate asks for 20 supervised boots, and the baseline receipt lists cold-boot trials as open.
-- No QNX VM or stock Pi 4 QSTI run, and no hosted CI job that compiles for QNX.
-- No measurement for list scrolling. `tests/benchmarks/QtQuickMountingLayerBenchmark.cpp` is a host mutation benchmark that excludes creation and rendering, and no result from it appears in the docs read here.
+- No cold-boot timing. The cold-boot gate asks for 20 supervised boots; the owner waived it for v1 because the boots run on 2026-12-15 were not captured.
+- No QNX VM or stock Pi 4 QSTI performance run, and no hosted CI job that compiles for QNX.
+- No list measurement beyond the 1,000-row workload above. `tests/benchmarks/QtQuickMountingLayerBenchmark.cpp` is a host mutation benchmark that excludes creation and rendering, and no result from it appears in the docs read here.
 - No profile of JavaScript time on the target.
 
 `docs/v1/hardening-coverage.md` items F1, F3 and F4 lay out planned work (an AOT QML comparison with a 1000-item first-frame check, scene graph logs, a 1000-row qualified workload). Each is pending.

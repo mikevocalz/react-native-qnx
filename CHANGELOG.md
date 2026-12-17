@@ -5,6 +5,26 @@ when package manifests and independent release units are created.
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-17
+
+First release, for React Native 0.88.1 on QNX SDP 8.0.5, qualified on a
+Raspberry Pi 400 with a custom BCM2711 image. Ten of the eleven
+[release gates](docs/releases/v1-readiness.md) passed; the owner waived
+`cold-boot`. The packages are not on npm yet. See the
+[release notes](docs/v1/release-notes.md).
+
+### Fixed in the release documentation pass
+
+- `Modal` `onShow` now fires once when the modal enters the window, and
+  `onDismiss` fires after the commit that hides it. Before, neither callback ran
+  on QNX.
+- `RefreshControl` draws a spinner row at the top of its `ScrollView` while
+  `refreshing` is true. Before, it drew nothing.
+- New host tests cover `TouchableHighlight`, `TouchableWithoutFeedback`,
+  `VirtualizedSectionList`, `SafeAreaView` inset changes, `QtVideo` control-bar
+  clicks and audio-only playback. The host-renderer workflow now fails instead of
+  skipping when Qt Multimedia cannot play.
+
 ### Added
 
 - Opt-in `react-native-svg` 15.16.0 element rendering on Qt Quick

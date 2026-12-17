@@ -646,10 +646,15 @@ void ShadowViewMutationAdapter::connectModalEvents(const ShadowView& view) {
   }
   modalBridges_.insert(
       view.tag,
-      QPointer<QtModalBridge>(new QtModalBridge(*item, [emitter] {
-        emitter->onRequestClose(
-            facebook::react::ModalHostViewEventEmitter::OnRequestClose{});
-      })));
+      QPointer<QtModalBridge>(new QtModalBridge(
+          *item,
+          [emitter] {
+            emitter->onRequestClose(
+                facebook::react::ModalHostViewEventEmitter::OnRequestClose{});
+          },
+          [emitter] {
+            emitter->onShow(facebook::react::ModalHostViewEventEmitter::OnShow{});
+          })));
 }
 
 MountError ShadowViewMutationAdapter::applyModal(const ShadowView& view) {

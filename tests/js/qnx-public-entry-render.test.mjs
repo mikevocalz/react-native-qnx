@@ -327,6 +327,30 @@ for (const [name, modulePath] of Object.entries(cases)) {
   }
 }
 
+// 8. A change to the inset (the window chrome toggled or resized) re-pads a
+// mounted SafeAreaView when the host emits the change event.
+{
+  const { CHANGE_EVENT } = load(
+    path.join(overridesRoot, 'Components/SafeAreaView/TitleBarInset.js')
+  );
+  const emitter = backing('EventEmitter/RCTDeviceEventEmitter');
+  const padding = (renderer) =>
+    Object.assign({}, ...[renderer.toJSON().props.style].flat()).paddingTop;
+  globalThis.__RNQNX_TITLE_BAR_INSET__ = { top: 0, right: 0, bottom: 0, left: 0 };
+  try {
+    const renderer = render(h(api.SafeAreaView, null, h('Text', null, 'x')));
+    assert.equal(padding(renderer), 0);
+    globalThis.__RNQNX_TITLE_BAR_INSET__ = { top: 44, right: 0, bottom: 0, left: 0 };
+    act(() => emitter.emit(CHANGE_EVENT));
+    assert.equal(padding(renderer), 44, 'the new inset applies without a remount');
+    delete globalThis.__RNQNX_TITLE_BAR_INSET__;
+    act(() => emitter.emit(CHANGE_EVENT));
+    assert.equal(padding(renderer), 0, 'no published inset pads nothing');
+  } finally {
+    delete globalThis.__RNQNX_TITLE_BAR_INSET__;
+  }
+}
+
 console.log(
   'public entry renders VirtualizedList, VirtualizedSectionList, Button, ImageBackground and SafeAreaView (host test renderer only)'
 );

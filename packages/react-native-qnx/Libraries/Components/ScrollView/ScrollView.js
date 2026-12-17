@@ -16,8 +16,9 @@
  * `QNX`: the imports (a copy outside React Native's tree cannot use its relative
  * paths, so they are spelled `react-native/Libraries/...`, and the H/V native
  * components are the two qnx uses), the invariant, nullthrows and memoize-one stand-ins, the PullToRefresh import, the `_pullToRefresh` and `_scrollY` fields,
- * `_pullRefreshProps`, and the lines added to `_handleScroll` and the four touch
- * handlers. tests/js/override-paths-match-upstream.test.mjs pins the React Native
+ * `_pullRefreshProps`, the lines added to `_handleScroll` and the four touch
+ * handlers, and the qnx branch in render that mounts the refresh control above
+ * the content. tests/js/override-paths-match-upstream.test.mjs pins the React Native
  * version this copy belongs to.
  */
 
@@ -331,7 +332,7 @@ class ScrollView extends React.Component {
     }
   }
   // QNX: the refresh control's props when a pull may start now, else null. The
-  // control element is not mounted, so its props are the whole contract.
+  // control element only draws its spinner; the pull is detected here.
   _pullRefreshProps() {
     const control = this.props.refreshControl;
     if (this.props.horizontal === true || control == null || control.props == null) {
@@ -715,6 +716,14 @@ class ScrollView extends React.Component {
           <NativeScrollView {...props} ref={scrollViewRef}>
             {refreshControl}
             {contentContainer}
+          </NativeScrollView>
+        );
+      } else if (Platform.OS === 'qnx' && !horizontal) {
+        // QNX: no native pull view exists. The control draws its own spinner
+        // row while refreshing, so it is mounted above the content.
+        return (
+          <NativeScrollView {...props} ref={scrollViewRef}>
+            {cloneElement(contentContainer, undefined, refreshControl, children)}
           </NativeScrollView>
         );
       } else if (Platform.OS === 'android') {

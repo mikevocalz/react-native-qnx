@@ -11,7 +11,7 @@
 | `resizeMode`       | supported | `contain`, `cover`, `stretch`, else the wrapper throws (`index.js:69`). Mapped to `VideoOutput.fillMode` 1, 2, 0 (`QtVideoItem.cpp:107-112`). Not tested.                                                                                                                                             |
 | `poster`           | supported | Resolved like `source` and drawn by an `Image` until the first video frame arrives (`QnxVideo.qml:141-148`). Not tested.                                                                                                                                                                              |
 | `audioDevice`      | supported | Chooses the output (`QnxVideo.qml:58-74`); `onLoad` reports it.                                                                                                                                                                                                                                       |
-| `controls`         | supported | Shows a 40 px bar: play/pause, elapsed, scrubber, total, volume with mute, fullscreen (`QnxVideo.qml:168-333`). The bar's own clicks write `paused`, `muted` and `volume` in QML. Not tested on a board.                                                                                              |
+| `controls`         | supported | Shows a 40 px bar: play/pause, elapsed, scrubber, total, volume with mute, fullscreen (`QnxVideo.qml:168-333`). The bar's own clicks write `paused`, `muted` and `volume` in QML. `controlBarClicks` clicks each target on the host. Not tested on a board.                                           |
 | `fullscreen`       | partial   | See below.                                                                                                                                                                                                                                                                                            |
 | `style`            | supported | Other View props, except `children`.                                                                                                                                                                                                                                                                  |
 
@@ -19,7 +19,7 @@
 
 ## Events
 
-Handlers receive the payload directly (`index.js:76`). `onLoad` has `duration, width, height, audioDevice`; `onProgress` has `currentTime, playableDuration` every 250 ms while playing (`QnxVideo.qml:150-155`); `onEnd` has none; `onError` has `message, code`; `onBuffer` has `isBuffering`; `onSeek` has `currentTime, seekTime`; `onFullscreen` has `fullscreen`. All are connected in `QtVideoBridge.cpp:15-42`. The ref has `seek`, `play`, `pause`. `playsSeeksAndEnds` and `reportsBadSource` cover load, seek, end and error on a host with a working backend, and skip otherwise.
+Handlers receive the payload directly (`index.js:76`). `onLoad` has `duration, width, height, audioDevice`; `onProgress` has `currentTime, playableDuration` every 250 ms while playing (`QnxVideo.qml:150-155`); `onEnd` has none; `onError` has `message, code`; `onBuffer` has `isBuffering`; `onSeek` has `currentTime, seekTime`; `onFullscreen` has `fullscreen`. All are connected in `QtVideoBridge.cpp:15-42`. The ref has `seek`, `play`, `pause`. `playsSeeksAndEnds` and `reportsBadSource` cover load, seek, end and error on a host with a working backend, and skip otherwise; `RNQNX_QT_VIDEO_REQUIRE_PLAYBACK=1` turns that skip into a failure. `controlBarClicks` checks that clicks on the bar's fullscreen button emit the fullscreen request with the toggled value.
 
 ## Platform behavior on QNX
 
@@ -50,6 +50,6 @@ Build the host with `-DRNQNX_ENABLE_QT_VIDEO=ON`. See [Qt tiers](/docs/reference
 
 - Control-bar taps and the fullscreen toggle were not exercised on the board (`docs/evidence/media-2026-11-13.md`).
 - The 2026-11-19 Pi 400 builds had QtVideo off, so they say nothing about it.
-- Host column is unverified: `tests/native/qt-video` and `tests/js/qt-video.test.mjs` exist, but no run of them is recorded, and the playback tests skip on a Qt build without a working backend.
-- `rate`, `poster`, `resizeMode`, `controls` and `fullscreen` have no test at any level.
+- Host runs: the `host-renderer` workflow (`.github/workflows/host-renderer.yml`) runs `tests/native/qt-video/VideoItemTest.cpp` on its input-lifecycle ON legs (Qt 6.11.1 and 6.12.1, FFmpeg backend) and sets `RNQNX_QT_VIDEO_REQUIRE_PLAYBACK=1`, so the playback cases fail there instead of skipping. Run 50006525537 on `main` at `edb95151` passed 6 of 6 on the Qt 6.12.1 leg with playback, before `controlBarClicks` and `playsAudioOnlyToTheEnd` were added. On macOS Homebrew Qt the playback cases skip ([host component receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/host-components-2026-12-17/README.md)).
+- `rate`, `poster` and `resizeMode` have no test at any level. `controls` and the fullscreen request have only the host test.
 - `packages/react-native-qnx/video` (`useVideoPlayer`, `VideoView`) has not run on a device and is not aliased in Metro. The upstream `react-native-video` 7 beta cannot load on the pinned Nitro v1.

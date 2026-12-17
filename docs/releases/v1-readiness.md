@@ -1,9 +1,11 @@
-# Prepare the QNX v1 milestone
+# QNX v1 release gates
 
-V1 is a release milestone for the RN 0.88 line. It does not imply a stable
-Nitro ABI: the exact v1 alpha remains pinned. Package versions stay at their
-existing values until package ownership, release units and publication are
-reviewed. This preparation PR does not tag or publish a release.
+v1.0.0 was released on 2026-12-17 for the React Native 0.88 line. Ten gates
+passed. The owner waived `cold-boot` on 2026-12-16; a waived gate is not passed,
+and the [release notes](../v1/release-notes.md#waived-gate) say what closes it.
+V1 does not imply a stable Nitro ABI: the exact v1 nightly stays pinned. Package
+versions stay at their existing values until package ownership, release units
+and publication are reviewed; nothing is on npm.
 
 <!-- generated:gates:start -->
 
@@ -32,12 +34,9 @@ passed with a repository evidence path. A reviewer must inspect the cited
 revision and actual result before changing a gate; a file's existence cannot
 prove the claim inside it.
 
-The first slice adds a local CLI/template, dependency/support generation,
-release checks, project license and contributor policies. It preserves the
-native runtime, Qt subset, feature flags, window dimensions and recovery boot.
-Device results remain historical prerequisites until the affected candidate
-is tested. The [current handoff](../handoff/CURRENT_STATE.md) names those results.
-The [preparation receipt](../evidence/v1-polish-host-2026-11-07.md) records the
+The first slice, in November, added a local CLI/template, dependency/support
+generation, release checks, project license and contributor policies. The
+[preparation receipt](../evidence/v1-polish-host-2026-11-07.md) records that
 CLI bundle/render check, native host results, failed build attempt and review.
 
 ## Use the selected open-source Qt path
@@ -53,10 +52,10 @@ Pi 400 receipts used private evaluation artifacts; their expiry does not expire
 open-source Qt or stop development. Release artifacts need their own source
 and build record. See [packaging](../packaging.md).
 
-## Next implementation slices
+## After v1.0.0
 
-Prioritize public-source packaging and candidate CI, then graphics cold boot on the
-release image. Add measured device conformance and performance before promoting
-support or publication claims. IME, multi-touch, Reanimated and general QNX
-Nitrogen generation retain explicit gap records. Forge remains an optional
+Capture 20 consecutive cold boots on the Pi 400 to close `cold-boot`, run the
+release on a stock Pi 4 QSTI board, and publish the packages once the `@rn-qnx`
+npm scope exists. IME, Gesture Handler multi-pointer recognizers and general
+QNX Nitrogen generation keep their gap records. Forge remains an optional
 licensed consumer integration.
