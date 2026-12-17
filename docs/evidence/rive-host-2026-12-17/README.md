@@ -28,8 +28,8 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_SCALE_FACTOR=1 \
   ./rnqnx_playground_qnx --bundle "$PWD/rive.hbc" --screenshot "$PWD/fabric.png"
 ```
 
-| File | SHA-256 |
-| --- | --- |
+| File                 | SHA-256                                                            |
+| -------------------- | ------------------------------------------------------------------ |
 | rnqnx_playground_qnx | `19d674aa90501f35eee06da8c55c968c4c07d75d87ecca4a130830b81855ba84` |
-| rive.hbc | `300b0a4d8b506e96fca2d7fd0c9a47d078fb011924c6ce767ee9e8a1ed89d8b5` |
-| pi-fabric.png | `5ca7936a52d1aa3bbb10290d62fa05baddad79af56d4238d988997ed3cd18860` |
+| rive.hbc             | `300b0a4d8b506e96fca2d7fd0c9a47d078fb011924c6ce767ee9e8a1ed89d8b5` |
+| pi-fabric.png        | `5ca7936a52d1aa3bbb10290d62fa05baddad79af56d4238d988997ed3cd18860` |
