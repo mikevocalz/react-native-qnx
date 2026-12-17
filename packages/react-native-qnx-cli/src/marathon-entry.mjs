@@ -33,6 +33,14 @@ import { boundedFile, projectPath } from './project-path.mjs';
  *               not read by desktop.rs. Written because both hand-written
  *               entries in this repository carry it; that the host reports
  *               this app id on the Wayland toplevel is not verified.
+ *   X-Marathon-MakesRoomForKeyboard
+ *               read by `makes_room_for_keyboard` in desktop.rs
+ *               (mikevocalz/Marathon-Shell PR #29). The shell finds the
+ *               entry by the Wayland toplevel's app id. With `true` it keeps
+ *               the window's size while its keyboard is up and reports the
+ *               covered part through text-input v2, which KeyboardAvoidingView
+ *               reads. Without it the shell shrinks the window and reports an
+ *               empty rectangle.
  */
 
 /** Edge of the icon the entry points at. The launcher draws a tile 86 px wide
@@ -196,6 +204,7 @@ export function marathonEntry(descriptor, options) {
     'Terminal=false',
     `StartupWMClass=${appId}`,
     'X-Purism-FormFactor=Mobile;',
+    'X-Marathon-MakesRoomForKeyboard=true',
     '',
   ].join('\n');
   return { fileName: `${appId}.desktop`, desktop, icon, exec, name };
@@ -208,8 +217,10 @@ const help = `React Native QNX Marathon launcher entry
 Reads build/marathon/native-app.json (written by project prepare-native
 --platform marathon) and writes build/marathon/desktop/<appId>.desktop, the
 freedesktop entry Marathon-Shell lists on its home grid: Name (the tile label),
-Exec, Icon, StartupWMClass and X-Purism-FormFactor=Mobile; so the default
-"mobile friendly apps" filter keeps it. It prints the file's SHA-256.
+Exec, Icon, StartupWMClass, X-Purism-FormFactor=Mobile; so the default
+"mobile friendly apps" filter keeps it, and X-Marathon-MakesRoomForKeyboard=true
+so the shell reports its keyboard to KeyboardAvoidingView instead of shrinking
+the window. It prints the file's SHA-256.
 
 --app-dir is the absolute device directory that holds the app's icons/; the
 entry uses icons/icon-128.png (--icon-size picks another size of the set).

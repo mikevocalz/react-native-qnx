@@ -135,12 +135,17 @@ Limits:
 - Nothing has run against Marathon-Shell with a keyboard panel. The
   [2026-11-20 VM run](evidence/marathon-vm-2026-11-20/README.md) typed through
   key events and did not exercise text-input enable or commit.
-- At Marathon-Shell `1f845160` the shell's input context reports no keyboard
-  rectangle. Its `main` on 2026-12-17 (`7d0965b`) reports one only to the
-  shell's own apps and resizes other apps' windows instead. Without a
-  rectangle the events carry a zero-height keyboard at the bottom of the
-  surface and `KeyboardAvoidingView` does not move; a resized window already
-  keeps content clear of the keyboard.
+- The keyboard rectangle needs the owner's Marathon-Shell fork at `ca15a475`
+  or later ([PR #29](https://github.com/mikevocalz/Marathon-Shell/pull/29))
+  and a desktop entry with `X-Marathon-MakesRoomForKeyboard=true`, which
+  `project marathon-entry` writes. The shell then keeps the window's size and
+  sends the covered part in the window's own pixels. Upstream `1f845160`
+  reports no rectangle, and upstream `main` at `7d0965b` reports one only to
+  the shell's own apps. On those shells, or without the key, the window is
+  shrunk instead, the events carry a zero-height keyboard at the bottom of the
+  surface, and `KeyboardAvoidingView` stays put. The shrunk window already
+  keeps content clear of the keyboard
+  ([SHELL_CONTRACTS](marathon/SHELL_CONTRACTS.md#keyboard)).
 - Which hints Marathon-Shell's keyboard honours comes from reading its source
   (`shell/src/services/inputcontext.cpp`), not from a run. Text-input v2 and v3
   carry no enter key type, and Qt's `TextEdit` (multiline) reports none.
