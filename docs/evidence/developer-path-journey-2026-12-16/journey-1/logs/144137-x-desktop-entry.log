@@ -1,0 +1,22 @@
+### step: x-desktop-entry
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && grep -c qt-root packages/react-native-qnx-cli/src/desktop-entry.mjs && node packages/react-native-qnx-cli/src/bin.mjs project desktop-entry --project /Volumes/QNX/work/devpath-explore/notes-qnx --app-dir /data/home/qnxuser/rnqnx-apps/notes --qt-root /data/home/qnxuser/rnqnx-qt/runtime --run-as qnxuser && grep -n "^QT_ROOT" /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/desktop/run-app.sh
+### start: 2026-12-16T19:41:37Z
+6
+{
+  "action": "written",
+  "directory": "/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/desktop",
+  "files": [
+    "org.example.notes.desktop",
+    "launcher-tile.conf",
+    "run-app.sh",
+    "install-tile.sh"
+  ],
+  "tile": {
+    "name": "Notes",
+    "exec": "/usr/bin/sudo -u qnxuser /data/home/qnxuser/rnqnx-apps/notes/run-app.sh",
+    "icon": "/data/home/qnxuser/rnqnx-apps/notes/icons/icon-128.png"
+  }
+}
+25:QT_ROOT=${RNQNX_QT_ROOT:-/data/home/qnxuser/rnqnx-qt/runtime}
+### exit: 0  wall: 2s

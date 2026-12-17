@@ -1,0 +1,19 @@
+### step: x-hermes-default-check
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd /tmp && rm -rf hq && cp -a /root/react-native-qnx/cmake hq-cmake 2>/dev/null; cd /root/react-native-qnx && source /opt/qnx800/qnxsdp-env.sh >/dev/null && cp cmake/dependencies/HermesQNX.cmake /tmp/HermesQNX.cmake.bak && cp /xfer/HermesQNX.cmake cmake/dependencies/ && cmake --preset qnx-aarch64-debug -S . -B /tmp/orig-cfg -DRNQNX_BUILD_CONSUMER_APP=ON -DRNQNX_CONSUMER_CONFIG=/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json -DRNQNX_BUILD_REACT_QNX=ON -DRNQNX_BUILD_HERMES_QNX=ON -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON 2>&1 | grep -E -A3 "CMake Error|Qt6" | head -14; cp /tmp/HermesQNX.cmake.bak cmake/dependencies/HermesQNX.cmake; rm -rf /tmp/orig-cfg /tmp/hq-cmake
+### start: 2026-12-16T18:14:58Z
+CMake Error at CMakeLists.txt:232 (find_package):
+  By not providing "FindQt6.cmake" in CMAKE_MODULE_PATH this project has
+  asked CMake to find a package configuration file provided by "Qt6", but
+  CMake did not find one.
+
+  Could not find a package configuration file provided by "Qt6" (requested
+  version 6.11.1) with any of the following names:
+
+    Qt6Config.cmake
+    qt6-config.cmake
+
+  Add the installation prefix of "Qt6" to CMAKE_PREFIX_PATH or set "Qt6_DIR"
+  to a directory containing one of the above files.  If "Qt6" provides a
+  separate development package or SDK, be sure it has been installed.
+### exit: 0  wall: 21s

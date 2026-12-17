@@ -1,0 +1,6 @@
+### step: clone
+### container: devpath-j1 (chroot /jr, Ubuntu 22.04 amd64)
+### cmd: git clone -q https://github.com/mikevocalz/react-native-qnx.git && git -C react-native-qnx rev-parse HEAD
+### start: 2026-12-16T16:25:29Z
+1a40716d2fdf3b08dc78786155c36ff64022be7d
+### exit: 0  wall: 20s

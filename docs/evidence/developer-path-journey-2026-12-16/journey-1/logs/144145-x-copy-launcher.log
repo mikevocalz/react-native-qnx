@@ -1,0 +1,7 @@
+### step: x-copy-launcher
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; ssh -i $K $B "mkdir -p /data/home/qnxuser/rnqnx-apps/notes" && scp -i $K /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/desktop/run-app.sh $B:/data/home/qnxuser/rnqnx-apps/notes/ && ssh -i $K $B "ls -l /data/home/qnxuser/rnqnx-apps/notes/"
+### start: 2026-12-16T19:41:45Z
+total 8
+-rwxr-xr-x  1 qnxuser qnxuser 4187 2026-12-16 19:41 run-app.sh
+### exit: 0  wall: 1s

@@ -1,0 +1,6 @@
+### step: offdoc-cmake
+### container: devpath-j1 (chroot /jr, Ubuntu 22.04 amd64)
+### cmd: apt-get install -y -qq curl >/dev/null 2>&1; cd /opt && curl -fsSLO https://github.com/Kitware/CMake/releases/download/v3.31.9/cmake-3.31.9-linux-x86_64.tar.gz && tar xzf cmake-3.31.9-linux-x86_64.tar.gz && rm cmake-3.31.9-linux-x86_64.tar.gz && ln -sf /opt/cmake-3.31.9-linux-x86_64/bin/* /usr/local/bin/ && cmake --version | head -1
+### start: 2026-12-16T16:42:20Z
+cmake version 3.31.9
+### exit: 0  wall: 20s

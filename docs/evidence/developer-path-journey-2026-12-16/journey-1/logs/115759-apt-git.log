@@ -1,0 +1,8 @@
+### step: apt-git
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: apt-get update -qq 2>&1 | tail -2; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git ca-certificates >/dev/null 2>&1; git --version
+### start: 2026-12-16T16:57:59Z
+   Release file created at: Wed, 16 Dec 2026 15:19:06 +0000
+E: Some index files failed to download. They have been ignored, or old ones used instead.
+git version 2.43.0
+### exit: 0  wall: 78s

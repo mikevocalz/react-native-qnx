@@ -1,0 +1,6 @@
+### step: clone
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: git clone -q https://github.com/mikevocalz/react-native-qnx.git && git -C react-native-qnx rev-parse HEAD
+### start: 2026-12-16T16:57:49Z
+bash: line 1: git: command not found
+### exit: 127  wall: 0s

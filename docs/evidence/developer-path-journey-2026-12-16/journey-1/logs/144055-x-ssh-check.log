@@ -1,0 +1,15 @@
+### step: x-ssh-check
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; ssh -o StrictHostKeyChecking=accept-new -i $K $B uname -a && ssh -i $K $B "ls -l /dev/io-hid/io-hid /dev/drm/card0 /dev/drm/renderD128; id; ls -d /data/home/qnxuser/rnqnx-qt /data/home/qnxuser/rnqnx-apps 2>&1; df -h /data | tail -1; pidin -F \"%a %N %U\" | grep -E \"org\\.\" "
+### start: 2026-12-16T19:40:55Z
+Warning: Permanently added '192.168.2.2' (ED25519) to the list of known hosts.
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le
+crw-rw----  1 root screen 6,   0 1970-01-01 00:00 /dev/drm/card0
+crw-rw----  1 root screen 6, 128 1970-01-01 00:00 /dev/drm/renderD128
+crw-rw----  1 36   root   0,   1 1970-01-01 00:00 /dev/io-hid/io-hid
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser),27(sudo),2001(abuild),36(screen),521(sensor),522(gpio),523(mbox),524(spi),525(i2c)
+ls: /data/home/qnxuser/rnqnx-qt: No such file or directory
+ls: /data/home/qnxuser/rnqnx-apps: No such file or directory
+/dev/hd0t179                 19G      6.8G       12G      36%  /data/          
+371441709 org.rnqnx.showcase       1000
+### exit: 0  wall: 1s

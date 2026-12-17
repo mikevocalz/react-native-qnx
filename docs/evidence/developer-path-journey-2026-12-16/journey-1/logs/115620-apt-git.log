@@ -1,0 +1,14 @@
+### step: apt-git
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git ca-certificates >/dev/null 2>&1; git --version
+### start: 2026-12-16T16:56:20Z
+E: Failed to fetch http://security.ubuntu.com/ubuntu/dists/noble-security/main/binary-amd64/Packages.gz  File has unexpected size (1616414 != 1616426). Mirror sync in progress? [IP: 91.189.91.82 80]
+   Hashes of expected file:
+    - Filesize:1616426 [weak]
+    - SHA256:451ec988a793369a5a7403371206d92e95eff1eb62958f1ce7312c77be10e1f8
+    - SHA1:5b70ec398f41ab49172eb7f4858fdf620c87ef85 [weak]
+    - MD5Sum:ec9762ee890c258632dcf924059d512d [weak]
+   Release file created at: Wed, 16 Dec 2026 15:19:06 +0000
+E: Some index files failed to download. They have been ignored, or old ones used instead.
+bash: line 1: git: command not found
+### exit: 127  wall: 89s

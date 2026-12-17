@@ -1,0 +1,13 @@
+### step: guard-test
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd /tmp && rm -rf gt && mkdir -p gt/scripts/qt-public gt/tests/python && cp /xfer/guarded-run.py gt/scripts/qt-public/ && cp /xfer/test_qt_build_guard.py gt/tests/python/ && cd gt && python3 -I tests/python/test_qt_build_guard.py 2>&1 | tail -8
+### start: 2026-12-16T17:19:53Z
+  File "/tmp/gt/tests/python/test_qt_build_guard.py", line 123, in test_interrupt_during_launch_cleans_up_started_child
+    self.assertTrue(descriptors)
+AssertionError: [] is not true
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.915s
+
+FAILED (failures=1, errors=1)
+### exit: 0  wall: 3s

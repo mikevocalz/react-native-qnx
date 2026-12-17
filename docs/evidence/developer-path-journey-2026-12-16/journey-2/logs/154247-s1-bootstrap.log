@@ -1,0 +1,178 @@
+### step: s1-bootstrap
+### container: devpath-j2 (chroot /jr, amd64)
+### cmd: cd ~/react-native-qnx && ./scripts/bootstrap-host.sh
+### start: 2026-12-16T20:42:47Z
+Bootstrapping react-native-qnx build host...
+Note: This script only installs freely redistributable tools.
+      Install QNX SDP 8.0 and QNX Software Center separately.
+Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+openssh-client is already the newest version (1:9.6p1-3ubuntu13.20).
+openssh-client set to manually installed.
+The following additional packages will be installed:
+  binfmt-support binutils binutils-common binutils-x86-64-linux-gnu bzip2
+  clang-18 cpp cpp-13 cpp-13-x86-64-linux-gnu cpp-x86-64-linux-gnu dirmngr
+  dpkg dpkg-dev fakeroot fontconfig-config fonts-dejavu-core fonts-dejavu-mono
+  g++ g++-13 g++-13-x86-64-linux-gnu g++-x86-64-linux-gnu gcc gcc-13
+  gcc-13-base gcc-13-x86-64-linux-gnu gcc-x86-64-linux-gnu gnupg gnupg-l10n
+  gnupg-utils gpg gpg-agent gpg-wks-client gpgconf gpgsm icu-devtools
+  javascript-common keyboxd lib32gcc-s1 lib32stdc++6 libalgorithm-diff-perl
+  libalgorithm-diff-xs-perl libalgorithm-merge-perl libaom3 libasan8
+  libatomic1 libbinutils libc-dev-bin libc-devtools libc6-dev libc6-i386
+  libcc1-0 libclang-common-18-dev libclang-cpp18 libclang-rt-18-dev
+  libclang1-18 libcrypt-dev libctf-nobfd0 libctf0 libcurl4t64 libdeflate0
+  libdpkg-perl libexpat1-dev libfakeroot libffi-dev libfile-fcntllock-perl
+  libfontconfig1 libfreetype6 libgc1 libgcc-13-dev libgd3 libgomp1 libgpm2
+  libgprofng0 libheif-plugin-aomdec libheif-plugin-aomenc libheif1 libhwasan0
+  libicu-dev libicu74 libisl23 libitm1 libjansson4 libjbig0 libjpeg-turbo8
+  libjpeg8 libjs-jquery libjs-sphinxdoc libjs-underscore libksba8 liblerc4
+  libllvm18 liblocale-gettext-perl liblsan0 libmpc3 libmpfr6 libncurses-dev
+  libncurses6 libobjc-13-dev libobjc4 libpfm4 libpipeline1 libpkgconf3
+  libpng16-16t64 libpython3-dev libpython3-stdlib libpython3.12-dev
+  libpython3.12-minimal libpython3.12-stdlib libpython3.12t64 libquadmath0
+  libreadline8t64 libsframe1 libsharpyuv0 libsqlite3-0 libstdc++-13-dev
+  libtiff6 libtsan2 libubsan1 libwebp7 libxml2 libxml2-dev libxpm4 libyaml-0-2
+  libz3-4 libz3-dev linux-libc-dev lld-18 llvm-18 llvm-18-dev
+  llvm-18-linker-tools llvm-18-runtime llvm-18-tools lto-disabled-list make
+  manpages manpages-dev media-types pinentry-curses pkgconf pkgconf-bin
+  python3-dev python3-minimal python3-pip-whl python3-pkg-resources
+  python3-pygments python3-setuptools python3-setuptools-whl python3-wheel
+  python3-yaml python3.12 python3.12-dev python3.12-minimal python3.12-venv
+  readline-common rpcsvc-proto tzdata xz-utils zlib1g-dev
+Suggested packages:
+  binutils-doc gprofng-gui bzip2-doc clang-18-doc wasi-libc cpp-doc
+  gcc-13-locales cpp-13-doc dbus-user-session libpam-systemd pinentry-gnome3
+  tor debsig-verify debian-keyring g++-multilib g++-13-multilib gcc-13-doc
+  gcc-multilib autoconf automake libtool flex bison gdb gcc-doc
+  gcc-13-multilib gdb-x86-64-linux-gnu parcimonie xloadimage gpg-wks-server
+  scdaemon apache2 | lighttpd | httpd glibc-doc bzr libgd-tools gpm
+  libheif-plugin-libde265 libheif-plugin-x265 libheif-plugin-ffmpegdec
+  libheif-plugin-jpegdec libheif-plugin-jpegenc libheif-plugin-j2kdec
+  libheif-plugin-j2kenc libheif-plugin-rav1e libheif-plugin-svtenc icu-doc
+  ncurses-doc libstdc++-13-doc llvm-18-doc make-doc man-browser pinentry-doc
+  python3-doc python3-tk python-pygments-doc ttf-bitstream-vera
+  python-setuptools-doc python3.12-doc readline-doc
+The following NEW packages will be installed:
+  binfmt-support binutils binutils-common binutils-x86-64-linux-gnu
+  build-essential bzip2 clang clang-18 cpp cpp-13 cpp-13-x86-64-linux-gnu
+  cpp-x86-64-linux-gnu curl dirmngr dpkg-dev fakeroot fontconfig-config
+  fonts-dejavu-core fonts-dejavu-mono g++ g++-13 g++-13-x86-64-linux-gnu
+  g++-x86-64-linux-gnu gcc gcc-13 gcc-13-base gcc-13-x86-64-linux-gnu
+  gcc-x86-64-linux-gnu gnupg gnupg-l10n gnupg-utils gpg gpg-agent
+  gpg-wks-client gpgconf gpgsm icu-devtools javascript-common keyboxd
+  lib32gcc-s1 lib32stdc++6 libalgorithm-diff-perl libalgorithm-diff-xs-perl
+  libalgorithm-merge-perl libaom3 libasan8 libatomic1 libbinutils libc-dev-bin
+  libc-devtools libc6-dev libc6-i386 libcc1-0 libclang-common-18-dev
+  libclang-cpp18 libclang-rt-18-dev libclang1-18 libcrypt-dev libctf-nobfd0
+  libctf0 libcurl4t64 libdeflate0 libdpkg-perl libexpat1-dev libfakeroot
+  libffi-dev libfile-fcntllock-perl libfontconfig1 libfreetype6 libgc1
+  libgcc-13-dev libgd3 libgomp1 libgpm2 libgprofng0 libheif-plugin-aomdec
+  libheif-plugin-aomenc libheif1 libhwasan0 libicu-dev libicu74 libisl23
+  libitm1 libjansson4 libjbig0 libjpeg-turbo8 libjpeg8 libjs-jquery
+  libjs-sphinxdoc libjs-underscore libksba8 liblerc4 libllvm18
+  liblocale-gettext-perl liblsan0 libmpc3 libmpfr6 libncurses-dev libncurses6
+  libobjc-13-dev libobjc4 libpfm4 libpipeline1 libpkgconf3 libpng16-16t64
+  libpython3-dev libpython3-stdlib libpython3.12-dev libpython3.12-minimal
+  libpython3.12-stdlib libpython3.12t64 libquadmath0 libreadline8t64
+  libsframe1 libsharpyuv0 libsqlite3-0 libstdc++-13-dev libtiff6 libtsan2
+  libubsan1 libwebp7 libxml2 libxml2-dev libxpm4 libyaml-0-2 libz3-4 libz3-dev
+  linux-libc-dev lld lld-18 llvm-18 llvm-18-dev llvm-18-linker-tools
+  llvm-18-runtime llvm-18-tools lto-disabled-list make manpages manpages-dev
+  media-types ninja-build pinentry-curses pkg-config pkgconf pkgconf-bin
+  python3 python3-dev python3-minimal python3-pip python3-pip-whl
+  python3-pkg-resources python3-pygments python3-setuptools
+  python3-setuptools-whl python3-venv python3-wheel python3-yaml python3.12
+  python3.12-dev python3.12-minimal python3.12-venv readline-common
+  rpcsvc-proto tzdata unzip wget xz-utils zip zlib1g-dev
+The following packages will be upgraded:
+  dpkg
+1 upgraded, 169 newly installed, 0 to remove and 0 not upgraded.
+Need to get 271 MB of archives.
+After this operation, 1257 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 liblocale-gettext-perl amd64 1.07-6ubuntu5 [15.8 kB]
+Get:2 http://security.ubuntu.com/ubuntu noble-security/main amd64 dpkg amd64 1.22.6ubuntu6.7 [1282 kB]
+Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-minimal amd64 3.12.3-0ubuntu2.1 [27.4 kB]
+Get:4 http://archive.ubuntu.com/ubuntu noble/main amd64 media-types all 10.1.0 [27.5 kB]
+Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 tzdata all 2026f-0ubuntu0.24.04.1 [283 kB]
+Get:6 http://archive.ubuntu.com/ubuntu noble/main amd64 readline-common all 8.2-4build1 [56.5 kB]
+Get:7 http://archive.ubuntu.com/ubuntu noble/main amd64 libreadline8t64 amd64 8.2-4build1 [153 kB]
+Get:8 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libsqlite3-0 amd64 3.45.1-1ubuntu2.12 [703 kB]
+Get:9 http://security.ubuntu.com/ubuntu noble-security/main amd64 libpython3.12-minimal amd64 3.12.3-1ubuntu0.19 [845 kB]
+Get:10 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3-stdlib amd64 3.12.3-0ubuntu2.1 [10.1 kB]
+Get:11 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 python3 amd64 3.12.3-0ubuntu2.1 [23.0 kB]
+Get:12 http://archive.ubuntu.com/ubuntu noble/main amd64 libpipeline1 amd64 1.5.7-2 [23.6 kB]
+Get:13 http://archive.ubuntu.com/ubuntu noble/universe amd64 binfmt-support amd64 2.2.2-7 [56.2 kB]
+Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu74 amd64 74.2-1ubuntu3.3 [10.9 MB]
+Get:15 http://security.ubuntu.com/ubuntu noble-security/main amd64 python3.12-minimal amd64 3.12.3-1ubuntu0.19 [2334 kB]
+Get:16 http://security.ubuntu.com/ubuntu noble-security/main amd64 libpython3.12-stdlib amd64 3.12.3-1ubuntu0.19 [2073 kB]
+Get:17 http://security.ubuntu.com/ubuntu noble-security/main amd64 python3.12 amd64 3.12.3-1ubuntu0.19 [651 kB]
+Get:18 http://security.ubuntu.com/ubuntu noble-security/main amd64 python3-pkg-resources all 68.1.2-2ubuntu1.3 [168 kB]
+Get:19 http://security.ubuntu.com/ubuntu noble-security/main amd64 wget amd64 1.21.4-1ubuntu4.6 [335 kB]
+Get:20 http://security.ubuntu.com/ubuntu noble-security/main amd64 binutils-common amd64 2.42-4ubuntu2.12 [241 kB]
+Get:21 http://security.ubuntu.com/ubuntu noble-security/main amd64 libsframe1 amd64 2.42-4ubuntu2.12 [16.6 kB]
+Get:22 http://security.ubuntu.com/ubuntu noble-security/main amd64 libbinutils amd64 2.42-4ubuntu2.12 [578 kB]
+Get:23 http://security.ubuntu.com/ubuntu noble-security/main amd64 libctf-nobfd0 amd64 2.42-4ubuntu2.12 [98.9 kB]
+Get:24 http://security.ubuntu.com/ubuntu noble-security/main amd64 libctf0 amd64 2.42-4ubuntu2.12 [94.5 kB]
+Get:25 http://security.ubuntu.com/ubuntu noble-security/main amd64 libgprofng0 amd64 2.42-4ubuntu2.12 [849 kB]
+Get:26 http://security.ubuntu.com/ubuntu noble-security/main amd64 binutils-x86-64-linux-gnu amd64 2.42-4ubuntu2.12 [2463 kB]
+Get:27 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxml2 amd64 2.9.14+dfsg-1.3ubuntu3.10 [764 kB]
+Get:28 http://archive.ubuntu.com/ubuntu noble/main amd64 libyaml-0-2 amd64 0.2.5-1build1 [51.5 kB]
+Get:29 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-pygments all 2.17.2+dfsg-1 [819 kB]
+Get:30 http://archive.ubuntu.com/ubuntu noble/main amd64 python3-yaml amd64 6.0.1-2build2 [123 kB]
+Get:31 http://archive.ubuntu.com/ubuntu noble/main amd64 libgpm2 amd64 1.20.7-11 [14.1 kB]
+Get:32 http://archive.ubuntu.com/ubuntu noble/main amd64 libjansson4 amd64 2.14-2build2 [32.8 kB]
+Get:33 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libncurses6 amd64 6.4+20240113-1ubuntu2.2 [112 kB]
+Get:34 http://security.ubuntu.com/ubuntu noble-security/main amd64 binutils amd64 2.42-4ubuntu2.12 [18.1 kB]
+Get:35 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpng16-16t64 amd64 1.6.43-5ubuntu0.7 [189 kB]
+Get:36 http://security.ubuntu.com/ubuntu noble-security/main amd64 gcc-13-base amd64 13.3.0-6ubuntu2~24.04.2 [51.8 kB]
+Get:37 http://security.ubuntu.com/ubuntu noble-security/main amd64 cpp-13-x86-64-linux-gnu amd64 13.3.0-6ubuntu2~24.04.2 [10.7 MB]
+Get:38 http://archive.ubuntu.com/ubuntu noble/main amd64 manpages all 6.7-2 [1384 kB]
+Get:39 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 xz-utils amd64 5.6.1+really5.4.5-1ubuntu0.4 [267 kB]
+Get:40 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libc-dev-bin amd64 2.39-0ubuntu8.13 [20.4 kB]
+Get:41 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 linux-libc-dev amd64 6.8.0-155.155 [1634 kB]
+Get:42 http://archive.ubuntu.com/ubuntu noble/main amd64 libcrypt-dev amd64 1:4.4.36-4build1 [112 kB]
+Get:43 http://archive.ubuntu.com/ubuntu noble/main amd64 rpcsvc-proto amd64 1.4.2-0ubuntu7 [67.4 kB]
+Get:44 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libc6-dev amd64 2.39-0ubuntu8.13 [2124 kB]
+Get:45 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libisl23 amd64 0.26-3build1.1 [680 kB]
+Get:46 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpfr6 amd64 4.2.1-1build1.1 [353 kB]
+Get:47 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpc3 amd64 1.3.1-1build1.1 [54.6 kB]
+Get:48 http://archive.ubuntu.com/ubuntu noble/main amd64 cpp-x86-64-linux-gnu amd64 4:13.2.0-7ubuntu1 [5326 B]
+Get:49 http://archive.ubuntu.com/ubuntu noble/main amd64 cpp amd64 4:13.2.0-7ubuntu1 [22.4 kB]
+Get:50 http://archive.ubuntu.com/ubuntu noble/main amd64 gcc-x86-64-linux-gnu amd64 4:13.2.0-7ubuntu1 [1212 B]
+Get:51 http://archive.ubuntu.com/ubuntu noble/main amd64 gcc amd64 4:13.2.0-7ubuntu1 [5018 B]
+Get:52 http://archive.ubuntu.com/ubuntu noble/main amd64 g++-x86-64-linux-gnu amd64 4:13.2.0-7ubuntu1 [964 B]
+Get:53 http://archive.ubuntu.com/ubuntu noble/main amd64 g++ amd64 4:13.2.0-7ubuntu1 [1100 B]
+Get:54 http://archive.ubuntu.com/ubuntu noble/main amd64 make amd64 4.3-4.1build2 [180 kB]
+Get:55 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 bzip2 amd64 1.0.8-5.1ubuntu0.1 [34.6 kB]
+Get:56 http://archive.ubuntu.com/ubuntu noble/main amd64 lto-disabled-list all 47 [12.4 kB]
+Get:57 http://archive.ubuntu.com/ubuntu noble/main amd64 build-essential amd64 12.10ubuntu1 [4928 B]
+Get:58 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libllvm18 amd64 1:18.1.3-1ubuntu1 [27.5 MB]
+Get:59 http://security.ubuntu.com/ubuntu noble-security/main amd64 cpp-13 amd64 13.3.0-6ubuntu2~24.04.2 [1042 B]
+Get:60 http://security.ubuntu.com/ubuntu noble-security/main amd64 libcc1-0 amd64 14.2.0-4ubuntu2~24.04.2 [48.1 kB]
+Get:61 http://security.ubuntu.com/ubuntu noble-security/main amd64 libgomp1 amd64 14.2.0-4ubuntu2~24.04.2 [148 kB]
+Get:62 http://security.ubuntu.com/ubuntu noble-security/main amd64 libitm1 amd64 14.2.0-4ubuntu2~24.04.2 [29.7 kB]
+Get:63 http://security.ubuntu.com/ubuntu noble-security/main amd64 libatomic1 amd64 14.2.0-4ubuntu2~24.04.2 [10.5 kB]
+Get:64 http://security.ubuntu.com/ubuntu noble-security/main amd64 libasan8 amd64 14.2.0-4ubuntu2~24.04.2 [3027 kB]
+Get:65 http://security.ubuntu.com/ubuntu noble-security/main amd64 liblsan0 amd64 14.2.0-4ubuntu2~24.04.2 [1322 kB]
+Get:66 http://security.ubuntu.com/ubuntu noble-security/main amd64 libtsan2 amd64 14.2.0-4ubuntu2~24.04.2 [2772 kB]
+Get:67 http://security.ubuntu.com/ubuntu noble-security/main amd64 libubsan1 amd64 14.2.0-4ubuntu2~24.04.2 [1184 kB]
+Get:68 http://security.ubuntu.com/ubuntu noble-security/main amd64 libhwasan0 amd64 14.2.0-4ubuntu2~24.04.2 [1641 kB]
+Get:69 http://security.ubuntu.com/ubuntu noble-security/main amd64 libquadmath0 amd64 14.2.0-4ubuntu2~24.04.2 [153 kB]
+Get:70 http://security.ubuntu.com/ubuntu noble-security/main amd64 libgcc-13-dev amd64 13.3.0-6ubuntu2~24.04.2 [2681 kB]
+Get:71 http://security.ubuntu.com/ubuntu noble-security/main amd64 gcc-13-x86-64-linux-gnu amd64 13.3.0-6ubuntu2~24.04.2 [21.1 MB]
+Get:72 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libclang-cpp18 amd64 1:18.1.3-1ubuntu1 [13.5 MB]
+Get:73 http://security.ubuntu.com/ubuntu noble-security/main amd64 gcc-13 amd64 13.3.0-6ubuntu2~24.04.2 [494 kB]
+Get:74 http://security.ubuntu.com/ubuntu noble-security/main amd64 libstdc++-13-dev amd64 13.3.0-6ubuntu2~24.04.2 [2420 kB]
+Get:75 http://security.ubuntu.com/ubuntu noble-security/main amd64 g++-13-x86-64-linux-gnu amd64 13.3.0-6ubuntu2~24.04.2 [12.2 MB]
+Get:76 http://archive.ubuntu.com/ubuntu noble/main amd64 libgc1 amd64 1:8.2.6-1build1 [90.3 kB]
+Get:77 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libclang-common-18-dev amd64 1:18.1.3-1ubuntu1 [736 kB]
+Get:78 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 llvm-18-linker-tools amd64 1:18.1.3-1ubuntu1 [1314 kB]
+Get:79 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libclang1-18 amd64 1:18.1.3-1ubuntu1 [7803 kB]
+### exit: 255  wall: 1099s

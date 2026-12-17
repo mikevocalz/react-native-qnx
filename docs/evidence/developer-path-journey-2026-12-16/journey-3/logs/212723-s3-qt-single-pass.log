@@ -1,0 +1,19 @@
+### step: s3-qt-single-pass
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: export QT_PUBLIC_ROOT=~/qt-6.12.0-public QT_PUBLIC_BUILD=~/qt-6.12.0-public/build QNX_SDP=~/qnx800; cd ~/react-native-qnx/scripts/qt-public && JOBS=4 ./single-pass-build.sh
+### start: 2026-12-17T02:27:23Z
+=== extract start 2026-12-17T02:27:24Z
+=== extract exit=0 wall=20s log=/root/qt-6.12.0-public/logs/attempt-3qxiRQ8N/extract.log
+=== cve-patches start 2026-12-17T02:27:45Z
+=== cve-patches exit=0 wall=1s log=/root/qt-6.12.0-public/logs/attempt-3qxiRQ8N/cve-patches.log
+=== qnx-patches start 2026-12-17T02:27:47Z
+=== qnx-patches exit=0 wall=0s log=/root/qt-6.12.0-public/logs/attempt-3qxiRQ8N/qnx-patches.log
+=== host-tools start 2026-12-17T02:27:48Z
+=== host-tools exit=0 wall=2131s log=/root/qt-6.12.0-public/logs/attempt-3qxiRQ8N/host-tools.log
+=== qnx-core start 2026-12-17T03:03:21Z
+=== qnx-core exit=0 wall=1830s log=/root/qt-6.12.0-public/logs/attempt-3qxiRQ8N/qnx-core.log
+=== qtsvg start 2026-12-17T03:33:53Z
+=== qtsvg exit=0 wall=61s log=/root/qt-6.12.0-public/logs/attempt-3qxiRQ8N/qtsvg.log
+=== qtimageformats start 2026-12-17T03:34:56Z
+=== qtimageformats exit=0 wall=56s log=/root/qt-6.12.0-public/logs/attempt-3qxiRQ8N/qtimageformats.log
+### exit: 0  wall: 4110s

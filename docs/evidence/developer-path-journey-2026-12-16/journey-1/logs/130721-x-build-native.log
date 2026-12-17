@@ -1,0 +1,48 @@
+### step: x-build-native
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm qnx project build-native --project /Volumes/QNX/work/devpath-explore/notes-qnx --window-chrome --qt /build/final/build/qnx-build/qtbase --qt-host /build/final/build/host-build/qtbase 2>&1 | grep -v "^\[" | tail -40
+### start: 2026-12-16T18:07:21Z
+QNX_HOST=/opt/qnx800/host/linux/x86_64
+QNX_TARGET=/opt/qnx800/target/qnx
+MAKEFLAGS=-I/opt/qnx800/target/qnx/usr/include
+                 from /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/rnqnx_views_qt_autogen/4RVMLGYI23/moc_ExpoImageItem.cpp:9,
+                 from /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/rnqnx_views_qt_autogen/mocs_compilation.cpp:2:
+/opt/qnx800/target/qnx/usr/include/sys/compiler_gnu.h:215:4: error: #warning _FORTIFY_SOURCE > 0 requires compiling with optimization enabled (-O); applying 0 instead [-Werror=cpp]
+  215 | #  warning _FORTIFY_SOURCE > 0 requires compiling with optimization enabled (-O); applying 0 instead
+      |    ^~~~~~~
+cc1plus: all warnings being treated as errors
+FAILED: CMakeFiles/rnqnx_views_qt.dir/vnext/src/views/qt/QtQuickItemFactory.cpp.o 
+/opt/qnx800/host/linux/x86_64/usr/bin/q++ -Vgcc_ntoaarch64le -D_QNX_SOURCE -Wc,-isysroot,/opt/qnx800/target/qnx -x c++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_KEYWORDS -DQT_OPENGL_LIB -DQT_QMLINTEGRATION_LIB -DQT_QML_LIB -DQT_QUICK_LIB -DRNQNX_ENABLE_ACCESSIBILITY_BRIDGE=0 -DRNQNX_ENABLE_QT_EXPO_IMAGE=1 -DRNQNX_ENABLE_QT_NATIVE_UI=1 -DRNQNX_ENABLE_QT_RNSVG=0 -DRNQNX_ENABLE_QT_SVG=0 -DRNQNX_ENABLE_QT_VIDEO=0 -DRNQNX_ENABLE_TEXT_INPUT_CONTRACT=0 -D_FORTIFY_SOURCE=2 -D_REENTRANT -I/root/react-native-qnx/vnext/include -I/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/qt-native/nativeui/generated -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/React -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/jsi -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/callinvoker -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/_deps/rnqnx_folly-src -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/glog-exported -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/_deps/rnqnx_fmt-src/include -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/_deps/rnqnx_fast_float-src/include -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/double-conversion-staged -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/_deps/rnqnx_boost-src -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/_deps/rnqnx_boost_config-src/include -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/renderer/components/modal/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/renderer/components/scrollview/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/renderer/components/text/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/renderer/components/view/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/renderer/graphics/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/renderer/imagemanager/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/renderer/textlayoutmanager/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/utils/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/runtimeexecutor/platform/cxx -Wp,-isystem,/root/react-native-qnx/node_modules/react-native/ReactCommon/react/nativemodule/core -Wp,-isystem,/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/rnqnx_views_qt_autogen/include -Wp,-isystem,/build/final/build/qnx-build/qtbase/include -Wp,-isystem,/build/final/build/qnx-build/qtbase/include/QtNetwork -Wp,-isystem,/build/final/build/qnx-build/qtbase/include/QtCore -Wp,-isystem,/build/final/public/src/qt-everywhere-src-6.12.0/qtbase/mkspecs/qnx-aarch64le-qcc -Wp,-isystem,/build/final/build/qnx-build/qtbase/include/QtQuick -Wp,-isystem,/build/final/build/qnx-build/qtbase/include/QtGui -Wp,-isystem,/build/final/build/qnx-build/qtbase/include/QtQml -Wp,-isystem,/build/final/build/qnx-build/qtbase/include/QtQmlIntegration -Wp,-isystem,/build/final/public/src/qt-everywhere-src-6.12.0/qtdeclarative/src/qmlintegration -Wp,-isystem,/build/final/build/qnx-build/qtdeclarative/src/qmlintegration -Wp,-isystem,/build/final/build/qnx-build/qtbase/include/QtOpenGL -Vgcc_ntoaarch64le -D_QNX_SOURCE -g -g -std=c++20 -Wall -Wextra -Wpedantic -Werror -Wp,-MD,CMakeFiles/rnqnx_views_qt.dir/vnext/src/views/qt/QtQuickItemFactory.cpp.o.d -Wp,-MT,CMakeFiles/rnqnx_views_qt.dir/vnext/src/views/qt/QtQuickItemFactory.cpp.o -Wp,-MF,CMakeFiles/rnqnx_views_qt.dir/vnext/src/views/qt/QtQuickItemFactory.cpp.o.d -o CMakeFiles/rnqnx_views_qt.dir/vnext/src/views/qt/QtQuickItemFactory.cpp.o -c /root/react-native-qnx/vnext/src/views/qt/QtQuickItemFactory.cpp
+In file included from /opt/qnx800/target/qnx/usr/include/sys/platform.h:37,
+                 from /opt/qnx800/target/qnx/usr/include/yvals.h:25,
+                 from /opt/qnx800/target/qnx/usr/include/stddef.h:23,
+                 from /opt/qnx800/target/qnx/usr/include/c++/v1/stddef.h:35,
+                 from /opt/qnx800/target/qnx/usr/include/c++/v1/cstddef:43,
+                 from /opt/qnx800/target/qnx/usr/include/c++/v1/__type_traits/remove_reference.h:13,
+                 from /opt/qnx800/target/qnx/usr/include/c++/v1/__utility/forward.h:15,
+                 from /opt/qnx800/target/qnx/usr/include/c++/v1/__utility/as_const.h:14,
+                 from /opt/qnx800/target/qnx/usr/include/c++/v1/utility:251,
+                 from /build/final/public/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/global/qcompilerdetection.h:882,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/qcompilerdetection.h:1,
+                 from /build/final/public/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/thread/qgenericatomic.h:9,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/qgenericatomic.h:1,
+                 from /build/final/public/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/thread/qatomic_cxx11.h:9,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/qatomic_cxx11.h:1,
+                 from /build/final/public/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/thread/qbasicatomic.h:9,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/qbasicatomic.h:1,
+                 from /build/final/public/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/thread/qatomic.h:9,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/qatomic.h:1,
+                 from /build/final/public/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/tools/qrefcount.h:8,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/qrefcount.h:1,
+                 from /build/final/public/src/qt-everywhere-src-6.12.0/qtbase/src/corelib/text/qbytearray.h:9,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/qbytearray.h:1,
+                 from /build/final/build/qnx-build/qtbase/include/QtCore/QByteArray:1,
+                 from /root/react-native-qnx/vnext/include/react-native-qnx/views/QtQuickItemFactory.h:3,
+                 from /root/react-native-qnx/vnext/src/views/qt/QtQuickItemFactory.cpp:1:
+/opt/qnx800/target/qnx/usr/include/sys/compiler_gnu.h:215:4: error: #warning _FORTIFY_SOURCE > 0 requires compiling with optimization enabled (-O); applying 0 instead [-Werror=cpp]
+  215 | #  warning _FORTIFY_SOURCE > 0 requires compiling with optimization enabled (-O); applying 0 instead
+      |    ^~~~~~~
+cc1plus: all warnings being treated as errors
+ninja: build stopped: subcommand failed.
+rnqnx: cmake failed: 1
+### exit: 0  wall: 591s

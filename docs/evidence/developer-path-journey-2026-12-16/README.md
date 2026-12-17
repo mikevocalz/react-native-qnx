@@ -1,16 +1,59 @@
-# `developer-path`: agent-run independent journey, 2026-12-16
+# `developer-path`: agent-run independent journey, 2026-12-16 and 17
 
 Label: **agent-run independent journey**. A Claude Code agent worked as a new
 licensed developer, starting from the published docs (README, `docs/getting-started`,
 the docs site) on a fresh Ubuntu root filesystem. It is not a human developer.
 
-**The `developer-path` gate stays `pending`.** The clean from-scratch run did not
-finish: the build VM crashed during its first step. The `@rn-qnx` npm scope is
-unclaimed.
+**Result.** Journey 3 created, built, deployed and ran an app on the Pi 400 from
+a plain `git clone` of `main` at `e2af2f3c` (target: the Pi 400 below), running
+[Your first app on a Raspberry Pi 400](../../getting-started/first-app-on-pi400.md)
+in order with every step at exit 0. **The `developer-path` gate stays `pending`
+on npm ownership only**: the `@rn-qnx` npm scope is unclaimed.
 
-Machine-readable record: [receipt.json](receipt.json). Logs: [journey-1/logs](journey-1/logs),
-[journey-1/logs-ubuntu2204](journey-1/logs-ubuntu2204), [journey-2/logs](journey-2/logs).
-Hashes: [SHA256SUMS](SHA256SUMS).
+Machine-readable record: [receipt.json](receipt.json). Logs: [journey-3/logs](journey-3/logs),
+[journey-1/logs](journey-1/logs), [journey-1/logs-ubuntu2204](journey-1/logs-ubuntu2204),
+[journey-2/logs](journey-2/logs). Hashes: [SHA256SUMS](SHA256SUMS).
+
+## Journey 3: from scratch on `main`, 2026-12-17
+
+A new container and a new `ubuntu:24.04` amd64 root filesystem with no Git,
+Node, CMake, Ninja, Python, curl or SSH. Steps in runbook order, from
+[journey-3/steps.tsv](journey-3/steps.tsv):
+
+| Runbook step               | Commands as logged                                                                                               | Wall         | Exit |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------ | ---- |
+| 1. Prepare the build host  | `apt-get install git ca-certificates`, `git clone` (HEAD `e2af2f3c`), `./scripts/bootstrap-host.sh`              | 43+8+488 s   | 0    |
+| 2. SDP and doctor          | `source ~/qnx800/qnxsdp-env.sh`, `pnpm qnx doctor`: `Environment OK (1 warnings)`                                | 4 s          | 0    |
+| 3. Qt 6.12.0 for QNX       | downloads, `JOBS=4 ./single-pass-build.sh` (host tools 2131 s, QNX core 1830 s), `audit-and-stage.sh`            | 12+4110+83 s | 0    |
+| 4. Hermes for QNX          | `hermes:qnx:prepare`, `hermes:qnx:configure`, `cmake --build ... hermesvmlean jsi`                               | 17+49+284 s  | 0    |
+| 5. Create the app          | `project create --project ../notes-qnx ...`, `pnpm install`                                                      | 7+14 s       | 0    |
+| 6. Bundle and bytecode     | `project bundle` (1,457,966 bytes), `hermesc -O -emit-binary` (2,225,416 bytes)                                  | 23+6 s       | 0    |
+| 7. Prepare and build       | `prepare-native` (built `rnqnx_identity_tool` on the public host Qt), `build-native --window-chrome` (449 edges) | 18+519 s     | 0    |
+| 8. SSH access              | `ssh -i $K $B uname -a`, device node and group check                                                             | 1 s          | 0    |
+| 9. Qt runtime and launcher | runtime tarball to `rnqnx-qt`, `project desktop-entry --qt-root ...`, `run-app.sh` copied                        | 22 s         | 0    |
+| 10. Deploy and launch      | `project run --device $B --launcher .../run-app.sh`: all six steps `done`                                        | 7 s          | 0    |
+| 11. Check, capture, stop   | one `org.example.notes` process; `--screenshot`; step 10 again; `run-app.sh --stop-running`                      | 15 s         | 0    |
+
+Total 5,730 s. The executable's SHA-256 is `74cb3a57…0b61678c`. The log showed
+`Running "main"` and `RNQNX_WINDOW_CHROME platform=qnx ... window=640x480 mode=native`.
+[journey-3/notes-pi400.png](journey-3/notes-pi400.png) (SHA-256 `7a2fdbb6…ad5e12a`)
+is the app's own window capture: the Notes title bar, the drawer button and the
+Home, Explore and Controls tabs. After `--stop-running`, `pidin` listed no
+`org.example` process.
+
+What the run did that the runbook does not say:
+
+- The shell was root (a chroot in a privileged container), so `sudo` was left
+  out, as the runbook says to do in a root shell.
+- The SDP tree was bind-mounted read-only at `~/qnx800`, and the activated
+  seat's license file was copied to `~/.qnx/license`. That stands in for
+  installing and activating the SDP.
+- The first `ssh` used `-o StrictHostKeyChecking=accept-new` in place of
+  typing `yes` at the host key prompt. The runbook now says to answer `yes`.
+- Each logged step ran in a new shell, so the step 3 and step 7 variables were
+  exported again from [journey-3/journey-env.sh](journey-3/journey-env.sh).
+- Before step 9 the agent removed `rnqnx-qt` and `rnqnx-apps` from the board.
+  Its own journey 1 had left them there.
 
 ## Setup
 
@@ -59,7 +102,7 @@ the title bar, the drawer button and the Home, Explore and Controls tabs.
 
 The step-by-step notes are in [journey-1/defects.md](journey-1/defects.md).
 
-## Journey 2: from scratch, not completed
+## Journey 2: from scratch on the PR head, not completed
 
 A second new container, candidate `e3048f79` (PR #263 head), runbook step 1.
 `bootstrap-host.sh` failed twice on Ubuntu's security mirror (`404 Not Found`
@@ -80,9 +123,9 @@ Reviewed at `1a40716d`; details in [package-review.json](package-review.json).
 
 ## Not run
 
-- A clean run of `first-app-on-pi400.md` on merged main with zero off-doc steps.
-- This host's own Qt for QNX build past the host-tools stage, and `audit-and-stage.sh`.
-- `ssh-copy-id` against the board, a human licensed developer run, npm publication.
+- `ssh-copy-id` against the board (the board already accepted the key).
+- A run by a human licensed developer.
+- npm publication.
 
 ## Seen, not fixed here
 

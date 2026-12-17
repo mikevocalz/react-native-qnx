@@ -1,0 +1,7 @@
+### step: s10-project-run-again
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; CMAKE_PREFIX_PATH=$RNQNX_QT_HOST pnpm qnx project run --project ../notes-qnx --device $B --identity $K --launcher /data/home/qnxuser/rnqnx-apps/notes/run-app.sh > /tmp/run2.out 2>&1; rc=$?; grep -E "^(deploy|launch) " /tmp/run2.out; exit $rc
+### start: 2026-12-17T03:56:03Z
+deploy             done          payload copied to qnxuser@192.168.2.2:/data/home/qnxuser/rnqnx-apps/notes
+launch             done          sent /data/home/qnxuser/rnqnx-apps/notes/run-app.sh --replace to qnxuser@192.168.2.2; startup not checked
+### exit: 0  wall: 7s
