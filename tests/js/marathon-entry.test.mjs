@@ -75,6 +75,7 @@ function marathonReadApp(fileName, text) {
     purism: list('X-Purism-FormFactor'),
     kde: list('X-KDE-FormFactors'),
     categories: list('Categories'),
+    makesRoomForKeyboard: yes('X-Marathon-MakesRoomForKeyboard'),
   };
 }
 
@@ -117,6 +118,7 @@ assert.equal(
     'Terminal=false',
     'StartupWMClass=org.example.fieldnotes',
     'X-Purism-FormFactor=Mobile;',
+    'X-Marathon-MakesRoomForKeyboard=true',
     '',
   ].join('\n')
 );
@@ -134,6 +136,10 @@ assert.equal(app.exec, 'sh /home/user/fieldnotes/run.sh');
 assert.equal(app.icon, '/home/user/fieldnotes/icons/icon-128.png');
 assert.ok(app.shown && !app.keel);
 assert.ok(fitsAPhone(app), 'filtered off the grid by the default mobile filter');
+// The shell keeps the window's size while its keyboard is up and reports the
+// covered rectangle, which KeyboardAvoidingView reads; without the key it
+// shrinks the window and reports nothing.
+assert.ok(app.makesRoomForKeyboard, 'the shell would shrink the window instead');
 
 // Without the hint the default grid would hide the app: the test is not
 // vacuous.

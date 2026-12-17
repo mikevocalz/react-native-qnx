@@ -10,9 +10,12 @@
 // QInputMethod::visibleChanged and QInputMethod::keyboardRectangleChanged
 // (qwaylandtextinputv2.cpp, zwp_text_input_v2_input_panel_state). The
 // rectangle is in window coordinates and is empty when the shell does not
-// say where the keyboard is: the shell resizes a third-party app's window
-// instead (Marathon-Shell MarathonShell.qml appKeyboardInset) and reports the
-// rectangle only to apps that make room themselves.
+// say where the keyboard is. The shell resizes a native app's window instead
+// (Marathon-Shell MarathonShell.qml appKeyboardInset) unless the app's desktop
+// entry has X-Marathon-MakesRoomForKeyboard=true, which `project
+// marathon-entry` writes: then the window keeps its size and the shell
+// reports the covered part, in the window's own pixels (mikevocalz/
+// Marathon-Shell PR #29).
 //
 // KeyboardObserver turns those signals into React Native's Keyboard events.
 // KeyboardFocusRequests asks for the panel when an input field takes focus

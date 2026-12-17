@@ -357,6 +357,7 @@ Icon=/home/user/fieldnotes/icons/icon-128.png
 Terminal=false
 StartupWMClass=org.example.fieldnotes
 X-Purism-FormFactor=Mobile;
+X-Marathon-MakesRoomForKeyboard=true
 ```
 
 This is a freedesktop `.desktop` entry, not a signed `.marathon` manifest: the
@@ -376,7 +377,10 @@ entry, or the tile gets the fallback icon.
 `Name` is the tile label (`shortName`, else `expo.name`), already measured
 against the launcher box by prepare-native. `X-Purism-FormFactor=Mobile;` keeps
 the entry on the grid under Marathon's default "filter mobile friendly apps"
-setting.
+setting. `X-Marathon-MakesRoomForKeyboard=true` tells the shell that the app
+moves its own content clear of the keyboard (`KeyboardAvoidingView`), so the
+shell keeps the window's size and reports where the keyboard is instead of
+shrinking the window ([SHELL_CONTRACTS](../marathon/SHELL_CONTRACTS.md#keyboard)).
 
 Marathon keeps only the file name of a command that starts with `/`, so
 `--exec /opt/app/bin/app` would run `app` from `PATH`. The command is refused;

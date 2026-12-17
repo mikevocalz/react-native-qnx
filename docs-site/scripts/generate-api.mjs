@@ -889,6 +889,7 @@ const PAGES = {
   'qt-graphics': ['Qt graphics headers', 'Qt graphics surface and its state.'],
   'qt-motion': ['Qt motion headers', 'Native Qt motion controller, transform and timing types.'],
   'qt-svg': ['Qt SVG headers', 'Qt SVG item and SVG document, path and transform validation.'],
+  'qt-rive': ['Qt Rive headers', 'Rive animation playback and state machine inputs.'],
   'qt-video': ['Qt video headers', 'Qt video item.'],
   rnsvg: [
     'react-native-svg renderer headers',
@@ -1137,6 +1138,15 @@ const rules = [
         'native/qt/motion/CMakeLists.txt',
         /target_include_directories\(rnqnx_qt_motion PUBLIC/.source
       ),
+    ],
+  },
+  {
+    re: /^native\/qt\/rive\//,
+    cls: 'public',
+    page: 'qt-rive',
+    why: `${PUB('native/qt/rive')}.`,
+    ev: [
+      line('native/qt/rive/CMakeLists.txt', /target_include_directories\(rnqnx_rive PUBLIC/.source),
     ],
   },
   {
