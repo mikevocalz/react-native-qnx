@@ -1,5 +1,5 @@
 // Diagnostic only. Use the existing Fabric Image → Qt Quick path for a
-// bounded still while a QNX WebGPU swapchain is unavailable.
+// bounded capture while a QNX WebGPU swapchain is unavailable.
 import 'fast-text-encoding';
 import React, { useEffect, useMemo } from 'react';
 import { useStore } from 'zustand';
@@ -11,7 +11,7 @@ import tgpu, { d } from 'typegpu';
 import * as THREE from 'three/webgpu';
 import { runInterop } from './interop.mjs';
 
-async function snapshot(signal) {
+async function snapshot(signal, display) {
   const canvas = new GPUOffscreenCanvas(256, 256);
   const context = canvas.getContext('webgpu');
   let uri;
@@ -24,7 +24,8 @@ async function snapshot(signal) {
       THREE,
       context,
       signal,
-      capture: async (texture) => {
+      frames: display ? 30 : 1,
+      capture: async (texture, index) => {
         const image = Skia.Image.MakeFromGPUTexture(texture);
         try {
           const png = await image.encodeToBase64(ImageFormat.PNG);
@@ -33,6 +34,7 @@ async function snapshot(signal) {
         } finally {
           image.dispose();
         }
+        if (display) await display(uri, index);
       },
     });
     return { uri, result };
@@ -41,7 +43,7 @@ async function snapshot(signal) {
   }
 }
 
-export default function SnapshotProbe() {
+export default function SnapshotProbe({ animate = false }) {
   const gpu = useGpu();
   const store = useMemo(() => createStore(() => ({ frame: null, status: 'Starting GPU' })), []);
   const frame = useStore(store, (state) => state.frame);
@@ -65,9 +67,28 @@ export default function SnapshotProbe() {
     const timer = setTimeout(() => fail('Snapshot timed out'), 15000);
     gpu.lost?.then(() => fail('GPU device lost'), fail);
     setStatus('Rendering snapshot');
-    snapshot(signal)
+    const display = (uri, index) =>
+      new Promise((resolve, reject) => {
+        const abort = () => reject(new Error('Sequence cancelled'));
+        if (signal.aborted) return abort();
+        signal.addEventListener('abort', abort, { once: true });
+        const finish = (success) => {
+          signal.removeEventListener('abort', abort);
+          if (signal.aborted) return;
+          if (!success) return reject(new Error('Qt image decode failed'));
+          setStatus('Decoded frame ' + (index + 1) + '/30');
+          resolve();
+        };
+        setFrame({ uri, index, finish });
+      });
+    snapshot(signal, animate ? display : undefined)
       .then((value) => {
         if (!signal.aborted) {
+          if (animate) {
+            setStatus('Decoded 30 frames');
+            console.log('RNQNX_GPU_SEQUENCE', JSON.stringify(value.result));
+            return;
+          }
           setStatus('Decoding Skia image');
           setFrame({ ...value, signal });
         }
@@ -77,7 +98,7 @@ export default function SnapshotProbe() {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [gpu]);
+  }, [gpu, animate]);
   return (
     <View
       style={{
@@ -89,14 +110,17 @@ export default function SnapshotProbe() {
     >
       {frame && (
         <Image
+          key={frame.index}
           style={{ width: 256, height: 256 }}
           source={{ uri: frame.uri }}
           onLoad={() => {
+            if (frame.finish) return frame.finish(true);
             if (frame.signal.aborted) return;
             setStatus('Snapshot loaded');
             console.log('RNQNX_GPU_SNAPSHOT', JSON.stringify(frame.result));
           }}
           onError={() => {
+            if (frame.finish) return frame.finish(false);
             if (!frame.signal.aborted) setStatus('Qt image decode failed');
           }}
         />

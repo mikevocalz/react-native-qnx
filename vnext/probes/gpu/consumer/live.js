@@ -1,5 +1,10 @@
 import 'react-native-reanimated';
+import React from 'react';
 import { AppRegistry } from 'react-native';
-import GpuProbe from './GpuProbe.native';
+import SnapshotProbe from './SnapshotProbe.native';
 
-AppRegistry.registerComponent('RNQnxPlayground', () => GpuProbe);
+function Sequence() {
+  return <SnapshotProbe animate />;
+}
+
+AppRegistry.registerComponent('RNQnxPlayground', () => Sequence);

@@ -76,7 +76,7 @@ prerelease.
 
 ### Native package versions
 
-The QNX runner and app must be rebuilt together for Nitro nightly 141, Reanimated 4.8.1, Worklets 0.14.1, Gesture Handler 3.5.1, Screens 4.31.0 and SVG 15.16.2. Expo Router is 58.0.34. The original Pi 400 animation and navigation receipts cover earlier builds. Device qualification for these pins is pending.
+The QNX runner and app must be rebuilt together for Nitro nightly 141, Reanimated 4.8.1, Worklets 0.14.2, Gesture Handler 3.5.1, Screens 4.31.0 and SVG 15.16.2. Expo Router is 58.0.34. The original Pi 400 animation and navigation receipts cover earlier builds. Device qualification for these pins is pending.
 
 Qt 6.12.1 is available from the [public Qt release archive](https://download.qt.io/official_releases/qt/6.12/6.12.1/). The public-source QNX runner receipts used Qt 6.12.0. Producing a new device runtime requires the matching host tools and a QNX SDP 8 build.
 

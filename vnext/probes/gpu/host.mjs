@@ -10,6 +10,20 @@ Object.assign(globalThis, globals);
 globalThis.self = globalThis;
 globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(performance.now()), 16);
 globalThis.cancelAnimationFrame = clearTimeout;
+const sequence = process.argv.includes('--sequence');
+const hashes = new Set();
+async function checkFrame(texture) {
+  copyPixels(texture);
+  await readback.mapAsync(GPUMapMode.READ);
+  try {
+    const bytes = new Uint8Array(readback.getMappedRange());
+    checkGreen(bytes.subarray(8320, 8324));
+    if (bytes[1] > 4) throw new Error('Expected black corner outside cube');
+    hashes.add(Buffer.from(bytes).toString('base64'));
+  } finally {
+    readback.unmap();
+  }
+}
 const gles = process.argv.includes('--gles');
 const backend = gles ? 'OpenGLES' : 'Vulkan';
 navigator.gpu = create([gles ? 'backend=opengles' : 'backend=vulkan']);
@@ -84,21 +98,28 @@ try {
     d,
     THREE,
     context,
-    capture: gles ? copyPixels : undefined,
+    frames: sequence ? 30 : 1,
+    capture: sequence ? checkFrame : gles ? copyPixels : undefined,
   });
-  await readback.mapAsync(GPUMapMode.READ);
-  const bytes = new Uint8Array(readback.getMappedRange());
-  checkGreen(bytes.subarray(8320, 8324));
-  if (bytes[1] > 4) throw new Error('Expected black corner outside cube');
-  if (errors.length) throw new Error(errors.join('\n'));
-  console.log(
-    JSON.stringify({
-      host: adapter.info.description,
-      skia: 'CPU upload',
-      ...result,
-      corner: Array.from(bytes.slice(0, 4)),
-    })
-  );
+  if (sequence) {
+    if (hashes.size < 2) throw new Error('No change across rotating cube frames');
+    console.log(JSON.stringify({ ...result, frames: 30, unique: hashes.size }));
+    if (errors.length) throw new Error(errors.join('\n'));
+  } else {
+    await readback.mapAsync(GPUMapMode.READ);
+    const bytes = new Uint8Array(readback.getMappedRange());
+    checkGreen(bytes.subarray(8320, 8324));
+    if (bytes[1] > 4) throw new Error('Expected black corner outside cube');
+    if (errors.length) throw new Error(errors.join('\n'));
+    console.log(
+      JSON.stringify({
+        host: adapter.info.description,
+        skia: 'CPU upload',
+        ...result,
+        corner: Array.from(bytes.slice(0, 4)),
+      })
+    );
+  }
 } finally {
   readback.destroy();
   context.unconfigure();

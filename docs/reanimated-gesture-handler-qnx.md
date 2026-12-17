@@ -1,7 +1,7 @@
 # Reanimated 4 and Gesture Handler 3 on QNX
 
 Stage 3 of the [v2 plan](v2/README.md), on top of [Worklets](worklets-qnx.md).
-The runner and its apps pin Reanimated 4.8.1, Worklets 0.14.1 and Gesture
+The runner and its apps pin Reanimated 4.8.1, Worklets 0.14.2 and Gesture
 Handler 3.5.1. Reanimated 4.8.x and Worklets 0.14.x list React Native 0.87
 through 0.89 in their published compatibility tables. Use the QNX pins for
 both sides of the native build. Expo 58.1.1's bundled module table selects

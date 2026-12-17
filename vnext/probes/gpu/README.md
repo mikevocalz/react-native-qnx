@@ -120,7 +120,10 @@ installs the locked dependencies with lifecycle scripts disabled, stages
 the checkout's QNX resolver and platform overrides, and runs Metro and
 Hermes. It needs npm registry access or a populated local cache.
 The HBC files require a matching native host. Start with snapshot.hbc.
-The live entry is for Canvas integration testing only.
+The live entry rotates the cube across 30 frames on a single device. Each
+frame goes through Skia PNG encoding and Fabric Image. The next frame waits
+for the previous decode. Look for RNQNX_GPU_SEQUENCE after frame 30.
+This diagnostic checks decode completion, not refresh rate or panel output.
 
 Use consumer/index.js with the probe modules alongside it for a standalone
 RNQnxPlayground entry, or mount SnapshotProbe.native.js inside a bounded
@@ -128,7 +131,7 @@ view. A WebGPU shader samples a Skia texture, TypeGPU inverts the result
 and Three.js renders a cube. The snapshot route encodes an offscreen texture
 as PNG and hands a data URI to Fabric Image. Check the RNQNX_GPU_SNAPSHOT
 log and visually confirm the green cube. This path incurs a copy and is
-intended for a diagnostic still. The live GpuProbe.native.js requires a
+intended for a diagnostic still. The separate GpuProbe.native.js requires a
 Fabric WebGPU Canvas and native window integration that remain outstanding.
 The WebGPU adapter currently rejects foreign surfaces, video and view
 capture. It supports byte decoding and explicit host-owned leases.
@@ -153,6 +156,7 @@ work=$(mktemp -d)
 cp vnext/probes/gpu/host.mjs vnext/probes/gpu/interop.mjs "$work/"
 npm install --prefix "$work" --ignore-scripts --save-exact @napi-rs/canvas@1.2.1 webgpu@0.6.2 typegpu@0.12.12 three@0.187.0
 timeout 30 node "$work/host.mjs"
+timeout 60 node "$work/host.mjs" --sequence
 ```
 
 The host test uses CPU Skia and a texture upload, Node Dawn and offscreen
@@ -167,7 +171,7 @@ below select surfaceless Mesa software rendering.
 
 ```sh
 npm install --prefix "$work" --ignore-scripts --legacy-peer-deps --save-exact react-native-webgpu@0.28.0
-EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 30 node "$work/host.mjs" --gles
+EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 60 node "$work/host.mjs" --gles --sequence
 ```
 
 This exercises the package's GPUOffscreenCanvas JavaScript class, with

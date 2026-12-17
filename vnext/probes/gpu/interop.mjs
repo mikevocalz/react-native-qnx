@@ -1,4 +1,4 @@
-// One-shot test. The caller owns the canvas and keeps it mounted until settlement.
+// Bounded diagnostic. The caller owns the canvas and keeps it mounted until settlement.
 export function checkGreen(pixel) {
   if (
     !pixel ||
@@ -13,7 +13,20 @@ export function checkGreen(pixel) {
   }
 }
 
-export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, signal, capture }) {
+export async function runInterop({
+  Skia,
+  importDevice,
+  tgpu,
+  d,
+  THREE,
+  context,
+  signal,
+  capture,
+  frames = 1,
+}) {
+  if (!Number.isInteger(frames) || frames < 1 || frames > 30 || (frames > 1 && !capture)) {
+    throw new Error('Expected 1–30 offscreen frames or one native presentation');
+  }
   const backend = Skia.gpu.backend;
   if (!Skia.gpu.isAvailable || !(backend === 'Vulkan' || (capture && backend === 'OpenGLES'))) {
     throw new Error(Skia.gpu.error || 'Skia Vulkan unavailable');
@@ -100,7 +113,8 @@ export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, 
     const material = new THREE.MeshBasicMaterial({ color: ((packed >>> 8) & 255) << 8 });
     cleanup.push(() => material.dispose());
     const scene = new THREE.Scene();
-    scene.add(new THREE.Mesh(geometry, material));
+    const cube = new THREE.Mesh(geometry, material);
+    scene.add(cube);
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 20);
     camera.position.z = 3;
     renderer.setRenderTarget(target);
@@ -111,13 +125,18 @@ export async function runInterop({ Skia, importDevice, tgpu, d, THREE, context, 
     renderer.setRenderTarget(null);
     camera.aspect = context.canvas.width / context.canvas.height;
     camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-    // Finish the offscreen readback while Three still owns its render resources.
-    if (capture) {
-      await capture(context.getCurrentTexture());
+    // Wait for each consumer before reusing the texture. Keep one renderer
+    // and one shared device for the entire sequence.
+    for (let index = 0; index < frames; ++index) {
       check();
-    } else {
-      context.present();
+      if (frames > 1) cube.rotation.set(0.35, (index * Math.PI) / 60, 0.15);
+      renderer.render(scene, camera);
+      if (capture) {
+        await capture(context.getCurrentTexture(), index);
+        check();
+      } else {
+        context.present();
+      }
     }
     return {
       backend,

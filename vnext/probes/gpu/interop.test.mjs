@@ -103,7 +103,9 @@ function fixture({
     BoxGeometry: Resource,
     RenderTarget: Resource,
     MeshBasicMaterial: Resource,
-    Mesh: class {},
+    Mesh: class {
+      rotation = { set: mark('rotate') };
+    },
     Scene: class {
       add() {}
     },
@@ -210,4 +212,44 @@ test('OpenGLES is allowed only for explicit offscreen capture', async () => {
   const result = await runInterop(f);
   assert.equal(result.backend, 'OpenGLES');
   assert.equal(result.presentRequested, false);
+});
+
+test('offscreen sequence waits for each frame before rendering again', async () => {
+  const f = fixture();
+  f.context.getCurrentTexture = () => ({});
+  const seen = [];
+  await runInterop({
+    ...f,
+    frames: 30,
+    capture: async (_, i) => {
+      await Promise.resolve();
+      assert.equal(f.log.filter((x) => x === 'rotate').length, i + 1);
+      seen.push(i);
+    },
+  });
+  assert.deepEqual(
+    seen,
+    Array.from({ length: 30 }, (_, i) => i)
+  );
+  assert.equal(f.log.filter((x) => x === 'renderer').length, 1);
+  assert.ok(!f.log.includes('present'));
+  for (const frames of [0, 1.5, 31, Infinity]) {
+    await assert.rejects(runInterop({ ...f, frames, capture() {} }), /offscreen frames/);
+  }
+});
+test('device loss during a sequence releases resources without another frame', async () => {
+  const f = fixture();
+  f.context.getCurrentTexture = () => ({});
+  await assert.rejects(
+    runInterop({
+      ...f,
+      frames: 3,
+      capture() {
+        f.Skia.gpu.isAvailable = false;
+      },
+    }),
+    /lost or replaced/
+  );
+  assert.equal(f.log.filter((x) => x === 'rotate').length, 1);
+  assert.equal(f.log.at(-1), 'root');
 });

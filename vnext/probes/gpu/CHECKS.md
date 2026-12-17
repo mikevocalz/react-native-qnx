@@ -33,19 +33,18 @@ presentation and device recovery remain outstanding.
 ## Host checks
 
 - Frozen pnpm installation, TypeScript, architecture, manifest and docs checks passed.
-- QNX Metro and Hermes compiled snapshot.hbc (6112370 bytes) and live.hbc
-  (6113027 bytes). These are JS payloads only.
-- 13 JS interop tests passed. The C++ verdict test ran with ASan and UBSan.
+- QNX Metro and Hermes compiled snapshot.hbc (6114217 bytes) and live.hbc
+  (6114386 bytes). These are JS payloads only.
+- 15 JS interop tests passed. The C++ verdict test ran with ASan and UBSan.
   The Qt Quick and Quick 3D probe sources passed Clang syntax checks with
   Qt 6.12 and the QNX SDK Vulkan headers on macOS.
 - The normal host CMake configure succeeded. Enabling only the GPU consumer
   failed with the expected missing-options diagnostic.
 - Linux Mesa llvmpipe Vulkan returned packed 4278255360, center [0,255,0,255]
-  and corner [0,0,0,0] with CPU Skia upload and Node Dawn. Docker reported
-  a storage I/O error after output. This did not exercise QNX or Graphite.
-- The full JS suite was blocked by a temporary-file space error in the
-  qnx-device-tools fixture. The QNX native playground was not linked.
-
-The adapters keep the existing upstream module contracts. The API design,
-Nitro and C++ reviews informed the use of scoped manager ownership, explicit
-queue shutdown and a borrowed GPU device. No new Nitro spec is introduced.
+  and corner [0,0,0,0] with CPU Skia upload and Node Dawn. Both Vulkan and
+  OpenGL ES produced 30 distinct 64 × 64 frames, each with a green center
+  and black corner. These checks did not exercise QNX or Graphite.
+- The full JS suite passed using an external temporary directory.
+- The installed QNX Qt 6.12 SDK reports QT_FEATURE_vulkan = -1. A Vulkan
+  build of Qt and QNX builds of matching Dawn and Graphite are required.
+  The QNX GPU playground was not linked.
