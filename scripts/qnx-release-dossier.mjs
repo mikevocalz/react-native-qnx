@@ -120,7 +120,7 @@ export function candidateSnapshot(root) {
     if (
       !GATES.includes(gate.id) ||
       ids.has(gate.id) ||
-      !['pending', 'blocked', 'passed'].includes(gate.status)
+      !['pending', 'blocked', 'passed', 'waived'].includes(gate.status)
     ) {
       throw new Error('Invalid, duplicate or missing v1 gate.');
     }

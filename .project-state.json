@@ -254,7 +254,7 @@
   "releaseGates": [
     { "id": "distribution", "status": "passed" },
     { "id": "ci", "status": "pending" },
-    { "id": "cold-boot", "status": "pending" },
+    { "id": "cold-boot", "status": "waived" },
     { "id": "device-parity", "status": "passed" },
     { "id": "performance", "status": "passed" },
     { "id": "developer-path", "status": "pending" },

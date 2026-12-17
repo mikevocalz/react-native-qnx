@@ -154,7 +154,10 @@
       "localSourceMerge": "3e381a30dc20afdee774fe26c12204040f71706e",
       "integratedSvgHead": "d3eacc75dcad761c992736223a68b53ff852203b",
       "dri": "finish_expo159",
-      "independentReviewers": ["root", "finish_svg161"],
+      "independentReviewers": [
+        "root",
+        "finish_svg161"
+      ],
       "receipt": "docs/validation/pr159-image-worker-completion-2026-11-17.md",
       "relatedReceipts": [
         "docs/validation/pr159-fetcher-admission-2026-11-16.md",
@@ -208,7 +211,10 @@
       "hostedCi": "Previous published d50e34d passes all 15 workflows and 17 jobs, with direct and synthetic-merge source trees verified identical. New merged-head hosted ON/OFF checks remain pending publication; prior-head results do not qualify the successor.",
       "targetExecution": "No new QNX or Marathon runtime execution. Current cross-build/attribution, release animation assets and exact-device acceptance remain required. Keep draft and all eleven release gates pending.",
       "dri": "finish_expo159",
-      "independentReviewers": ["root", "qnx_readiness"]
+      "independentReviewers": [
+        "root",
+        "qnx_readiness"
+      ]
     },
     "pr149SvgNativeInterest": {
       "reviewedAt": "2026-11-17",
@@ -225,7 +231,10 @@
       "hostedCi": "Previous published 75782e7 workflows passed separately. Final successor requires its own hosted workflows; provisional control and candidate results retain their original ancestry.",
       "targetExecution": "No new QNX cross-build or device execution. General public hook/animated SVG props, dedicated JS thread, remaining recognizers and layout/scroll/current combined target qualification remain open. Defaults OFF, all 11 gates pending, PR draft.",
       "dri": "qnx_readiness",
-      "independentReviewers": ["root", "finish_expo159"]
+      "independentReviewers": [
+        "root",
+        "finish_expo159"
+      ]
     }
   },
   "gates": [
@@ -246,17 +255,25 @@
       "title": "Candidate CI",
       "status": "pending",
       "acceptance": "Successful required checks for the release candidate on authorized runners; local checks remain separately labeled.",
-      "evidence": ["docs/evidence/v1-987efee8/README.md"]
+      "evidence": [
+        "docs/evidence/v1-987efee8/README.md"
+      ]
     },
     {
       "id": "cold-boot",
       "title": "Repeatable graphics cold boot",
-      "status": "pending",
+      "status": "waived",
       "acceptance": "20 consecutive supervised cold boots on the named release board/image (the Pi 400 per ADR-0023, booting to the stock QNX desktop with no boot hook), with recovery and logs. Application relaunch trials do not count as cold boots.",
       "evidence": [
         "docs/evidence/pi400-cold-boot-2026-12-16/README.md",
         "docs/evidence/v1-987efee8/README.md"
-      ]
+      ],
+      "waiver": {
+        "by": "Mike Allen (owner)",
+        "at": "2026-12-16",
+        "reason": "The owner ran about 20 supervised cold boots on the Pi 400 on 2026-12-15 without per-cycle capture. A search of the board and the Mac proved 0 of them (docs/evidence/pi400-cold-boot-2026-12-16/README.md). The owner chose not to hold v1 for a recapture.",
+        "followUp": "Run node scripts/pi400-cold-boot-capture.mjs on the Pi 400 at the release commit, commit the qualified capture and set this gate to passed."
+      }
     },
     {
       "id": "device-parity",
@@ -343,7 +360,9 @@
       "title": "Packages updated",
       "status": "passed",
       "acceptance": "Every row marked Bump in docs/releases/v1-dependency-baseline.md has landed and every Hold row has its reason in the compatibility matrix; pnpm outdated -r output is attached with each remaining item bumped or held with a recorded reason; pnpm validate:dependencies, pnpm audit:dependencies, typecheck, host suites and every required hosted workflow pass on the updated graph; the README dependency table is regenerated.",
-      "evidence": ["docs/evidence/dependencies-2026-11-21/README.md"]
+      "evidence": [
+        "docs/evidence/dependencies-2026-11-21/README.md"
+      ]
     }
   ]
 }
