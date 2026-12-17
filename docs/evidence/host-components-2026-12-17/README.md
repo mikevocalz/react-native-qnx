@@ -55,6 +55,20 @@ full host renderer configured with `RNQNX_ENABLE_INPUT_LIFECYCLE=ON` and
 
 ## Hosted run
 
-Recorded in the pull request that adds this file, on the `host-renderer`
-workflow's input-lifecycle ON legs (Ubuntu 24.04, Qt 6.11.1 and 6.12.1, FFmpeg
-backend, playback required).
+[host-renderer run 50067768176](https://github.com/mikevocalz/react-native-qnx/actions/runs/50067768176)
+on PR 271 (Ubuntu 24.04, FFmpeg backend, `RNQNX_QT_VIDEO_REQUIRE_PLAYBACK=1`),
+read from each leg's uploaded `LastTest.log`:
+
+| Leg                          | `VideoItemTest`               | `ModalQuickTest` | `qt_react_host_host_test`         |
+| ---------------------------- | ----------------------------- | ---------------- | --------------------------------- |
+| Qt 6.11.1, ON (FFmpeg 7.1.3) | 8 passed, 0 failed, 0 skipped | 15 passed        | 65 passed, `modalMounts` included |
+| Qt 6.12.1, ON (FFmpeg 9.0.2) | 8 passed, 0 failed, 0 skipped | 15 passed        | 65 passed, `modalMounts` included |
+
+The Qt 6.11.1 OFF leg, which builds neither QtVideo nor the Qt native UI
+tests, also passed.
+
+`playsAudioOnlyToTheEnd` logged `No audio device detected`: the runner has no
+sound card, so the test proves that the WAV decodes and reaches its end event,
+not that sound reaches a speaker. Audio output on hardware is covered only by
+the Pi 400 [media receipt](../media-2026-11-13.md), where a WAV played to its
+end on the 3.5 mm jack and audibility was not confirmed by ear.
