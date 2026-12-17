@@ -69,20 +69,21 @@ candidate needs its own.
 
 ## Pending
 
-Four of the eleven gates are `pending`: `distribution`, `ci`, `cold-boot` and
-`developer-path`. The other seven are `passed`; the generated table in
+Three of the eleven gates are `pending`: `ci`, `cold-boot` and
+`developer-path`. The other eight are `passed`; the generated table in
 [v1 readiness](../releases/v1-readiness.md) cites each one's evidence.
 `dependencies` passed on host and hosted evidence and says nothing about a device.
+`distribution` passed on a clean public-source Qt build; its runtime has not
+run on the Pi 400 ([receipt](../evidence/distribution-v1-2026-12-16/README.md)).
 `cold-boot` waits for 20 supervised power cycles with
 `scripts/pi400-cold-boot-capture.mjs`; no per-cycle record of the December 15
 cold boots survives ([search](../evidence/pi400-cold-boot-2026-12-16/README.md)).
 
-| Gate             | What is missing                                                                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `distribution`   | A rebuilt Qt core, a source offer and package manifests; the closure check exists ([receipt](../evidence/distribution-2026-11-21/README.md)) |
-| `ci`             | Required checks passing for the release candidate on authorized runners                                                                      |
-| `cold-boot`      | 20 consecutive supervised graphics cold boots on the release board and image                                                                 |
-| `developer-path` | A new licensed developer creating, building, deploying and running an app from the docs                                                      |
+| Gate             | What is missing                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `ci`             | Required checks passing for the release candidate on authorized runners                 |
+| `cold-boot`      | 20 consecutive supervised graphics cold boots on the release board and image            |
+| `developer-path` | A new licensed developer creating, building, deploying and running an app from the docs |
 
 ## Known limits
 

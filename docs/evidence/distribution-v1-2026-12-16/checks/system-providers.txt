@@ -1,0 +1,13 @@
+libEGL.so.1	qnx800/target/qnx/aarch64le/usr/lib/libEGL.so.1	b69941d37bd49bd51a229e69e5e9d99f18aba9f56014c7a9fb1d1ffca9c3825b	needed by 16 staged ELF files
+libGLESv2.so.1	qnx800/target/qnx/aarch64le/usr/lib/libGLESv2.so.1	2440c5522b8b2a025d963807980e2d4152b00336f12fa6eac19088f76296a999	needed by 16 staged ELF files
+libc++.so.2	qnx800/target/qnx/aarch64le/usr/lib/libc++.so.2 -> libc++.so.2.0	bfe2d737daddec068f79398d38027a2a6423156922e82fc24b7fec4d59ddcadf	needed by 26 staged ELF files
+libc.so.6	qnx800/target/qnx/aarch64le/lib/libc.so.6	f608c2a55e8d3eefc418dad2eb3a69cf8e8bc3a21d30d3a5d12621c281adbbb1	needed by 26 staged ELF files
+libeventfd.so.1	qnx800/target/qnx/aarch64le/usr/lib/libeventfd.so.1	774b5cb88fcc53e7c15b447f699abf868f7fa3616cc8becb7353a4c3f2acff02	needed by 1 staged ELF files
+libfsnotify.so.1	qnx800/target/qnx/aarch64le/lib/libfsnotify.so.1	c38ebb480229f2bae5aff6c9ceb207966aee35cfe3e2eaedea1700b342c04827	needed by 1 staged ELF files
+libgcc_s.so.1	qnx800/target/qnx/aarch64le/lib/libgcc_s.so.1	6901869475330935c07d999b9c23c5ca4f8de6367b643a0c0542abc660803256	needed by 26 staged ELF files
+libm.so.3	qnx800/target/qnx/aarch64le/lib/libm.so.3	832f6c3a240ca5a63d0e29444f5353d73696394810f634f3022086cbb4fb4764	needed by 26 staged ELF files
+libscreen.so.1	qnx800/target/qnx/aarch64le/usr/lib/libscreen.so.1	8fad9fbcc5137daad4da2f59c7c165a49dcc03890cccd2c1d0167976b951bb54	needed by 1 staged ELF files
+libslog2.so.1	qnx800/target/qnx/aarch64le/lib/libslog2.so.1	a2c097c17edb2d81bb01bc217c389d438aea7e079478c92ca5338768dda29988	needed by 1 staged ELF files
+libsocket.so.4	qnx800/target/qnx/aarch64le/lib/libsocket.so.4	cd8cb8dfeb3497ce23cc50c24b00093228a1b53fc1907bea3056460cb6f8c59c	needed by 13 staged ELF files
+libzstd.so.1	qnx800/target/qnx/aarch64le/usr/lib/libzstd.so.1	d95783db042f640e1b8485528e77b42dfd2f150af88b6d16496283b210f419a3	needed by 2 staged ELF files
+RESULT PASS (12 system libraries, 12 found in the SDP)

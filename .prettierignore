@@ -14,6 +14,11 @@ vnext/generated/
 native/app-identity/fonts/
 tests/fixtures/rnsvg/manifest.json
 
+# Distribution receipt: copies of the staged runtime's reports and notices, whose
+# hashes are recorded in the runtime and package manifests. Keep them byte-identical.
+docs/evidence/distribution-v1-2026-12-16/runtime/
+docs/evidence/distribution-v1-2026-12-16/source/
+
 # Documentation site: generated and installed output.
 docs-site/.next/
 docs-site/.source/

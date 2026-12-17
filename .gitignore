@@ -14,6 +14,9 @@ node_modules/
 .pnpm-store/
 *.log
 !tests/native/marathon-wayland/fixtures/*.log
+# Evidence receipts list their logs and build tables in SHA256SUMS; keep them in Git.
+!docs/evidence/**/*.log
+!docs/evidence/**/build/
 npm-debug.log*
 
 # IDE

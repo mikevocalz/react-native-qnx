@@ -232,12 +232,13 @@
     {
       "id": "distribution",
       "title": "Open-source runtime packaging",
-      "status": "pending",
+      "status": "passed",
       "acceptance": "Qualify the eligible public Qt source build, exact module/QPA notices and hashes, shared-library/plugin closure and applicable source/library replacement materials. Keep evaluation and QNX SDK payloads separate. No paid Qt subscription prerequisite.",
       "evidence": [
-        "docs/evidence/distribution-one-pass-2026-11-23/runtime/verify.txt",
-        "docs/evidence/v1-predevice-2026-12-06/README.md",
-        "docs/evidence/v1-987efee8/README.md"
+        "docs/evidence/distribution-v1-2026-12-16/README.md",
+        "docs/evidence/distribution-v1-2026-12-16/runtime/verify.txt",
+        "docs/evidence/distribution-v1-2026-12-16/vm/replacement.log",
+        "docs/evidence/distribution-v1-2026-12-16/checks/separation.txt"
       ]
     },
     {
