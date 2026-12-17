@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import {
   copyFile,
   cp,
@@ -320,6 +321,11 @@ module.exports = withPublicEntry(${factory}(__dirname, {
         await mkdir(moved);
         await cp(executable, path.join(moved, appIdentity.appId));
         await cp(path.join(output, 'app.bundle.js'), path.join(moved, 'app.bundle.js'));
+        // Optional Qt plugins (CuteKeyboard) ship beside the executable and move with it.
+        const inputContexts = path.join(output, 'platforminputcontexts');
+        if (existsSync(inputContexts)) {
+          await cp(inputContexts, path.join(moved, 'platforminputcontexts'), { recursive: true });
+        }
         const movedPng = path.join(evidence, `consumer-${platform}.png`);
         const movedLog = run(
           path.join(moved, appIdentity.appId),
