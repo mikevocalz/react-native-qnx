@@ -160,6 +160,10 @@ export async function planNativeBuild(
   const flags = [
     '-DRNQNX_BUILD_CONSUMER_APP=ON',
     '-DRNQNX_CONSUMER_CONFIG=' + descriptorPath,
+    // Pointer and touch cancellation for apps: the mode every Pi 400 input
+    // receipt ran with (docs/evidence/pi400-touch-2026-12-16). The library
+    // option itself stays OFF for host-only builds and tests.
+    '-DRNQNX_ENABLE_INPUT_LIFECYCLE=ON',
     ...(platform === 'qnx' && !preview
       ? [
           '-DRNQNX_BUILD_REACT_QNX=ON',

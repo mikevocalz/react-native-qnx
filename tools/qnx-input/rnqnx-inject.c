@@ -35,6 +35,24 @@
  *                            at HZ per second (default 30, 1..120), then release
  *   type TEXT                type ASCII text
  *   sleep MS
+ *
+ * Touch commands inject SCREEN_EVENT_MTOUCH_TOUCH, _MOVE and _RELEASE events
+ * from a touch device made with screen_create_device_type(...,
+ * SCREEN_EVENT_MTOUCH_TOUCH). That is the device type and event shape a QNX
+ * touchscreen driver hands to Screen, so Screen picks the window, fills in the
+ * window position and sends the contact to the owner, where Qt's QNX plugin
+ * turns it into a QTouchEvent (qqnxscreeneventhandler.cpp, handleTouchEvent).
+ * The touch device is created on the first touch command only.
+ *   tdown ID X Y             finger ID (0..9) touches at X,Y
+ *   tmove ID X Y             finger ID moves to X,Y
+ *   tup ID                   finger ID lifts at its last position
+ *   tap X Y                  finger 0 down and up 60 ms apart
+ *   tpress X Y MS            finger 0 down, held MS ms (1..30000), then up
+ *   tdrag X0 Y0 X1 Y1 [N]    finger 0 drags in N steps (default 12), 16 ms apart
+ *   pinch CX CY R0 R1 [N]    fingers 0 and 1 on a horizontal line through CX,CY
+ *                            move from R0 to R1 px from the centre in N steps
+ * Every touch event is printed on stdout as one "mtouch" line: kind, finger,
+ * display position, sequence and timestamp. Keep that output as the receipt.
  * Without arguments it prints this text. */
 #include <screen/screen.h>
 #include <errno.h>
@@ -48,7 +66,16 @@ static screen_context_t ctx;
 static screen_display_t display;
 static screen_device_t pointerDevice;
 static screen_device_t keyboardDevice;
+static screen_device_t touchDevice;
 static int curX, curY, curButtons, curMods;
+
+enum { kMaxFingers = 10 };
+static struct {
+  int down;
+  int x, y;
+  int sequence;
+} fingers[kMaxFingers];
+static int nextSequence = 1;
 
 static void pause_ms(int ms) { usleep((useconds_t)ms * 1000); }
 
@@ -82,6 +109,88 @@ static int send_pointer(int wheel, int hwheel) {
   if (rc) perror("screen_inject_event(pointer)");
   screen_flush_context(ctx, 0);
   screen_destroy_event(ev);
+  return rc;
+}
+
+static int ensure_touch_device(void) {
+  if (touchDevice) return 0;
+  if (screen_create_device_type(&touchDevice, ctx, SCREEN_EVENT_MTOUCH_TOUCH))
+    return perror("screen_create_device_type(mtouch)"), 1;
+  /* The same device properties the stock mtouch service sets (strings in
+   * /system/bin/mtouch: MAXIMUM_TOUCH_ID, VENDOR, PRODUCT, DISPLAY). Without
+   * MAXIMUM_TOUCH_ID, Screen rejects every contact with EINVAL. */
+  int maxTouchId = kMaxFingers;
+  if (screen_set_device_property_pv(touchDevice, SCREEN_PROPERTY_DISPLAY, (void**)&display) ||
+      screen_set_device_property_iv(touchDevice, SCREEN_PROPERTY_MAXIMUM_TOUCH_ID, &maxTouchId) ||
+      screen_set_device_property_cv(touchDevice, SCREEN_PROPERTY_VENDOR, 12, "react-native") ||
+      screen_set_device_property_cv(touchDevice, SCREEN_PROPERTY_PRODUCT, 13, "rnqnx-inject"))
+    return perror("screen_set_device_property(mtouch)"), 1;
+  screen_flush_context(ctx, SCREEN_WAIT_IDLE);
+  printf("mtouch device created max_touch_id=%d\n", maxTouchId);
+  return 0;
+}
+
+/* One contact event. POSITION is in display pixels. SIZE is the contact area
+ * and TOUCH_PRESSURE the force; Qt divides pressure by 200, so 100 reads as
+ * 0.5. The property set follows the stock mtouch service's own injection. */
+static int send_touch(int type, int id, int x, int y) {
+  if (ensure_touch_device()) return 1;
+  screen_event_t ev;
+  if (screen_create_event(&ev)) return perror("screen_create_event"), 1;
+  int pos[2] = {x, y};
+  int size[2] = {12, 12};
+  int pressure = 100, orientation = 0, touchType = SCREEN_TOUCH_FINGER;
+  int sequence = fingers[id].sequence;
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_TYPE, &type);
+  /* Like the stock mtouch service, a contact event carries no DEVICE and no
+   * FLAGS: with SCREEN_PROPERTY_DEVICE set, Screen hands every move and
+   * release to the window as a new touch (Qt saw only TouchBegin). The touch
+   * device still has to exist, with its display and MAXIMUM_TOUCH_ID set. */
+  screen_set_event_property_pv(ev, SCREEN_PROPERTY_DISPLAY, (void**)&display);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_POSITION, pos);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_TOUCH_ID, &id);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_SIZE, size);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_TOUCH_PRESSURE, &pressure);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_TOUCH_ORIENTATION, &orientation);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_TOUCH_TYPE, &touchType);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_SEQUENCE_ID, &sequence);
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_MODIFIERS, &curMods);
+  /* The stock mtouch service sets BUTTONS on contact events: pressed while
+   * the finger is down, 0 on release. */
+  int buttons = type == SCREEN_EVENT_MTOUCH_RELEASE ? 0 : SCREEN_LEFT_MOUSE_BUTTON;
+  screen_set_event_property_iv(ev, SCREEN_PROPERTY_BUTTONS, &buttons);
+  long long stamp = now_ms();
+  screen_set_event_property_llv(ev, SCREEN_PROPERTY_TIMESTAMP, &stamp);
+  int rc = screen_inject_event(display, ev);
+  if (rc) perror("screen_inject_event(mtouch)");
+  screen_flush_context(ctx, 0);
+  screen_destroy_event(ev);
+  const char* kind = type == SCREEN_EVENT_MTOUCH_TOUCH ? "touch" : type == SCREEN_EVENT_MTOUCH_MOVE ? "move" : "release";
+  printf("mtouch %s id=%d x=%d y=%d seq=%d t=%lld rc=%d\n", kind, id, x, y, sequence, stamp, rc);
+  fflush(stdout);
+  return rc;
+}
+
+static int finger_down(int id, int x, int y) {
+  if (fingers[id].down) return fprintf(stderr, "finger %d is already down\n", id), 2;
+  fingers[id].down = 1;
+  fingers[id].x = x;
+  fingers[id].y = y;
+  fingers[id].sequence = nextSequence++;
+  return send_touch(SCREEN_EVENT_MTOUCH_TOUCH, id, x, y);
+}
+
+static int finger_move(int id, int x, int y) {
+  if (!fingers[id].down) return fprintf(stderr, "finger %d is not down\n", id), 2;
+  fingers[id].x = x;
+  fingers[id].y = y;
+  return send_touch(SCREEN_EVENT_MTOUCH_MOVE, id, x, y);
+}
+
+static int finger_up(int id) {
+  if (!fingers[id].down) return fprintf(stderr, "finger %d is not down\n", id), 2;
+  int rc = send_touch(SCREEN_EVENT_MTOUCH_RELEASE, id, fingers[id].x, fingers[id].y);
+  fingers[id].down = 0;
   return rc;
 }
 
@@ -180,6 +289,8 @@ static void usage(const char* argv0) {
           "  move X Y | down [left|middle|right] | up | click X Y [button] | dclick X Y\n"
           "  drag X0 Y0 X1 Y1 [steps] | wheel N | hwheel N | mods HEX\n"
           "  key NAME|HEX [mods] | keydown NAME|HEX | keyup NAME|HEX | keyhold NAME|HEX MS [HZ]\n  type TEXT | sleep MS\n"
+          "  tdown ID X Y | tmove ID X Y | tup ID | tap X Y | tpress X Y MS\n"
+          "  tdrag X0 Y0 X1 Y1 [steps] | pinch CX CY R0 R1 [steps]\n"
           "Coordinates are display pixels. Run as root. See the comment at the top of\n"
           "tools/qnx-input/rnqnx-inject.c.\n",
           argv0);
@@ -278,6 +389,68 @@ int main(int argc, char** argv) {
         rc |= send_key((unsigned char)*p, 0, 0);
         pause_ms(30);
       }
+    } else if ((!strcmp(c, "tdown") || !strcmp(c, "tmove")) && left >= 3) {
+      int id = 0, x = 0, y = 0;
+      if (!parse_int(argv[i], 0, kMaxFingers - 1, &id) || !parse_int(argv[i + 1], -100000, 100000, &x) ||
+          !parse_int(argv[i + 2], -100000, 100000, &y)) {
+        fprintf(stderr, "%s: ID must be 0..9 and X Y integers\n", c);
+        rc = 2;
+      } else {
+        rc = !strcmp(c, "tdown") ? finger_down(id, x, y) : finger_move(id, x, y);
+        pause_ms(16);
+      }
+      i += 3;
+    } else if (!strcmp(c, "tup") && left >= 1) {
+      int id = 0;
+      if (!parse_int(argv[i++], 0, kMaxFingers - 1, &id)) {
+        fprintf(stderr, "tup: ID must be 0..9\n");
+        rc = 2;
+      } else {
+        rc = finger_up(id);
+        pause_ms(16);
+      }
+    } else if ((!strcmp(c, "tap") && left >= 2) || (!strcmp(c, "tpress") && left >= 3)) {
+      int x = atoi(argv[i]), y = atoi(argv[i + 1]), ms = 60;
+      i += 2;
+      if (!strcmp(c, "tpress") && !parse_int(argv[i++], 1, 30000, &ms)) {
+        fprintf(stderr, "tpress: MS must be 1..30000\n");
+        rc = 2;
+      } else {
+        rc = finger_down(0, x, y);
+        pause_ms(ms);
+        rc |= finger_up(0);
+        pause_ms(90);
+      }
+    } else if (!strcmp(c, "tdrag") && left >= 4) {
+      int x0 = atoi(argv[i]), y0 = atoi(argv[i + 1]), x1 = atoi(argv[i + 2]), y1 = atoi(argv[i + 3]);
+      i += 4;
+      int steps = (left > 4 && argv[i][0] >= '0' && argv[i][0] <= '9') ? atoi(argv[i++]) : 12;
+      if (steps < 1) steps = 1;
+      rc = finger_down(0, x0, y0);
+      pause_ms(16);
+      for (int s = 1; s <= steps && !rc; ++s) {
+        rc = finger_move(0, x0 + (x1 - x0) * s / steps, y0 + (y1 - y0) * s / steps);
+        pause_ms(16);
+      }
+      rc |= finger_up(0);
+      pause_ms(90);
+    } else if (!strcmp(c, "pinch") && left >= 4) {
+      int cx = atoi(argv[i]), cy = atoi(argv[i + 1]), r0 = atoi(argv[i + 2]), r1 = atoi(argv[i + 3]);
+      i += 4;
+      int steps = (left > 4 && argv[i][0] >= '0' && argv[i][0] <= '9') ? atoi(argv[i++]) : 12;
+      if (steps < 1) steps = 1;
+      rc = finger_down(0, cx - r0, cy);
+      rc |= finger_down(1, cx + r0, cy);
+      pause_ms(16);
+      for (int s = 1; s <= steps && !rc; ++s) {
+        int r = r0 + (r1 - r0) * s / steps;
+        rc = finger_move(0, cx - r, cy);
+        rc |= finger_move(1, cx + r, cy);
+        pause_ms(16);
+      }
+      rc |= finger_up(1);
+      rc |= finger_up(0);
+      pause_ms(90);
     } else if (!strcmp(c, "sleep") && left >= 1) {
       int ms = atoi(argv[i++]);
       pause_ms(ms > 0 ? ms : 0);
@@ -287,7 +460,11 @@ int main(int argc, char** argv) {
       rc = 2;
     }
   }
+  /* Never leave a contact down: an app would keep a stuck touch. */
+  for (int id = 0; id < kMaxFingers; ++id)
+    if (fingers[id].down) rc |= finger_up(id);
   pause_ms(200);
+  if (touchDevice) screen_destroy_device(touchDevice);
   screen_destroy_device(pointerDevice);
   screen_destroy_device(keyboardDevice);
   screen_destroy_context(ctx);

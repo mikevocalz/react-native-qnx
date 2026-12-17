@@ -4,6 +4,7 @@
 
 #include <QEvent>
 #include <QList>
+#include <QLoggingCategory>
 #include <QMouseEvent>
 #include <QQuickItem>
 #include <QTouchEvent>
@@ -17,6 +18,11 @@
 
 namespace rnqnx::fabric {
 namespace {
+
+// Off by default. QT_LOGGING_RULES="rnqnx.input.debug=true" prints one line
+// per contact phase with the React tag it reached, so a device receipt can
+// tie a Screen event to the React view that received it.
+Q_LOGGING_CATEGORY(lcInput, "rnqnx.input", QtWarningMsg)
 
 using facebook::react::Touch;
 using facebook::react::TouchEvent;
@@ -242,6 +248,12 @@ void QtTouchDispatcher::emitTouchEvent(const Touch& changed, TouchKind kind) {
   }
 
   const TouchEvent touchEvent = makeTouchEvent(activeTouches_, changed);
+  qCDebug(lcInput).nospace() << "touch "
+      << (kind == TouchKind::Start ? "start" : kind == TouchKind::Move ? "move"
+          : kind == TouchKind::End ? "end" : "cancel")
+      << " id=" << changed.identifier << " tag=" << changed.target
+      << " page=" << changed.pagePoint.x << "," << changed.pagePoint.y
+      << " active=" << activeTouches_.size();
   switch (kind) {
     case TouchKind::Start:
       emitter->onTouchStart(touchEvent);
@@ -291,6 +303,15 @@ bool QtTouchDispatcher::eventFilter(QObject* watched, QEvent* event) {
   if (type == QEvent::MouseButtonPress || type == QEvent::MouseMove ||
       type == QEvent::MouseButtonRelease) {
     auto* mouseEvent = static_cast<QMouseEvent*>(event);
+    // A touch the window does not accept comes back from QGuiApplication as a
+    // synthesized left-button press, move and release
+    // (AA_SynthesizeMouseForUnhandledTouchEvents). The touch branch below has
+    // already sent that contact to React, so dispatching the copy would start
+    // a second touch on the same view.
+    if (mouseEvent->source() != Qt::MouseEventNotSynthesized) {
+      qCDebug(lcInput) << "skip synthesized mouse" << type << mouseEvent->position();
+      return QObject::eventFilter(watched, event);
+    }
     const QPointF windowPoint = mouseEvent->position();
     const double timestampSeconds =
         static_cast<double>(mouseEvent->timestamp()) / 1000.0;
@@ -363,6 +384,9 @@ bool QtTouchDispatcher::eventFilter(QObject* watched, QEvent* event) {
       touchEvent.targetTouches = {touch};
     }
 
+    qCDebug(lcInput).nospace() << "mouse "
+        << (type == QEvent::MouseButtonPress ? "start" : type == QEvent::MouseMove ? "move" : "end")
+        << " tag=" << activeTag_ << " page=" << windowPoint.x() << "," << windowPoint.y();
     switch (type) {
       case QEvent::MouseButtonPress:
         emitter->onTouchStart(touchEvent);
