@@ -1,16 +1,22 @@
-# v1 release notes (draft)
+# v1.0.0 release notes
 
-Not released. No tag, npm package or binary exists for v1. This draft collects
-what the notes will say once the eleven gates in the
-[readiness record](../releases/v1-readiness.md) pass. Anything in **Pending**
-blocks the release. Status below is as of `main` at `4a4c4818`.
+Released on 2026-12-17 as tag
+[`v1.0.0`](https://github.com/mikevocalz/react-native-qnx/releases/tag/v1.0.0) on commit
+[`edb95151`](https://github.com/mikevocalz/react-native-qnx/commit/edb95151c9e1cdd992b03e538756a317d4652408).
+v1.0.0 is the first release of React Native QNX: React
+Native 0.88.1 on QNX SDP 8.0.5, rendered through Fabric, Hermes, Yoga and a Qt
+Quick view backend, qualified on a Raspberry Pi 400 with a custom BCM2711 image.
+Ten of the eleven gates in the [readiness record](../releases/v1-readiness.md)
+passed. The owner waived `cold-boot`; see [Waived gate](#waived-gate).
+
+The packages are not on npm yet: the `@rn-qnx` scope does not exist, so the CLI
+and templates run from a checkout of this repository.
 
 ## Scope
 
-v1 is a milestone for the React Native 0.88 line on QNX SDP 8.0.5. It renders
-through Fabric, Hermes, Yoga and a Qt Quick view backend. Nitro stays on an
-exact v1 alpha pin; v1 does not promise a stable Nitro ABI. Package versions
-stay at their current values until ownership and release units are reviewed.
+v1 covers the React Native 0.88 line on QNX SDP 8.0.5. Nitro stays on an exact
+v1 nightly pin; v1 does not promise a stable Nitro ABI. Package versions stay at
+their current values until ownership and release units are reviewed.
 
 ## Pinned dependencies
 
@@ -43,92 +49,87 @@ graph. The same table appears in the README and the
 
 <!-- generated:dependencies:end -->
 
-[PR #115](https://github.com/mikevocalz/react-native-qnx/pull/115) adds a
-dependency baseline listing which of these to bump before the release
-candidate. The table above changes when those bumps land.
+The `dependencies` gate passed on these pins
+([receipt](../evidence/dependencies-2026-11-21/README.md)).
 
 ## What v1 covers
 
-Each line links the receipt it rests on. These are dated results from earlier
-candidates, listed in the [evidence gallery](evidence-gallery.md); the release
-candidate needs its own.
+Each line links the receipt it rests on. The [evidence gallery](evidence-gallery.md)
+lists every receipt by target.
 
-- Hello World renders fullscreen at 1920×1080 on the custom Pi 400 image
-  ([Hello World receipt](../evidence/pi400-hello-world-2026-11-07.txt)).
-- A synchronous Nitro v1 call and the opt-in Qt dispatcher for callbacks and
-  Promises ran on the Pi 400 at Nitro alpha 105; the pin is alpha 136 and the device
-  result was not rerun on it
-  ([dispatcher receipt](../evidence/pi400-nitro-qt-2026-11-07.md)).
-- Synthetic Qt input reaches React `Pressable` on the Pi 400
-  ([Pressable receipt](../evidence/pressable-qnx-2026-11-07.md)). Input stays OFF by
-  default.
-- The CLI creates a workspace app, bundles it with Metro and renders it in the
-  host playground ([V1 preparation receipt](../evidence/v1-polish-host-2026-11-07.md)).
-- Component behavior is listed per target in
-  [component support](../component-support.md).
+- All 24 React Native components in [component support](../component-support.md)
+  ran on the Pi 400. On the v1 candidate on 2026-12-16 each one rendered and took
+  touch, pointer or keyboard input where it has an input surface, apart from
+  QtVideo and QtAudio, which that build left out; their Pi 400 result is the
+  [media receipt](../evidence/media-2026-11-13.md)
+  ([touch receipt](../evidence/pi400-touch-2026-12-16/README.md)).
+- On the host at `edb95151`, 11 components were `supported`, 6 `partial`, 5
+  `unverified` and 2 intentional no-ops (`KeyboardAvoidingView`, `StatusBar`).
+  After the tag, PR 271 added `Modal` `onShow` and `onDismiss`, the
+  `RefreshControl` spinner and host tests for the touchables,
+  `VirtualizedSectionList`, `SafeAreaView`, `QtVideo` and audio playback. On
+  `main`, 19 are `supported` and 3 `partial` (`View`, `Text`, `TextInput`); see
+  [component support](../component-support.md) and the
+  [host component receipt](../evidence/host-components-2026-12-17/README.md).
+  Those code changes are not in the `v1.0.0` tag and ship in the next release.
+- Performance: all six ADR-0025 ceilings pass on the Pi 400 for Hello World and
+  the 1,000-row list
+  ([qualification](../evidence/pi400-v1-qualification-2026-12-08/README.md)).
+- Expo SDK 58: a clean host created an app, ran it on the Pi 400 in the
+  downloaded runner with Fast Refresh, and built it as a standalone package
+  ([Expo receipt](../evidence/expo-v1-2026-12-16/README.md)).
+- App identity and window chrome: launcher name and icon on the Pi 400
+  ([app identity](../evidence/app-identity-pi400-2026-12-16/README.md)), title
+  bar and windows API ([window chrome](../evidence/s8-app-identity-window-chrome-2026-11-21/README.md)).
+- Distribution: a public-source Qt 6.12.0 runtime for QNX, built from an empty
+  tree with its notices and source offer
+  ([distribution receipt](../evidence/distribution-v1-2026-12-16/README.md)). That
+  runtime was checked on the QNX VM, not the Pi 400.
+- CI: [v1 candidate run 50055752350](https://github.com/mikevocalz/react-native-qnx/actions/runs/50055752350) passed 28 of
+  28 jobs on `edb95151`, including the QNX cross-build and QNX VM lanes on the
+  owner's runner. The [CI receipt](../evidence/ci-v1-2026-12-16/README.md)
+  records the earlier qualifying run at `8e66bd61`.
+- Developer path: a clean-host journey from install to a running app
+  ([journey](../evidence/developer-path-journey-2026-12-16/README.md)).
 
-## Pending
+## Waived gate
 
-One of the eleven gates is `pending`: `ci`. `cold-boot`
-is `waived`, which is not `passed`. The other nine are `passed`; the generated
-table in [v1 readiness](../releases/v1-readiness.md) cites each one's evidence.
-`dependencies` passed on host and hosted evidence and says nothing about a device.
-`distribution` passed on a clean public-source Qt build; its runtime has not
-run on the Pi 400 ([receipt](../evidence/distribution-v1-2026-12-16/README.md)).
+The owner, Mike Allen, waived `cold-boot` on 2026-12-16 so that it does not hold
+v1. About 20 supervised cold boots ran on the Pi 400 on 2026-12-15, but none were
+captured, and no per-cycle record survives
+([search](../evidence/pi400-cold-boot-2026-12-16/README.md)). v1 makes no claim
+about repeatable cold boot. The gate becomes `passed` after 20 consecutive cycles
+are captured with `scripts/pi400-cold-boot-capture.mjs` at the release commit.
 
-The owner waived `cold-boot` on 2026-12-16 so that it does not hold v1. About 20
-supervised cold boots ran on the Pi 400 on 2026-12-15, but none were captured,
-and no per-cycle record survives ([search](../evidence/pi400-cold-boot-2026-12-16/README.md)).
-v1 makes no claim about repeatable cold boot. The gate becomes `passed` after 20
-consecutive cycles are captured with `scripts/pi400-cold-boot-capture.mjs` at the
-release commit.
-
-v1 is not published to npm. `developer-path` passed on an agent-run clean-host
-journey and a package review; the `@rn-qnx` scope does not exist yet, and no
-package may be published until the owner creates it
-([receipt](../evidence/developer-path-journey-2026-12-16/README.md)).
-
-| Gate        | Status  | What is missing                                                              |
-| ----------- | ------- | ---------------------------------------------------------------------------- |
-| `ci`        | pending | Required checks passing for the release candidate on authorized runners      |
-| `cold-boot` | waived  | 20 consecutive supervised graphics cold boots on the release board and image |
+| Gate        | Status | What is missing                                                              |
+| ----------- | ------ | ---------------------------------------------------------------------------- |
+| `cold-boot` | waived | 20 consecutive supervised graphics cold boots on the release board and image |
 
 ## Known limits
 
-- No receipt exists for stock Pi 4 QSTI. Pi 400 results do not carry over.
+- No receipt exists for stock Pi 4 or Pi 5 on QSTI. Pi 400 results do not carry over.
 - The Pi 400 boots to the QNX desktop. No React Native app starts at boot; apps are launched by hand ([desktop guide](../getting-started/pi400-desktop-app.md)).
-- IME and multi-touch are not supported. Worklets, Reanimated and Gesture Handler
-  are integrated and ran on the Pi 400 on 2026-11-19 for single-pointer pan, tap,
-  double-tap, a swipeable list and a `withSpring` card; pinch, rotation, gestures
-  that keep running while JavaScript is blocked, and 1920x1080 were not run
-  (a native pan and the title bar controls did run during a blocked JS thread with
-  the opt-in `jsThread` flag on the QNX VM, not on the Pi 400 and not through
-  Gesture Handler: [receipt](../evidence/s2-vm-2026-11-21/README.md))
+- `View`: non-uniform borders collapse to the top edge; `transformOrigin`, skew,
+  perspective and matrix transforms are not applied; children are not clipped to
+  rounded corners; Qt Quick's screen-reader output is not connected.
+- `Text`: inline views lay out at zero size.
+- `TextInput`: no IME or software keyboard exists on the QNX image.
+- Touch on the Pi 400 was injected through QNX Screen's input layer; no
+  touchscreen panel was attached. Two contacts reached React at once, but Gesture
+  Handler's Pinch, Rotation, Native and Hover recognizers are not implemented.
+  Worklets, Reanimated and Gesture Handler ran on the Pi 400 on 2026-11-19 for
+  single-pointer pan, tap, double-tap, a swipeable list and a `withSpring` card;
+  gestures that keep running while JavaScript is blocked and 1920x1080 were not
+  run on current builds
   ([run 1](../evidence/pr149-pi400-run1-2026-11-19/README.md),
   [run 2](../evidence/pr149-pi400-run2-2026-11-19/README.md)).
-- The 2026-11-06 and 2026-11-07 Pi 400 receipts used a Qt 6.12.0 evaluation build that expired on
-  2026-11-17. The 2026-11-12 and 2026-11-19 receipts used the public-source build. Release artifacts need the public-source build from `distribution`.
+- The `distribution` runtime has not run on the Pi 400.
 - The CLI and template work inside this repository checkout. No npm package is
   published.
 
-## Documentation gate
+## Documentation
 
-The `documentation` gate asks for published, versioned documentation with
-reviewed local links. At `main` `4a4c4818`:
-
-- Published: the documentation site builds from `docs-site/` and deploys to
-  GitHub Pages on every push to `main` (workflow `docs-pages.yml`).
-- Versioned: not yet. `docs-site/versions.json` lists no snapshot, and the
-  repository has no tag. The site labels itself `latest (main, 0.1.0)`. A frozen
-  copy can be built under `/v/candidate-<commit>/` before the platform release,
-  using the [candidate snapshot command](../../docs-site/README.md#freeze-documentation-for-a-candidate).
-  This freezes the documentation source without creating a release tag. Publish
-  the reviewed export and its hash receipt, then add it to the version index.
-  A final `v1.0.0` tag follows the completed release process; the documentation
-  gate does not depend on that final tag.
-- Local links: checked by `docs-site` (`npm run check:content`) for site pages
-  and by a one-off script for the Markdown under `docs/`, which found sixteen
-  links to log files that were never committed. They are now plain text, with a
-  note in each receipt.
-- Review: this set has not been read end to end by someone who did not write it.
-  `TODO.md` asks for that review before the gate flips.
+The documentation site builds from `docs-site/` and deploys to GitHub Pages on
+every push to `main`. The `documentation` gate passed on the published, frozen
+candidate copy `candidate-c0dfa3af00a2`
+([receipt](../evidence/v1-predevice-2026-12-06/README.md)).

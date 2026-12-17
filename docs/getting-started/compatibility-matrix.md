@@ -132,12 +132,12 @@ Modules not in this table have not been checked on QNX.
 
 ## Target and toolchain
 
-| Target               | Requirement                                           | Evidence boundary                                                                      |
-| -------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Development host     | Qt ≥6.11.1, CMake ≥3.31.9, Ninja ≥1.11, Python ≥3.11  | Host tests and offscreen captures                                                      |
-| QNX cross-build host | Licensed SDP 8.0.5 on a supported x86-64 host         | Compilation is separate from device execution                                          |
-| Stock Pi 4/5         | QSTI 0.5.0 build 50                                   | Full runtime and device parity still need receipts                                     |
-| Experimental Pi 400  | Custom BCM2711 image; Qt 6.12.0 evaluation; QNX 8.0.5 | [Hello World](../evidence/pi400-hello-world-2026-11-07.txt), not stock QSTI validation |
+| Target               | Requirement                                              | Evidence boundary                                                                                                             |
+| -------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Development host     | Qt ≥6.11.1, CMake ≥3.31.9, Ninja ≥1.11, Python ≥3.11     | Host tests and offscreen captures                                                                                             |
+| QNX cross-build host | Licensed SDP 8.0.5 on a supported x86-64 host            | Compilation is separate from device execution                                                                                 |
+| Stock Pi 4/5         | QSTI 0.5.0 build 50                                      | No result; v1.0.0 makes no QSTI claim                                                                                         |
+| Pi 400 (v1 board)    | Custom BCM2711 image; public-source Qt 6.12.0; QNX 8.0.5 | [v1 gates](../releases/v1-readiness.md), [touch run](../evidence/pi400-touch-2026-12-16/README.md); not stock QSTI validation |
 
 The Pi 400 runtime uses the restricted Qt module subset in
 [ADR-0011](../adr/0011-qt-module-licensing.md). Evaluation evidence does not

@@ -112,4 +112,6 @@ conversation. Do not describe untracked work as committed or reproducible from
 
 Packages will use independent release-please releases once real package
 manifests, owners, and the publishable npm organization exist. Until then, do
-not publish, create release tags, or invent a CODEOWNERS identity.
+not publish to npm or invent a CODEOWNERS identity. The owner creates platform
+release tags, such as `v1.0.0`, once every gate in
+[the readiness record](docs/releases/v1-readiness.md) is passed or waived.

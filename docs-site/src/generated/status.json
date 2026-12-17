@@ -1,6 +1,6 @@
 {
   "generatedFrom": {
-    "componentSupport": "3c80bef",
+    "componentSupport": "d9672f2",
     "readiness": "4797031"
   },
   "counts": {
@@ -8,6 +8,11 @@
   },
   "total": 24,
   "gatesPending": 0,
+  "gatesOpen": 0,
+  "gatesPassed": 10,
+  "gatesWaived": [
+    "cold-boot"
+  ],
   "gatesTotal": 11,
   "pulls": {
     "total": 147,

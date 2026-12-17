@@ -166,10 +166,10 @@
     },
     {
       "name": "VirtualizedSectionList",
-      "host": "unverified",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Mounted directly through the public entry in the host render test (headers and rows). That host render test does not qualify scrolling, viewability or sticky headers. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: mounted directly from the public entry; 33 viewable-item changes and onScroll offsets logged while scrolling by wheel in both directions. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): touch drags scrolled to y=252 with viewability callbacks. See docs/evidence/pi400-touch-2026-12-16/README.md.",
+      "notes": "Host: mounted through the public entry with 12 sections of 25 rows; layout and onScroll events move the render window, onViewableItemsChanged reports the section header and rows that came into and left view, stickySectionHeadersEnabled passes the header positions as stickyHeaderIndices, and scrollToLocation calls the ScrollView's scrollTo (tests/js/qnx-touchables-sectionlist-render.test.mjs; see docs/evidence/host-components-2026-12-17/README.md). itemIndex in scrollToLocation counts the section header as 0, as upstream React Native 0.88.1 does. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: mounted directly from the public entry; 33 viewable-item changes and onScroll offsets logged while scrolling by wheel in both directions. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): touch drags scrolled to y=252 with viewability callbacks. See docs/evidence/pi400-touch-2026-12-16/README.md.",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-touch-2026-12-16/README.md",
@@ -238,10 +238,10 @@
     },
     {
       "name": "TouchableHighlight",
-      "host": "unverified",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Direct component coverage is unverified. Pi 400: onShowUnderlay, onPressIn, onHideUnderlay, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch tap delivered underlay show and hide, press-in, press-out and press. See docs/evidence/pi400-touch-2026-12-16/README.md.",
+      "notes": "Host: one press delivers onShowUnderlay, onPressIn, onHideUnderlay, onPressOut and onPress; the underlay color and the child's activeOpacity apply while pressed and clear afterwards; a touch released outside the press rect does not press; a held press fires onLongPress; disabled refuses the responder (tests/js/qnx-touchables-sectionlist-render.test.mjs; see docs/evidence/host-components-2026-12-17/README.md). Upstream React Native 0.88.1 ignores aria-disabled on this component; only disabled and accessibilityState.disabled block presses. Pi 400: onShowUnderlay, onPressIn, onHideUnderlay, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch tap delivered underlay show and hide, press-in, press-out and press. See docs/evidence/pi400-touch-2026-12-16/README.md.",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-touch-2026-12-16/README.md",
@@ -262,10 +262,10 @@
     },
     {
       "name": "TouchableWithoutFeedback",
-      "host": "unverified",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Direct component coverage is unverified. Pi 400: onPressIn, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch tap delivered press-in, press-out and press. See docs/evidence/pi400-touch-2026-12-16/README.md.",
+      "notes": "Host: the single child receives the responder props with no wrapper View; one press delivers onPressIn, onPressOut and onPress; a held press fires onLongPress without onPress; disabled refuses the responder (tests/js/qnx-touchables-sectionlist-render.test.mjs; see docs/evidence/host-components-2026-12-17/README.md). As in upstream React Native 0.88.1, accessibilityState.disabled without the disabled prop does not block presses. Pi 400: onPressIn, onPressOut and onPress per click. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch tap delivered press-in, press-out and press. See docs/evidence/pi400-touch-2026-12-16/README.md.",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-touch-2026-12-16/README.md",
@@ -348,10 +348,10 @@
     },
     {
       "name": "RefreshControl",
-      "host": "partial",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Renders nothing. The QNX ScrollView (packages/react-native-qnx/Libraries/Components/ScrollView) calls onRefresh when one finger goes down at the top of a vertical ScrollView and moves 72 points down; refreshing=true or enabled=false suppress it. No indicator, no native overscroll. Host coverage: tests/js/pull-to-refresh.test.mjs. Pi 400, 2026-11-24, before this change: a 270 px downward drag and five wheel-up notches at the top fired no onRefresh because upstream ScrollView never mounted the control and the QNX control did nothing. After the change, a 140 px injected pointer drag fired onRefresh once in each of two runs. A 40 px drag and five wheel notches did not fire it. Physical touch and the refreshing visual state remain untested. See docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch pull delivered onRefresh. See docs/evidence/pi400-touch-2026-12-16/README.md.",
+      "notes": "While refreshing is true it draws a Qt Quick spinner (ActivityIndicator) row at the top of the ScrollView content, with tintColor (or the first of colors), size, the iOS title and titleColor, progressBackgroundColor and progressViewOffset; otherwise it draws nothing. The QNX ScrollView (packages/react-native-qnx/Libraries/Components/ScrollView) calls onRefresh when one finger goes down at the top of a vertical ScrollView and moves 72 points down; refreshing=true or enabled=false suppress it. There is no native overscroll bounce. Host coverage: tests/js/pull-to-refresh.test.mjs, which also renders the spinner row (see docs/evidence/host-components-2026-12-17/README.md). Pi 400, 2026-11-24, before this change: a 270 px downward drag and five wheel-up notches at the top fired no onRefresh because upstream ScrollView never mounted the control and the QNX control did nothing. After the change, a 140 px injected pointer drag fired onRefresh once in each of two runs. A 40 px drag and five wheel notches did not fire it. Those runs did not show the refreshing spinner, which was added after them. See docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch pull delivered onRefresh. See docs/evidence/pi400-touch-2026-12-16/README.md.",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-touch-2026-12-16/README.md",
@@ -372,10 +372,10 @@
     },
     {
       "name": "Modal",
-      "host": "partial",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Full-screen overlay; onShow and onDismiss are unwired. The 2026-12-08 nested-modal fixture logs onRequestClose for the inner modal on the first injected Escape and the outer modal on the second. The covered and disabled controls did not receive presses, and pointer focus reached the inner TextInput. Injected Tab and Shift+Tab produced no focus or blur callbacks, and injected wheel events did not scroll either modal. Physical keyboard and wheel input were not established by this fixture. Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch tap opened the modal and a touch tap on Close modal closed it. See docs/evidence/pi400-touch-2026-12-16/README.md.",
+      "notes": "Full-screen overlay. onShow fires once when the modal enters the window (QtModalBridge; tests/native/qt-native-ui/ModalQuickTest.cpp, and QtReactHostHostTest modalMounts reads the count from JavaScript). onDismiss fires after the commit that sets visible to false removes the native modal (the QNX Modal override; tests/js/qnx-modal.test.mjs). Escape sends onRequestClose to the top modal only; focus, Tab wrap and wheel stay inside the top modal and focus returns on close (ModalQuickTest). See docs/evidence/host-components-2026-12-17/README.md. There is no open or close animation, so animationType has no visible effect. On the Pi 400: The 2026-12-08 nested-modal fixture logs onRequestClose for the inner modal on the first injected Escape and the outer modal on the second. The covered and disabled controls did not receive presses, and pointer focus reached the inner TextInput. Injected Tab and Shift+Tab produced no focus or blur callbacks, and injected wheel events did not scroll either modal. Physical keyboard and wheel input were not established by this fixture. Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): a touch tap opened the modal and a touch tap on Close modal closed it. See docs/evidence/pi400-touch-2026-12-16/README.md.",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-touch-2026-12-16/README.md",
@@ -387,10 +387,10 @@
     },
     {
       "name": "SafeAreaView",
-      "host": "partial",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Mounts as a View and can apply the QNX title-bar top inset. System safe-area integration is absent. Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: pads by the title bar inset the host publishes. With titleBarStyle default it adds no padding (layout height 19); with hidden it adds 44 (height 63). No other system insets exist. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). The 2026-12-08 resize suite also verified publication of a 44 px title-bar inset as the window changed size. It is app chrome, not a hardware display inset. Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): onLayout w=616 h=19. See docs/evidence/pi400-touch-2026-12-16/README.md.",
+      "notes": "Mounts as a View and pads by the title-bar inset the host publishes, the only inset a QNX window has (QNX Screen reports no notch, status bar or gesture area). A published change re-pads a mounted view without a remount (tests/js/qnx-public-entry-render.test.mjs, tests/js/qnx-title-bar-inset.test.mjs; see docs/evidence/host-components-2026-12-17/README.md). Importable from react-native through the QNX public entry; the render test mounts it there. Pi 400: pads by the title bar inset the host publishes. With titleBarStyle default it adds no padding (layout height 19); with hidden it adds 44 (height 63). No other system insets exist. Evidence: docs/evidence/pi400-v1-gates-2026-11-24 (Pi 400, 2026-11-24, org.rnqnx.playground with apps/rn-playground/component-device-probe.js, input from rnqnx-inject through QNX Screen). The 2026-12-08 resize suite also verified publication of a 44 px title-bar inset as the window changed size. It is app chrome, not a hardware display inset. Pi 400 candidate check 2026-12-16 (touch through Screen, pointer, keyboard): onLayout w=616 h=19. See docs/evidence/pi400-touch-2026-12-16/README.md.",
       "evidence": {
         "pi400": [
           "docs/evidence/pi400-touch-2026-12-16/README.md",
@@ -452,10 +452,10 @@
     },
     {
       "name": "QtVideo",
-      "host": "unverified",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "Opt-in (RNQNX_ENABLE_QT_VIDEO, needs the Qt Multimedia add-on). Qt Multimedia FFmpeg backend, software decode, frames in the Qt Quick scene graph. Props: source, paused, muted, volume, rate, repeat, resizeMode, poster, controls, fullscreen; events: onLoad, onProgress, onEnd, onError, onBuffer, onSeek, onFullscreen; ref: seek, play, pause. Pi 400 (2026-11-13, branch feat/qt-video, no commit SHA in the receipt): 480x270 H.264/AAC clip played, seek, pause, play, end and bad-URL error reached JavaScript; after FFmpeg was rebuilt with OpenSSL 3, an https clip (960x540, 5.06 s) played 143 frames in 5.0 s. No hardware decode. A host test (tests/native/qt-video) and JS tests (tests/js/qt-video.test.mjs) exist; the host-renderer workflow sets RNQNX_ENABLE_QT_VIDEO on its ON leg. Control-bar taps and fullscreen not exercised. The 2026-11-19 Pi 400 builds had QtVideo OFF (the Video and Audio cards read \"QtVideo is not in this build\"), so they say nothing about it. The react-native-video 7 beta cannot load on the pinned Nitro v1; a JavaScript API subset exists but has not run. Not rechecked on the 2026-12-16 candidate: that gallery build does not enable RNQNX_ENABLE_QT_VIDEO (docs/evidence/pi400-touch-2026-12-16/README.md).",
+      "notes": "Opt-in (RNQNX_ENABLE_QT_VIDEO, needs the Qt Multimedia add-on). Qt Multimedia FFmpeg backend, software decode, frames in the Qt Quick scene graph. Props: source, paused, muted, volume, rate, repeat, resizeMode, poster, controls, fullscreen; events: onLoad, onProgress, onEnd, onError, onBuffer, onSeek, onFullscreen; ref: seek, play, pause. Pi 400 (2026-11-13, branch feat/qt-video, no commit SHA in the receipt): 480x270 H.264/AAC clip played, seek, pause, play, end and bad-URL error reached JavaScript; after FFmpeg was rebuilt with OpenSSL 3, an https clip (960x540, 5.06 s) played 143 frames in 5.0 s. No hardware decode. Host: tests/native/qt-video plays a 1 s VP8 clip to its end through load, seek and end events, reports a bad source through onError, and clicks the control bar's mute, volume, fullscreen and play/pause targets; JS tests are in tests/js/qt-video.test.mjs. The host-renderer workflow builds it on its ON legs and requires playback there (RNQNX_QT_VIDEO_REQUIRE_PLAYBACK), so a missing backend fails the run instead of skipping. See docs/evidence/host-components-2026-12-17/README.md. The 2026-11-19 Pi 400 builds had QtVideo OFF (the Video and Audio cards read \"QtVideo is not in this build\"), so they say nothing about it. The react-native-video 7 beta cannot load on the pinned Nitro v1; a JavaScript API subset exists but has not run. Not rechecked on the 2026-12-16 candidate: that gallery build does not enable RNQNX_ENABLE_QT_VIDEO (docs/evidence/pi400-touch-2026-12-16/README.md).",
       "evidence": {
         "pi400": ["docs/evidence/media-2026-11-13.md"],
         "pi4Qsti": []
@@ -463,10 +463,10 @@
     },
     {
       "name": "QtAudio",
-      "host": "unverified",
+      "host": "supported",
       "pi400": "scoped",
       "pi4Qsti": "unverified",
-      "notes": "No component named QtAudio exists in the code; this row records audio output through QtVideo. QtVideo plays audio files through Qt AudioOutput and the QNX io-snd backend. The Pi 400 image has only the 3.5 mm jack (bcm2711_pwm); io-snd had to be started as root and was not running by default. The audio device opened and a 3 s WAV played to its end; audibility not confirmed by ear. No HDMI audio driver on this image. react-native-audio-api is not supported (no QNX player or JSI installer). Output device is chosen in QnxVideo.qml (audioDevice prop; empty picks a USB device, else the named card); onLoad reports the chosen device. The image has no HDMI audio driver. Not rechecked on the 2026-12-16 candidate: that gallery build does not enable RNQNX_ENABLE_QT_VIDEO (docs/evidence/pi400-touch-2026-12-16/README.md).",
+      "notes": "No component named QtAudio exists in the code; this row records audio output through QtVideo. Host: tests/native/qt-video plays a 0.5 s WAV through the same item to its end, with load reporting no picture size; on the host-renderer workflow it runs with playback required. That runner has no audio device (Qt logs \"No audio device detected\"), so the host test proves decode and the end event, not sound output (see docs/evidence/host-components-2026-12-17/README.md). QtVideo plays audio files through Qt AudioOutput and the QNX io-snd backend. The Pi 400 image has only the 3.5 mm jack (bcm2711_pwm); io-snd had to be started as root and was not running by default. The audio device opened and a 3 s WAV played to its end; audibility not confirmed by ear. No HDMI audio driver on this image. react-native-audio-api is not supported (no QNX player or JSI installer). Output device is chosen in QnxVideo.qml (audioDevice prop; empty picks a USB device, else the named card); onLoad reports the chosen device. The image has no HDMI audio driver. Not rechecked on the 2026-12-16 candidate: that gallery build does not enable RNQNX_ENABLE_QT_VIDEO (docs/evidence/pi400-touch-2026-12-16/README.md).",
       "evidence": {
         "pi400": ["docs/evidence/media-2026-11-13.md"],
         "pi4Qsti": []

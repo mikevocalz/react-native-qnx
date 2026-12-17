@@ -22,8 +22,14 @@ QString QtModalBridge::modalObjectName() {
   return QStringLiteral("rnqnxModal");
 }
 
-QtModalBridge::QtModalBridge(QQuickItem& modal, std::function<void()> onRequestClose)
-    : QObject(&modal), modal_(modal), onRequestClose_(std::move(onRequestClose)) {
+QtModalBridge::QtModalBridge(
+    QQuickItem& modal,
+    std::function<void()> onRequestClose,
+    std::function<void()> onShow)
+    : QObject(&modal),
+      modal_(modal),
+      onRequestClose_(std::move(onRequestClose)),
+      onShow_(std::move(onShow)) {
   connect(&modal_, SIGNAL(requestClose()), this, SLOT(requestClose()));
   connect(&modal_, &QQuickItem::windowChanged, this, &QtModalBridge::windowChanged);
   if (modal_.window() != nullptr) {
@@ -68,6 +74,10 @@ void QtModalBridge::enter(QQuickWindow& window) {
   activeModals().emplace_back(this);
   connect(&window, &QQuickWindow::activeFocusItemChanged, this, &QtModalBridge::activeFocusChanged);
   modal_.forceActiveFocus();
+  // Presented once: a later window change (reparenting) is not a second show.
+  if (auto show = std::exchange(onShow_, nullptr)) {
+    show();
+  }
 }
 
 void QtModalBridge::leave() {

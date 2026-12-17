@@ -263,7 +263,8 @@ const control = (props) => h('RefreshControl', props);
 }
 
 {
-  // The app's own touch and scroll handlers keep running, and the control element is not mounted.
+  // The app's own touch and scroll handlers keep running, and the control
+  // element is mounted first inside the content view, above the rows.
   const seen = [];
   const { renderer, view } = mount({
     onTouchStart: () => seen.push('start'),
@@ -277,13 +278,75 @@ const control = (props) => h('RefreshControl', props);
   up(view());
   scrollTo(view(), 5);
   assert.deepEqual(seen, ['start', 'move', 'end', 'scroll']);
+  const content = renderer.root.findByType('RCTScrollContentView');
+  assert.equal(content.children[0].type, 'RefreshControl', 'the control is the first child');
+  assert.equal(content.children[1].type, 'Text', 'the rows follow it');
+  const horizontal = mount({
+    horizontal: true,
+    refreshControl: control({ refreshing: true, onRefresh() {} }),
+  });
   assert.equal(
-    renderer.root.findAllByType('RefreshControl').length,
+    horizontal.renderer.root.findAllByType('RefreshControl').length,
     0,
-    'no native pull view exists to mount'
+    'a horizontal ScrollView has no pull, so it does not mount the control'
   );
 }
 
+// --- The real QNX RefreshControl ----------------------------------------------
+{
+  const controlFile = path.join(
+    root,
+    'packages/react-native-qnx/Libraries/Components/RefreshControl/RefreshControl.js'
+  );
+  stubs['Libraries/Components/ActivityIndicator/ActivityIndicator'] = {
+    default: host('ActivityIndicator'),
+  };
+  stubs['Libraries/Text/Text'] = { default: host('Text') };
+  const RefreshControl = load(controlFile).default;
+  const render = (props) => {
+    let renderer;
+    act(() => {
+      renderer = create(h(RefreshControl, props));
+    });
+    return renderer;
+  };
+  assert.equal(render({ refreshing: false, onRefresh() {} }).toJSON(), null, 'idle: nothing drawn');
+  assert.equal(render({ onRefresh() {} }).toJSON(), null, 'refreshing defaults to false');
+
+  const busy = render({
+    refreshing: true,
+    onRefresh() {},
+    tintColor: '#ff0000',
+    colors: ['#00ff00'],
+    title: 'Loading',
+    titleColor: '#0000ff',
+    size: 'large',
+    progressViewOffset: 20,
+    progressBackgroundColor: '#111111',
+  });
+  const spinner = busy.root.findByType('ActivityIndicator');
+  assert.equal(spinner.props.animating, true, 'refreshing: the spinner animates');
+  assert.equal(spinner.props.color, '#ff0000', 'tintColor wins over colors');
+  assert.equal(spinner.props.size, 'large');
+  const row = busy.root.findByType('View');
+  const rowStyle = flatten(row.props.style);
+  assert.equal(rowStyle.marginTop, 20, 'progressViewOffset moves the row down');
+  assert.equal(rowStyle.backgroundColor, '#111111');
+  assert.equal(row.props.accessibilityLabel, 'Loading');
+  const title = busy.root.findByType('Text');
+  assert.equal(title.props.children, 'Loading');
+  assert.equal(flatten(title.props.style).color, '#0000ff');
+
+  const android = render({ refreshing: true, onRefresh() {}, colors: ['#00ff00', '#000000'] });
+  assert.equal(
+    android.root.findByType('ActivityIndicator').props.color,
+    '#00ff00',
+    'without tintColor the first of colors is used'
+  );
+  assert.equal(android.root.findByType('ActivityIndicator').props.size, 'small');
+  assert.equal(android.root.findAllByType('Text').length, 0, 'no title, no text');
+}
+
 console.log(
-  'pull-to-refresh: tracker and QNX ScrollView refreshControl contract passed (host test renderer only)'
+  'pull-to-refresh: tracker, QNX ScrollView refreshControl contract and refreshing spinner passed (host test renderer only)'
 );

@@ -65,12 +65,12 @@ Exact pins from `package.json` and the generated dependency table.
 
 From the "Target and toolchain" table in [the compatibility matrix](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/compatibility-matrix.md) and [docs/toolchain.md](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/toolchain.md).
 
-| Requirement          | Version                                                     | Source                                                                                                                                               |
-| -------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| QNX cross-build host | Licensed QNX SDP 8.0.5 on a supported x86-64 host           | Compatibility matrix                                                                                                                                 |
-| Compiler target      | `gcc_ntoaarch64le` (GCC 12.2.0 in the SDP 8.0.5 check)      | [docs/toolchain.md](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/toolchain.md), 2026-11-06 entry                                    |
-| Experimental Pi 400  | Custom BCM2711 image, Qt 6.12.0 evaluation build, QNX 8.0.5 | Compatibility matrix; [Hello World receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-hello-world-2026-11-07.txt) |
-| Stock Pi 4 and Pi 5  | QSTI 0.5.0 build 50                                         | Compatibility matrix. Full runtime and device parity still need receipts.                                                                            |
+| Requirement          | Version                                                              | Source                                                                                                                                                               |
+| -------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QNX cross-build host | Licensed QNX SDP 8.0.5 on a supported x86-64 host                    | Compatibility matrix                                                                                                                                                 |
+| Compiler target      | `gcc_ntoaarch64le` (GCC 12.2.0 in the SDP 8.0.5 check)               | [docs/toolchain.md](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/toolchain.md), 2026-11-06 entry                                                    |
+| Pi 400 release board | Custom BCM2711 image, Qt 6.12.0 public-source runtime, QNX SDP 8.0.5 | Compatibility matrix; [v1 qualification receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-v1-qualification-2026-12-08/README.md) |
+| Stock Pi 4 and Pi 5  | QSTI 0.5.0 build 50                                                  | Compatibility matrix. Full runtime and device parity still need receipts.                                                                                            |
 
 Compiling with the SDP is separate from running on a device. The compatibility matrix says so in its evidence column, and the Pi 400 row is "not stock QSTI validation".
 

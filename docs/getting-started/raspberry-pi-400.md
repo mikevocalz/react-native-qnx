@@ -1,6 +1,7 @@
 # Raspberry Pi 400 — QNX 8 bring-up
 
-The Raspberry Pi 400 is an **experimental physical target** for this repository.
+The Raspberry Pi 400 on a custom BCM2711 image is the board v1.0.0 is qualified on
+([release notes](../v1/release-notes.md)). It is not a stock Pi 4 QSTI board.
 
 QNX has published a working QNX 8 image recipe for the Pi 400 by adapting the
 Raspberry Pi 4 Custom Target Image (CTI). The Pi 400 uses the BCM2711 SoC, but it
@@ -279,12 +280,14 @@ There are three separate claims; keep them separate:
 1. **QNX boots on Pi 400** — covered by QNX's published custom-image recipe.
 2. **react-native-qnx native Screen lane runs on Pi 400** — pending a captured
    `pnpm pi:install` hardware run.
-3. **full React Native + Hermes + Qt Quick runtime runs on Pi 400** — scoped
-   receipts exist on the custom image (Hello World on 2026-11-07, the component
-   gallery on 2026-11-19, 1024x768 only). Neither is a release acceptance or a
-   stock-QSTI result.
+3. **full React Native + Hermes + Qt Quick runtime runs on Pi 400** — the v1
+   gates passed on the custom image: the
+   [device-parity](../evidence/pi400-touch-2026-12-16/README.md) and
+   [performance](../evidence/pi400-v1-qualification-2026-12-08/README.md)
+   receipts are the release evidence. None of it is a stock-QSTI result.
 
-Until #2 is captured and the v1 gates close, Pi 400 support remains experimental in this repository.
+Claim 2 is still pending: no `pnpm pi:install` hardware run of the standalone
+Screen lane is captured. It does not affect the React Native runtime in claim 3.
 
 ## Troubleshooting
 

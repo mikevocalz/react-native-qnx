@@ -59,10 +59,11 @@ export interface NoteGroup {
   items: string[];
 }
 
-// The hand-written "Unreleased" notes from the repository's CHANGELOG.md.
-export function unreleasedNotes(): NoteGroup[] {
+// The hand-written notes under one `## <heading>` of the repository's
+// CHANGELOG.md, matched by the start of the heading text.
+export function changelogNotes(prefix: string): NoteGroup[] {
   const text = readFileSync(join(site, '..', 'CHANGELOG.md'), 'utf8');
-  const start = text.indexOf('\n## Unreleased');
+  const start = text.indexOf(`\n## ${prefix}`);
   if (start < 0) return [];
   const rest = text
     .slice(start + 1)
@@ -84,4 +85,14 @@ export function unreleasedNotes(): NoteGroup[] {
       group.items[group.items.length - 1] += ' ' + line.trim();
   }
   return groups.filter((g) => g.items.length);
+}
+
+// Notes merged after the last release.
+export function unreleasedNotes(): NoteGroup[] {
+  return changelogNotes('Unreleased');
+}
+
+// Notes for v1.0.0, the first release.
+export function v1Notes(): NoteGroup[] {
+  return changelogNotes('1.0.0');
 }
