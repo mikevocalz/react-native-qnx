@@ -291,7 +291,7 @@
     {
       "id": "developer-path",
       "title": "Clean-host app workflow",
-      "status": "pending",
+      "status": "passed",
       "acceptance": "A new licensed developer can create, build, deploy and run an app from documented prerequisites. Verify actual package ownership and contents before any npm publication.",
       "evidence": [
         "docs/evidence/s11-developer-path-h14-host-2026-11-22/receipt.json",
