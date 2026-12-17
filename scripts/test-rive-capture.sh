@@ -16,6 +16,8 @@ for failure in RNQNX_MOUNT_FAILURE RNQNX_RIVE_ERROR RNQNX_PLAYGROUND_RENDER_FAIL
 done
 grep -v RNQNX_RIVE_READY "$source_dir/pi-fabric.log" >"$tmp/capture.log"
 reject missing-ready
+sed 's/State Machine 1/State Machine 10/' "$source_dir/pi-fabric.log" >"$tmp/capture.log"
+reject wrong-scene
 cp "$source_dir/pi-fabric.log" "$tmp/capture.log"
 cp "$source_dir/pi-item.png" "$tmp/capture.png"
 reject mismatched-size

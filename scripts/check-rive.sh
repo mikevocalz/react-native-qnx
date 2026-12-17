@@ -51,3 +51,4 @@ rm -f build/rive-fabric.png
 build/fabric/bin/rnqnx_playground_host --bundle "$PWD/build/rive.hbc" \
   --screenshot "$PWD/build/rive-fabric.png" 2>&1 | tee build/rive-host.log
 bash scripts/check-rive-capture.sh build/rive-host.log build/rive-fabric.png
+build/rive-host/rnqnx_rive_test --verify-fabric build/rive-fabric.png

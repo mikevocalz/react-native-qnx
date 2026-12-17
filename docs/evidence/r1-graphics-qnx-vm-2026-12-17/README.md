@@ -8,6 +8,12 @@ The combined run used the #273 Rive playground with the #272 Reanimated 4.8.1 an
 
 The [diagnostic screen](vm-report.png) also shows the negative graphics tests. The Vulkan loader reported 1.4.321 but instance creation returned -9. EGL initialization failed with 0x3008. Neither path produced an accelerated frame. The guest uses a dummy display driver and has no physical GPU.
 
+## Fabric ball readback
+
+A separate [QNX ARM64 guest run](arm64-ball.log) used the standard `rive-fixture.js` entry with the same full Hermes playground. The test executable decoded the original 640 × 480 capture and counted 14,201 blue pixels inside the artboard. [The guest display](vm-fabric-ball.png) shows the capture rotated clockwise. The 480 × 640 item capture and a non-PNG input each returned 20 as expected. This entry has no worklets. Its zero frame requests are expected.
+
+The Pi reference and the rebuilt host fixture each had 14,212 qualifying pixels. A delayed host run had 14,209. The smaller combined fixture had 6,597 and correctly failed the standard fixture check with exit 22.
+
 ## Reproduction and failure checks
 
 Use the [existing Rive build](../../../native/qt/rive/README.md) and the matching QNX Qt runtime. The Fabric View imports QtQuick.Shapes. Stage its qmldir, libqmlshapesplugin.so and libQt6QuickShapes.so.6 as regular loadable files at the target import and library paths. A link from the plugin directory into shared memory failed to load here. The initial missing-module run emitted a Rive ready event, a saved image and exit 0 despite failed Fabric mounts. The updated capture check rejects that log.

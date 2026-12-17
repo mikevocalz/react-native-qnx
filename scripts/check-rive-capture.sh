@@ -6,7 +6,7 @@ if grep -E 'RNQNX_(MOUNT_FAILURE|PLAYGROUND_RENDER_FAILED|RIVE_ERROR)' "$1" >&2;
   echo 'Rive capture failed during mount, rendering or shutdown.' >&2
   exit 1
 fi
-grep -Fq 'RNQNX_RIVE_READY State Machine 1' "$1"
+grep -Eq '^RNQNX_RIVE_READY State Machine 1[[:space:]]*$' "$1"
 grep -Fq 'RNQNX_PLAYGROUND_SCREENSHOT ' "$1"
 test -s "$2"
 # Check the screenshot header and end marker without an extra image package.

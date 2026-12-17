@@ -57,4 +57,6 @@ To roll back, remove RiveView from the entry, disable RNQNX_ENABLE_RIVE and rebu
 
 For a combined Reanimated and Rive capture, add `--screenshot-settle-ms 6500` to the existing playground screenshot command. The runner pumps the initial React work first. The optional interval is 0–10000 ms and defaults to zero. Include QtQuick.Shapes in the target runtime for Fabric views. The standalone item can pass without it.
 
-On the host, run `bash scripts/check-rive-capture.sh LOG PNG` on the original playground screenshot and its log. The check rejects mount and rendering errors even if the ready event fired. Verify the pixels separately. See the [ARM64 QNX guest evidence](../../../docs/evidence/r1-graphics-qnx-vm-2026-12-17/README.md).
+On the host, run `bash scripts/check-rive-capture.sh LOG PNG` on the original playground screenshot and its log. The check rejects mount and rendering errors even if the ready event fired. For the standard 640 × 480 `rive-fixture.js` capture, run `rnqnx_rive_test --verify-fabric PNG` as well. The host script runs both checks. The pixel check decodes the PNG and counts the blue interior of the ball inside the centered artboard. Exit 20 means wrong dimensions or an unreadable header, 21 a decoding failure and 22 an unexpected pixel count.
+
+Run this pixel check before rotating the capture. The combined animation fixture has a smaller artboard and a different pixel count. See the [ARM64 QNX guest evidence](../../../docs/evidence/r1-graphics-qnx-vm-2026-12-17/README.md).

@@ -1,10 +1,33 @@
 #include <QGuiApplication>
+#include <QImageReader>
 #include <QQuickWindow>
 #include <cstdio>
 
 #include "RiveItem.h"
 
+// The 640 x 480 Fabric fixture has a 432px artboard and a moving blue ball.
+// Check its area rather than its exact position or antialiased edge pixels.
+static int verifyFabric(const QString& file) {
+  QImageReader reader(file, "png");
+  if (reader.size() != QSize(640, 480)) return 20;
+  const QImage image = reader.read().convertToFormat(QImage::Format_ARGB32);
+  if (image.isNull()) return 21;
+  int blue = 0;
+  for (int y = 24; y < 456; ++y) {
+    const auto* row = reinterpret_cast<const QRgb*>(image.constScanLine(y));
+    for (int x = 104; x < 536; ++x) {
+      const auto p = row[x];
+      if (qAlpha(p) > 240 && qBlue(p) > 230 && qRed(p) < 70 &&
+          qGreen(p) > 60 && qGreen(p) < 110) ++blue;
+    }
+  }
+  std::printf("Rive ball pixels: %d\n", blue);
+  return blue >= 12000 && blue <= 16000 ? 0 : 22;
+}
+
 int main(int argc, char** argv) {
+  if (argc >= 2 && QString::fromLocal8Bit(argv[1]) == "--verify-fabric")
+    return argc == 3 ? verifyFabric(QString::fromLocal8Bit(argv[2])) : 23;
   QGuiApplication app(argc, argv);
   using rnqnx::views::RiveItem;
   QQuickWindow window;
