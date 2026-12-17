@@ -61,9 +61,11 @@ jobs:
           assert.equal(report.receiptCount, 0);
           NODE
           # The dossier never authorizes publication. The validator must agree
-          # with the recorded gates, including when the last one closes.
+          # with the recorded gates, including when the last one closes. An
+          # owner-waived gate stays in openGates but does not block
+          # validate:v1, so it is left out of this count.
           gate_log=build/release-candidate/release-gate.txt
-          open_count=$(node -p "require('./build/release-candidate/verification.json').openGates.length")
+          open_count=$(node -p "require('./docs/releases/v1-readiness.json').gates.filter((g) => !['passed', 'waived'].includes(g.status)).length")
           if [ "$open_count" -eq 0 ]; then
             pnpm validate:v1 > "$gate_log" 2>&1
           else
