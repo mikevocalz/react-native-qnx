@@ -8,7 +8,7 @@ What a Wayland client can rely on from Marathon-Shell for URL open, Back, exit, 
 | `BackHandler.exitApp`                            | Yes: the client leaves, the shell notices | Implemented and tested. The host exposes `__rnqnxMarathonExitApp`       |
 | `Linking.openURL`, `canOpenURL`, `getInitialURL` | Partial: D-Bus for `marathon://` only     | Tested stub. No bridge, see below                                       |
 | `StatusBar`                                      | No                                        | Tested stub                                                             |
-| `KeyboardAvoidingView`                           | No                                        | Tested stub                                                             |
+| `KeyboardAvoidingView`, `Keyboard` events        | Partial: text-input v2 panel state        | Implemented, host and CI tests only. See below                          |
 
 ## Back
 
@@ -43,10 +43,17 @@ A bridge for `marathon://` would call a D-Bus method on a bus the host does not 
 
 `StatusBar` keeps recording what the app asked for and applies nothing.
 
-## Keyboard: no contract for avoidance
+## Keyboard
 
 - Clients get `zwp_text_input_manager_v2` and `v3` (`waylandcompositor.cpp:164-185`). The on-screen keyboard opens from the client's text-input enable (`waylandcompositor.cpp:1370-1390`).
 - `marathon_surface_v1.ime_inset(bottom)` exists (`marathon-surface-v1.xml:173-181`) and the shell sends 0 (`waylandcompositor.cpp:196`, `:1501`). The keyboard height shrinks the QML item (`shell/qml/MarathonShell.qml:2009`, `:3028-3029`), and the compositor viewport adds it back (`:3159-3163`), so by the source the toplevel is not configured smaller when the keyboard opens. This is a reading of the source; it was not observed. The VM run did not check whether focusing the field made the client send a text-input enable, and no keyboard panel appears in its screenshots.
 - No document in `docs/` mentions `KeyboardAvoidingView` or `ime_inset`.
 
-`KeyboardAvoidingView` keeps rendering a plain `View`. When the shell sends a real `ime_inset`, the host can emit `keyboardDidShow` and `keyboardDidHide` and the view can use them.
+The host does not wait for `ime_inset`. Qt's Wayland client prefers `zwp_text_input_v2`, and the compositor answers its `show_input_panel` with `input_panel_state(visible, x, y, width, height)` (Qt Wayland compositor `qwaylandtextinput.cpp`, `sendInputPanelState`). Qt turns that into `QInputMethod::visibleChanged` and `keyboardRectangleChanged` on the client (qtbase `qwaylandtextinputv2.cpp`). The host (`native/platform/linux-host/MarathonKeyboard.hpp`) asks for the panel when a field takes focus, hides it when focus leaves every field, and turns the panel state into `keyboardWillShow`, `keyboardDidShow`, `keyboardWillHide` and `keyboardDidHide`. `KeyboardAvoidingView` is React Native's own and reads them.
+
+What the rectangle holds depends on the shell build:
+
+- At `1f845160` the shell's input context (`shell/src/managers/marathoninputcontext.cpp`) has no `keyboardRect`, so the panel state carries visibility and an empty rectangle. The events then report a zero-height keyboard and `KeyboardAvoidingView` does not move.
+- On the shell's `main` at `7d0965b` (2026-12-17) the input context reports the keyboard rectangle only while `appsGetKeyboardRectangle` is set, which `MarathonShell.qml` does for the shell's own apps (`appMakesRoomForKeyboard`, `isFirstParty`). Other apps get their window shrunk by the keyboard height (`appKeyboardInset`) and an empty rectangle.
+
+This is a reading of both shell revisions and of Qt 6.11.1; no keyboard panel has been opened for this host against the shell. The proof is `rnqnx_marathon_keyboard_test`, `rnqnx_marathon_text_input_hints_test` and `tests/js/marathon-keyboard-avoiding-view.test.mjs`, on the host and in CI.

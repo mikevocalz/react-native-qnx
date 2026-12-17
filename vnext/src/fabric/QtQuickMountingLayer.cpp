@@ -574,6 +574,8 @@ MountError QtQuickMountingLayer::updateTextInput(
     item->setProperty("maximumLength", style.maxLength);
   }
   item->setProperty("multiline", style.multiline);
+  item->setProperty("inputMethodHints", style.inputMethodHints);
+  item->setProperty("enterKeyType", style.enterKeyType);
   item->setProperty("paddingLeft", static_cast<qreal>(style.insetLeft));
   item->setProperty("paddingTop", static_cast<qreal>(style.insetTop));
   item->setProperty("paddingRight", static_cast<qreal>(style.insetRight));

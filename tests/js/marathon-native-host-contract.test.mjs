@@ -102,6 +102,21 @@ assert.match(
   'the host must install Marathon Nitro with the Qt dispatcher over its task queue'
 );
 assert.match(host, /nitro-proof/);
+
+// Software keyboard: QInputMethod state to RN Keyboard events, panel requests
+// on focus, and both registered as ctest targets the workflow regex selects.
+const marathonHostBlocks = [...host.matchAll(/#ifdef RNQNX_MARATHON_HOST[\s\S]*?#endif/g)]
+  .map((match) => match[0])
+  .join('\n');
+assert.match(marathonHostBlocks, /#include "MarathonKeyboard\.hpp"/);
+assert.match(
+  marathonHostBlocks,
+  /rnqnx::marathon::KeyboardFocusRequests keyboardFocus\(inputMethod\)/
+);
+assert.match(marathonHostBlocks, /rnqnx::marathon::KeyboardObserver keyboard\(/);
+assert.match(marathonHostBlocks, /callFunctionOnModule\("RCTDeviceEventEmitter", "emit"/);
+assert.match(activeNative, /add_test\(NAME rnqnx_marathon_keyboard_test/);
+assert.match(activeNative, /add_test\(NAME rnqnx_marathon_text_input_hints_test/);
 assert.match(host, /RNQNX_MARATHON_NITRO_OK/);
 assert.match(host, /RNQNX_MARATHON_NITRO_FAILED/);
 const marathonNitroBlocks = [...host.matchAll(/#ifdef RNQNX_MARATHON_NITRO[\s\S]*?#endif/g)]
@@ -138,6 +153,8 @@ assert.match(workflow, /RNQNX_MARATHON_NITRO_OK platform=marathon/);
 assert.match(workflow, /-R '\^rnqnx_\(nitro\|marathon\)_'/);
 assert.match(workflow, /-DRNQNX_ENABLE_INPUT_LIFECYCLE=ON/);
 assert.match(workflow, /rnqnx_marathon_back_key_test rnqnx_marathon_main_stack_test/);
+assert.match(workflow, /rnqnx_marathon_keyboard_test rnqnx_marathon_text_input_hints_test/);
+assert.match(workflow, /grep -F 'rnqnx_marathon_keyboard_test'/);
 assert.match(workflow, /libqwayland\*\.so/);
 assert.match(workflow, /weston --backend=headless/);
 assert.match(workflow, /QT_QPA_PLATFORM: wayland/);
