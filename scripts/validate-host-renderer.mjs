@@ -66,6 +66,15 @@ if (/^RNQNX_ENABLE_ACCESSIBILITY_BRIDGE:BOOL=ON$/m.test(cache)) {
   );
 }
 const disabledQtTests = [];
+for (const [feature, name] of [
+  ['TABLET_INPUT', 'qt_tablet_input'],
+  ['QT_DOCUMENTS', 'qt_documents'],
+  ['CUTE_KEYBOARD', 'rnqnx_cute_keyboard_smoke'],
+]) {
+  const enabled = new RegExp(`^RNQNX_ENABLE_${feature}:BOOL=ON$`, 'm').test(cache);
+  if (enabled) expectedTests.push(name);
+  else disabledQtTests.push(name);
+}
 if (/^RNQNX_ENABLE_WINDOW_API:BOOL=ON$/m.test(cache)) {
   expectedTests.push(
     'rnqnx_window_api',

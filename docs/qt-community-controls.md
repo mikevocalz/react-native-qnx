@@ -1,6 +1,6 @@
 # Standalone Qt input and documents
 
-The [Tron controls](https://github.com/mikevocalz/NYC-Tron-UI/pull/130) consume the existing React Native QNX Fabric tree. Start with a working standalone Qt playground or consumer configuration. All three additions default to OFF. Reconfigure that same build directory and rebuild the app.
+The [Tron controls](https://github.com/mikevocalz/NYC-Tron-UI/pull/130) consume the existing React Native QNX Fabric tree. Use Qt 6.12.1 for host validation. The existing public QNX 6.12.0 runtime lacks the optional dialog and keyboard modules. Rebuild those modules and the plugin with the matching target SDK before deployment. Start with a working standalone Qt playground or consumer configuration. All three additions default to OFF. Reconfigure that same build directory and rebuild the app.
 
 ```sh
 cmake -S . -B "$BUILD_DIR" -DRNQNX_ENABLE_QT_DOCUMENTS=ON -DRNQNX_ENABLE_TABLET_INPUT=ON

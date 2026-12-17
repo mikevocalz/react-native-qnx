@@ -31,7 +31,12 @@ int main(int argc, char** argv) {
   docs.command("attach", 4, 7, false);
   QMimeData data;
   data.setUrls({file});
-  QDragEnterEvent enter({12, 12}, Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+  const QPointF position(12, 12);
+#else
+  const QPoint position(12, 12);
+#endif
+  QDragEnterEvent enter(position, Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
   window.event(&enter);
   QDropEvent drop({12, 12}, Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
   window.event(&drop);

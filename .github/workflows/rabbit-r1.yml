@@ -38,5 +38,5 @@ jobs:
       - name: Replay wheel events through Qt Quick
         run: |
           python3 -m venv "$RUNNER_TEMP/r1-qt"
-          "$RUNNER_TEMP/r1-qt/bin/pip" install PySide6-Essentials==6.11.1
+          "$RUNNER_TEMP/r1-qt/bin/pip" install PySide6-Essentials==6.12.1
           "$RUNNER_TEMP/r1-qt/bin/python" tools/rabbit-r1/tests/test_wheel.py
