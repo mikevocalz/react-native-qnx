@@ -100,6 +100,10 @@ function createMarathonResolveRequest(
     const relative = resolution.filePath.slice(marker + reactNativeLibraries.length);
     for (const root of [marathonOverridesRoot, qnxOverridesRoot]) {
       const override = path.join(root, relative);
+      // An override that imports the file it replaces gets React Native's own
+      // file. The Marathon KeyboardAvoidingView does this to put React
+      // Native's implementation in front of the QNX stub.
+      if (override === context.originModulePath) return resolution;
       if (override !== resolution.filePath && fs.existsSync(override)) {
         return { type: 'sourceFile', filePath: override };
       }

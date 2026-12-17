@@ -5,6 +5,21 @@ when package manifests and independent release units are created.
 
 ## Unreleased
 
+### Added
+
+- Linux/Wayland Qt host: a focused `TextInput` asks Qt's input method for the
+  shell's software keyboard, and focus leaving every field, as `blur()` and
+  `Keyboard.dismiss()` cause, hides it. The host emits `keyboardWillShow`,
+  `keyboardDidShow`, `keyboardWillHide` and `keyboardDidHide` with the part of
+  the surface the keyboard covers, and that platform's `KeyboardAvoidingView` is
+  React Native's own, so `behavior`, `keyboardVerticalOffset` and `enabled`
+  apply. Host and CI tests only; it has not run on a device or against the
+  shell's keyboard (docs/component-support.md, software keyboard section). The
+  QNX image has no software keyboard, and QNX behavior is unchanged.
+- `TextInput` passes `keyboardType`, `secureTextEntry`, `autoCapitalize` and
+  `autoCorrect` to Qt as input method hints, and `returnKeyType` as a
+  single-line field's enter key type.
+
 ### Fixed
 
 - `Modal` `onShow` now fires once when the modal enters the window, and

@@ -41,6 +41,9 @@ FocusScope {
   property bool multiline: false
   property int echoMode: TextInput.Normal
   property int maximumLength: 0
+  // Qt::InputMethodHints and Qt::EnterKeyType, set by the mounting layer.
+  property int inputMethodHints: 0
+  property int enterKeyType: 0
   property font font
   property color color
 
@@ -74,6 +77,8 @@ FocusScope {
     visible: !root.multiline
     focus: !root.multiline
     readOnly: root.readOnly
+    inputMethodHints: root.inputMethodHints
+    EnterKey.type: root.enterKeyType
     echoMode: root.echoMode
     maximumLength: root.maximumLength > 0 ? root.maximumLength : 32767
     font: root.font
@@ -120,6 +125,7 @@ FocusScope {
     visible: root.multiline
     focus: root.multiline
     readOnly: root.readOnly
+    inputMethodHints: root.inputMethodHints
     font: root.font
     color: root.color
     wrapMode: TextEdit.WordWrap
@@ -209,6 +215,9 @@ FocusScope {
   property bool multiline: false
   property int echoMode: TextInput.Normal
   property int maximumLength: 0
+  // Qt::InputMethodHints and Qt::EnterKeyType, set by the mounting layer.
+  property int inputMethodHints: 0
+  property int enterKeyType: 0
   property font font
   property color color
 
@@ -242,6 +251,8 @@ FocusScope {
     visible: !root.multiline
     focus: !root.multiline
     readOnly: root.readOnly
+    inputMethodHints: root.inputMethodHints
+    EnterKey.type: root.enterKeyType
     echoMode: root.echoMode
     maximumLength: root.maximumLength > 0 ? root.maximumLength : 32767
     font: root.font
@@ -274,6 +285,7 @@ FocusScope {
     visible: root.multiline
     focus: root.multiline
     readOnly: root.readOnly
+    inputMethodHints: root.inputMethodHints
     font: root.font
     color: root.color
     wrapMode: TextEdit.WordWrap

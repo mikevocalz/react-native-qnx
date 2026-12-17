@@ -30,6 +30,10 @@ try {
     'scripts/qualify-qnx-evidence.mjs',
     'docs-site/README.md',
     'docs-site/scripts/freeze-candidate.mjs',
+    // Linked from the software keyboard section of docs/component-support.md.
+    'tests/cpp/MarathonKeyboardTest.cpp',
+    'tests/cpp/TextInputImeHintsTest.cpp',
+    'tests/js/marathon-keyboard-avoiding-view.test.mjs',
   ]) {
     await mkdir(path.dirname(path.join(temporary, file)), { recursive: true });
     await cp(path.join(root, file), path.join(temporary, file), { recursive: true });

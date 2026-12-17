@@ -1,6 +1,6 @@
 ## Props
 
-`KeyboardAvoidingView` is overridden in `packages/react-native-qnx/Libraries/Components/Keyboard/KeyboardAvoidingView.js`. The file header says QNX targets have no software keyboard or `Keyboard` native module, so the component is a pass-through `View`.
+`KeyboardAvoidingView` is overridden in `packages/react-native-qnx/Libraries/Components/Keyboard/KeyboardAvoidingView.js`. The QNX image has no software keyboard and the QNX host emits no keyboard events, so the component is a pass-through `View`.
 
 The Metro resolver replaces an upstream file only when the override sits at the same path under `Libraries` (`packages/metro-config-qnx/src/index.js`). Upstream `KeyboardAvoidingView` lives at `Libraries/Components/Keyboard/KeyboardAvoidingView.js`, and the override is at the same path, so the resolver selects it for the public entry and for direct imports. Until this was fixed the override sat at `Libraries/Components/KeyboardAvoidingView/`, a path React Native does not have, and a `qnx` bundle contained upstream's component. `tests/js/override-paths-match-upstream.test.mjs` now fails when any override path has no counterpart in the pinned `react-native`, and bundling the module with Metro for `qnx` produces the pass-through (upstream's `keyboardFrame` handling is absent from the bundle).
 
@@ -19,7 +19,7 @@ The Metro resolver replaces an upstream file only when the override sits at the 
 
 ## Keyboard events on QNX
 
-`PublicAPI.js:114-116` exports React Native's own `Keyboard` module unchanged. Upstream `Keyboard.js` builds its `NativeEventEmitter` with the iOS native module only when `Platform.OS` is `ios` (`Keyboard.js:73-77`), and passes `null` otherwise. On QNX that means a JS-only emitter. No file under `vnext/`, `native/` or `packages/` emits `keyboardDidShow`, `keyboardDidHide`, `keyboardWillShow`, `keyboardWillHide` or the frame-change events, so no event is ever delivered, and `Keyboard.isVisible()` stays false. Code in `packages/expo-router-qnx/src/BottomTabBar.js:132-133` subscribes to `keyboardDidShow` and `keyboardDidHide`, and the tests `tests/js/qnx-router-keyboard-space.test.mjs` and `qnx-router-tab-options.test.mjs` fire them from a mock `Keyboard`, not from the platform.
+`PublicAPI.js:114-116` exports React Native's own `Keyboard` module unchanged. Upstream `Keyboard.js` builds its `NativeEventEmitter` with the iOS native module only when `Platform.OS` is `ios` (`Keyboard.js:73-77`), and passes `null` otherwise. On QNX that means a JS-only emitter. The QNX host emits no `keyboardDidShow`, `keyboardDidHide`, `keyboardWillShow`, `keyboardWillHide` or frame-change event, so none is delivered and `Keyboard.isVisible()` stays false. Code in `packages/expo-router-qnx/src/BottomTabBar.js:132-133` subscribes to `keyboardDidShow` and `keyboardDidHide`, and the tests `tests/js/qnx-router-keyboard-space.test.mjs` and `qnx-router-tab-options.test.mjs` fire them from a mock `Keyboard`, not from the platform.
 
 The override does not subscribe to keyboard events. React Native's own component would subscribe to `keyboardDidShow` because `Platform.OS` is not `ios`, never receive an event, and apply no avoidance either way.
 
@@ -50,7 +50,7 @@ On QNX this lays out exactly as a plain `View` with `flex: 1`.
 
 ## Known gaps
 
-- No Keyboard module exists, so avoidance cannot be implemented from JS. A Qt virtual keyboard or input-panel geometry hook would be needed; No evidence found that one is planned or present.
+- The QNX image has no software keyboard, so no keyboard event reaches JS and the QNX override stays a pass-through. A QNX image with an input panel would need the host to emit keyboard events from its geometry before avoidance could apply.
 - The November 24 Pi 400 probe rendered the children and observed `onLayout`. No software keyboard was present, so that run does not establish avoidance.
 - Software keyboard geometry is explicitly unclaimed in `docs/evidence/text-input-qnx-2026-11-07.md`.
 - Stock Pi 4 QSTI remains untested.

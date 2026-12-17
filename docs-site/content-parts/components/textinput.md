@@ -75,6 +75,7 @@ export default function Field() {
 ## Known gaps
 
 - Pi 400 evidence uses synthetic Qt key and input-method events driven through real React (`docs/evidence/text-input-qnx-2026-11-07.md`, `docs/evidence/text-input-focus-qnx-2026-11-07.md`). That receipt states it does not establish complete TextInput or IME support.
-- The December Notes flow does not identify its keyboard input path reliably. Physical keyboard qualification, software keyboard, an installed IME provider, assistive technology output and clipboard privacy remain open.
+- The December Notes flow does not identify its keyboard input path reliably. The QNX image has no software keyboard or IME provider. Physical keyboard qualification, assistive technology output and clipboard privacy remain open.
+- `keyboardType`, `secureTextEntry`, `autoCapitalize` and `autoCorrect` are passed to Qt as input method hints, and `returnKeyType` as a single-line field's enter key type (host test `textInputHintsReachTheInputMethod`). No input method on the QNX image reads them.
 - The contract is default OFF and experimental. Its earlier synthetic Tab/Backtab probe does not establish nested-modal traversal. The December nested fixture logged pointer focus but no Tab or Shift+Tab focus changes.
 - Pi 4 QSTI is untested.

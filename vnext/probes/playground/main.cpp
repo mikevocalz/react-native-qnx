@@ -73,6 +73,12 @@
 #ifdef RNQNX_MARATHON_HOST
 #include "MainThreadStack.hpp"
 #include "MarathonBackKey.hpp"
+#include "MarathonKeyboard.hpp"
+#include <QInputMethod>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRectF>
+#include <folly/json/json.h>
 #endif
 
 #ifdef RNQNX_MARATHON_NITRO
@@ -1527,6 +1533,30 @@ int main(int argc, char** argv) {
     }
   });
   window.installEventFilter(&backKey);
+
+  // Marathon-Shell's software keyboard, through Qt's Wayland text input. JS
+  // gets keyboardWillShow/DidShow/WillHide/DidHide on RCTDeviceEventEmitter,
+  // as on Android; React Native's Keyboard and KeyboardAvoidingView read them.
+  // See native/platform/linux-host/MarathonKeyboard.hpp.
+  QInputMethod* inputMethod = QGuiApplication::inputMethod();
+  rnqnx::marathon::KeyboardFocusRequests keyboardFocus(inputMethod);
+  rnqnx::marathon::KeyboardObserver keyboard(
+      inputMethod,
+      [mountRoot]() {
+        return mountRoot->mapRectToScene(QRectF(0.0, 0.0, mountRoot->width(), mountRoot->height()));
+      },
+      [&host](const char* event, const QJsonObject& payload) {
+        const QByteArray json = QJsonDocument(payload).toJson(QJsonDocument::Compact);
+        std::printf("RNQNX_MARATHON_KEYBOARD %s %s\n", event, json.constData());
+        std::fflush(stdout);
+        host.callFunctionOnModule("RCTDeviceEventEmitter", "emit",
+            folly::dynamic::array(event, folly::parseJson(json.toStdString())),
+            /*ifRegistered=*/true);
+      });
+  QObject::connect(mountRoot, &QQuickItem::heightChanged, &keyboard,
+                   &rnqnx::marathon::KeyboardObserver::update);
+  QObject::connect(mountRoot, &QQuickItem::widthChanged, &keyboard,
+                   &rnqnx::marathon::KeyboardObserver::update);
 #endif
 
 #if RNQNX_ENABLE_DEV_SUPPORT

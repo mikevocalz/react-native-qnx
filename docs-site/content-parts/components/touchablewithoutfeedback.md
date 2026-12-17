@@ -47,5 +47,5 @@ export default function Example() {
 ## Known gaps
 
 - The November 24 Pi 400 probe logged press-in, press-out and press under injected pointer input. Host coverage is the JavaScript test renderer ([host component receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/host-components-2026-12-17/README.md)). Stock Pi 4 QSTI and physical HID results remain unverified.
-- The keyboard-dismiss use case (wrapping a screen to dismiss a keyboard) has no meaning here as no Keyboard module is wired (see `KeyboardAvoidingView`).
+- The keyboard-dismiss use case (wrapping a screen to dismiss a keyboard) has no meaning on QNX, because the QNX image has no software keyboard (see `KeyboardAvoidingView`).
 - Use `Pressable` if you need documented behavior.
