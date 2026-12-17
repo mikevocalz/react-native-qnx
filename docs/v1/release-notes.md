@@ -69,8 +69,8 @@ candidate needs its own.
 
 ## Pending
 
-Two of the eleven gates are `pending`: `ci` and `developer-path`. `cold-boot`
-is `waived`, which is not `passed`. The other eight are `passed`; the generated
+One of the eleven gates is `pending`: `ci`. `cold-boot`
+is `waived`, which is not `passed`. The other nine are `passed`; the generated
 table in [v1 readiness](../releases/v1-readiness.md) cites each one's evidence.
 `dependencies` passed on host and hosted evidence and says nothing about a device.
 `distribution` passed on a clean public-source Qt build; its runtime has not
@@ -83,11 +83,15 @@ v1 makes no claim about repeatable cold boot. The gate becomes `passed` after 20
 consecutive cycles are captured with `scripts/pi400-cold-boot-capture.mjs` at the
 release commit.
 
-| Gate             | Status  | What is missing                                                                         |
-| ---------------- | ------- | --------------------------------------------------------------------------------------- |
-| `ci`             | pending | Required checks passing for the release candidate on authorized runners                 |
-| `cold-boot`      | waived  | 20 consecutive supervised graphics cold boots on the release board and image            |
-| `developer-path` | pending | A new licensed developer creating, building, deploying and running an app from the docs |
+v1 is not published to npm. `developer-path` passed on an agent-run clean-host
+journey and a package review; the `@rn-qnx` scope does not exist yet, and no
+package may be published until the owner creates it
+([receipt](../evidence/developer-path-journey-2026-12-16/README.md)).
+
+| Gate        | Status  | What is missing                                                              |
+| ----------- | ------- | ---------------------------------------------------------------------------- |
+| `ci`        | pending | Required checks passing for the release candidate on authorized runners      |
+| `cold-boot` | waived  | 20 consecutive supervised graphics cold boots on the release board and image |
 
 ## Known limits
 

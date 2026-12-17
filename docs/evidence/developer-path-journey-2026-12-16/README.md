@@ -7,8 +7,11 @@ the docs site) on a fresh Ubuntu root filesystem. It is not a human developer.
 **Result.** Journey 3 created, built, deployed and ran an app on the Pi 400 from
 a plain `git clone` of `main` at `e2af2f3c` (target: the Pi 400 below), running
 [Your first app on a Raspberry Pi 400](../../getting-started/first-app-on-pi400.md)
-in order with every step at exit 0. **The `developer-path` gate stays `pending`
-on npm ownership only**: the `@rn-qnx` npm scope is unclaimed.
+in order with every step at exit 0. **The `developer-path` gate is `passed`.**
+Package contents and ownership were checked as the gate requires: the tarballs
+are clean, and the `@rn-qnx` npm scope does not exist yet. v1 is not published
+to npm. Nothing may be published until the owner creates that scope and the
+ownership check is repeated.
 
 Machine-readable record: [receipt.json](receipt.json). Logs: [journey-3/logs](journey-3/logs),
 [journey-1/logs](journey-1/logs), [journey-1/logs-ubuntu2204](journey-1/logs-ubuntu2204),

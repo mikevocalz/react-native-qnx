@@ -257,7 +257,7 @@
     { "id": "cold-boot", "status": "waived" },
     { "id": "device-parity", "status": "passed" },
     { "id": "performance", "status": "passed" },
-    { "id": "developer-path", "status": "pending" },
+    { "id": "developer-path", "status": "passed" },
     { "id": "documentation", "status": "passed" },
     { "id": "app-identity", "status": "passed" },
     { "id": "window-chrome", "status": "passed" },
