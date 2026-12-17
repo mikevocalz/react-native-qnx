@@ -21,6 +21,9 @@ class QtDocuments final : public QObject {
   void command(const QString& operation, int id, int tag, bool multiple);
   QQuickItem& inputShield() { return shield_; }
   static QJsonArray localFiles(const QList<QUrl>& urls);
+  // Each attach parents a QQuickItem to a React view. Cap them so a script
+  // that never detaches cannot grow the GUI tree without bound.
+  static constexpr qsizetype kMaxDropTargets = 64;
 
  private Q_SLOTS:
   void accept();

@@ -7,6 +7,19 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- Opt-in Qt input controls for standalone QNX and Linux preview hosts, all off
+  by default: an in-app Qt Quick keyboard (`RNQNX_ENABLE_CUTE_KEYBOARD`, from a
+  hash-pinned CuteKeyboard archive), a Qt Quick file picker and local file
+  drops (`RNQNX_ENABLE_QT_DOCUMENTS`, JS in
+  `@rn-qnx/react-native-qnx/qt/documents`) and stylus pressure and tilt for
+  views marked `nativeID="rnqnx-tablet-surface"` (`RNQNX_ENABLE_TABLET_INPUT`).
+  A host holds at most 64 drop targets. Linux/Wayland Qt host builds never
+  include the keyboard or the document adapter, so the shell keyboard keeps the
+  input panel and the Keyboard events; a build that sets both stops at compile
+  time. Host and CI tests with offscreen Qt only; no device run
+  (docs/qt-cute-keyboard.md, docs/qt-community-controls.md,
+  docs/qt-tablet-input.md).
+
 - Linux/Wayland Qt host: a focused `TextInput` asks Qt's input method for the
   shell's software keyboard, and focus leaving every field, as `blur()` and
   `Keyboard.dismiss()` cause, hides it. The host emits `keyboardWillShow`,

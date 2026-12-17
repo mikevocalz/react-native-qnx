@@ -1,3 +1,14 @@
+// Marathon-Shell owns the input panel and React Native Keyboard events on a
+// Marathon host (native/platform/linux-host/MarathonKeyboard.hpp). The
+// in-app CuteKeyboard would select a second input context and hide the shell
+// keyboard, so the two cannot share a binary. CMake skips Marathon targets;
+// this stops a build that sets both by hand. See docs/qt-cute-keyboard.md.
+#if defined(RNQNX_MARATHON_HOST) && defined(RNQNX_ENABLE_CUTE_KEYBOARD)
+#error "RNQNX_ENABLE_CUTE_KEYBOARD is for standalone hosts; Marathon-Shell owns the input panel"
+#endif
+#if defined(RNQNX_MARATHON_HOST) && defined(RNQNX_ENABLE_QT_DOCUMENTS)
+#error "RNQNX_ENABLE_QT_DOCUMENTS is for standalone hosts; Marathon-Shell owns document handling"
+#endif
 #include "react-native-qnx/views/QtTextInputQml.h"
 // Runs apps/rn-playground in a real window.
 //

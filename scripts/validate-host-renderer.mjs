@@ -22,6 +22,8 @@ const expectedTests = [
   'rnqnx_qtquick_host_probe',
   'rnqnx_playground_rejects_reported_fatal',
   'rnqnx_playground_allows_reported_soft',
+  'rnqnx_marathon_rejects_cute_keyboard',
+  'rnqnx_marathon_rejects_qt_documents',
 ];
 
 /** @param {string} command @param {string[]} args @param {boolean} capture */

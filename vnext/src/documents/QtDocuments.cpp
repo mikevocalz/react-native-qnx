@@ -128,7 +128,8 @@ void QtDocuments::command(const QString& operation, int id, int tag, bool multip
   }
   if (operation == "attach") {
     auto* item = resolve_(tag);
-    if (!item || item->window() != &window_ || targets_.contains(id)) {
+    if (!item || item->window() != &window_ || targets_.contains(id) ||
+        targets_.size() >= kMaxDropTargets) {
       send(id, "error", {}, "Drop target is unavailable");
       return;
     }

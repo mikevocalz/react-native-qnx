@@ -53,4 +53,12 @@ int main(int argc, char** argv) {
   docs.command("pick", 7, 0, false);
   assert(events.size() == 4);
   docs.command("cancel", 7, 0, false);
+  const auto before = events.size();
+  for (int id = 100; id < 100 + QtDocuments::kMaxDropTargets; ++id) docs.command("attach", id, 7, false);
+  assert(events.size() == before);
+  docs.command("attach", 999, 7, false);
+  assert(events.size() == before + 1 && events.last()["id"] == 999 && events.last()["kind"] == "error");
+  docs.command("detach", 100, 0, false);
+  docs.command("attach", 1000, 7, false);
+  assert(events.size() == before + 1);
 }

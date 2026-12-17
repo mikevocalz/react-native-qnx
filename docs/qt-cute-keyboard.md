@@ -8,6 +8,30 @@ behind the panel. Marathon uses the shell IME and skips this integration.
 The option defaults to OFF. No JS module, Metro change or network fetch is
 required by the build.
 
+## Who owns the input panel
+
+One input context owns the panel in a given binary.
+
+- Marathon host (`rnqnx_marathon_host`, or a consumer app built for
+  Marathon): Marathon-Shell's keyboard owns the panel, and the host's
+  `KeyboardObserver` owns React Native's `keyboardWillShow`, `keyboardDidShow`,
+  `keyboardWillHide` and `keyboardDidHide` events
+  (`native/platform/linux-host/MarathonKeyboard.hpp`). This stays the default
+  with `RNQNX_ENABLE_CUTE_KEYBOARD=ON`: CMake does not attach CuteKeyboard to
+  any target compiled with `RNQNX_MARATHON_HOST=1`, and configuration fails if
+  no standalone target is left to attach it to. `vnext/probes/playground/main.cpp`
+  also stops with `#error` when both definitions are set by hand, because
+  `prepare()` would select `QT_IM_MODULE=cutekeyboard` and the Wayland text
+  input that carries the shell keyboard would never load. CTest
+  `rnqnx_marathon_rejects_cute_keyboard` checks that error;
+  `rnqnx_marathon_rejects_qt_documents` checks the same rule for document
+  handling.
+- Standalone QNX or Linux preview host with the option on: CuteKeyboard owns
+  the panel. The host emits no React Native keyboard events, so `Keyboard`
+  listeners do not fire and `KeyboardAvoidingView` does not move. The panel
+  covers the bottom of the window, and the touch dispatcher keeps touches on
+  it away from React views.
+
 ## Build and deploy
 
 Use a shared Qt 6 build with matching target GuiPrivate and QuickPrivate
