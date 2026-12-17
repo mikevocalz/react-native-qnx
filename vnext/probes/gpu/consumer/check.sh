@@ -9,7 +9,7 @@ fi
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/rnqnx-gpu.XXXXXXXX")"
 trap 'rm -rf "$work"' EXIT
-cp "$here"/{index.js,live.js,babel.config.js,bundle.cjs} "$here"/../{GpuProbe.native.js,SnapshotProbe.native.js,interop.mjs,run.native.js} "$work/"
+cp "$here"/{index.js,live.js,register.js,babel.config.js,bundle.cjs} "$here"/../{GpuProbe.native.js,SnapshotProbe.native.js,interop.mjs,run.native.js} "$work/"
 cd "$work"
 cp "$here"/{package.json,package-lock.json} .
 npm ci --ignore-scripts --legacy-peer-deps --no-fund --no-audit

@@ -143,7 +143,13 @@ directory. To build just these files on macOS or Linux x86-64, run
 installs the locked dependencies with lifecycle scripts disabled, stages
 the checkout's QNX resolver and platform overrides, and runs Metro and
 Hermes. It needs npm registry access or a populated local cache.
+
 The HBC files require a matching native host. Start with snapshot.hbc.
+Both entries check the native installers before importing Skia and WebGPU.
+If the process reports `RNQNX_GPU_UNAVAILABLE`, check the named modules,
+the `RNQNX_ENABLE_GPU_BINDINGS` build option and the playground registration.
+A missing installer stops the run before adapter selection.
+
 The live entry rotates the cube across 30 frames on a single device. Each
 frame goes through Skia PNG encoding and Fabric Image. The next frame waits
 for the previous decode. Look for RNQNX_GPU_SEQUENCE after frame 30.

@@ -1,5 +1,3 @@
-import 'react-native-reanimated';
-import { AppRegistry } from 'react-native';
-import SnapshotProbe from './SnapshotProbe.native';
+import { registerProbe } from './register';
 
-AppRegistry.registerComponent('RNQnxPlayground', () => SnapshotProbe);
+registerProbe(false);

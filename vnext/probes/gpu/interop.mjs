@@ -1,4 +1,17 @@
 // Bounded diagnostic. The caller owns the canvas and keeps it mounted until settlement.
+export function requireGpuBindings(registry) {
+  const missing = ['RNSkiaModule', 'WebGPUModule'].filter(
+    (name) => typeof registry.get(name)?.install !== 'function'
+  );
+  if (missing.length) {
+    throw new Error(
+      'RNQNX_GPU_UNAVAILABLE missing ' +
+        missing.join(', ') +
+        '. Rebuild with RNQNX_ENABLE_GPU_BINDINGS=ON.'
+    );
+  }
+}
+
 export function checkGreen(pixel) {
   if (
     !pixel ||

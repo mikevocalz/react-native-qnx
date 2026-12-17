@@ -91,3 +91,21 @@ These are object files. The result covers compilation only. Linking,
 loading the plugins, creating the device, inspecting a swap and reading back
 the cube still require separate evidence. The target driver and ICD remain
 absent from the R1 runtime.
+
+## GPU bundles on the QNX software runtime
+
+Both locked Hermes bundles ran in an ARM64 QEMU guest with the R1 software
+display configuration and the playground's GPU bindings disabled. The
+[guest log](../../../docs/evidence/r1-gpu-probe-2026-12-17/consumer-guest.log)
+includes the bundle hashes and exit codes. The original snapshot and sequence
+each reported a missing Skia module followed by a secondary `useGpu` error.
+After the installer check, both identified `RNSkiaModule` and `WebGPUModule`
+as unavailable and exited 1 without the secondary error. All 16 interop
+tests passed, including the missing, malformed and present installer cases.
+
+Rebuild with `bash vnext/probes/gpu/consumer/check.sh build/gpu-hbc`.
+Pass each output to the software playground with `--bundle` in a separate
+process. Require the named failure and exit 1 for this negative control.
+Neither run selected an adapter or exercised Graphite, WebGPU, TypeGPU or
+Three.js rendering. Test the same bundles again with the native stack enabled
+on a target with a working driver.

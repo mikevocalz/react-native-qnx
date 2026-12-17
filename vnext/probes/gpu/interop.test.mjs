@@ -1,6 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runInterop, checkGreen } from './interop.mjs';
+import { runInterop, checkGreen, requireGpuBindings } from './interop.mjs';
+
+test('missing GPU installers are named before importing either native package', () => {
+  const modules = new Map();
+  assert.throws(() => requireGpuBindings(modules), /missing RNSkiaModule, WebGPUModule\./);
+  const installer = { install: () => assert.fail('preflight must not install a module') };
+  modules.set('RNSkiaModule', installer);
+  modules.set('WebGPUModule', { install: false });
+  assert.throws(() => requireGpuBindings(modules), /missing WebGPUModule\./);
+  modules.set('WebGPUModule', installer);
+  assert.doesNotThrow(() => requireGpuBindings(modules));
+  modules.delete('RNSkiaModule');
+  assert.throws(() => requireGpuBindings(modules), /missing RNSkiaModule\./);
+});
 
 // These doubles exercise orchestration only. They cannot run WGSL or prove GPU support.
 globalThis.GPUTextureUsage = { RENDER_ATTACHMENT: 16, TEXTURE_BINDING: 4 };
