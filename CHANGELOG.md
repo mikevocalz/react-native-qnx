@@ -16,6 +16,14 @@ when package manifests and independent release units are created.
   apply. Host and CI tests only; it has not run on a device or against the
   shell's keyboard (docs/component-support.md, software keyboard section). The
   QNX image has no software keyboard, and QNX behavior is unchanged.
+- Linux/Wayland Qt host: the keyboard rectangle now arrives. The launcher
+  entry generator writes a key that tells the shell the app makes room for the
+  keyboard itself. With the shell revision this is checked against
+  (`ca15a475`), the shell then keeps the window's size and reports the part the
+  keyboard covers, in the window's own pixels, so `KeyboardAvoidingView` moves
+  by the keyboard's height. An entry without the key still gets a shrunk window
+  and a zero-height keyboard, never both. Shell source, host and CI tests only;
+  no device run (docs/component-support.md, software keyboard section).
 - `TextInput` passes `keyboardType`, `secureTextEntry`, `autoCapitalize` and
   `autoCorrect` to Qt as input method hints, and `returnKeyType` as a
   single-line field's enter key type.
