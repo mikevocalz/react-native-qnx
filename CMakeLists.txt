@@ -724,7 +724,7 @@ endif()
 # Marathon-Shell keeps the input panel and document handling on Marathon hosts.
 # These checks compile main.cpp with both definitions and expect its #error.
 if(BUILD_TESTING AND TARGET rnqnx_react_host AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(_rnqnx_owner IN ITEMS "CUTE_KEYBOARD|input panel" "QT_DOCUMENTS|document handling")
+  foreach(_rnqnx_owner IN ITEMS "CUTE_KEYBOARD|the input panel" "QT_DOCUMENTS|document handling")
     string(REPLACE "|" ";" _rnqnx_owner "${_rnqnx_owner}")
     list(GET _rnqnx_owner 0 _rnqnx_feature)
     list(GET _rnqnx_owner 1 _rnqnx_owned)
