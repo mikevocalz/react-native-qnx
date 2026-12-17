@@ -209,7 +209,7 @@ export async function syncDocs(root, write = false, release = false) {
     if (
       typeof gate.id !== 'string' ||
       ids.has(gate.id) ||
-      !['blocked', 'pending', 'passed'].includes(gate.status) ||
+      !['blocked', 'pending', 'passed', 'waived'].includes(gate.status) ||
       typeof gate.acceptance !== 'string' ||
       !gate.acceptance.trim() ||
       typeof gate.title !== 'string'
@@ -220,6 +220,21 @@ export async function syncDocs(root, write = false, release = false) {
     await checkEvidence(root, gate.evidence);
     if (gate.status === 'passed' && !gate.evidence.length) {
       throw new Error(`Passed release gate requires evidence: ${gate.id}`);
+    }
+    // An owner waiver lets v1 ship with the gate still unmet. It is never counted
+    // as passed, and it must say who waived it, when, why and what closes it.
+    if (
+      gate.status === 'waived' &&
+      !['by', 'at', 'reason', 'followUp'].every(
+        (key) => typeof gate.waiver?.[key] === 'string' && gate.waiver[key].trim()
+      )
+    ) {
+      throw new Error(
+        `Waived release gate requires waiver by, at, reason and followUp: ${gate.id}`
+      );
+    }
+    if (gate.status !== 'waived' && gate.waiver !== undefined) {
+      throw new Error(`Only a waived release gate may carry a waiver: ${gate.id}`);
     }
   }
   const requiredGates = [
@@ -352,12 +367,23 @@ export async function syncDocs(root, write = false, release = false) {
   }
   if (release) {
     const open = record.gates.filter(
-      (/** @type {{status: string}} */ gate) => gate.status !== 'passed'
+      (/** @type {{status: string}} */ gate) => !['passed', 'waived'].includes(gate.status)
     );
     if (open.length)
       throw new Error(
         `v1 is not release-ready:\n${open.map((/** @type {{id: string, status: string, title: string}} */ gate) => `  ${gate.id} ${gate.status}: ${gate.title}`).join('\n')}`
       );
   }
-  return { components: names.size, gates: record.gates.length };
+  return {
+    components: names.size,
+    gates: record.gates.length,
+    waived: record.gates
+      .filter((/** @type {{status: string}} */ gate) => gate.status === 'waived')
+      .map(
+        (
+          /** @type {{id: string, waiver: {by: string, at: string, reason: string, followUp: string}}} */ gate
+        ) =>
+          `${gate.id}: waived by ${gate.waiver.by} on ${gate.waiver.at}. ${gate.waiver.reason} Follow-up: ${gate.waiver.followUp}`
+      ),
+  };
 }
