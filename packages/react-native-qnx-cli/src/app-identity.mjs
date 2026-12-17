@@ -16,12 +16,12 @@ import { boundedFile, projectPath } from './project-path.mjs';
 /** @typedef {{size: number, path: string, sha256: string}} IconFile */
 /** @typedef {{source: string, sha256: string, sizes: IconFile[]}} IconSet */
 /** @typedef {{width: number, height: number, bitDepth: number, colorType: number, interlaced: boolean}} PngHeader */
-/** @typedef {{id: string, name: string, source: string, fonts: string[], fontNames: string[], pixelSize: number, boxWidthPx: number, marginPx: number, lineCount: 1}} LauncherProfile */
+/** @typedef {{id: string, name: string, source: string, fonts: string[], fontNames: string[], pixelSize: number, boxWidthPx: number, marginPx: number, lineCount: 1, wholePixelAdvances?: boolean, deviceMeasured?: boolean}} LauncherProfile */
 /** labelFit. `widthPx` and `fallbackCodePoints` depend on the host's Qt and
  * fallback fonts; prepare-native leaves them out when comparing reruns.
  * @typedef {{target: string, status: 'measured', launcher: string, launcherSource: string,
  * fontNames: string[], pixelSize: number, boxWidthPx: number, marginPx: number, lineCount: number,
- * widthPx: number, fallbackCodePoints: string[], deviceMeasured: false}
+ * widthPx: number, fallbackCodePoints: string[], deviceMeasured: boolean}
  * | {target: string, status: 'not-measured', reason: string, deviceMeasured: false}} LabelFit */
 
 export const MINIMUM_ICON_PX = 1024;
@@ -60,9 +60,23 @@ export const LAUNCHER_PROFILES = Object.freeze({
     lineCount: 1,
   },
   qnx: {
-    id: 'qnx-none',
-    reason:
-      'No QNX launcher is defined in this repository or the QNX SDP, so there is no label box to measure.',
+    id: 'qnx-demolauncher-pi400-8.0.0',
+    name: 'QNX desktop launcher (demolauncher)',
+    source:
+      'demolauncher on the Pi 400 QNX 8.0.0 image, measured from its Screen windows on 2026-12-16 (docs/evidence/app-identity-pi400-2026-12-16/README.md)',
+    fonts: [path.join(fontDirectory, 'onest', 'Onest-VariableFont_wght.ttf')],
+    fontNames: ['Onest'],
+    // demolauncher draws in a 1920-wide window at 1.5x its 1280-wide layout:
+    // a tile from project desktop-entry (BackgroundWidth=150) is a 225 px
+    // plate, and each label is a child window exactly as wide as the text,
+    // centred on the plate. Seven labels matched Onest at 26 px to the pixel.
+    pixelSize: 26,
+    boxWidthPx: 225,
+    marginPx: 2,
+    lineCount: 1,
+    // demolauncher adds up hinted FreeType advances with no kerning.
+    wholePixelAdvances: true,
+    deviceMeasured: true,
   },
 });
 
@@ -360,6 +374,7 @@ export function measureTileLabel(tool, platform, tile) {
     String(profile.boxWidthPx),
     '--margin',
     String(profile.marginPx),
+    ...(profile.wholePixelAdvances ? ['--whole-pixel-advances'] : []),
   ]);
   if (measured.lineCount !== 1 || typeof measured.widthPx !== 'number')
     throw new Error('The label tool returned an unexpected measurement.');
@@ -389,7 +404,7 @@ export function measureTileLabel(tool, platform, tile) {
     lineCount: profile.lineCount,
     widthPx: measured.widthPx,
     fallbackCodePoints: measured.fallbackCodePoints ?? [],
-    deviceMeasured: false,
+    deviceMeasured: profile.deviceMeasured === true,
   };
 }
 

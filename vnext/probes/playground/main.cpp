@@ -374,6 +374,14 @@ int main(int argc, char** argv) {
   const QStringList platformSpecs = rnqnx::window::platformSpecsFromArguments(
       argc, argv, qEnvironmentVariable("QT_QPA_PLATFORM"));
 #endif
+  // Qt Quick holds touch updates until the next frame and merges them. On the
+  // Pi 400 a frame can wait about 206 ms for its swap, so a quick swipe's
+  // moves and release reached a ScrollView in one batch and it did not scroll,
+  // while the same drag with the mouse (never held back) did. Deliver every
+  // touch update as it arrives, as mouse moves are. An app that sets
+  // QML_NO_TOUCH_COMPRESSION itself keeps its value.
+  if (!qEnvironmentVariableIsSet("QML_NO_TOUCH_COMPRESSION"))
+    qputenv("QML_NO_TOUCH_COMPRESSION", "1");
   QGuiApplication app(argc, argv);
   // Qt Quick can post deferred deletes while the window and QML engine are
   // being destroyed, after the last event loop has returned.
@@ -595,6 +603,16 @@ int main(int argc, char** argv) {
       rnqnx::runtime::applyApplicationIcon(rnqnx::runtime::loadApplicationIcon(
           QCoreApplication::applicationDirPath() + QStringLiteral("/icons"),
           rnqnx::runtime::configuredIconSizes()));
+      // Read back what QGuiApplication now holds, so a device log shows the
+      // window icon came from this app's set and not Qt's default.
+      // --describe-app prints only its JSON, so it skips this line.
+      if (!parser.isSet(QStringLiteral("describe-app"))) {
+        QStringList held;
+        for (const QSize& size : QGuiApplication::windowIcon().availableSizes())
+          held.append(QString::number(size.width()));
+        std::fprintf(stderr, "RNQNX_APP_ICON window icon sizes %s\n",
+            held.join(QLatin1Char(',')).toUtf8().constData());
+      }
     } catch (const std::exception& error) {
       std::fprintf(stderr, "RNQNX_APP_ICON_WARNING %s\n", error.what());
     }
@@ -957,14 +975,16 @@ int main(int argc, char** argv) {
   adapter.mapComponent(
       QStringLiteral("SafeAreaView"), QStringLiteral("View"));
 
-#if RNQNX_ENABLE_INPUT_LIFECYCLE
+  // Every build sends pointer and touch input to React. RNQNX_ENABLE_INPUT_LIFECYCLE
+  // selects only the dispatcher's cancellation semantics (see QtTouchDispatcher.h);
+  // before December 2026 the dispatcher itself sat behind that option, so a
+  // default build's Pressable, ScrollView responders and Touchables got no input.
   // Outlive the host: stopping its surface can still remove captured targets.
   rnqnx::fabric::QtTouchDispatcher touchDispatcher(layer, *mountRoot);
   adapter.setTouchDispatcher(&touchDispatcher);
   window.installEventFilter(&touchDispatcher);
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (chrome) for (auto* shield : chrome->inputShields()) touchDispatcher.addInputShield(*shield);
-#endif
 #endif
 #if RNQNX_ENABLE_GESTURE_HANDLER
   // Fabric descriptors must exist before the first host builds its registry.
@@ -995,10 +1015,8 @@ int main(int argc, char** argv) {
     devOptions.appId = identity.appId;
     dev = std::make_unique<rnqnx::runtime::QnxDevSupport>(devOptions, window, engine, *mountRoot);
     layer.addRoot(dev->logBoxRoot(), kLogBoxSurfaceId);
-#if RNQNX_ENABLE_INPUT_LIFECYCLE
     touchDispatcher.addRootItem(dev->logBoxRoot());
     touchDispatcher.addInputShield(dev->inputShield());
-#endif
     QObject::connect(dev.get(), &rnqnx::runtime::QnxDevSupport::reloadRequested, &app,
         [&reloadRequested, &inApplicationLoop](const QString&) {
           reloadRequested = true;
@@ -1116,9 +1134,7 @@ int main(int argc, char** argv) {
     }
     return {};
   };
-#if RNQNX_ENABLE_INPUT_LIFECYCLE
   host.delegate().setTouchDispatcher(&touchDispatcher);
-#endif
 #if RNQNX_ENABLE_DEV_SUPPORT
   if (dev) {
     host.setTurboModuleProvider(
