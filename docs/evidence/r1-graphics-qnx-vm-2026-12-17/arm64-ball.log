@@ -1,0 +1,41 @@
+QNX graphics diagnostics
+Vulkan loader and physical devices
+VK lib=libvulkan.so.1 dlopen ok (loader)
+VK instance_version=1.4.321
+VK instance_ext VK_EXT_debug_report v10
+VK instance_ext VK_EXT_debug_utils v2
+VK instance_ext VK_KHR_portability_enumeration v1
+VK instance_ext VK_LUNARG_direct_driver_loading v1
+VK vkCreateInstance result=-9 enabled=0
+Vulkan query exit 1
+EGL and GLES
+EGL initialize FAILED err=0x3008
+EGL query exit 1
+Expected a bundled .riv filename
+Missing artboard
+Missing scene
+Unknown or mistyped input: missing
+Unknown trigger: unknown
+loaded State Machine 1
+changed frames: 30/30
+window 480x640 backend 1
+loaded State Machine 1
+loaded Button
+loaded blend-states-state-machine
+loaded State Machine 1
+Rive exit 0
+Running "RNQnxPlayground"
+RNQNX_RIVE_READY State Machine 1
+RNQNX_WORKLETS_SHUTDOWN_OK framesRequested=0 framesDelivered=0 uiJobs=0 jsPosts=0
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1231 19:00:07.330320     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 56f4c11038).
+W1231 19:00:07.354770     4 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 56f4c61a38).
+W1231 19:00:07.367211     4 UIManager.cpp:57] UIManager::~UIManager() was called (address: 56f4c29fe8).
+RNQNX_PLAYGROUND_SCREENSHOT /dev/shmem/combined.png 640x480
+Fabric exit 0
+Rive ball pixels: 14201
+Ball check exit 0
+Wrong dimensions exit 20
+libpng error: Not a PNG file
+Non-PNG exit 20
+End graphics diagnostics

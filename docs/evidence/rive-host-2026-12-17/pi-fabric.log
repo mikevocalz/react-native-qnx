@@ -1,0 +1,9 @@
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le
+Running "RNQnxPlayground"
+RNQNX_RIVE_READY State Machine 1
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1217 15:54:45.107719     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 2ee900dd38).
+W1217 15:54:45.108147     9 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 2ee905e738).
+W1217 15:54:45.108203     9 UIManager.cpp:57] UIManager::~UIManager() was called (address: 2ee9026ce8).
+RNQNX_PLAYGROUND_SCREENSHOT /data/home/qnxuser/rive273.zON13o/fabric.png 640x480
+exit=0

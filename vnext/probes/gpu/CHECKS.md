@@ -109,3 +109,33 @@ process. Require the named failure and exit 1 for this negative control.
 Neither run selected an adapter or exercised Graphite, WebGPU, TypeGPU or
 Three.js rendering. Test the same bundles again with the native stack enabled
 on a target with a working driver.
+
+## Physical Rabbit R1, QNX ARM64, 17 December 2026
+
+The [panel transcript](../../../docs/evidence/r1-gpu-probe-2026-12-17/physical-panel.txt)
+records the device run. The R1 booted a separate signed diagnostic image.
+The operator photographed the final report and saw both the blue Rive
+ball and green Reanimated marker in the capture viewer. The viewer displays
+the images produced by the existing tests. It does not forward pointer
+input to a live artboard.
+
+| Check                              | Device result                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| Worklets                           | UI result 42, 16 of 16 frames delivered, clean shutdown                            |
+| Reanimated                         | Finished at 120, green marker visible, Fabric exit 0                               |
+| Rive through Qt software rendering | 30 of 30 changed frames, scene ready, standalone exit 0                            |
+| Vulkan                             | Loader 1.4.321, instance creation failed with VK_ERROR_INCOMPATIBLE_DRIVER, exit 1 |
+| EGL                                | EGL_BAD_DISPLAY at initialization, exit 1                                          |
+
+The Rive error messages exercise the invalid asset, artboard, scene,
+input and trigger tests. The panel's “No match” label belongs to the
+display handoff check. The Vulkan and EGL errors occurred independently.
+No Vulkan physical device could be queried. The board result applies to
+this QNX image and does not establish a hardware fault.
+
+Keep the GPU options disabled on this target. First supply the MT6765
+board services, PowerVR firmware and QNX driver, matching Vulkan ICD and
+EGL implementation. Repeat the two API probes before testing Qt Quick 3D
+presentation. The QNX ARM64 builds of Dawn and Graphite are also missing.
+Skia v3 Graphite, React Native WebGPU, TypeGPU, Three.js, live Fabric
+Canvas and device-loss recovery have no R1 hardware pass.

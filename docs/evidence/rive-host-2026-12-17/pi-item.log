@@ -1,0 +1,14 @@
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le
+Expected a bundled .riv filename
+Missing artboard
+Missing scene
+Unknown or mistyped input: missing
+Unknown trigger: unknown
+loaded State Machine 1
+changed frames: 30/30
+window 480x640 backend 1
+loaded State Machine 1
+loaded Button
+loaded blend-states-state-machine
+loaded State Machine 1
+exit=0

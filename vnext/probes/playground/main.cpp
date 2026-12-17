@@ -101,6 +101,7 @@
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QEvent>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QFont>
@@ -445,6 +446,11 @@ int main(int argc, char** argv) {
       QStringLiteral("screenshot"),
       QStringLiteral("Render once, write a PNG here, and exit."),
       QStringLiteral("path"));
+  const QCommandLineOption settleOption(
+      QStringLiteral("screenshot-settle-ms"),
+      QStringLiteral("Run the event loop after the initial mount before capturing (0 to 10000 ms)."),
+      QStringLiteral("ms"),
+      QStringLiteral("0"));
   const QCommandLineOption fullscreenOption(
       QStringLiteral("fullscreen"),
       QStringLiteral("Fill the current monitor and use its size for the React surface."));
@@ -519,6 +525,7 @@ int main(int argc, char** argv) {
 #endif
   parser.addOption(bundleOption);
   parser.addOption(screenshotOption);
+  parser.addOption(settleOption);
   // Both files default to the executable's directory, where the runner archive
   // and `rnqnx project run` put them. The options exist for tests.
   const QCommandLineOption runnerDetailsOption(QStringLiteral("runner-details"),
@@ -552,6 +559,13 @@ int main(int argc, char** argv) {
   parser.addOption(devEntryOption);
 #endif
   parser.process(app);
+  bool validSettle = false;
+  const int settleMs = parser.value(settleOption).toInt(&validSettle);
+  if (!validSettle || settleMs < 0 || settleMs > 10000 ||
+      (parser.isSet(settleOption) && !parser.isSet(screenshotOption))) {
+    std::fprintf(stderr, "--screenshot-settle-ms requires --screenshot and a value from 0 to 10000\n");
+    return 2;
+  }
 
 #if RNQNX_ENABLE_TIMING_PROBE
   std::optional<rnqnx::probe::TimingConfig> timingConfig;
@@ -1436,6 +1450,21 @@ int main(int argc, char** argv) {
 
   if (parser.isSet(screenshotOption)) {
     for (int i = 0; i < 20; ++i) {
+      host.runtime().drainMicrotasks();
+      host.pumpEvents();
+    }
+    if (settleMs > 0) {
+      // Slow targets can spend the whole capture interval mounting the first
+      // frame. Start the clock only after the initial React work above.
+      QEventLoop animation;
+      QTimer microtasks;
+      QObject::connect(&microtasks, &QTimer::timeout, &animation, [&host]() {
+        host.runtime().drainMicrotasks();
+      });
+      microtasks.start(16);
+      QTimer::singleShot(settleMs, &animation, &QEventLoop::quit);
+      animation.exec();
+      microtasks.stop();
       host.runtime().drainMicrotasks();
       host.pumpEvents();
     }

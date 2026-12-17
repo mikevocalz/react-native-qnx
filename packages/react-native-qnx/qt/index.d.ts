@@ -63,3 +63,16 @@ export interface QtVideoProps extends Omit<ViewProps, 'children'> {
 export const QtVideo: import('react').ForwardRefExoticComponent<
   QtVideoProps & import('react').RefAttributes<QtVideoHandle>
 >;
+
+export interface RiveViewProps extends Omit<ViewProps, 'children' | 'onError'> {
+  readonly source: string;
+  readonly artboard?: string;
+  readonly animation?: string;
+  readonly stateMachine?: string;
+  readonly paused?: boolean;
+  readonly trigger?: Readonly<{ name: string; sequence: number }>;
+  readonly inputs?: Readonly<Record<string, number | boolean>>;
+  readonly onReady?: (event: { scene: string }) => void;
+  readonly onError?: (event: { message: string }) => void;
+}
+export declare function RiveView(props: RiveViewProps): ReactElement;

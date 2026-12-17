@@ -6,4 +6,5 @@ Exec=rnqnx_marathon_host
 Terminal=false
 Categories=Development;
 StartupWMClass=org.rnqnx.marathon.playground
+X-Marathon-MakesRoomForKeyboard=true
 # This is a normal native desktop entry, NOT a signed .marathon package.

@@ -90,4 +90,10 @@ const QtVideo = React.forwardRef(function QtVideo(props, ref) {
   });
 });
 
-module.exports = { QtSvgDocument, QtVideo };
+module.exports = {
+  QtSvgDocument,
+  QtVideo,
+  get RiveView() {
+    return require('./RiveView').RiveView;
+  },
+};
