@@ -33,12 +33,18 @@ try {
     assert.equal(result.status, 0);
     if (enabled === 0) {
       // Baseline updated 2026-11-13: clipping, view background and padding.
-      assert.equal(result.stdout.length, 4064);
+      // Updated 2026-12-17: input method hints on both fields and the enter
+      // key type on the single-line field.
+      assert.equal(result.stdout.length, 4330);
       assert.equal(
         createHash('sha256').update(result.stdout).digest('hex'),
-        'cc3e0894b308924c8b5cb000e4ad7bfe5ec8d1cae1bcd140ee923108ac3601fb'
+        'b1bb8f3f061217a67e5a44dc15d3d57b9e6718465dbd9afb4cd6fd2b10f69d35'
       );
-    } else {
+    }
+    const qml = result.stdout.toString();
+    assert.equal(qml.match(/inputMethodHints: root\.inputMethodHints/g)?.length, 2);
+    assert.equal(qml.match(/EnterKey\.type: root\.enterKeyType/g)?.length, 1);
+    if (enabled === 1) {
       assert.match(result.stdout.toString(), /contractEnabled/);
       assert.match(result.stdout.toString(), /onSelectionStartChanged/);
     }

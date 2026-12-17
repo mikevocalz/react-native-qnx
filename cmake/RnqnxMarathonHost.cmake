@@ -84,6 +84,31 @@ function(rnqnx_add_marathon_host)
       "${CMAKE_CURRENT_SOURCE_DIR}/native/platform/linux-host")
     target_link_libraries(rnqnx_marathon_back_key_test PRIVATE Qt6::Gui)
     add_test(NAME rnqnx_marathon_back_key_test COMMAND rnqnx_marathon_back_key_test)
+    # The software keyboard: QInputMethod panel state to React Native Keyboard
+    # events; see native/platform/linux-host/MarathonKeyboard.hpp. The test
+    # stands in for the platform input context through
+    # QInputMethodPrivate::testContext, so it links Qt's private Gui target.
+    set(QT_NO_PRIVATE_MODULE_WARNING ON)
+    find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+    add_executable(rnqnx_marathon_keyboard_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp/MarathonKeyboardTest.cpp")
+    target_include_directories(rnqnx_marathon_keyboard_test PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/native/platform/linux-host")
+    target_link_libraries(rnqnx_marathon_keyboard_test PRIVATE Qt6::Gui Qt6::GuiPrivate)
+    rnqnx_enable_strict_warnings(rnqnx_marathon_keyboard_test)
+    add_test(NAME rnqnx_marathon_keyboard_test COMMAND rnqnx_marathon_keyboard_test)
+    # keyboardType, returnKeyType and secureTextEntry as Qt input method
+    # hints; see vnext/include/react-native-qnx/fabric/TextInputImeHints.h.
+    add_executable(rnqnx_marathon_text_input_hints_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp/TextInputImeHintsTest.cpp")
+    target_include_directories(rnqnx_marathon_text_input_hints_test PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/vnext/include")
+    target_include_directories(rnqnx_marathon_text_input_hints_test SYSTEM PRIVATE
+      $<TARGET_PROPERTY:rrc_textinput,INTERFACE_INCLUDE_DIRECTORIES>)
+    target_link_libraries(rnqnx_marathon_text_input_hints_test PRIVATE Qt6::Core)
+    rnqnx_enable_strict_warnings(rnqnx_marathon_text_input_hints_test)
+    add_test(NAME rnqnx_marathon_text_input_hints_test
+      COMMAND rnqnx_marathon_text_input_hints_test)
     # musl reports the main thread stack as its mapped part; see
     # native/platform/linux-host/MainThreadStack.hpp.
     add_executable(rnqnx_marathon_main_stack_test

@@ -27,7 +27,7 @@ A gap here is a fact about the repository today. Fixing one is feature work and 
 
 | Component              | Behavior                                                                                                   |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `KeyboardAvoidingView` | Renders children as a `View`. No keyboard module is wired.                                                 |
+| `KeyboardAvoidingView` | Renders children as a `View`. The QNX image has no software keyboard, so no keyboard event arrives.        |
 | `RefreshControl`       | The element does not draw an indicator. The QNX ScrollView can still deliver the pull-to-refresh callback. |
 | `StatusBar`            | Static calls have no effect. The target has no status bar.                                                 |
 | `Modal`                | `onShow` and `onDismiss` are unwired. `onRequestClose` is wired to Escape.                                 |
@@ -37,7 +37,7 @@ A gap here is a fact about the repository today. Fixing one is feature work and 
 
 | Gap                                                                    | Reason                                                                    |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| IME and software keyboard                                              | Not qualified.                                                            |
+| IME and software keyboard                                              | The QNX image has neither.                                                |
 | Router options that need a status bar or Gesture Handler configuration | No QNX behavior. Each warns once under `__DEV__`.                         |
 | Native window chrome beyond one run                                    | Host tests plus one Pi 400 run on pointer events injected through Screen. |
 | Release packaging                                                      | No runner is published. `rnqnx runner fetch` has no manifest to read.     |

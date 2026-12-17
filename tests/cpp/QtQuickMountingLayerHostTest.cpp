@@ -7,9 +7,11 @@
 
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
+#include "react-native-qnx/views/QtTextInputQml.h"
 
 #include <QByteArray>
 #include <QGuiApplication>
+#include <QInputMethodQueryEvent>
 #include <QList>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -324,6 +326,77 @@ void reregisteringATypeReplacesIt() {
   CHECK_ERROR(fixture.createView(3), MountError::UnknownComponentType);
 }
 
+/// What an input method sees when it asks a field: the hints and the enter
+/// key the field answers to Qt::ImHints and Qt::ImEnterKeyType.
+struct ImeAnswer {
+  int hints{0};
+  int enterKey{0};
+};
+
+ImeAnswer askInputMethod(QQuickItem& wrapper, const char* field) {
+  auto* item = wrapper.findChild<QQuickItem*>(QString::fromLatin1(field));
+  CHECK(item != nullptr);
+  QInputMethodQueryEvent query(Qt::ImHints | Qt::ImEnterKeyType);
+  QCoreApplication::sendEvent(item, &query);
+  return {query.value(Qt::ImHints).toInt(), query.value(Qt::ImEnterKeyType).toInt()};
+}
+
+// keyboardType, returnKeyType and secureTextEntry reach the input method
+// through the real TextInput QML, on the single-line and multi-line field.
+void textInputHintsReachTheInputMethod() {
+  Fixture fixture;
+  fixture.factory().registerType(
+      QStringLiteral("TextInput"), QByteArray(rnqnx::views::textInputQml()));
+  CHECK_OK(fixture.layer().create(2, QStringLiteral("TextInput")));
+  QQuickItem* wrapper = fixture.layer().itemForTag(2);
+  CHECK(wrapper != nullptr);
+
+  rnqnx::fabric::TextInputStyle style;
+  style.inputMethodHints = static_cast<int>(Qt::ImhEmailCharactersOnly | Qt::ImhNoAutoUppercase);
+  style.enterKeyType = static_cast<int>(Qt::EnterKeyGo);
+  CHECK_OK(fixture.layer().updateTextInput(2, style));
+  ImeAnswer answer = askInputMethod(*wrapper, "qnx-text-input");
+  CHECK((answer.hints & Qt::ImhEmailCharactersOnly) != 0);
+  CHECK((answer.hints & Qt::ImhNoAutoUppercase) != 0);
+  CHECK(answer.enterKey == Qt::EnterKeyGo);
+
+  // A secure field. Qt's TextInput rewrites the hints of a Password field
+  // itself (Qt 6.12 answers without ImhHiddenText), so only the hints that
+  // keep the keyboard from learning or predicting the text are checked.
+  style.secure = true;
+  style.inputMethodHints = static_cast<int>(Qt::ImhHiddenText | Qt::ImhSensitiveData |
+                                            Qt::ImhNoPredictiveText);
+  style.enterKeyType = static_cast<int>(Qt::EnterKeyDone);
+  CHECK_OK(fixture.layer().updateTextInput(2, style));
+  answer = askInputMethod(*wrapper, "qnx-text-input");
+  CHECK((answer.hints & Qt::ImhSensitiveData) != 0);
+  CHECK((answer.hints & Qt::ImhNoPredictiveText) != 0);
+  CHECK((answer.hints & Qt::ImhEmailCharactersOnly) == 0);
+#if RNQNX_ENABLE_TEXT_INPUT_CONTRACT
+  // The contract's bridge answers every query on a secure field itself and
+  // turns the input method off for it (QtTextInputBridge::eventFilter).
+  {
+    auto* item = wrapper->findChild<QQuickItem*>(QStringLiteral("qnx-text-input"));
+    QInputMethodQueryEvent enabled(Qt::ImEnabled);
+    QCoreApplication::sendEvent(item, &enabled);
+    CHECK(!enabled.value(Qt::ImEnabled).toBool());
+  }
+#else
+  CHECK(answer.enterKey == Qt::EnterKeyDone);
+#endif
+
+  // Multi-line: the hints reach TextEdit. Qt's TextEdit does not answer
+  // Qt::ImEnterKeyType from EnterKey.type (qtdeclarative 6.11.1
+  // qquicktextedit.cpp, inputMethodQuery), so no enter key is checked here.
+  style.secure = false;
+  style.multiline = true;
+  style.inputMethodHints = static_cast<int>(Qt::ImhDigitsOnly | Qt::ImhMultiLine);
+  CHECK_OK(fixture.layer().updateTextInput(2, style));
+  answer = askInputMethod(*wrapper, "qnx-text-edit");
+  CHECK((answer.hints & Qt::ImhDigitsOnly) != 0);
+  CHECK((answer.hints & Qt::ImhMultiLine) != 0);
+}
+
 struct TestCase {
   const char* name;
   std::function<void()> run;
@@ -351,6 +424,7 @@ int main(int argc, char** argv) {
       {"nonItemTypeFails", nonItemTypeFails},
       {"duplicateTagFails", duplicateTagFails},
       {"reregisteringATypeReplacesIt", reregisteringATypeReplacesIt},
+      {"textInputHintsReachTheInputMethod", textInputHintsReachTheInputMethod},
   };
 
   int failed = 0;

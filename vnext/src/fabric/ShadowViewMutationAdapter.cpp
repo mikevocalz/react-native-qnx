@@ -6,6 +6,7 @@
 #if RNQNX_ENABLE_TEXT_INPUT_CONTRACT
 #include "react-native-qnx/fabric/QtTextInputBridge.h"
 #endif
+#include "react-native-qnx/fabric/TextInputImeHints.h"
 
 #include "react-native-qnx/fabric/QtImageBridge.h"
 #include "react-native-qnx/fabric/QtScrollBridge.h"
@@ -554,6 +555,8 @@ MountError ShadowViewMutationAdapter::applyTextInput(const ShadowView& view) {
 
   style.placeholder = QString::fromStdString(props->placeholder);
   style.multiline = props->multiline;
+  style.inputMethodHints = static_cast<int>(textInputHints(props->traits, props->multiline));
+  style.enterKeyType = static_cast<int>(enterKeyType(props->traits.returnKeyType));
   // Yoga already subtracted padding and border from the content box; the
   // field draws its text there, as RCTTextInput and ReactEditText do.
   const auto& insets = view.layoutMetrics.contentInsets;

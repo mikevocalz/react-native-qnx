@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import Module, { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -126,25 +127,19 @@ globals.__DEV__ = true;
   assert.equal(Fresh.getRequestedState().barStyle, 'default');
 }
 
-// ---- KeyboardAvoidingView: forwards view props, drops avoidance props.
+// ---- KeyboardAvoidingView: React Native's own, not a stub. The layout it
+// produces from host keyboard events is checked in
+// marathon-keyboard-avoiding-view.test.mjs.
 {
-  const KeyboardAvoidingView = fresh('Components/Keyboard/KeyboardAvoidingView.js');
-  const onLayout = () => {};
-  const element = KeyboardAvoidingView({
-    behavior: 'padding',
-    keyboardVerticalOffset: 40,
-    enabled: true,
-    contentContainerStyle: { flex: 1 },
-    style: { flex: 1 },
-    testID: 'kav',
-    onLayout,
-    children: 'child',
-  });
-  assert.equal(element.type, FakeView);
-  assert.deepEqual(Object.keys(element.props).sort(), ['children', 'onLayout', 'style', 'testID']);
-  assert.equal(element.props.testID, 'kav');
-  assert.equal(element.props.onLayout, onLayout);
-  assert.equal(element.props.children, 'child');
+  const source = fs.readFileSync(
+    path.join(libraries, 'Components/Keyboard/KeyboardAvoidingView.js'),
+    'utf8'
+  );
+  assert.match(
+    source,
+    /module\.exports = require\('react-native\/Libraries\/Components\/Keyboard\/KeyboardAvoidingView'\);/
+  );
+  assert.doesNotMatch(source, /createElement\(View/);
 }
 
 // ---- Linking: Marathon wording, no QNX wording.
