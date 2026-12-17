@@ -372,7 +372,18 @@ void textInputHintsReachTheInputMethod() {
   CHECK((answer.hints & Qt::ImhSensitiveData) != 0);
   CHECK((answer.hints & Qt::ImhNoPredictiveText) != 0);
   CHECK((answer.hints & Qt::ImhEmailCharactersOnly) == 0);
+#if RNQNX_ENABLE_TEXT_INPUT_CONTRACT
+  // The contract's bridge answers every query on a secure field itself and
+  // turns the input method off for it (QtTextInputBridge::eventFilter).
+  {
+    auto* item = wrapper->findChild<QQuickItem*>(QStringLiteral("qnx-text-input"));
+    QInputMethodQueryEvent enabled(Qt::ImEnabled);
+    QCoreApplication::sendEvent(item, &enabled);
+    CHECK(!enabled.value(Qt::ImEnabled).toBool());
+  }
+#else
   CHECK(answer.enterKey == Qt::EnterKeyDone);
+#endif
 
   // Multi-line: the hints reach TextEdit. Qt's TextEdit does not answer
   // Qt::ImEnterKeyType from EnterKey.type (qtdeclarative 6.11.1
