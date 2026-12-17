@@ -1,6 +1,9 @@
 # v1.0.0 release notes
 
-Released on 2026-12-17. v1.0.0 is the first release of React Native QNX: React
+Released on 2026-12-17 as tag
+[`v1.0.0`](https://github.com/mikevocalz/react-native-qnx/releases/tag/v1.0.0) on commit
+[`edb95151`](https://github.com/mikevocalz/react-native-qnx/commit/edb95151c9e1cdd992b03e538756a317d4652408).
+v1.0.0 is the first release of React Native QNX: React
 Native 0.88.1 on QNX SDP 8.0.5, rendered through Fabric, Hermes, Yoga and a Qt
 Quick view backend, qualified on a Raspberry Pi 400 with a custom BCM2711 image.
 Ten of the eleven gates in the [readiness record](../releases/v1-readiness.md)
@@ -60,12 +63,15 @@ lists every receipt by target.
   QtVideo and QtAudio, which that build left out; their Pi 400 result is the
   [media receipt](../evidence/media-2026-11-13.md)
   ([touch receipt](../evidence/pi400-touch-2026-12-16/README.md)).
-- On the host, 19 components are `supported`, 3 are `partial` (`View`, `Text`,
-  `TextInput`) and 2 are intentional no-ops (`KeyboardAvoidingView`,
-  `StatusBar`), with the tests named per row in
-  [component support](../component-support.md). The
-  [host component receipt](../evidence/host-components-2026-12-17/README.md)
-  records the tests added for this release.
+- On the host at `edb95151`, 11 components were `supported`, 6 `partial`, 5
+  `unverified` and 2 intentional no-ops (`KeyboardAvoidingView`, `StatusBar`).
+  After the tag, PR 271 added `Modal` `onShow` and `onDismiss`, the
+  `RefreshControl` spinner and host tests for the touchables,
+  `VirtualizedSectionList`, `SafeAreaView`, `QtVideo` and audio playback. On
+  `main`, 19 are `supported` and 3 `partial` (`View`, `Text`, `TextInput`); see
+  [component support](../component-support.md) and the
+  [host component receipt](../evidence/host-components-2026-12-17/README.md).
+  Those code changes are not in the `v1.0.0` tag and ship in the next release.
 - Performance: all six ADR-0025 ceilings pass on the Pi 400 for Hello World and
   the 1,000-row list
   ([qualification](../evidence/pi400-v1-qualification-2026-12-08/README.md)).
@@ -79,9 +85,10 @@ lists every receipt by target.
   tree with its notices and source offer
   ([distribution receipt](../evidence/distribution-v1-2026-12-16/README.md)). That
   runtime was checked on the QNX VM, not the Pi 400.
-- CI: the v1 candidate run passed 28 of 28 jobs, including the QNX cross-build
-  and QNX VM lanes on the owner's runner
-  ([CI receipt](../evidence/ci-v1-2026-12-16/README.md)).
+- CI: [v1 candidate run 50055752350](https://github.com/mikevocalz/react-native-qnx/actions/runs/50055752350) passed 28 of
+  28 jobs on `edb95151`, including the QNX cross-build and QNX VM lanes on the
+  owner's runner. The [CI receipt](../evidence/ci-v1-2026-12-16/README.md)
+  records the earlier qualifying run at `8e66bd61`.
 - Developer path: a clean-host journey from install to a running app
   ([journey](../evidence/developer-path-journey-2026-12-16/README.md)).
 

@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![QNX SDP 8.0.5](https://img.shields.io/badge/QNX%20SDP-8.0.5-black)
 ![React Native 0.88.1](https://img.shields.io/badge/React%20Native-0.88.1-61dafb)
-[![Release: v1.0.0](https://img.shields.io/badge/release-v1.0.0-2ea44f)](docs/v1/release-notes.md)
+[![Release: v1.0.0](https://img.shields.io/badge/release-v1.0.0-2ea44f)](https://github.com/mikevocalz/react-native-qnx/releases/tag/v1.0.0)
 
 ![The component gallery app in a QNX window on a Raspberry Pi 400 desktop, with a sidebar of Components, Advanced, Documents, Controls and More tabs](docs/evidence/pr149-pi400-run2-2026-11-19/gallery-first-screen.png)
 
@@ -23,7 +23,10 @@
 react-native-qnx is an out-of-tree React Native platform for QNX. JavaScript runs on Hermes, Fabric
 and Yoga lay out the views, and a Qt Quick mounting layer draws them through QNX Screen.
 
-v1.0.0 was released on 2026-12-17 for React Native 0.88.1 on QNX SDP 8.0.5. It is qualified on a
+v1.0.0 was released on 2026-12-17 as tag
+[`v1.0.0`](https://github.com/mikevocalz/react-native-qnx/releases/tag/v1.0.0) (commit `edb95151`, candidate CI
+[run 50055752350](https://github.com/mikevocalz/react-native-qnx/actions/runs/50055752350), 28 of 28 jobs) for React Native 0.88.1 on QNX
+SDP 8.0.5. It is qualified on a
 Raspberry Pi 400 running a custom BCM2711 QNX 8.0.5 image. Read the
 [release notes](docs/v1/release-notes.md) and the [release gates](docs/releases/v1-readiness.md):
 ten passed, and the owner waived `cold-boot` because the Pi 400 cold boots were not captured.

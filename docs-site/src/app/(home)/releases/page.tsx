@@ -8,7 +8,7 @@ import { gitConfig } from '@/lib/shared';
 export const metadata: Metadata = {
   title: 'Releases',
   description:
-    'React Native QNX v1.0.0 was released on 2026-12-17. This page lists the v1.0.0 notes, any unreleased notes and every merged pull request, newest first.',
+    'React Native QNX v1.0.0 was released on 2026-12-17 as tag v1.0.0. This page lists the v1.0.0 notes, any unreleased notes and every merged pull request, newest first.',
 };
 
 const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;

@@ -1,6 +1,8 @@
 # QNX v1 release gates
 
-v1.0.0 was released on 2026-12-17 for the React Native 0.88 line. Ten gates
+v1.0.0 was released on 2026-12-17 for the React Native 0.88 line, as tag
+[`v1.0.0`](https://github.com/mikevocalz/react-native-qnx/releases/tag/v1.0.0) on `edb95151`, after
+[candidate run 50055752350](https://github.com/mikevocalz/react-native-qnx/actions/runs/50055752350) passed 28 of 28 jobs. Ten gates
 passed. The owner waived `cold-boot` on 2026-12-16; a waived gate is not passed,
 and the [release notes](../v1/release-notes.md#waived-gate) say what closes it.
 V1 does not imply a stable Nitro ABI: the exact v1 nightly stays pinned. Package

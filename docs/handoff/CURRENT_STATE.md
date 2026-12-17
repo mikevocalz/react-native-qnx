@@ -2,7 +2,8 @@
 
 ## v1.0.0 released (2026-12-17)
 
-v1.0.0 is released for React Native 0.88.1 on QNX SDP 8.0.5, qualified on the
+v1.0.0 is released (tag `v1.0.0` on `edb95151`, candidate run 50055752350, 28 of
+28 jobs) for React Native 0.88.1 on QNX SDP 8.0.5, qualified on the
 Pi 400 custom image. Ten of the eleven gates in the
 [readiness record](../releases/v1-readiness.md) passed; the owner waived
 `cold-boot` on 2026-12-16, and it is not passed. `pnpm validate:v1` exits 0.

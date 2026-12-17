@@ -1,7 +1,8 @@
-# Host component tests for v1.0.0, December 17
+# Host component tests after the v1.0.0 tag, December 17
 
 This receipt backs the host-status changes in
-[component-support.json](../../component-support.json) made for v1.0.0. It is
+[component-support.json](../../component-support.json) made on `main` after the
+`v1.0.0` tag (`edb95151`). The code changes below are not in that tag. It is
 host evidence only: nothing here ran on the Pi 400, the QNX VM or a stock Pi 4.
 The Pi 400 column of each row keeps its own receipts.
 
