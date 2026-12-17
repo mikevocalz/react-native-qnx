@@ -2,19 +2,37 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import status from '@/generated/status.json';
 import { InlineCode } from '@/components/inline-code';
-import { mergedPulls, unreleasedNotes } from '@/lib/site-data';
+import { mergedPulls, unreleasedNotes, v1Notes } from '@/lib/site-data';
 import { gitConfig } from '@/lib/shared';
 
 export const metadata: Metadata = {
   title: 'Releases',
   description:
-    'React Native QNX has no tagged releases yet. This page lists the unreleased notes and every merged pull request, newest first.',
+    'React Native QNX v1.0.0 was released on 2026-12-17 as tag v1.0.0. This page lists the v1.0.0 notes, any unreleased notes and every merged pull request, newest first.',
 };
 
 const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
+type NoteGroups = ReturnType<typeof unreleasedNotes>;
+
+function NoteSections({ groups }: { groups: NoteGroups }) {
+  return groups.map((group) => (
+    <section key={group.heading} aria-label={group.heading}>
+      <h3>{group.heading}</h3>
+      <ul className="notes">
+        {group.items.map((item, i) => (
+          <li key={i}>
+            <InlineCode text={item} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  ));
+}
+
 export default function ReleasesPage() {
   const notes = unreleasedNotes();
+  const released = v1Notes();
   const months = mergedPulls();
   const total = months.reduce((n, m) => n + m.pulls.length, 0);
   if (total !== status.pulls.total)
@@ -27,10 +45,17 @@ export default function ReleasesPage() {
       <main id="main" className="rel">
         <h1>Releases</h1>
         <p>
-          <strong>There are no tagged releases.</strong> This site describes <code>main</code>.
-          React Native QNX is experimental, pre-v1, and it is not on npm. {status.gatesPending} of{' '}
-          {status.gatesTotal} <Link href="/docs/reference/release-gates">v1 release gates</Link> are
-          pending.
+          <strong>v1.0.0 was released on 2026-12-17.</strong> Read the{' '}
+          <a href={`${repoUrl}/blob/${gitConfig.branch}/docs/v1/release-notes.md`}>
+            v1.0.0 release notes
+          </a>
+          . {status.gatesPassed} of {status.gatesTotal}{' '}
+          <Link href="/docs/reference/release-gates">v1 release gates</Link> passed
+          {status.gatesWaived.length
+            ? `; ${status.gatesWaived.join(', ')} waived by the owner`
+            : ''}
+          . The packages are not on npm yet, so the CLI and templates run from a checkout of the
+          repository. This site describes <code>main</code>.
         </p>
         <p>
           The notes below come from{' '}
@@ -42,20 +67,18 @@ export default function ReleasesPage() {
         {notes.length ? (
           <>
             <h2 id="unreleased">
-              Unreleased <small>main, no tag</small>
+              Unreleased <small>main</small>
             </h2>
-            {notes.map((group) => (
-              <section key={group.heading} aria-label={group.heading}>
-                <h3>{group.heading}</h3>
-                <ul className="notes">
-                  {group.items.map((item, i) => (
-                    <li key={i}>
-                      <InlineCode text={item} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+            <NoteSections groups={notes} />
+          </>
+        ) : null}
+
+        {released.length ? (
+          <>
+            <h2 id="v1-0-0">
+              1.0.0 <small>2026-12-17</small>
+            </h2>
+            <NoteSections groups={released} />
           </>
         ) : null}
 

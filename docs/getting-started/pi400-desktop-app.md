@@ -6,7 +6,7 @@ there. It uses `apps/component-gallery` as the example. Start with
 [the Pi 400 bring-up](raspberry-pi-400.md) if the board does not boot to the
 QNX desktop yet.
 
-Everything here is experimental. The build and deploy steps were run for one
+This is the v1 path for the Pi 400. The build and deploy steps were run for one
 Pi 400 with the QNX SDP 8.0.5 image, public-source Qt 6.12.0 and the stock QNX
 launcher. On 2026-11-12 the board ran, under `rnqnx-winmgr` started by hand:
 the app as a 1280 x 800 window over the desktop, moving and resizing it by

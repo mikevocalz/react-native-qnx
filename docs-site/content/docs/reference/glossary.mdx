@@ -77,7 +77,7 @@ Each definition is taken from the repository's own usage. The source path is the
 
 **No-op.** A host support level: the API accepts calls without doing the platform behavior. Source: `docs/component-support.md`.
 
-**Gate (release gate).** One of eleven acceptance conditions in `docs/releases/v1-readiness.json`. Each has a status (`blocked`, `pending`, `passed`) and evidence paths. `pnpm validate:v1` fails while any gate is open. Source: `docs/releases/v1-readiness.md`, `scripts/lib/docs-model.mjs`. See [release gate definitions](/docs/reference/release-gate-definitions).
+**Gate (release gate).** One of eleven acceptance conditions in `docs/releases/v1-readiness.json`. Each has a status (`blocked`, `pending`, `passed`, `waived`) and evidence paths; a waived gate also records who waived it, when, why and what closes it. `pnpm validate:v1` fails while any gate is neither passed nor waived. For v1.0.0, ten passed and `cold-boot` was waived. Source: `docs/releases/v1-readiness.md`, `scripts/lib/docs-model.mjs`. See [release gate definitions](/docs/reference/release-gate-definitions).
 
 **Candidate.** A specific commit proposed for release. The CI gate counts only checks run on the candidate's exact head commit. Source: `docs/releases/required-checks.md`.
 

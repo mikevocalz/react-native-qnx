@@ -116,8 +116,8 @@ export default function HomePage() {
                 </Link>
               </div>
               <p className="truth">
-                <strong>Experimental, pre-v1.</strong> One Raspberry Pi 400 on a custom QNX 8 image
-                runs it. Not on npm.
+                <strong>v1.0.0, released 2026-12-17.</strong> Qualified on one Raspberry Pi 400 on a
+                custom QNX 8 image. Not on npm yet.
               </p>
 
               <figure
@@ -263,17 +263,18 @@ export default function HomePage() {
             <div className="gates">
               <div className="rings" aria-hidden="true">
                 {Array.from({ length: status.gatesTotal }, (_, i) => (
-                  <i
-                    className={i < status.gatesTotal - status.gatesPending ? 'done' : undefined}
-                    key={i}
-                  />
+                  <i className={i < status.gatesPassed ? 'done' : undefined} key={i} />
                 ))}
               </div>
               <p>
                 <b>
-                  {status.gatesPending} of {status.gatesTotal}
+                  {status.gatesPassed} of {status.gatesTotal}
                 </b>{' '}
-                v1 release gates pending.{' '}
+                v1 release gates passed
+                {status.gatesWaived.length
+                  ? `, ${status.gatesWaived.join(', ')} waived by the owner`
+                  : ''}
+                {status.gatesOpen ? `, ${status.gatesOpen} open` : ''}.{' '}
                 <Link className="inline" href="/docs/reference/status">
                   Read the limits
                 </Link>

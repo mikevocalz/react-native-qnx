@@ -2728,6 +2728,10 @@ void modalMounts() {
   QQuickItem* content = modal->childItems().last();
   EXPECT(content->property("color").value<QColor>() ==
          QColor(QStringLiteral("#336699")));
+  // The modal entered the window once, so its onShow ran once in JavaScript.
+  auto& rt = fixture.host().runtime();
+  const auto shows = rt.global().getProperty(rt, "rnqnxModalShows");
+  EXPECT(shows.isNumber() && shows.getNumber() == 1.0);
 }
 
 /// A JavaScript error reaches the host instead of aborting the process.

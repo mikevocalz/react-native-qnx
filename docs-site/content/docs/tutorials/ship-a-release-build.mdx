@@ -104,14 +104,14 @@ Performance and cold-boot captures use a second checker: `node scripts/qualify-q
 
 ## What you should see, and what it proves
 
-After step 4 the board shows the app window as in the [first device run](/docs/tutorials/first-device-run) screenshot. After step 5 you have a dossier whose integrity check passes and whose gates are all pending.
+After step 4 the board shows the app window as in the [first device run](/docs/tutorials/first-device-run) screenshot. After step 5 you have a dossier whose integrity check passes and whose gates carry the status in `docs/releases/v1-readiness.json` at that commit.
 
 A release build proves that the toolchain produced an executable and bytecode that loaded on one board. It does not prove:
 
 - Stock Pi 4 or Pi 5 behavior. Every device result is from one Pi 400 on a custom image.
 - 1920x1080 on the current build. The 2026-11-19 runs were at 1024x768.
-- Performance. Host timings do not predict QNX numbers, and device performance is unmeasured.
-- Hosted CI for QNX. The hosted checks cover Linux host builds and source checks. No workflow cross-builds for QNX or runs on a device ([required checks](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/required-checks.md)).
+- Performance of your app. The v1 performance gate measured Hello World and a 1,000-row list on the Pi 400 on 2026-12-08; host timings do not predict QNX numbers for other apps.
+- Hosted CI for QNX. The hosted checks cover Linux host builds and source checks. No hosted workflow cross-builds for QNX or runs on a device; the QNX cross-build and VM lanes run on the owner's self-hosted runner ([required checks](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/required-checks.md)).
 
 The [release gates reference](/docs/reference/release-gates) lists each gate and the evidence it needs.
 

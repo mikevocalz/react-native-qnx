@@ -3,7 +3,7 @@ title: React Native QNX documentation
 description: React Native 0.88 on QNX SDP 8.0.5 through Fabric, Hermes, Yoga and Qt Quick, with what a device has run and what it has not.
 ---
 
-React Native QNX runs a React Native 0.88 app on QNX SDP 8.0.5. Fabric and Hermes execute the JavaScript, Yoga lays out the views, and a Qt Quick mounting layer draws them through QNX Screen. The project is experimental and pre-v1: all eleven release gates in `docs/releases/v1-readiness.json` are pending (see [release gates](/docs/reference/release-gates)).
+React Native QNX runs a React Native 0.88 app on QNX SDP 8.0.5. Fabric and Hermes execute the JavaScript, Yoga lays out the views, and a Qt Quick mounting layer draws them through QNX Screen. v1.0.0 was released on 2026-12-17 ([release notes](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/release-notes.md)). Ten of the eleven release gates in `docs/releases/v1-readiness.json` passed; the owner waived `cold-boot` on 2026-12-16 (see [release gates](/docs/reference/release-gates)). The packages are not on npm yet, so the CLI and templates run from a checkout of the repository.
 
 ## What is verified
 
@@ -21,12 +21,13 @@ Earlier scoped receipts cover `View`, `Text`, `TextInput` and `Pressable`. The [
 
 ## What is not verified
 
-- Pinch, rotation and any multi-pointer gesture. The input injector sends one pointer.
-- 1920x1080 output beyond the Hello World capture. The 2026-11-19 runs used 1024x768 because the monitor's EDID was unreadable.
+- Pinch and rotation gestures. Two touch contacts reached React at once on the Pi 400 on 2026-12-16 ([touch receipt](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-touch-2026-12-16)), but Gesture Handler's Pinch, Rotation, Native and Hover recognizers are not implemented. Touch was injected through QNX Screen's input-provider layer; no physical touchscreen panel was attached.
+- 1920x1080 output on current builds. Captures from 2026-11-07 and 2026-11-12 used it; the 2026-11-19 runs used 1024x768 because the monitor's EDID was unreadable.
 - Video and audio in the 2026-11-19 runs. Those builds set `RNQNX_ENABLE_QT_VIDEO=OFF`. An earlier scoped receipt for `QtVideo` exists in `docs/evidence/media-2026-11-13.md`, and it has not been repeated on the current gallery.
 - A held key on a real USB keyboard. The key hold run used synthetic Screen events.
 - A stock Pi 4.
-- A passed result for every release gate except `dependencies`, including the QNX cross-build check, which no workflow performs yet.
+- Repeatable cold boot. The `cold-boot` gate was waived, not passed: about 20 supervised cold boots on 2026-12-15 were not captured.
+- A device run in hosted CI. The QNX cross-build and QNX VM lanes run only on the owner's self-hosted runner.
 
 See [status and limits](/docs/reference/status) and [known gaps](/docs/reference/known-gaps).
 

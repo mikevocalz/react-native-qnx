@@ -1,13 +1,17 @@
 ## Props
 
-`RefreshControl` renders nothing on QNX, and it never needs to: the Qt Quick scroll item has no native pull view. The pull is detected by the QNX `ScrollView` (`packages/react-native-qnx/Libraries/Components/ScrollView/ScrollView.js`, a copy of React Native 0.88.1's file with three marked edits) from the `refreshControl` element's props. `RefreshControl.js` itself is a null-returning function with `refreshing: false` as its only default.
+The Qt Quick scroll item has no native pull view, so the QNX `RefreshControl` (`packages/react-native-qnx/Libraries/Components/RefreshControl/RefreshControl.js`) is a JavaScript component. While `refreshing === true` it renders a `View` row (`paddingVertical: 12`, centered, `accessibilityRole: 'progressbar'`, `accessibilityLabel` set to `title` or `'Refreshing'`) holding an `ActivityIndicator` and an optional `title`. Otherwise it renders `null` and takes no space. `refreshing: false` is its only default. The pull is detected by the QNX `ScrollView` (`packages/react-native-qnx/Libraries/Components/ScrollView/ScrollView.js`, a copy of React Native 0.88.1's file with each edit marked `QNX`) from the `refreshControl` element's props. A vertical `ScrollView` also mounts the element as the first child of its content container, above the rows (`ScrollView.js:721-727`).
 
-| Prop                                                                                                  | Type     | Status             | Traced finding                                                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------- | -------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onRefresh`                                                                                           | function | supported          | Called once per pull, as soon as one finger has gone down at the top of a vertical `ScrollView` and travelled 72 points downward (`PullToRefresh.js`). Host test only. |
-| `refreshing`                                                                                          | boolean  | read               | While `true`, a pull does nothing, so the app controls when the next refresh may start. No spinner is drawn.                                                           |
-| `enabled`                                                                                             | boolean  | read               | `false` disables the pull.                                                                                                                                             |
-| `colors`, `tintColor`, `title`, `titleColor`, `progressBackgroundColor`, `progressViewOffset`, `size` | various  | accepted-no-effect | There is no indicator to style.                                                                                                                                        |
+| Prop                      | Type     | Status    | Traced finding                                                                                                                                                         |
+| ------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onRefresh`               | function | supported | Called once per pull, as soon as one finger has gone down at the top of a vertical `ScrollView` and travelled 72 points downward (`PullToRefresh.js`). Host test only. |
+| `refreshing`              | boolean  | read      | While `true`, a pull does nothing, so the app controls when the next refresh may start, and the control draws its spinner row.                                         |
+| `enabled`                 | boolean  | read      | `false` disables the pull.                                                                                                                                             |
+| `tintColor`, `colors`     | color    | supported | Spinner color: `tintColor` first, then `colors[0]`, else the `ActivityIndicator` default.                                                                              |
+| `size`                    | string   | supported | `'large'` draws the large spinner; any other value draws the small one.                                                                                                |
+| `title`, `titleColor`     | string   | supported | `title` is drawn under the spinner in `titleColor` and becomes the row's `accessibilityLabel`.                                                                         |
+| `progressBackgroundColor` | color    | supported | Fills the spinner row.                                                                                                                                                 |
+| `progressViewOffset`      | number   | supported | Applied as the row's `marginTop`.                                                                                                                                      |
 
 ## Events
 
@@ -25,8 +29,8 @@ Mouse wheel and keyboard do not start a refresh: the scroll item reports nothing
 
 ## Unsupported or partial props
 
-- No indicator: nothing shows while `refreshing` is `true`, and nothing follows the finger. An app that wants feedback renders its own, for example in the list header.
-- Vertical `ScrollView` only. `horizontal` never refreshes.
+- The spinner row appears only while `refreshing` is `true`. Nothing follows the finger during the pull.
+- Vertical `ScrollView` only. A `horizontal` `ScrollView` neither refreshes nor mounts the control.
 - Touch only. A mouse drag counts only if the host delivers it as touch events.
 - The threshold is fixed at 72 points.
 
@@ -58,9 +62,9 @@ export default function Feed() {
 }
 ```
 
-On QNX a 72 point downward pull at the top also calls `reload`. The `refreshControl` element draws nothing, so the `Button` stays as a visible way to refresh.
+On QNX a 72 point downward pull at the top also calls `reload`. The control shows a spinner only while `refreshing` is `true`, so the `Button` stays as a way to refresh with a mouse or keyboard, which cannot start a pull.
 
 ## Known gaps
 
 - The host test drives the JavaScript touch handler. In the Pi 400 rerun, a 140 px injected drag fired one callback in each of two runs. A 40 px drag and wheel notches did not. Physical touch and QNX VM coverage are not established.
-- No native overscroll, spring-back or indicator.
+- No native overscroll or spring-back. The spinner row is covered by `tests/js/pull-to-refresh.test.mjs` only; no Pi 400 run has shown it ([host component receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/host-components-2026-12-17/README.md)).

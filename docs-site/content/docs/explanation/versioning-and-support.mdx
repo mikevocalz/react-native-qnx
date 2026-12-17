@@ -3,7 +3,7 @@ title: Versioning and support
 description: Which version numbers exist today, what v1 means here, which React Native and Expo versions the project targets, and where to report problems.
 ---
 
-React Native QNX has no release. This page records what the repository says about versions and support on `main`, and says so where it says nothing.
+React Native QNX v1.0.0 was released on 2026-12-17 ([release notes](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/release-notes.md)). The packages are not on npm. This page records what the repository says about versions and support on `main`, and says so where it says nothing.
 
 ## Version numbers today
 
@@ -12,26 +12,26 @@ React Native QNX has no release. This page records what the repository says abou
 | Root workspace (`react-native-qnx-monorepo`) | `0.1.0`, private                                          | [package.json](https://github.com/mikevocalz/react-native-qnx/blob/main/package.json)                               |
 | The 12 packages under `packages/`            | `0.1.0` each, named under the provisional `@rn-qnx` scope | `packages/*/package.json`                                                                                           |
 | `@rn-qnx/react-native-qnx-cli`               | `0.1.0`, marked private                                   | [package.json](https://github.com/mikevocalz/react-native-qnx/blob/main/packages/react-native-qnx-cli/package.json) |
-| Git tags                                     | none                                                      | `git tag` printed nothing in a fresh clone of `main` at `4a4c4818`                                                  |
-| npm                                          | nothing published                                         | [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md), [FAQ](/docs/faq)       |
+| Git tags                                     | `v1.0.0`                                                  | Created by the owner for the 2026-12-17 release                                                                     |
+| npm                                          | nothing published; the `@rn-qnx` scope does not exist     | [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md), [FAQ](/docs/faq)       |
 
 I read the 12 package versions with `node -e "require('./packages/<dir>/package.json')"` in each package directory. All 12 printed `0.1.0` and license `MIT`.
 
 [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) says to publish no package and create no release tag until the real-device acceptance gate for the claim has passed. It also says the `@rn-qnx` scope stays provisional until the owner names the publishable npm organization. Independent release-please releases start once real package manifests, owners and that organization exist. Until then, a `0.1.0` in a manifest does not mean a published or supported release.
 
-[CHANGELOG.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CHANGELOG.md) has one section, "Unreleased". Its header says package-specific changelogs begin when package manifests and independent release units exist. The [changelog page](/docs/reference/changelog) lists merged pull requests generated from git history.
+[CHANGELOG.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CHANGELOG.md) has an "Unreleased" section for changes after the `v1.0.0` tag, above "1.0.0 - 2026-12-17". Its header says package-specific changelogs begin when package manifests and independent release units exist. The [changelog page](/docs/reference/changelog) lists merged pull requests generated from git history.
 
 ## What v1 means here
 
-[The readiness record](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.md) calls v1 "a release milestone for the RN 0.88 line". It adds three limits:
+[The readiness record](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.md) says v1.0.0 "was released on 2026-12-17 for the React Native 0.88 line". It adds these limits:
 
 - v1 does not imply a stable Nitro ABI. The exact Nitro v1 nightly stays pinned (`1.0.0-nightly.141.gd8c0fd3b1c0d` in the [compatibility matrix](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/compatibility-matrix.md)).
-- Package versions stay at their existing values until package ownership, release units and publication are reviewed.
-- The preparation work does not tag or publish a release.
+- Package versions stay at their existing values until package ownership, release units and publication are reviewed, and nothing is on npm.
+- The owner waived `cold-boot`. A waived gate is not passed.
 
-v1 is defined by eleven gates in [v1-readiness.json](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json): distribution, ci, cold-boot, device-parity, performance, developer-path, documentation, app-identity, window-chrome, expo and dependencies. The [release gates page](/docs/reference/release-gates) is generated from that file and gives each gate's current status; at `main` 4a4c4818 ten were `pending` and `dependencies` was `passed`. The [release gates page](/docs/reference/release-gates) shows the same table.
+v1 is defined by eleven gates in [v1-readiness.json](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json): distribution, ci, cold-boot, device-parity, performance, developer-path, documentation, app-identity, window-chrome, expo and dependencies. The [release gates page](/docs/reference/release-gates) is generated from that file and gives each gate's current status. For v1.0.0, ten are `passed` and `cold-boot` is `waived` (by the owner, Mike Allen, on 2026-12-16).
 
-`pnpm validate:v1` exits nonzero unless every required gate is passed with a repository evidence path (stated in the readiness record; I did not run it). A reviewer has to inspect the cited revision and result before changing a gate.
+`pnpm validate:v1` exits nonzero with `v1 is not release-ready:` unless every gate is `passed` with a repository evidence path or `waived` with a complete waiver. It exits 0 for v1.0.0. A reviewer has to inspect the cited revision and result before changing a gate.
 
 ## Supported React Native and Expo versions
 
@@ -55,11 +55,11 @@ No other React Native or Expo version is mentioned as supported. Treat any other
 
 ## Support and deprecation policy
 
-The repository has no support window, no deprecation policy and no compatibility promise across versions. The nearest statement is in [SECURITY.md](https://github.com/mikevocalz/react-native-qnx/blob/main/SECURITY.md): the project is experimental, the active RN 0.88 development line receives security fixes as maintainers can verify them, and no supported production release or response-time guarantee exists. The [FAQ](/docs/faq) answers "Is it ready for production?" with no.
+The repository has no support window, no deprecation policy and no compatibility promise across versions. The nearest statement is in [SECURITY.md](https://github.com/mikevocalz/react-native-qnx/blob/main/SECURITY.md): the project calls itself experimental, the active RN 0.88 line receives security fixes as maintainers can verify them, and no supported production release or response-time guarantee exists. The [FAQ](/docs/faq) lists what v1.0.0 covers and the gate that was waived.
 
 ## Proposed versioning scheme
 
-This section is a proposal. The repository records no decision on it, and the owner has not accepted it. It uses only facts stated above: the root workspace and all 12 packages sit at `0.1.0`, there are no tags, and v1 is "a release milestone for the RN 0.88 line".
+This section is a proposal. The repository records no decision on it, and the owner has not accepted it. It uses only facts stated above: the root workspace and all 12 packages sit at `0.1.0`, the repository has one tag, `v1.0.0`, and v1 is a release of the RN 0.88 line.
 
 - **One version line for the whole repository.** The root `package.json` `version` is the number of the repository. Package manifests move with it until package ownership and release units are reviewed, which [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) already requires before independent releases.
 - **Semantic versioning, `0.x` until v1.** Before v1, a minor bump may break the API. `1.0.0` is tagged only when all eleven gates in the readiness record are passed.
@@ -76,9 +76,9 @@ The site has a version selector in the header. It reads two files at build time:
 | `version` in the repository's `package.json` | The number in the label of the first entry, "latest (main, 0.1.0)". The label changes when the root version changes. |
 | `docs-site/versions.json`                    | The frozen copies. Each entry is a release tag and links to `/v/<tag>/docs`.                                         |
 
-Today `versions.json` lists no snapshots, because no tag exists, so the selector shows one entry and is disabled. No release was invented to fill it. The procedure for adding a snapshot at a tag is in [Contributing](/docs/contributing#snapshot-the-docs-at-a-release-tag).
+Today `versions.json` lists two candidate snapshots, `candidate-c0dfa3af00a2` and `candidate-c56c2a6fa0c9`. A snapshot for the `v1.0.0` tag is added with the same procedure. The procedure for adding a snapshot at a tag is in [Contributing](/docs/contributing#snapshot-the-docs-at-a-release-tag).
 
-The `documentation` gate in the readiness record ("Versioned v1 documentation") is pending. It asks for versioned getting-started pages, API and support limits, an evidence gallery, ADRs and release notes. The selector and the snapshot procedure give it the versioning mechanism. The gate stays pending until a v1 snapshot exists and a reviewer inspects it.
+The `documentation` gate in the readiness record ("Versioned v1 documentation") passed. It asks for versioned getting-started pages, API and support limits, an evidence gallery, ADRs and release notes. Its evidence is `docs/evidence/v1-predevice-2026-12-06/`. The selector and the snapshot procedure give it the versioning mechanism.
 
 ## Where to report problems
 

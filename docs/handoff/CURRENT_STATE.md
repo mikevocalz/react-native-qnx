@@ -1,5 +1,17 @@
 # Current state
 
+## v1.0.0 released (2026-12-17)
+
+v1.0.0 is released (tag `v1.0.0` on `edb95151`, candidate run 50055752350, 28 of
+28 jobs) for React Native 0.88.1 on QNX SDP 8.0.5, qualified on the
+Pi 400 custom image. Ten of the eleven gates in the
+[readiness record](../releases/v1-readiness.md) passed; the owner waived
+`cold-boot` on 2026-12-16, and it is not passed. `pnpm validate:v1` exits 0.
+The packages are not on npm: the `@rn-qnx` scope does not exist. Stock Pi 4
+QSTI has no result. See the [release notes](../v1/release-notes.md) and
+[component support](../component-support.md). Instructions in the dated
+sections below to keep PRs draft or gates pending are historical.
+
 ## PR 149 native SVG subscription integration (2026-11-17)
 
 The Worklets branch now incorporates actual published Expo `12cae678`, including

@@ -1,15 +1,11 @@
 # React Native QNX v1 documentation
 
-Draft. This is the documentation set for the v1 release of the React Native
-0.88 line. v1 is not released: ten of the eleven gates in the
-[readiness record](../releases/v1-readiness.md) are open. Until they pass, each
-page below describes the current `main` branch, and every device claim names
-the board it ran on. Results from the QNX VM are labelled as such and do not
-count as board results.
-
-Gates 8 to 11 came from
-[PR #115](https://github.com/mikevocalz/react-native-qnx/pull/115), merged on
-2026-11-12; the readiness record on `main` lists all eleven.
+This is the documentation set for v1.0.0, released on 2026-12-17, the first
+release of the React Native 0.88 line on QNX SDP 8.0.5. Ten of the eleven gates
+in the [readiness record](../releases/v1-readiness.md) passed, and the owner
+waived `cold-boot`. Every device claim names the board it ran on. Results from
+the QNX VM are labelled as such and do not count as board results. The packages
+are not on npm yet.
 
 ## Get started
 
@@ -50,8 +46,8 @@ duplicate 0013.
 
 ## Release notes
 
-[v1 release notes, draft](release-notes.md): pinned dependencies, what v1
-covers, and what is still pending.
+[v1.0.0 release notes](release-notes.md): pinned dependencies, what v1
+covers, the waived gate and known limits.
 
 ## Design notes
 

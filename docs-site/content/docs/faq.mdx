@@ -13,7 +13,7 @@ An out-of-tree React Native platform for QNX. JavaScript runs on Hermes, Fabric 
 
 ### Is it ready for production?
 
-No. The repository calls itself experimental and v1 preparation software. Several release gates remain open. See [release gates](/docs/reference/release-gates) and [`docs/releases/v1-readiness.json`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json).
+v1.0.0 was released on 2026-12-17 for one board: a Raspberry Pi 400 on a custom BCM2711 QNX image. Ten of eleven release gates passed, and the owner waived `cold-boot`, so repeatable cold boot has no captured result. Read the [release notes](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/release-notes.md) and [known gaps](/docs/reference/known-gaps) before you plan a product on it. See [release gates](/docs/reference/release-gates) and [`docs/releases/v1-readiness.json`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json).
 
 ### Which versions does it pin?
 
@@ -21,7 +21,7 @@ React Native 0.88.1, React 19.3.0, Expo SDK 58 (`expo` 58.1.1), Metro 0.88.1, He
 
 ### Is it on npm?
 
-No. The packages are source-distributed, and the permanent npm organization that replaces the provisional `@rn-qnx` scope is an open item. See [`TODO.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/TODO.md).
+No. The `@rn-qnx` npm scope does not exist yet, so the CLI and templates run from a checkout of the repository. The permanent npm organization is an open item. See [`TODO.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/TODO.md).
 
 ### What counts as verified?
 
@@ -29,7 +29,7 @@ Device-verified means a linked receipt shows a named scenario on the Pi 400, not
 
 ### What does hosted CI cover?
 
-Linux host builds and source checks. It does not cross-build for QNX or run on a device. The list of required checks is in [`docs/releases/required-checks.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/required-checks.md).
+Linux host builds and source checks. Hosted CI does not cross-build for QNX or run on a device; the QNX cross-build and QNX VM lanes run on the owner's self-hosted runner. The list of required checks is in [`docs/releases/required-checks.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/required-checks.md).
 
 ## Hardware and display
 
@@ -39,7 +39,7 @@ One Raspberry Pi 400 on a custom BCM2711 image with QNX SDP 8.0.5. The image fol
 
 ### Does it run on a stock Raspberry Pi 4 or Pi 5?
 
-No result exists. The stock QSTI path has its own guide, and its full-runtime device result is pending. The `device-parity` gate asks for stock Pi 4 QSTI results. See [`docs/getting-started/raspberry-pi-today.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/raspberry-pi-today.md).
+No result exists, so every stock-board cell in the component matrix reads unverified. The stock QSTI path has its own guide. The `device-parity` gate was qualified on the Pi 400 under ADR-0023 and does not cover a stock Pi 4 or Pi 5. See [`docs/getting-started/raspberry-pi-today.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/raspberry-pi-today.md).
 
 ### What resolution did the Pi run at?
 
@@ -123,7 +123,7 @@ With Nitro Modules. ADR-0004 makes Nitro the standard bridge for application-fac
 
 ### Does Reanimated work?
 
-Reanimated timing and spring ran on the Pi 400, and Gesture Handler pan, tap and double-tap ran with them. Pinch, rotation and multi-pointer are not proven. See [status](/docs/reference/status) and [run 1](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pr149-pi400-run1-2026-11-19).
+Reanimated timing and spring ran on the Pi 400, and Gesture Handler pan, tap and double-tap ran with them. Two touch contacts reached React at once on 2026-12-16, but Gesture Handler's Pinch, Rotation, Native and Hover recognizers are not implemented. See [status](/docs/reference/status) and [run 1](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pr149-pi400-run1-2026-11-19).
 
 ### Does video or audio work?
 
@@ -135,15 +135,15 @@ Remote images over HTTP and HTTPS loaded on the Pi 400 once the TLS and image-fo
 
 ### Does text input work, including IME?
 
-`TextInput` is partial with scoped Pi 400 evidence. IME and the software keyboard are not qualified, and a held key from a real USB keyboard is unproven. See [known gaps](/docs/reference/known-gaps).
+`TextInput` is partial on the host and scoped on the Pi 400. The QNX image has no IME or software keyboard provider, and a held key from a real USB keyboard is unproven. See [known gaps](/docs/reference/known-gaps).
 
 ### Does touch work?
 
-Not verified. The receipts drive the Pi with mouse and keyboard events injected through Screen. Multi-pointer gestures have no device run. See [status](/docs/reference/status).
+Touch events reach React on the Pi 400, including two contacts at once, on 2026-12-16 ([receipt](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-touch-2026-12-16)). The touches were injected through QNX Screen's input-provider layer with the stock mtouch inject driver and `rnqnx-inject`; no physical touchscreen panel was attached. Gesture Handler's Pinch, Rotation, Native and Hover recognizers are not implemented. See [status](/docs/reference/status).
 
 ### Which components are supported?
 
-Each component row carries a host status and a Pi 400 status. Some accept calls and do nothing, for example `KeyboardAvoidingView`, `RefreshControl` and `StatusBar`. See [component matrix](/docs/reference/component-matrix) and [module matrix](/docs/reference/module-matrix).
+Each component row carries a host status and a Pi 400 status. `KeyboardAvoidingView` and `StatusBar` accept calls and do nothing, because QNX has no soft keyboard or status bar. See [component matrix](/docs/reference/component-matrix) and [module matrix](/docs/reference/module-matrix).
 
 ### Is Skia, WebGPU or Three.js supported?
 
@@ -151,7 +151,7 @@ No React Native component is supported. A Dawn WebGPU backend ran on the Pi 400'
 
 ### How fast is it?
 
-Unmeasured on a device. Host timings do not predict QNX numbers, and the `performance` gate has no result. See [release gates](/docs/reference/release-gates).
+On the Pi 400 on 2026-12-08, Hello World reached its first frame in a median 596.9 ms and the 1,000-row list in 685.4 ms, and all six ADR-0025 ceilings passed. See [performance](/docs/explanation/performance) and [release gates](/docs/reference/release-gates).
 
 ## Contributing and help
 
