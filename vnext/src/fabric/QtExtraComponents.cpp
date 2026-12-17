@@ -16,6 +16,9 @@
 #endif
 
 namespace rnqnx::fabric {
+#if RNQNX_ENABLE_RIVE
+ExtraComponentSet riveComponents();
+#endif
 namespace {
 
 // The one list. A feature appears here once, behind its own switch.
@@ -50,6 +53,9 @@ std::vector<ExtraComponentSet> buildSets() {
 #if RNQNX_ENABLE_QT_VIDEO
   sets.push_back(ExtraComponentSet{
       "qt-video", &videoComponentNames, &addVideoComponentDescriptors, &applyVideoProps, nullptr});
+#endif
+#if RNQNX_ENABLE_RIVE
+  sets.push_back(riveComponents());
 #endif
   return sets;
 }

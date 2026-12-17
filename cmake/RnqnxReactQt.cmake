@@ -11,9 +11,30 @@ include(${CMAKE_CURRENT_LIST_DIR}/RnqnxWorklets.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/RnqnxReanimated.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/RnqnxGestureHandler.cmake)
 
+function(rnqnx_add_rive_assets target)
+  if(RNQNX_ENABLE_RIVE AND RNQNX_RIVE_ASSETS)
+    set(names "")
+    foreach(file IN LISTS RNQNX_RIVE_ASSETS)
+      get_filename_component(name "${file}" NAME)
+      string(LENGTH "${name}" length)
+      if(NOT IS_ABSOLUTE "${file}" OR NOT EXISTS "${file}" OR NOT name MATCHES "^[a-zA-Z0-9_-]+[.]riv$" OR length GREATER 124 OR name IN_LIST names)
+        message(FATAL_ERROR "Expected unique absolute Rive asset paths: ${file}")
+      endif()
+      file(SIZE "${file}" size)
+      if(size LESS 1 OR size GREATER 8388608)
+        message(FATAL_ERROR "Rive assets must be between 1 byte and 8 MiB: ${file}")
+      endif()
+      list(APPEND names "${name}")
+      set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${name}")
+    endforeach()
+    qt_add_resources(${target} "rnqnx_rive_assets" PREFIX "/rnqnx-rive" FILES ${RNQNX_RIVE_ASSETS})
+  endif()
+endfunction()
+
 # Runtime bootstrap in the playground is selected by the public definitions on
 # these libraries. Link the selected extensions into each runnable application.
 function(rnqnx_link_runtime_extensions target)
+  rnqnx_add_rive_assets(${target})
   foreach(extension IN ITEMS rnqnx_worklets rnqnx_reanimated rnqnx_gesture_handler rnqnx_window_api)
     if(TARGET ${extension})
       target_link_libraries(${target} PRIVATE ${extension})
@@ -35,6 +56,9 @@ if(RNQNX_BUILD_CONSUMER_APP)
   rnqnx_consumer_add_module_packages()
   cmake_language(DEFER CALL rnqnx_add_consumer_app)
 endif()
+
+option(RNQNX_ENABLE_RIVE "Enable the Rive Qt Quick Fabric component" OFF)
+set(RNQNX_RIVE_ASSETS "" CACHE STRING "Absolute paths to bundled .riv files")
 
 function(rnqnx_add_qt_views_target)
   if(TARGET rnqnx_views_qt)
@@ -63,6 +87,11 @@ function(rnqnx_add_qt_views_target)
   )
   find_package(Qt6 6.11.1 REQUIRED COMPONENTS Network)
   target_link_libraries(rnqnx_views_qt PUBLIC Qt6::Network)
+  target_compile_definitions(rnqnx_views_qt PUBLIC RNQNX_ENABLE_RIVE=$<BOOL:${RNQNX_ENABLE_RIVE}>)
+  if(RNQNX_ENABLE_RIVE)
+    add_subdirectory("${RNQNX_REACT_QT_ROOT}/native/qt/rive" "${CMAKE_CURRENT_BINARY_DIR}/rive")
+    target_link_libraries(rnqnx_views_qt PUBLIC rnqnx_rive)
+  endif()
   target_sources(rnqnx_views_qt PRIVATE "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/QtTextInputQml.cpp")
   target_compile_definitions(rnqnx_views_qt PUBLIC RNQNX_ENABLE_TEXT_INPUT_CONTRACT=$<BOOL:${RNQNX_ENABLE_TEXT_INPUT_CONTRACT}>)
   if(RNQNX_ENABLE_TEXT_INPUT_CONTRACT)
@@ -174,6 +203,23 @@ function(rnqnx_add_fabric_adapter_target)
     Qt6::Network
   )
   set_target_properties(rnqnx_fabric_adapter PROPERTIES AUTOMOC ON)
+  if(RNQNX_ENABLE_RIVE)
+    set(rive_generated "${RNQNX_REACT_QT_ROOT}/vnext/generated/react/renderer/components/RnqnxRive")
+    target_sources(rnqnx_fabric_adapter PRIVATE
+      "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/RiveBridge.cpp"
+      "${rive_generated}/ComponentDescriptors.cpp"
+      "${rive_generated}/EventEmitters.cpp"
+      "${rive_generated}/Props.cpp"
+      "${rive_generated}/ShadowNodes.cpp"
+      "${rive_generated}/States.cpp")
+    target_include_directories(rnqnx_fabric_adapter SYSTEM PUBLIC
+      "${RNQNX_REACT_QT_ROOT}/vnext/generated")
+    set_source_files_properties(
+      "${rive_generated}/ComponentDescriptors.cpp" "${rive_generated}/EventEmitters.cpp"
+      "${rive_generated}/Props.cpp" "${rive_generated}/ShadowNodes.cpp"
+      "${rive_generated}/States.cpp" PROPERTIES COMPILE_OPTIONS
+      "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wno-unused-parameter;-Wno-unknown-pragmas>")
+  endif()
   if(RNQNX_ENABLE_QT_VIDEO)
     set(video_generated "${RNQNX_REACT_QT_ROOT}/vnext/generated/react/renderer/components/RnqnxQtVideo")
     target_sources(rnqnx_fabric_adapter PRIVATE

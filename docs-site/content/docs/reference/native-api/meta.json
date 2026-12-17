@@ -12,6 +12,7 @@
     "qnx-screen",
     "qt-graphics",
     "qt-motion",
+    "qt-rive",
     "qt-svg",
     "qt-video",
     "reanimated",
