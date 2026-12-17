@@ -98,12 +98,18 @@ if run 11-reject-overwrite pnpm qnx init dx-smoke; then
 fi
 grep -F 'already exists' "$EVIDENCE/11-reject-overwrite.log" >/dev/null
 cmp "$EVIDENCE/generated-entry.js" "$WORK/apps/dx-smoke/index.js"
-# Tooling success must not make the intentionally pending release gates pass.
-if run 12-release-remains-blocked pnpm validate:v1; then
-  echo 'The unqualified candidate unexpectedly passed the v1 release gate.' >&2
-  exit 1
+# Tooling success must not change the release verdict: validate:v1 passes only
+# when the readiness record has no pending or blocked gate.
+open_gates=$(node -e 'const r = require(process.argv[1]); console.log(r.gates.filter((g) => !["passed", "waived"].includes(g.status)).length)' "$WORK/docs/releases/v1-readiness.json")
+if [[ "$open_gates" -gt 0 ]]; then
+  if run 12-release-verdict pnpm validate:v1; then
+    echo 'The candidate passed the v1 release gate with gates still open.' >&2
+    exit 1
+  fi
+  grep -F 'v1 is not release-ready' "$EVIDENCE/12-release-verdict.log" >/dev/null
+else
+  run 12-release-verdict pnpm validate:v1
 fi
-grep -F 'v1 is not release-ready' "$EVIDENCE/12-release-remains-blocked.log" >/dev/null
 cp "$WORK/build/dx-smoke.bundle.js" "$EVIDENCE/generated-app.bundle.js"
 cp "$WORK/apps/dx-smoke/package.json" "$EVIDENCE/generated-package.json"
 cp "$WORK/apps/dx-smoke/build/expo-qnx/manifest.json" "$EVIDENCE/expo-prepare-manifest.json"
