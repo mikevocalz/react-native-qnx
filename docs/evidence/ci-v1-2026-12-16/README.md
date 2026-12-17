@@ -1,15 +1,16 @@
-# Candidate CI on main, December 16
+# Candidate CI on main, December 17
 
 The `ci` gate asks for the required checks to pass on one candidate commit, on
 runners the owner authorized, with local checks labelled apart. This record
 covers `main` at
-[560ff560](https://github.com/mikevocalz/react-native-qnx/commit/560ff56075d4b1f6d6fad2a1b1e26f55bd683ba7).
-Results fall into three groups below. Each group says only what it ran.
+[8e66bd61](https://github.com/mikevocalz/react-native-qnx/commit/8e66bd61be1f67f94344d1022a7d9b62d0f163b3),
+the merge of PR 269. Results fall into three groups below. Each group says
+only what it ran.
 
-## Candidate run at 560ff560
+## Candidate run at 8e66bd61
 
-[v1 candidate run 49875392554](https://github.com/mikevocalz/react-native-qnx/actions/runs/49875392554),
-dispatched on `main` with the defaults (`run_hosted: true`,
+[v1 candidate run 49993665659](https://github.com/mikevocalz/react-native-qnx/actions/runs/49993665659),
+dispatched on `main` on 2026-12-17 UTC with the defaults (`run_hosted: true`,
 `require_qnx_lanes: true`). All 28 jobs passed on attempt 1, including the
 `v1 candidate aggregate` job, which fails when any lane fails or a QNX lane
 is skipped.
@@ -35,12 +36,13 @@ QNX.
 Both lanes ran on runner `rnqnx-qnx805-Mikes-MacBook-Pro` (labels
 `self-hosted, macOS, ARM64, rnqnx-qnx805`), registered by the owner on
 2026-12-16. The runner's job-started hook logged
-`accepted workflow_dispatch on refs/heads/main by mikevocalz` for each job.
+`accepted workflow_dispatch on refs/heads/main by mikevocalz` for each job of
+this run.
 
 | Lane                                | Job                                                                                                      | Result                                                                                                                                                                                                    |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| QNX cross-build                     | [153696525247](https://github.com/mikevocalz/react-native-qnx/actions/runs/49875392554/job/153696525247) | pass. `scripts/validate-qnx-805-cross.sh` in the `qnx805-build` container, SDP 8.0.5, `_NTO_VERSION=800`, presets `qnx-aarch64-debug` and `qnx-aarch64-release`, AArch64 ELF check. Artifact 17036552208. |
-| QNX VM (QEMU, TCG, software render) | [153696525086](https://github.com/mikevocalz/react-native-qnx/actions/runs/49875392554/job/153696525086) | pass. Five component captures at 1280x800 with distinct PNGs; 11 of 11 JS-thread tests. Artifact 17035883678.                                                                                             |
+| QNX cross-build                     | [154103080752](https://github.com/mikevocalz/react-native-qnx/actions/runs/49993665659/job/154103080752) | pass. `scripts/validate-qnx-805-cross.sh` in the `qnx805-build` container, SDP 8.0.5, `_NTO_VERSION=800`, presets `qnx-aarch64-debug` and `qnx-aarch64-release`, AArch64 ELF check. Artifact 17087979117. |
+| QNX VM (QEMU, TCG, software render) | [154103080674](https://github.com/mikevocalz/react-native-qnx/actions/runs/49993665659/job/154103080674) | pass. Five component captures at 1280x800 with distinct PNGs; 11 of 11 JS-thread tests. Artifact 17087733300.                                                                                             |
 
 The cross-build lane builds the G0 probe, `qnx_platform` and
 `rnqnx_playground`. It does not build Qt or the showcase app. The VM lane runs
@@ -65,6 +67,22 @@ not stand in for any check above.
 
 ## Earlier runs
 
+- [Run 49875392554](https://github.com/mikevocalz/react-native-qnx/actions/runs/49875392554)
+  at [560ff560](https://github.com/mikevocalz/react-native-qnx/commit/560ff56075d4b1f6d6fad2a1b1e26f55bd683ba7):
+  28 of 28 jobs passed on attempt 1. `main` moved on after it, so it does not
+  qualify 8e66bd61.
+- [Run 49979056572](https://github.com/mikevocalz/react-native-qnx/actions/runs/49979056572)
+  at e2af2f3c: both QNX lanes passed, but five hosted jobs (`sdk58-validation`,
+  three `host-renderer` legs, `performance-budgets`) were cancelled with
+  "Canceling since a higher priority waiting request for
+  sdk58-validation-refs/heads/main exists" when PR 266 merged two minutes
+  after dispatch. Run 49905135200 lost three `host-renderer` legs the same
+  way. A called workflow evaluates its `concurrency` group in the caller's
+  context, so the push run and the candidate's call shared one group. PR 268
+  adds `github.workflow` to the group in the eight called workflows that
+  cancel in progress.
+- Runs 49984800899 (cf5b26de) and 49985023232 (5299d1fb) were cancelled by
+  hand after `main` moved past them.
 - [Run 49855968279](https://github.com/mikevocalz/react-native-qnx/actions/runs/49855968279)
   at [3d53b3a0](https://github.com/mikevocalz/react-native-qnx/commit/3d53b3a039283e23f533d9224ec28d2f79a3eb20),
   the first candidate run with a runner: 28 of 28 jobs passed on attempt 1,
