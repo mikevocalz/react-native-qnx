@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 90
     env:
       QT_QPA_PLATFORM: offscreen
+      LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/sanitizers/lsan-cutekeyboard.supp:print_suppressions=0
       QT_QUICK_BACKEND: software
       QSG_RHI_BACKEND: software
       # Qt Multimedia warns on stderr when PipeWire is missing; the consumer test parses stderr as JSON.
