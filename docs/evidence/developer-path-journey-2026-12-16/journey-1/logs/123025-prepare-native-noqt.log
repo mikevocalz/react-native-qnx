@@ -1,0 +1,16 @@
+### step: prepare-native-noqt
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc
+### start: 2026-12-16T17:30:25Z
+rnqnx: building rnqnx_identity_tool in /root/react-native-qnx/build/identity-tool (first run only).
+rnqnx: Cannot build rnqnx_identity_tool, which generates the app icon set; "cmake -S" failed:
+  version 6.11.1) with any of the following names:
+
+    Qt6Config.cmake
+    qt6-config.cmake
+
+  Add the installation prefix of "Qt6" to CMAKE_PREFIX_PATH or set "Qt6_DIR"
+  to a directory containing one of the above files.  If "Qt6" provides a
+  separate development package or SDK, be sure it has been installed.
+It needs CMake 3.31.9 or later and Qt 6.11.1 or later (Core and Gui); point CMAKE_PREFIX_PATH at Qt if CMake cannot find it. Or pass --identity-tool with a tool built on another machine of the same OS. No native-app.json was written.
+### exit: 1  wall: 8s

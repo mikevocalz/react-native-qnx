@@ -1,0 +1,8 @@
+### step: s4-hermes-build
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/react-native-qnx && cmake --build build/hermes-qnx-aarch64 --parallel 4 --target hermesvmlean jsi > /tmp/hb.log 2>&1; rc=$?; tail -2 /tmp/hb.log; ls -l build/hermes-qnx-aarch64/lib/libhermesvmlean.so; exit $rc
+### start: 2026-12-17T03:38:34Z
+[281/282] Linking CXX static library lib/libhermesvmlean_a.a
+[282/282] Linking CXX shared library lib/libhermesvmlean.so
+-rwxr-xr-x 1 root root 4921368 Dec 17 03:43 build/hermes-qnx-aarch64/lib/libhermesvmlean.so
+### exit: 0  wall: 284s

@@ -1,0 +1,8 @@
+apt-git	0	122	apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git ca-certificates >/dev/null 2>&1; git --version
+clone	0	20	git clone -q https://github.com/mikevocalz/react-native-qnx.git && git -C react-native-qnx rev-parse HEAD
+bootstrap-nocmake	1	984	cd react-native-qnx && ./scripts/bootstrap-host.sh
+offdoc-cmake	0	20	apt-get install -y -qq curl >/dev/null 2>&1; cd /opt && curl -fsSLO https://github.com/Kitware/CMake/releases/download/v3.31.9/cmake-3.31.9-linux-x86_64.tar.gz && tar xzf cmake-3.31.9-linux-x86_64.tar.gz && rm cmake-3.31.9-linux-x86_64.tar.gz && ln -sf /opt/cmake-3.31.9-linux-x86_64/bin/* /usr/local/bin/ && cmake --version | head -1
+bootstrap-host	127	33	cd react-native-qnx && ./scripts/bootstrap-host.sh
+bootstrap-host-fixed	0	258	cp /xfer/bootstrap-host.sh react-native-qnx/scripts/bootstrap-host.sh && cd react-native-qnx && ./scripts/bootstrap-host.sh && git checkout scripts/bootstrap-host.sh
+doctor	1	124	cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm qnx doctor
+qt-download	0	141	export QT_PUBLIC_ROOT=/root/qt-6.12.0-public; mkdir -p $QT_PUBLIC_ROOT/download/cve-patches && cd $QT_PUBLIC_ROOT/download && curl -fsSLO https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz && cd cve-patches && for f in CVE-2026-116337-qtbase-6.12-0001.diff CVE-2026-116337-qtbase-6.12-0002.diff CVE-2026-105924-qtbase-6.12.diff; do curl -fsSLO https://download.qt.io/official_releases/qt/6.12/$f; done; ls -l .. .; sha256sum ../qt-everywhere-src-6.12.0.tar.xz

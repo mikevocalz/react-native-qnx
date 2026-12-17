@@ -1,0 +1,7 @@
+### step: s6-bundle
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: cd ~/react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project bundle --project ../notes-qnx 2>&1 | grep -E "\"action\"|\"bytes\"|stopped|rror"
+### start: 2026-12-17T03:43:57Z
+  "action": "bundled",
+  "bytes": 1457966
+### exit: 0  wall: 23s

@@ -1,0 +1,35 @@
+### step: s9-runtime-and-launcher
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; set -e
+tar -C "$QT_PUBLIC_ROOT" -czf /tmp/qt612-runtime.tgz runtime
+scp -i $K /tmp/qt612-runtime.tgz $B:/data/home/qnxuser/
+ssh -i $K $B "cd /data/home/qnxuser && mkdir -p rnqnx-qt && tar -xzf qt612-runtime.tgz -C rnqnx-qt && rm qt612-runtime.tgz"
+node packages/react-native-qnx-cli/src/bin.mjs project desktop-entry --project ../notes-qnx --app-dir /data/home/qnxuser/rnqnx-apps/notes --qt-root /data/home/qnxuser/rnqnx-qt/runtime --run-as qnxuser
+ssh -i $K $B "mkdir -p /data/home/qnxuser/rnqnx-apps/notes"
+scp -i $K ../notes-qnx/build/qnx/desktop/run-app.sh $B:/data/home/qnxuser/rnqnx-apps/notes/
+ssh -i $K $B "ls /data/home/qnxuser/rnqnx-qt/runtime; ls -l /data/home/qnxuser/rnqnx-apps/notes"
+### start: 2026-12-17T03:54:40Z
+{
+  "action": "written",
+  "directory": "/root/notes-qnx/build/qnx/desktop",
+  "files": [
+    "org.example.notes.desktop",
+    "launcher-tile.conf",
+    "run-app.sh",
+    "install-tile.sh"
+  ],
+  "tile": {
+    "name": "Notes",
+    "exec": "/usr/bin/sudo -u qnxuser /data/home/qnxuser/rnqnx-apps/notes/run-app.sh",
+    "icon": "/data/home/qnxuser/rnqnx-apps/notes/icons/icon-128.png"
+  }
+}
+lib
+licenses
+manifest.json
+needed.json
+plugins
+qml
+total 8
+-rwxr-xr-x  1 qnxuser qnxuser 4187 2026-12-17 03:55 run-app.sh
+### exit: 0  wall: 22s

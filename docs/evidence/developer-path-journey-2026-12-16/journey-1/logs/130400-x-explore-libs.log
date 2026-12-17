@@ -1,0 +1,6 @@
+### step: x-explore-libs
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libpcre2-16-0 libxkbcommon0 libglib2.0-0t64 >/dev/null 2>&1; echo $?
+### start: 2026-12-16T18:04:00Z
+0
+### exit: 0  wall: 31s

@@ -1,0 +1,8 @@
+### step: s6-hermesc
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: cd ~/react-native-qnx && HERMESC=node_modules/.pnpm/hermes-compiler@260318099.0.5/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc && "$HERMESC" -O -emit-binary -out ../notes-qnx/build/qnx/app.bundle.hbc ../notes-qnx/build/qnx/app.bundle.js > /tmp/hc.log 2>&1; rc=$?; ls -l ../notes-qnx/build/qnx/; exit $rc
+### start: 2026-12-17T03:44:20Z
+total 3600
+-rw-r--r-- 1 root root 2225416 Dec 17 03:44 app.bundle.hbc
+-rw------- 1 root root 1457966 Dec 17 03:44 app.bundle.js
+### exit: 0  wall: 6s

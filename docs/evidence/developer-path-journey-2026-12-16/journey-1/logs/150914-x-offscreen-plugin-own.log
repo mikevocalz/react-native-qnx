@@ -1,0 +1,8 @@
+### step: x-offscreen-plugin-own
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd /root/qt-6.12.0-public/build/host-build && cmake --build . --target QOffscreenIntegrationPlugin --parallel 4 2>&1 | tail -2; ls qtbase/plugins/platforms/
+### start: 2026-12-16T20:09:14Z
+[9/10] Building CXX object qtbase/src/plugins/platforms/offscreen/CMakeFiles/QOffscreenIntegrationPlugin.dir/qoffscreenintegration.cpp.o
+[10/10] Linking CXX shared module qtbase/plugins/platforms/libqoffscreen.so
+libqoffscreen.so
+### exit: 0  wall: 19s

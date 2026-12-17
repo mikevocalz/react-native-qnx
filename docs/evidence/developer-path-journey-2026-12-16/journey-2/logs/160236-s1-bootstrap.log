@@ -1,0 +1,6 @@
+### step: s1-bootstrap
+### container: devpath-j2 (chroot /jr, amd64)
+### cmd: cd ~/react-native-qnx && ./scripts/bootstrap-host.sh
+### start: 2026-12-16T21:02:36Z
+Cannot connect to the Docker daemon at unix:///Users/mikevocalz/.colima/default/docker.sock. Is the docker daemon running?
+### exit: 1  wall: 0s

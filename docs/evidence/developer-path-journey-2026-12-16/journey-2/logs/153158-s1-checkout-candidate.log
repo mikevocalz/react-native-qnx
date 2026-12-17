@@ -1,0 +1,6 @@
+### step: s1-checkout-candidate
+### container: devpath-j2 (chroot /jr, amd64)
+### cmd: cd ~/react-native-qnx && git fetch -q origin e3048f79ed7b38faff8753d9b1cb73cbbb1930d7 && git checkout -q e3048f79ed7b38faff8753d9b1cb73cbbb1930d7 && git rev-parse HEAD
+### start: 2026-12-16T20:31:58Z
+e3048f79ed7b38faff8753d9b1cb73cbbb1930d7
+### exit: 0  wall: 1s

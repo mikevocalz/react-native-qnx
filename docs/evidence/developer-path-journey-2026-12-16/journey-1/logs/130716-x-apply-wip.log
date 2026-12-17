@@ -1,0 +1,13 @@
+### step: x-apply-wip
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && git apply --check /xfer/wip.patch && git apply /xfer/wip.patch && git status --short
+### start: 2026-12-16T18:07:16Z
+ M packages/react-native-qnx-cli/src/build-native.mjs
+ M packages/react-native-qnx-cli/src/desktop-entry.mjs
+ M scripts/qt-public/configure-host.sh
+ M template/qnx/run-app.sh
+ M tests/js/qnx-desktop-entry.test.mjs
+ M tests/js/qnx-native-consumer-build.test.mjs
+ M vnext/cmake/qnx-aarch64le.toolchain.cmake
+?? core
+### exit: 0  wall: 5s
