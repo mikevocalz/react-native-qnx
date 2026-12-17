@@ -1,0 +1,360 @@
+== lib/libQt6Core.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libfsnotify.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libzstd.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libeventfd.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libslog2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6Core.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6Gui.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6Gui.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6Network.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libzstd.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6Network.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6OpenGL.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6OpenGL.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6Qml.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6Qml.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6QmlMeta.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlModels.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlWorkerScript.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6QmlMeta.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6QmlModels.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6QmlModels.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6QmlWorkerScript.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6QmlWorkerScript.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6Quick.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlMeta.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlModels.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlWorkerScript.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6OpenGL.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6Quick.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6QuickShapes.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Quick.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6OpenGL.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlMeta.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlModels.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlWorkerScript.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6QuickShapes.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== lib/libQt6Svg.so.6.12.0
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libQt6Svg.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqgif.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqicns.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqjpeg.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqsvg.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Svg.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqtga.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqtiff.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqwbmp.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/imageformats/libqwebp.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/platforms/libqqnx.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libscreen.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== plugins/tls/libqopensslbackend.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== qml/QtQml/Models/libmodelsplugin.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlModels.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== qml/QtQml/WorkerScript/libworkerscriptplugin.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlWorkerScript.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== qml/QtQml/libqmlplugin.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlMeta.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlModels.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlWorkerScript.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== qml/QtQuick/Shapes/libqmlshapesplugin.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QuickShapes.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Quick.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlMeta.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlModels.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlWorkerScript.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6OpenGL.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]
+== qml/QtQuick/libqtquick2plugin.so
+  Class:                             ELF64
+  Machine:                           AArch64
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Quick.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6OpenGL.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Gui.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlMeta.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlModels.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6QmlWorkerScript.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Qml.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Network.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/data/qt612-public/lib]

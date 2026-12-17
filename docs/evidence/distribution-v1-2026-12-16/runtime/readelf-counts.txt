@@ -1,0 +1,5 @@
+ELF files: 26
+AArch64: 26
+DT_RPATH: 0
+DT_RUNPATH: 26
+DT_RUNPATH exactly /data/qt612-public/lib: 26

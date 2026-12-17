@@ -252,7 +252,7 @@
   },
   "activeMilestone": "v1 preparation; release gates remain open",
   "releaseGates": [
-    { "id": "distribution", "status": "pending" },
+    { "id": "distribution", "status": "passed" },
     { "id": "ci", "status": "pending" },
     { "id": "cold-boot", "status": "pending" },
     { "id": "device-parity", "status": "passed" },
