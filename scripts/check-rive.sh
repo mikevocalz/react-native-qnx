@@ -38,6 +38,7 @@ build/rive-host/rnqnx_rive_test "$PWD/build/rive-item.png"
 if [[ "$mode" == item ]]; then exit 0; fi
 node scripts/rive-codegen.mjs --check
 node tests/js/rive.test.mjs
+bash scripts/test-rive-capture.sh
 cmake -S . -B build/fabric "${flags[@]}" -DRNQNX_BUILD_HERMES=ON \
   -DRNQNX_REQUIRE_FULL_HOST_RENDERER=ON -DRNQNX_ENABLE_RIVE=ON \
   -DRNQNX_RIVE_ASSETS="$runtime/tests/unit_tests/assets/ball_test.riv"
@@ -45,7 +46,8 @@ cmake --build build/fabric --target rnqnx_playground_host hermesc -j "$jobs"
 (cd apps/rn-playground && ../../node_modules/.bin/metro build rive-fixture.js \
   --platform qnx --dev false --max-workers 2 --out ../../build/rive.bundle.js)
 build/fabric/bin/hermesc -emit-binary -out build/rive.hbc build/rive.bundle.js
+# A previous run's image must not satisfy this capture.
+rm -f build/rive-fabric.png
 build/fabric/bin/rnqnx_playground_host --bundle "$PWD/build/rive.hbc" \
   --screenshot "$PWD/build/rive-fabric.png" 2>&1 | tee build/rive-host.log
-grep -Fq 'RNQNX_RIVE_READY State Machine 1' build/rive-host.log
-test -s build/rive-fabric.png
+bash scripts/check-rive-capture.sh build/rive-host.log build/rive-fabric.png

@@ -54,3 +54,7 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_SCALE_FACTOR=1 \
 Require exit 0, a changing frame and a valid capture. The test reports the Qt backend. The offscreen capture alone does not establish panel output, input delivery or GPU use. The current R1 image has no remote app loader. No boot slots are modified by the test.
 
 To roll back, remove RiveView from the entry, disable RNQNX_ENABLE_RIVE and rebuild. The default build does not fetch either dependency.
+
+For a combined Reanimated and Rive capture, add `--screenshot-settle-ms 6500` to the existing playground screenshot command. The runner pumps the initial React work first. The optional interval is 0–10000 ms and defaults to zero. Include QtQuick.Shapes in the target runtime for Fabric views. The standalone item can pass without it.
+
+On the host, run `bash scripts/check-rive-capture.sh LOG PNG` on the original playground screenshot and its log. The check rejects mount and rendering errors even if the ready event fired. Verify the pixels separately. See the [ARM64 QNX guest evidence](../../../docs/evidence/r1-graphics-qnx-vm-2026-12-17/README.md).
