@@ -1,0 +1,71 @@
+--- a/cpp/rnskia/RNDawnUtils.h
++++ b/cpp/rnskia/RNDawnUtils.h
+@@ -249,7 +249,9 @@
+ // The backend Skia renders with: Metal on Apple, Vulkan on Android.
+ #ifdef __APPLE__
+ constexpr auto kPlatformBackendType = wgpu::BackendType::Metal;
+-#elif __ANDROID__
++#elif defined(RNQNX_GRAPHITE_GLES)
++constexpr auto kPlatformBackendType = wgpu::BackendType::OpenGLES;
++#elif defined(__ANDROID__) || defined(RNQNX_GRAPHITE_VULKAN)
+ constexpr auto kPlatformBackendType = wgpu::BackendType::Vulkan;
+ #endif
+ 
+@@ -477,7 +479,7 @@
+   std::vector<const char *> toggles = {
+       "disable_lazy_clear_for_mapped_at_creation_buffer",
+       "allow_unsafe_apis",
+-#if !defined(__ANDROID__)
++#if !defined(__ANDROID__) && !defined(RNQNX_GRAPHITE_VULKAN) && !defined(RNQNX_GRAPHITE_GLES)
+       // Not on Android: with robustness disabled, Qualcomm's shader compiler
+       // (libllvm-qgl, CreateQGLCProgram) segfaults inside
+       // vkCreateGraphicsPipelines while Dawn builds some Graphite render
+--- a/cpp/api/JsiSkShaderFactory.h
++++ b/cpp/api/JsiSkShaderFactory.h
+@@ -41,7 +41,7 @@
+     SkPoint pts[] = {p1, p2};
+     auto colors = toColors(jsiColors);
+     auto positions = toPositions(jsiPositions, colors.size());
+-    SkGradient::Colors gradColors(SkSpan(colors), toSpan(positions),
++    SkGradient::Colors gradColors(SkSpan<SkColor4f>(colors), toSpan(positions),
+                                   toTileMode(tileMode));
+     SkGradient grad(gradColors,
+                     SkGradient::Interpolation::FromFlags(toFlag(flag)));
+@@ -59,7 +59,7 @@
+                      JsiOptional<double> flag) {
+     auto colors = toColors(jsiColors);
+     auto positions = toPositions(jsiPositions, colors.size());
+-    SkGradient::Colors gradColors(SkSpan(colors), toSpan(positions),
++    SkGradient::Colors gradColors(SkSpan<SkColor4f>(colors), toSpan(positions),
+                                   toTileMode(tileMode));
+     SkGradient grad(gradColors,
+                     SkGradient::Interpolation::FromFlags(toFlag(flag)));
+@@ -81,7 +81,7 @@
+     auto startAngle =
+         start.has_value() ? static_cast<float>(*start) : 0.0f;
+     auto endAngle = end.has_value() ? static_cast<float>(*end) : 360.0f;
+-    SkGradient::Colors gradColors(SkSpan(colors), toSpan(positions),
++    SkGradient::Colors gradColors(SkSpan<SkColor4f>(colors), toSpan(positions),
+                                   toTileMode(tileMode));
+     SkGradient grad(gradColors,
+                     SkGradient::Interpolation::FromFlags(toFlag(flag)));
+@@ -101,7 +101,7 @@
+                               JsiOptional<double> flag) {
+     auto colors = toColors(jsiColors);
+     auto positions = toPositions(jsiPositions, colors.size());
+-    SkGradient::Colors gradColors(SkSpan(colors), toSpan(positions),
++    SkGradient::Colors gradColors(SkSpan<SkColor4f>(colors), toSpan(positions),
+                                   toTileMode(tileMode));
+     SkGradient grad(gradColors,
+                     SkGradient::Interpolation::FromFlags(toFlag(flag)));
+--- a/cpp/api/recorder/Shaders.h
++++ b/cpp/api/recorder/Shaders.h
+@@ -258,7 +258,7 @@
+ 
+     auto tileMode = mode.get(values).value_or(SkTileMode::kClamp);
+     SkGradient::Colors gradColors(
+-        SkSpan(colors4f),
++        SkSpan<SkColor4f>(colors4f),
+         offsets ? SkSpan<const float>(offsets->data(), offsets->size())
+                 : SkSpan<const float>(),
+         tileMode);

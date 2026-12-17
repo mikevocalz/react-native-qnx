@@ -24,7 +24,7 @@ from the board image; the manifest entry lists them as `targetLibraries`, and
 
 Native code the runner carries: React Native 0.88.1 on Hermes, Fabric through
 Qt Quick, window chrome, AppState, the input lifecycle, Nitro (nightly 141),
-Reanimated 4.8.1, Worklets 0.14.1 and Gesture Handler 3.5.1. Screens 4.31.0
+Reanimated 4.8.1, Worklets 0.14.2 and Gesture Handler 3.5.1. Screens 4.31.0
 and Safe Area Context 5.11.1 are served by the `@rn-qnx/expo-router-qnx` shims.
 An app that needs any other native module needs a custom development build
 (see [runner tiers](runner-tiers.md)).

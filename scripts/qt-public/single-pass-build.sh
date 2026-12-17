@@ -15,6 +15,10 @@
 #   JOBS (passed to every build, scripts default 2 or 3), MIN_KB (default 4194304) for the free-space guard
 #   GUARD_PATH       mount whose free space the guard watches (default: $WORK_DIR)
 set -uo pipefail
+if [[ "${RNQNX_QT_VULKAN:-OFF}" != OFF ]]; then
+  echo 'The release pass uses the standard Qt build. Run configure-qnx.sh directly for Vulkan.' >&2
+  exit 2
+fi
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$here/layout.sh"
 source "$here/qnx-patch-set.sh"

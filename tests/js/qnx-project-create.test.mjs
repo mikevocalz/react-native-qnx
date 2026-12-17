@@ -87,7 +87,7 @@ try {
   assert.equal(qnxManifest.dependencies['expo-router'], '58.0.34');
   assert.equal(qnxManifest.dependencies['react-native-screens'], '4.31.0');
   assert.equal(qnxManifest.dependencies['react-native-reanimated'], '4.8.1');
-  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.14.1');
+  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.14.2');
   assert.equal(qnxManifest.dependencies['react-native-gesture-handler'], '3.5.1');
   const layout = await readFile(path.join(qnx, 'app', '_layout.js'), 'utf8');
   assert.match(layout, /expo-router\/drawer/);

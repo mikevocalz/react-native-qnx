@@ -112,6 +112,15 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#ifdef RNQNX_ENABLE_GPU_BINDINGS
+#include "../gpu/bindings/Install.h"
+#endif
+#if defined(RNQNX_ENABLE_VULKAN)
+#include "../gpu/QtVulkanDevice.h"
+#include <QQuickGraphicsConfiguration>
+#include <QJsonDocument>
+#include <atomic>
+#endif
 #include <QScopeGuard>
 #include <QScreen>
 #include <QString>
@@ -390,6 +399,10 @@ int main(int argc, char** argv) {
   if (!qEnvironmentVariableIsSet("QML_NO_TOUCH_COMPRESSION"))
     qputenv("QML_NO_TOUCH_COMPRESSION", "1");
   QGuiApplication app(argc, argv);
+#if defined(RNQNX_ENABLE_VULKAN)
+  // Must precede the first window, including any windows created by QML.
+  QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
+#endif
   // Qt Quick can post deferred deletes while the window and QML engine are
   // being destroyed, after the last event loop has returned.
   const auto drainDeferredDeletes = qScopeGuard([] {
@@ -822,7 +835,38 @@ int main(int argc, char** argv) {
   }
 #endif
 
+#if defined(RNQNX_ENABLE_VULKAN)
+  // Lives across JS reloads. Failed generations cannot be hidden by a later
+  // reload or by a successful screenshot through a fallback backend.
+  std::atomic<bool> vulkanFailed{false};
+  QVulkanInstance gpuInstance;
+  gpuInstance.setExtensions(QQuickGraphicsConfiguration::preferredInstanceExtensions());
+  if (!rnqnx::gpu::createVulkanInstance(gpuInstance)) {
+    std::fprintf(stderr, "RNQNX_VULKAN_INSTANCE_ERROR %d\n", int(gpuInstance.errorCode()));
+    return 3;
+  }
+#endif
   QQuickWindow window;
+#if defined(RNQNX_ENABLE_VULKAN)
+  window.setVulkanInstance(&gpuInstance);
+  QObject::connect(&window, &QQuickWindow::sceneGraphInitialized, &window, [&] {
+    QJsonObject details;
+    const auto verdict = rnqnx::gpu::inspectDevice(window, details);
+    details.insert("reason", QString::fromLatin1(rnqnx::gpu::name(verdict)));
+    std::fprintf(stderr, "RNQNX_VULKAN_DEVICE %s\n",
+                 QJsonDocument(details).toJson(QJsonDocument::Compact).constData());
+    if (verdict != rnqnx::gpu::Verdict::Ready) {
+      vulkanFailed.store(true);
+      QMetaObject::invokeMethod(&app, &QCoreApplication::quit, Qt::QueuedConnection);
+    }
+  }, Qt::DirectConnection);
+  QObject::connect(&window, &QQuickWindow::sceneGraphError, &window,
+      [&](QQuickWindow::SceneGraphError, const QString& message) {
+        vulkanFailed.store(true);
+        std::fprintf(stderr, "RNQNX_VULKAN_ERROR %s\n", qPrintable(message));
+        QMetaObject::invokeMethod(&app, &QCoreApplication::quit, Qt::QueuedConnection);
+      }, Qt::DirectConnection);
+#endif
 #if RNQNX_ENABLE_TIMING_PROBE
   std::unique_ptr<rnqnx::probe::TimingProbe> timing;
   if (timingConfig) {
@@ -1142,7 +1186,10 @@ int main(int argc, char** argv) {
   // A reload creates a new host. Keep this boundary explicit as well: only
   // reports from this application attempt can reject its startup or capture.
   const auto firstErrorReport = host.javaScriptErrors().size();
-  const auto applicationFailure = [&host, firstErrorReport]() -> QString {
+  const auto applicationFailure = [&, firstErrorReport]() -> QString {
+#if defined(RNQNX_ENABLE_VULKAN)
+    if (vulkanFailed.load()) return QStringLiteral("Qt Vulkan initialization failed");
+#endif
     if (!host.lastError().isEmpty()) return host.lastError();
     const auto& reports = host.javaScriptErrors();
     for (auto i = firstErrorReport; i < reports.size(); ++i) {
@@ -1232,6 +1279,9 @@ int main(int argc, char** argv) {
 #if RNQNX_ENABLE_GESTURE_HANDLER
   rnqnx::gesture::QtGesturePlatform::install(host, adapter, layer, window, worklets);
 #endif
+#endif
+#ifdef RNQNX_ENABLE_GPU_BINDINGS
+  rnqnx::gpu::attach(host, static_cast<float>(window.devicePixelRatio()));
 #endif
   host.installTurboModuleBinding();
   host.installComponentProvider();
@@ -1599,6 +1649,9 @@ int main(int argc, char** argv) {
       return 1;
     }
   }
+#endif
+#if defined(RNQNX_ENABLE_VULKAN)
+  if (vulkanFailed.load()) return 1;
 #endif
   return result;
 }

@@ -34,7 +34,7 @@ export const CONSUMER_CONTRACT = Object.freeze({
     // Pin native peer ABIs to the same reviewed graph as the platform. Otherwise
     // a new consumer silently auto-installs newer Reanimated/Worklets/RNGH.
     'react-native-reanimated': '4.8.1',
-    'react-native-worklets': '0.14.1',
+    'react-native-worklets': '0.14.2',
     'react-native-gesture-handler': '3.5.1',
     'react-dom': '19.3.0',
   }),
