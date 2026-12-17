@@ -1,0 +1,7 @@
+fits    "Notes" 72 px of 223 px, 1 line, fallback []
+fits    "QNX Components" 214 px of 223 px, 1 line, fallback []
+fits    "Field Notes Profe" 211 px of 223 px, 1 line, fallback []
+refused "Field Notes Profes": Tile label "Field Notes Profes" (expo.extra.rnqnx.shortName) is 1.0 px too wide for the QNX desktop launcher (demolauncher): it measures 224.0 px in Onest at 26 px, and the label box is 225 px wide on one line with 2 px kept free. Set expo.extra.rnqnx.shortName to a shorter label, for example "Field Notes". expo.name stays the window title.
+fits    "学習ノート管理" 176 px of 223 px, 1 line, fallback ["U+5B66","U+7FD2","U+30CE","U+30FC","U+30C8","U+7BA1","U+7406"]
+fits    "Notes 📝" 109 px of 223 px, 1 line, fallback ["U+1F4DD"]
+fits    "פתקים ורשימות" 169 px of 223 px, 1 line, fallback ["U+05E4","U+05EA","U+05E7","U+05D9","U+05DD","U+05D5","U+05E8","U+05E9","U+05DE"]

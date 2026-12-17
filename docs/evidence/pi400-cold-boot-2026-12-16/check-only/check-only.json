@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "cold-boot",
+  "provenance": {
+    "lane": "qnx-physical",
+    "sourceCommit": "1432dcf034804d5d690174d4bcd9fda445895dab",
+    "lockfileSha256": "aeeccd1cb5054033cced1aa9059ee9b7e23a66cf981f26d3acc94c279d555558",
+    "binarySha256": "5e95f02259cbd72f55420e016daadca69f194066110227b25002b41756235a08",
+    "bundleSha256": "742ed3a5832315887bbba23aee830b0a43c9daa31bb8e0605daa55be60eb945d",
+    "board": "Raspberry Pi 400, custom BCM2711 QNX 8.0.0 image (ADR-0023); not a stock Pi 4 QSTI",
+    "image": "QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi400 aarch64le",
+    "runtime": "org.rnqnx.showcase from /data/home/qnxuser/rnqnx-tile-1, launched by hand with /data/home/qnxuser/run-chrome-app.sh",
+    "captureMethod": "A person pulled and restored the Pi 400 power for each cycle while scripts/pi400-cold-boot-capture.mjs watched SSH; BootTime from pidin info, slog2info, pidin process lists, boot-file hashes and Screen captures per cycle.",
+    "limitations": "The power cut is observed as SSH loss and a new BootTime; the script cannot see the cable. Screen captures are composited frames read through Screen, not HDMI output."
+  },
+  "recoveryProcedure": "If the desktop does not come up, the boot keeps SSH and the rnqnx-wm-watcher fallback to the stock fullscreen-winmgr; restart the window manager and demolauncher as in docs/handoff/HANDOFF_2026-11-13.md, Desktop recovery. A board that does not answer SSH is power-cycled again by hand.",
+  "attempts": [
+    {
+      "sequence": 1,
+      "bootId": "pi400 BootTime Dec 15 12:50:06 UTC 2026",
+      "startedAt": "2026-12-16T16:48:04.618Z",
+      "completedAt": "2026-12-16T16:48:19.811Z",
+      "reset": "power-cycle",
+      "status": "passed",
+      "graphicsReady": true,
+      "appReady": true,
+      "recoveryAvailable": true,
+      "log": "cycles/01/boot.log"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "cycles/01/slog2info.txt",
+      "sha256": "ec5693ced8d9e43f6eaf6cc06f26a1ef0f71349c867e066729a6c8ee6502240e"
+    },
+    {
+      "path": "cycles/01/desktop.bmp",
+      "sha256": "79ea8eb3824724d67e5ce5ec20843324913b1e7d407704205de2bcfc8fe52a6b"
+    },
+    {
+      "path": "cycles/01/app.bmp",
+      "sha256": "ea6ea7763fc1abbad9e31e7737477d6dc62157f16c04d9497b549d2c970970cf"
+    },
+    {
+      "path": "cycles/01/boot.log",
+      "sha256": "0001631651b140732901dfe886dce2a9d309bb19380af170563d6f3cbf179798"
+    }
+  ]
+}

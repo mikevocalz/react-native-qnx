@@ -36,7 +36,7 @@ Keys the CLI reads from the resolved Expo config. Identity keys can also be set 
 
 Plugin option values `appId`, `componentName`, `shortName` and `icon` must be nonempty strings, else `@rn-qnx/expo-qnx-config-plugins option <key> must be a nonempty string.`
 
-The CLI measures the tile label only when a launcher profile exists for the platform. For `qnx` the source says `No QNX launcher is defined in this repository or the QNX SDP, so there is no label box to measure.` `project doctor` therefore reports the `tile-label` check as `not-checked` for QNX. The help text's statement that the label "must fit the target launcher on one line" has no measured QNX box behind it.
+The CLI measures the tile label against a launcher profile for each platform. For `qnx` the profile is the stock `demolauncher` measured on the Pi 400: Onest at 26 px, a 225 px box with 2 px kept free, one line, whole-pixel advances with no kerning. A label that does not fit fails `prepare-native` with the measured overflow.
 
 ### Plugin-only options
 

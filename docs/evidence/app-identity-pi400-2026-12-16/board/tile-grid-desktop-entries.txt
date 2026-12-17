@@ -1,0 +1,19 @@
+== /system/etc/desktop_files/vd-grid-1.desktop
+[Desktop Entry]
+Name=Field Notes Profe
+Exec=/bin/true
+Icon=/data/home/qnxuser/rnqnx-gallery-1215-JnUfWa/icons/icon-128.png
+Categories=Utilities
+== /system/etc/desktop_files/vd-grid-2.desktop
+[Desktop Entry]
+Name=Notes
+Exec=/bin/true
+Icon=/data/home/qnxuser/rnqnx-gallery-1215-JnUfWa/icons/icon-128.png
+Categories=Utilities
+== /system/etc/desktop_files/org.rnqnx.showcase.desktop
+[Desktop Entry]
+Name=QNX Components
+Exec=/usr/bin/sudo -u qnxuser /data/home/qnxuser/rnqnx-tile-1/run-app.sh
+Icon=/data/home/qnxuser/rnqnx-tile-1/icons/icon-128.png
+Singleton=Y
+Categories=Utilities

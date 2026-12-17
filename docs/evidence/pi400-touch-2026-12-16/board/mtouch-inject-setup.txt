@@ -1,0 +1,7 @@
+begin mtouch
+  driver = inject
+  options = width=640,height=480
+  display = 2
+  scaling = /tmp/vd-scaling.conf
+end mtouch
+640x480:mode=direct
