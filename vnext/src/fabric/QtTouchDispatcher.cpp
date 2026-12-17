@@ -8,6 +8,9 @@
 #include <QMouseEvent>
 #include <QQuickItem>
 #include <QTouchEvent>
+#if RNQNX_ENABLE_TABLET_INPUT
+#include <QCoreApplication>
+#endif
 
 #include <algorithm>
 #include <utility>
@@ -44,6 +47,26 @@ TouchEvent makeTouchEvent(
   return event;
 }
 
+#if RNQNX_ENABLE_TABLET_INPUT
+// Qt sends proximity changes to the application, not the window. Never
+// process other windows' input through this application-level filter.
+class TabletProximityObserver final : public QObject {
+ public:
+  TabletProximityObserver(QObject& parent, std::function<void()> leave)
+      : QObject(&parent), leave_(std::move(leave)) {
+    if (auto* app = QCoreApplication::instance()) app->installEventFilter(this);
+  }
+  bool eventFilter(QObject* receiver, QEvent* event) override {
+    if (event->type() == QEvent::TabletLeaveProximity &&
+        receiver == QCoreApplication::instance()) leave_();
+    return false;
+  }
+
+ private:
+  std::function<void()> leave_;
+};
+#endif
+
 }  // namespace
 
 QtTouchDispatcher::QtTouchDispatcher(
@@ -52,7 +75,13 @@ QtTouchDispatcher::QtTouchDispatcher(
     bool enableInputLifecycle)
     : layer_(layer),
       rootItem_(rootItem),
-      inputLifecycleEnabled_(enableInputLifecycle) {}
+      inputLifecycleEnabled_(enableInputLifecycle) {
+#if RNQNX_ENABLE_TABLET_INPUT
+  new TabletProximityObserver(*this, [this] {
+    tablet_.cancel([this](auto phase, const auto& sample) { emitTablet(phase, sample); });
+  });
+#endif
+}
 
 void QtTouchDispatcher::setEventEmitter(
     Tag tag,
@@ -88,6 +117,9 @@ void QtTouchDispatcher::cancelMouseTouch() {
 }
 
 void QtTouchDispatcher::forgetTag(Tag tag) {
+#if RNQNX_ENABLE_TABLET_INPUT
+  setTabletSurface(tag, false);
+#endif
   // Clear capture before dispatch, while the old emitter still exists.
   if (inputLifecycleEnabled_ && responderTag_ == tag) {
     responderTag_ = -1;
@@ -271,7 +303,85 @@ void QtTouchDispatcher::emitTouchEvent(const Touch& changed, TouchKind kind) {
   ++dispatchedCount_;
 }
 
+#if RNQNX_ENABLE_TABLET_INPUT
+std::shared_ptr<QtTouchDispatcher::TabletSink> QtTouchDispatcher::bindTablet(TabletSink sink) {
+  tablet_ = {};
+  auto binding = std::make_shared<TabletSink>(std::move(sink));
+  tabletSink_ = binding;
+  return binding;
+}
+
+void QtTouchDispatcher::setTabletSurface(Tag tag, bool enabled) {
+  if (enabled) {
+    tabletSurfaces_.insert(tag);
+  } else if (tabletSurfaces_.remove(tag) &&
+             ((tablet_.contact && tablet_.contact->tag == tag) ||
+              (tablet_.hover && tablet_.hover->tag == tag))) {
+    tablet_.cancel([this](auto phase, const auto& sample) { emitTablet(phase, sample); });
+  }
+}
+
+void QtTouchDispatcher::emitTablet(const char* phase, const TabletSample& sample) {
+  if (auto sink = tabletSink_.lock()) {
+    const auto axis = [](std::optional<double> value) {
+      return value ? folly::dynamic(*value) : folly::dynamic(nullptr);
+    };
+    (*sink)(folly::dynamic::object("target", sample.tag)("phase", phase)
+        ("kind", "pen")("pointerId", -2)("x", sample.x)("y", sample.y)
+        ("timestampMs", static_cast<double>(sample.timestampMs))("buttons", sample.buttons)
+        ("pressure", axis(sample.pressure))("tiltX", axis(sample.tiltX))("tiltY", axis(sample.tiltY)));
+  }
+}
+
+bool QtTouchDispatcher::handleTablet(QEvent* event) {
+  if (tabletSink_.expired() || tabletSurfaces_.isEmpty()) return false;
+  const auto send = [this](auto phase, const auto& sample) { emitTablet(phase, sample); };
+  const auto type = event->type();
+  if (type == QEvent::WindowDeactivate || type == QEvent::Hide ||
+      type == QEvent::TabletLeaveProximity || type == QEvent::Close) {
+    tablet_.cancel(send);
+    return false;
+  }
+  if (type == QEvent::Leave) tablet_.leave(send);
+  if (type != QEvent::TabletPress && type != QEvent::TabletMove &&
+      type != QEvent::TabletRelease) return false;
+
+  const auto& pen = *static_cast<QTabletEvent*>(event);
+  const bool down = type == QEvent::TabletPress;
+  const bool up = type == QEvent::TabletRelease;
+  if (down) tablet_.cancel(send);
+  const bool captured = tablet_.contact.has_value();
+  if (up && !captured) return false;
+  const auto scene = pen.position();
+  if (inputShielded(scene)) {
+    tablet_.cancel(send);
+    return false;
+  }
+  const auto tag = captured ? tablet_.contact->tag : hitTest(scene);
+  auto* item = tabletSurfaces_.contains(tag) ? layer_.itemForTag(tag) : nullptr;
+  if (!item || !item->isVisible() || !item->isEnabled()) {
+    tablet_.cancel(send);
+    return false;
+  }
+  const auto position = item->mapFromScene(scene);
+  if (!std::isfinite(position.x()) || !std::isfinite(position.y())) {
+    tablet_.cancel(send);
+    return false;
+  }
+  const auto sample = TabletSample::fromEvent(tag, position, pen);
+  if (down) tablet_.begin(sample, send);
+  else if (captured) tablet_.update(sample, up, send);
+  else tablet_.updateHover(sample, send);
+  // Prevent a synthetic mouse gesture for a tablet event handled by this surface.
+  event->accept();
+  return true;
+}
+#endif
+
 bool QtTouchDispatcher::eventFilter(QObject* watched, QEvent* event) {
+#if RNQNX_ENABLE_TABLET_INPUT
+  if (handleTablet(event)) return true;
+#endif
   const auto type = event->type();
 
   if (inputLifecycleEnabled_ && type == QEvent::TouchCancel) {

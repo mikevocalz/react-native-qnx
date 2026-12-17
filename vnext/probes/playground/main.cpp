@@ -13,6 +13,13 @@
 // useful on a machine with no display.
 
 #include "SurfaceGeometry.h"
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+#include "CuteKeyboard.h"
+#endif
+#ifdef RNQNX_ENABLE_QT_DOCUMENTS
+#include "QtDocuments.h"
+#include <cmath>
+#endif
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
@@ -388,6 +395,9 @@ int main(int argc, char** argv) {
   // QML_NO_TOUCH_COMPRESSION itself keeps its value.
   if (!qEnvironmentVariableIsSet("QML_NO_TOUCH_COMPRESSION"))
     qputenv("QML_NO_TOUCH_COMPRESSION", "1");
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+  if (!rnqnx::keyboard::prepare()) return 1;
+#endif
   QGuiApplication app(argc, argv);
   // Qt Quick can post deferred deletes while the window and QML engine are
   // being destroyed, after the last event loop has returned.
@@ -843,6 +853,10 @@ int main(int argc, char** argv) {
   }
 
   QQmlEngine engine;
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+  auto cuteKeyboard = rnqnx::keyboard::attach(engine, window);
+  if (!cuteKeyboard) return 1;
+#endif
   rnqnx::views::QtQuickItemFactory factory(engine);
   factory.registerType(QStringLiteral("View"), QByteArray(kViewSource));
   factory.registerType(QStringLiteral("Text"), QByteArray(kTextSource));
@@ -989,6 +1003,9 @@ int main(int argc, char** argv) {
   rnqnx::fabric::QtTouchDispatcher touchDispatcher(layer, *mountRoot);
   adapter.setTouchDispatcher(&touchDispatcher);
   window.installEventFilter(&touchDispatcher);
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+  touchDispatcher.addInputShield(*cuteKeyboard);
+#endif
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (chrome) for (auto* shield : chrome->inputShields()) touchDispatcher.addInputShield(*shield);
 #endif
@@ -1141,6 +1158,12 @@ int main(int argc, char** argv) {
     return {};
   };
   host.delegate().setTouchDispatcher(&touchDispatcher);
+#if RNQNX_ENABLE_TABLET_INPUT
+  const auto tabletBinding = touchDispatcher.bindTablet([&host](folly::dynamic payload) {
+    host.callFunctionOnModule("RCTDeviceEventEmitter", "emit",
+        folly::dynamic::array("rnqnxTablet", std::move(payload)), true);
+  });
+#endif
 #if RNQNX_ENABLE_DEV_SUPPORT
   if (dev) {
     host.setTurboModuleProvider(
@@ -1223,6 +1246,37 @@ int main(int argc, char** argv) {
   host.installComponentProvider();
   host.installPlatformConstants();
   host.installTimers();
+#ifdef RNQNX_ENABLE_QT_DOCUMENTS
+  rnqnx::documents::QtDocuments documents(engine, window,
+      [&layer](int tag) { return layer.itemForTag(tag); },
+      [&host](const QByteArray& event) {
+        host.callFunctionOnModule("RCTDeviceEventEmitter", "emit",
+            folly::dynamic::array("rnqnxDocuments", event.toStdString()), true);
+      });
+  touchDispatcher.addInputShield(documents.inputShield());
+  // Only single-threaded standalone hosts own this UI hook. Never retain a
+  // runtime value across a queued call or service a request after teardown.
+  if (!host.jsThreadEnabled()) {
+    auto& runtime = host.runtime();
+    runtime.global().setProperty(runtime, "__rnqnxDocumentCommand",
+        facebook::jsi::Function::createFromHostFunction(runtime,
+            facebook::jsi::PropNameID::forAscii(runtime, "__rnqnxDocumentCommand"), 4,
+            [owner = QPointer<rnqnx::documents::QtDocuments>(&documents)](
+                facebook::jsi::Runtime& rt, const facebook::jsi::Value&,
+                const facebook::jsi::Value* args, size_t count) -> facebook::jsi::Value {
+              if (!owner || count != 4 || !args[0].isString() || !args[1].isNumber() ||
+                  !args[2].isNumber() || !args[3].isBool()) return false;
+              const auto op = QString::fromStdString(args[0].getString(rt).utf8(rt));
+              const double id = args[1].getNumber(), tag = args[2].getNumber();
+              if (id < 1 || id > 2147483647 || id != std::floor(id) || tag < 0 ||
+                  tag > 2147483647 || tag != std::floor(tag)) return false;
+              return QMetaObject::invokeMethod(owner.data(),
+                  [owner, op, id, tag, multiple = args[3].getBool()] {
+                    if (owner) owner->command(op, static_cast<int>(id), static_cast<int>(tag), multiple);
+                  }, Qt::QueuedConnection);
+            }));
+  }
+#endif
 #ifdef RNQNX_MARATHON_HOST
   {
     // BackHandler.exitApp: the shell treats a client that leaves as closed

@@ -720,3 +720,6 @@ endif()
 if(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE AND NOT TARGET rnqnx_react_host)
   message(FATAL_ERROR "Accessibility bridge requires the full Qt/React host graph")
 endif()
+
+include(cmake/RnqnxCuteKeyboard.cmake)
+include(cmake/RnqnxCommunityControls.cmake)
