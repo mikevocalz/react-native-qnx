@@ -402,7 +402,7 @@ Header: [vnext/include/react-native-qnx/fabric/QtModalBridge.h](https://github.c
 
 ### `rnqnx::fabric::QtModalBridge`
 
-Kind: class · Namespace: `rnqnx::fabric` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L22](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L22)
+Kind: class · Namespace: `rnqnx::fabric` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L24](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L24)
 
 ```cpp
 class QtModalBridge final : public QObject
@@ -419,16 +419,21 @@ Tab and clicks on the covered app cannot take the keyboard. The item that
 had focus before the modal opened gets it back when the modal leaves the
 window. The item's `requestClose()` signal (Escape, from its Qt Quick Keys
 handler) calls `onRequestClose`, which sends onRequestClose to JavaScript.
+`onShow` runs once, the first time the modal is in a window, which is when
+it is presented on this host (there is no open animation).
 
 The bridge is parented to the modal item and dies with it.
 ```
 
 ### `rnqnx::fabric::QtModalBridge::QtModalBridge`
 
-Kind: constructor · Namespace: `rnqnx::fabric` · Class: `QtModalBridge` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L28](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L28)
+Kind: constructor · Namespace: `rnqnx::fabric` · Class: `QtModalBridge` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L30](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L30)
 
 ```cpp
-QtModalBridge(QQuickItem& modal, std::function<void()> onRequestClose)
+QtModalBridge(
+    QQuickItem& modal,
+    std::function<void()> onRequestClose,
+    std::function<void()> onShow = {})
 ```
 
 Doc comment:
@@ -440,7 +445,7 @@ returned by `modalObjectName()`.
 
 ### `rnqnx::fabric::QtModalBridge::~QtModalBridge`
 
-Kind: destructor · Namespace: `rnqnx::fabric` · Class: `QtModalBridge` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L29](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L29)
+Kind: destructor · Namespace: `rnqnx::fabric` · Class: `QtModalBridge` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L34](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L34)
 
 ```cpp
 ~QtModalBridge() override
@@ -450,7 +455,7 @@ No doc comment in the header.
 
 ### `rnqnx::fabric::QtModalBridge::modalObjectName`
 
-Kind: method · Namespace: `rnqnx::fabric` · Class: `QtModalBridge` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L31](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L31)
+Kind: method · Namespace: `rnqnx::fabric` · Class: `QtModalBridge` · Source: [vnext/include/react-native-qnx/fabric/QtModalBridge.h#L36](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/fabric/QtModalBridge.h#L36)
 
 ```cpp
 static QString modalObjectName()
