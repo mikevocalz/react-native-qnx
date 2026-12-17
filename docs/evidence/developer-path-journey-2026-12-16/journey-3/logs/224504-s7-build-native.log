@@ -1,0 +1,18 @@
+### step: s7-build-native
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; CMAKE_BUILD_PARALLEL_LEVEL=4 pnpm qnx project build-native --project ../notes-qnx --window-chrome > /tmp/bn.log 2>&1; rc=$?; grep -E "error|FAILED" /tmp/bn.log | head -5; tail -10 /tmp/bn.log; exit $rc
+### start: 2026-12-17T03:45:04Z
+[69/449] Building CXX object react-native/jserrorhandler/CMakeFiles/jserrorhandler.dir/ErrorUtils.cpp.o
+[91/449] Building CXX object react-native/jserrorhandler/CMakeFiles/jserrorhandler.dir/JsErrorHandler.cpp.o
+[96/449] Building CXX object react-native/jserrorhandler/CMakeFiles/jserrorhandler.dir/StackTraceParser.cpp.o
+[449/449] Linking CXX executable consumer/qnx/org.example.notes/org.example.notes
+{
+  "appId": "org.example.notes",
+  "platform": "qnx",
+  "preview": false,
+  "executable": "/root/notes-qnx/build/qnx/native/consumer/qnx/org.example.notes/org.example.notes",
+  "sha256": "74cb3a57723c1bbb6f06ca7c17dd1afc36c645a96e004df208d833af0b61678c",
+  "nativeBuildVerified": true,
+  "runtimeVerified": false
+}
+### exit: 0  wall: 519s

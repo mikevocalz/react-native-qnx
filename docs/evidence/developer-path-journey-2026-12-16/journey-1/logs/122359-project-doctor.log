@@ -1,0 +1,29 @@
+### step: project-doctor
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project doctor --project ../notes-qnx
+### start: 2026-12-16T17:23:59Z
+React Native QNX project metadata (qnx)
+passed: node — Node meets the platform minimum.
+passed: project-manifest — Project package metadata is readable and shaped correctly.
+passed: package-manager — Only the declared packageManager string was checked; no package-manager process ran.
+passed: entry — index.js exists; its code was not executed or validated.
+passed: metro-config — metro.config.js exists; its code was not executed or validated.
+passed: app-icon — expo.icon is a square PNG of at least 1024x1024.
+not-checked: tile-label — Tile label comes from expo.name; its rendered width was not measured. Pass --identity-tool to measure it.
+not-checked: identity-tool — rnqnx_identity_tool is not built yet. prepare-native builds it in /root/react-native-qnx/build/identity-tool with CMake and Qt 6.11.1 or later before generating the icon set; doctor runs no compiler.
+passed: package:react — Installed package metadata matches the reviewed baseline.
+passed: package:react-native — Installed package metadata matches the reviewed baseline.
+passed: package:expo — Installed package metadata matches the reviewed baseline.
+passed: package:nitro-core — Installed package metadata matches the reviewed baseline.
+passed: package:metro — Installed package metadata matches the reviewed baseline.
+passed: package:babel-preset-expo — Installed package metadata matches the reviewed baseline.
+passed: package:@react-native/metro-config — Installed package metadata matches the reviewed baseline.
+passed: package:@rn-qnx/react-native-qnx — Installed package metadata matches the reviewed baseline.
+passed: package:@rn-qnx/metro-config-qnx — Installed package metadata matches the reviewed baseline.
+passed: nitro-modules — No direct dependency declares a Nitro module for this platform.
+not-checked: native-toolchain — QNX SDP, Qt, libc, compiler, plugins and target binary were not inspected.
+not-checked: native-modules — Third-party native dependency support, Nitro ABI, registration and permissions were not audited.
+not-checked: runtime — No bundling, device connection, native launch, Router or lifecycle behavior was tested.
+not-checked: debugger — No inspector endpoint, attach, breakpoint, source map or Fast Refresh was tested.
+Inspected metadata matches; native and runtime checks remain unverified.
+### exit: 0  wall: 2s

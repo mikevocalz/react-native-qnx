@@ -1,0 +1,39 @@
+### step: hermes-prepare
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm hermes:qnx:prepare
+### start: 2026-12-16T17:17:03Z
+QNX_HOST=/opt/qnx800/host/linux/x86_64
+QNX_TARGET=/opt/qnx800/target/qnx
+MAKEFLAGS=-I/opt/qnx800/target/qnx/usr/include
+$ bash scripts/prepare-hermes-qnx.sh
+Cloning into '/root/react-native-qnx/third-party/hermes-260318099.0.5'...
+From https://github.com/facebook/hermes
+ * branch                9a115f15785851f4ff2747ebb090ddd066fc8ad2 -> FETCH_HEAD
+HEAD is now at 9a115f157 Run the API tests on the sandbox
+HEAD is now at 9a115f157 Run the API tests on the sandbox
+PATCH: external/llvh/lib/Support/Unix/Path.inc -> QNX statvfs uses f_flag
+PATCH: external/llvh/lib/Support/Unix/Path.inc -> QNX local-filesystem fallback
+PATCH: lib/InternalJavaScript/CMakeLists.txt -> skip shermes-only native InternalJavaScript on QNX
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX MAP_NORESERVE fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX vm_unused fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX vm_prefetch fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX vm_madvise fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX vm_footprint fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX pages_in_ram fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> close QNX pages_in_ram guard
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX current_rss fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX global thread id fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX thread status headers
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX actual thread stack bounds
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX thread naming
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX thread CPU time fallback
+PATCH: lib/Support/OSCompatPosix.cpp -> QNX thread page-fault fallback
+PATCH: lib/VM/Instrumentation/ProcessStats.cpp -> QNX process statistics fallback
+PATCH: lib/VM/Profiler/SamplingProfilerPosix.cpp -> guard SA_RESTART for QNX
+Hermes QNX source transforms completed.
+Prepared Hermes QNX source:
+  tag:    hermes-v260318099.0.5
+  commit: 9a115f15785851f4ff2747ebb090ddd066fc8ad2
+  path:   /root/react-native-qnx/third-party/hermes-260318099.0.5
+  patcher: scripts/patch-hermes-qnx.mjs
+### exit: 0  wall: 67s

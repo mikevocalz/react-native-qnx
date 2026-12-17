@@ -1,0 +1,11 @@
+### step: s7-prepare-native
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; CMAKE_PREFIX_PATH=$RNQNX_QT_HOST node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc > /tmp/pn.log 2>&1; rc=$?; grep -E "rnqnx:|\"appId\"|rror" /tmp/pn.log | head -5; ls ../notes-qnx/build/qnx; exit $rc
+### start: 2026-12-17T03:44:36Z
+rnqnx: building rnqnx_identity_tool in /root/react-native-qnx/build/identity-tool (first run only).
+    "appId": "org.example.notes",
+app.bundle.hbc
+app.bundle.js
+icons
+native-app.json
+### exit: 0  wall: 18s

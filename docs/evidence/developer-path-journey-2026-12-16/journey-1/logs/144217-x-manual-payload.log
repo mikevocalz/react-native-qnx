@@ -1,0 +1,11 @@
+### step: x-manual-payload
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; C=/Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native/consumer/qnx/org.example.notes; D=/data/home/qnxuser/rnqnx-apps/notes; cd $C && tar -czf /tmp/payload.tgz org.example.notes app.bundle.js libhermesvmlean.so icons && cp /Volumes/QNX/work/devpath-explore/notes-qnx/build/qnx/native-app.json /tmp/ && cat /tmp/payload.tgz | ssh -i $K $B "cd $D && tar -xzf - && ls -l"
+### start: 2026-12-16T19:42:17Z
+total 29994
+-rw-r--r--  1 qnxuser qnxuser 2224291 2026-12-16 19:39 app.bundle.js
+drwxr-xr-x  2 qnxuser qnxuser    4096 2026-12-16 19:39 icons
+-rwxr-xr-x  1 qnxuser qnxuser 4921368 2026-12-16 19:39 libhermesvmlean.so
+-rwxr-xr-x  1 qnxuser qnxuser 8203032 2026-12-16 19:39 org.example.notes
+-rwxr-xr-x  1 qnxuser qnxuser    4187 2026-12-16 19:41 run-app.sh
+### exit: 0  wall: 4s

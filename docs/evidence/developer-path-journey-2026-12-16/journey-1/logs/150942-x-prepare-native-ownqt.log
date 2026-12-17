@@ -1,0 +1,12 @@
+### step: x-prepare-native-ownqt
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && rm -rf build/identity-tool && CMAKE_PREFIX_PATH=/root/qt-6.12.0-public/build/host-build/qtbase node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc 2>&1 | grep -v "^ \|^    \|sha256\|\"path\"" | tail -14; ls ../notes-qnx/build/qnx
+### start: 2026-12-16T20:09:42Z
+rnqnx: building rnqnx_identity_tool in /root/react-native-qnx/build/identity-tool (first run only).
+{
+}
+app.bundle.hbc
+app.bundle.js
+icons
+native-app.json
+### exit: 0  wall: 51s

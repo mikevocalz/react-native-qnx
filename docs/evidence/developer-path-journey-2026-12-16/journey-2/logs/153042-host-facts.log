@@ -1,0 +1,23 @@
+### step: host-facts
+### container: devpath-j2 (chroot /jr, amd64)
+### cmd: head -1 /etc/os-release; uname -m; nproc; free -m | sed -n 2p; df -h / | tail -1; for t in git node pnpm cmake ninja python3 curl ssh qmake qtpaths; do command -v $t >/dev/null || echo "absent: $t"; done; ls ~/qnx800 | head -2; ls ~/.qnx/license
+### start: 2026-12-16T20:30:42Z
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+x86_64
+6
+Mem:           11935        2661        3484           0        6007        9273
+/dev/loop1      118G   84M  112G   1% /
+absent: git
+absent: node
+absent: pnpm
+absent: cmake
+absent: ninja
+absent: python3
+absent: curl
+absent: ssh
+absent: qmake
+absent: qtpaths
+bsp
+cti_package_set
+licenses
+### exit: 0  wall: 0s

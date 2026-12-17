@@ -1,0 +1,7 @@
+### step: s5-install
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: cd ~/notes-qnx && pnpm install 2>&1 | tail -2
+### start: 2026-12-17T03:43:43Z
+
+Done in 11.2s using pnpm v12.26.0
+### exit: 0  wall: 14s

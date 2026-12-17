@@ -1,0 +1,50 @@
+### step: project-bundle
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && node packages/react-native-qnx-cli/src/bin.mjs project bundle --project ../notes-qnx && ls -l ../notes-qnx/build/qnx/
+### start: 2026-12-16T17:24:09Z
+
+                        ▒▒▓▓▓▓▒▒
+                     ▒▓▓▓▒▒░░▒▒▓▓▓▒
+                  ▒▓▓▓▓░░░▒▒▒▒░░░▓▓▓▓▒
+                 ▓▓▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▓▓
+                 ▓▓░░░░░▒▓▓▓▓▓▓▒░░░░░▓▓
+                 ▓▓░░▓▓▒░░░▒▒░░░▒▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▒▒▒▒▓▓▓▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▓▓▓▓▓▓▓▓▒░░▓▓
+                 ▓▓▒░░▒▒▓▓▓▓▓▓▓▓▒░░░▒▓▓
+                  ▒▓▓▓▒░░░▒▓▓▒░░░▒▓▓▓▒
+                     ▒▓▓▓▒░░░░▒▓▓▓▒
+                        ▒▒▓▓▓▓▒▒
+
+
+                Welcome to Metro v0.87.3
+              Fast - Scalable - Integrated
+
+
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0% (0/1)
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 1% (1/1)
+ BUNDLE  ./index.js ▓░░░░░░░░░░░░░░░ 9% (3/5)
+ BUNDLE  ./index.js ▓▓▓▓▓░░░░░░░░░░░ 34% (9/20)
+ BUNDLE  ./index.js ▓▓▓▓▓░░░░░░░░░░░ 34% (10/21)
+ BUNDLE  ./index.js ▓▓▓▓▓░░░░░░░░░░░ 34% (13/23)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (16/26)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (24/134)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (26/135)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (28/141)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (29/143)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (30/148)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (31/153)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (37/178)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (43/184)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (51/192)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (58/198)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (64/202)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (69/214)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (80/217)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (85/227)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (92/262)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (103/289)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (114/322)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (126/331)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 40% (140/336)
+### exit: 124  wall: 123s

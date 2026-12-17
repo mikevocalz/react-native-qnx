@@ -1,0 +1,6 @@
+### step: s11-running
+### container: devpath-j3 (chroot /jr, amd64)
+### cmd: source ~/journey-env.sh; ssh -i $K $B "pidin -F \"%a %N %U\" | grep org.example.notes" 2>&1 | grep -v -E "post-quantum|store now|upgraded"
+### start: 2026-12-17T03:56:16Z
+486117412 org.example.notes        1000
+### exit: 0  wall: 1s

@@ -1,0 +1,7 @@
+### step: s1-clone
+### container: devpath-j2 (chroot /jr, amd64)
+### cmd: cd ~ && git clone https://github.com/mikevocalz/react-native-qnx.git 2>&1 | tail -1 && cd react-native-qnx && git rev-parse HEAD
+### start: 2026-12-16T20:31:48Z
+Cloning into 'react-native-qnx'...
+560ff56075d4b1f6d6fad2a1b1e26f55bd683ba7
+### exit: 0  wall: 10s

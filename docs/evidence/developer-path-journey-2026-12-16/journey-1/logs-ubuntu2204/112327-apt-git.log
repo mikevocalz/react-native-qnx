@@ -1,0 +1,6 @@
+### step: apt-git
+### container: devpath-j1 (chroot /jr, Ubuntu 22.04 amd64)
+### cmd: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git ca-certificates >/dev/null 2>&1; git --version
+### start: 2026-12-16T16:23:27Z
+git version 2.34.1
+### exit: 0  wall: 122s

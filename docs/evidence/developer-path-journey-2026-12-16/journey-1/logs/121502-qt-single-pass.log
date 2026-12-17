@@ -1,0 +1,13 @@
+### step: qt-single-pass
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: export QT_PUBLIC_ROOT=/root/qt-6.12.0-public QT_PUBLIC_BUILD=/root/qt-6.12.0-public/build QNX_SDP=/opt/qnx800 JOBS=5; cd react-native-qnx/scripts/qt-public && ./single-pass-build.sh
+### start: 2026-12-16T17:15:02Z
+=== extract start 2026-12-16T17:15:07Z
+=== extract exit=0 wall=166s log=/root/qt-6.12.0-public/logs/attempt-5gztNktq/extract.log
+=== cve-patches start 2026-12-16T17:17:54Z
+=== cve-patches exit=0 wall=1s log=/root/qt-6.12.0-public/logs/attempt-5gztNktq/cve-patches.log
+=== qnx-patches start 2026-12-16T17:17:57Z
+=== qnx-patches exit=0 wall=2s log=/root/qt-6.12.0-public/logs/attempt-5gztNktq/qnx-patches.log
+=== host-tools start 2026-12-16T17:18:00Z
+=== host-tools exit=1 wall=2s log=/root/qt-6.12.0-public/logs/attempt-5gztNktq/host-tools.log
+### exit: 1  wall: 182s

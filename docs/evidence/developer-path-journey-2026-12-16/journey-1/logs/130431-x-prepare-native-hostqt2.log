@@ -1,0 +1,12 @@
+### step: x-prepare-native-hostqt2
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && CMAKE_PREFIX_PATH=/build/final/build/host-build/qtbase node packages/react-native-qnx-cli/src/bin.mjs project prepare-native --project ../notes-qnx --platform qnx --bundle build/qnx/app.bundle.hbc
+### start: 2026-12-16T18:04:31Z
+rnqnx: building rnqnx_identity_tool in /root/react-native-qnx/build/identity-tool (first run only).
+rnqnx: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+qt.qpa.plugin: Could not find the Qt platform plugin "offscreen" in ""
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+### exit: 1  wall: 9s

@@ -1,0 +1,8 @@
+### step: x-offscreen-plugin
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd /build/final/build/host-build && cmake --build . --target QOffscreenIntegrationPlugin --parallel 2 2>&1 | tail -3; ls qtbase/plugins/platforms/
+### start: 2026-12-16T18:05:00Z
+FAILED: build.ninja 
+/tools/cmake-3.31.10-linux-x86_64/bin/cmake --regenerate-during-build -S/build/final/public/src/qt-everywhere-src-6.12.0 -B/build/final/build/host-build
+ninja: error: rebuilding 'build.ninja': subcommand failed
+### exit: 0  wall: 2s

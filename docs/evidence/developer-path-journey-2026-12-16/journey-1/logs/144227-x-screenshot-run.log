@@ -1,0 +1,20 @@
+### step: x-screenshot-run
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: B=qnxuser@192.168.2.2; K=~/.ssh/qnx-pi400; ssh -i $K $B "cd /data/home/qnxuser/rnqnx-apps/notes && sh ./run-app.sh --replace --screenshot /tmp/notes.png; echo exit=\$?; tail -30 /tmp/rnqnx-org.example.notes.log 2>/dev/null; ls -l /tmp/notes.png"
+### start: 2026-12-16T19:42:27Z
+exit=0
+QQnxScreen: QQNX_PHYSICAL_SCREEN_SIZE variable not set. Could not determine physical screen size. Defaulting to 150x90.
+Running "main"
+No native ExponentConstants module found, are you sure the expo-constants's module is linked properly?
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+E1216 19:42:31.721249     1 conversions.h:368] Could not parse yoga::PositionType: bottom
+RNQNX_WINDOW_CHROME platform=qnx controls=macos style=default inset=44 window=640x480 mode=native
+RNQNX_WINDOW_CHROME platform=qnx hidden=maximize reason=the app has no initialSize, so there is no window size to return to
+RNQNX_NODE name=rnqnxWindowChrome visible=1
+RNQNX_NODE name=rnqnxTitleBar visible=1
+W1216 19:42:33.712834     1 Scheduler.cpp:181] Scheduler::~Scheduler() was called (address: 3055007868).
+W1216 19:42:33.716229     6 UIManagerBinding.cpp:66] UIManagerBinding::~UIManagerBinding() was called (address: 3055056028).
+W1216 19:42:33.716461     6 UIManager.cpp:57] UIManager::~UIManager() was called (address: 3055020818).
+RNQNX_PLAYGROUND_SCREENSHOT /tmp/notes.png 640x424
+-rw-r--r--  1 qnxuser qnxuser 28144 2026-12-16 19:42 /tmp/notes.png
+### exit: 0  wall: 5s

@@ -1,0 +1,33 @@
+### step: hermes-build
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && cmake --build build/hermes-qnx-aarch64 --parallel 2 --target hermesvmlean jsi && ls -l build/hermes-qnx-aarch64/lib/ build/hermes-qnx-aarch64/jsi/
+### start: 2026-12-16T17:23:53Z
+QNX_HOST=/opt/qnx800/host/linux/x86_64
+QNX_TARGET=/opt/qnx800/target/qnx
+MAKEFLAGS=-I/opt/qnx800/target/qnx/usr/include
+[1/282] Building C object external/dtoa/CMakeFiles/dtoa_obj.dir/g_fmt.c.o
+[2/282] Building C object external/dtoa/CMakeFiles/dtoa_obj.dir/dtoa.c.o
+[3/282] Building CXX object external/dtoa/CMakeFiles/dtoa_obj.dir/locks.cpp.o
+[4/282] Building C object external/zip/CMakeFiles/zip_obj.dir/src/zip.c.o
+[5/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/APFloat.cpp.o
+[6/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/APInt.cpp.o
+[7/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/circular_raw_ostream.cpp.o
+[8/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/ConvertUTF.cpp.o
+[9/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/ConvertUTFWrapper.cpp.o
+[10/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/Debug.cpp.o
+[11/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/CommandLine.cpp.o
+[12/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/Errno.cpp.o
+[13/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/Error.cpp.o
+[14/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/ErrorHandling.cpp.o
+[15/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/FoldingSet.cpp.o
+[16/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/FileCheck.cpp.o
+In file included from /root/react-native-qnx/third-party/hermes-260318099.0.5/external/llvh/include/llvh/Support/MemoryBuffer.h:18,
+                 from /root/react-native-qnx/third-party/hermes-260318099.0.5/external/llvh/include/llvh/Support/FileCheck.h:18,
+                 from /root/react-native-qnx/third-party/hermes-260318099.0.5/external/llvh/lib/Support/FileCheck.cpp:17:
+/root/react-native-qnx/third-party/hermes-260318099.0.5/external/llvh/include/llvh/ADT/ArrayRef.h: In instantiation of 'llvh::ArrayRef<T>::ArrayRef(const std::initializer_list<_Ep>&) [with T = llvh::SMRange]':
+/root/react-native-qnx/third-party/hermes-260318099.0.5/external/llvh/lib/Support/FileCheck.cpp:402:24:   required from here
+/root/react-native-qnx/third-party/hermes-260318099.0.5/external/llvh/include/llvh/ADT/ArrayRef.h:102:37: warning: initializing 'llvh::ArrayRef<llvh::SMRange>::Data' from 'std::initializer_list<llvh::SMRange>::begin' does not extend the lifetime of the underlying array [-Winit-list-lifetime]
+  102 |     : Data(Vec.begin() == Vec.end() ? (T*)nullptr : Vec.begin()),
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+[17/282] Building CXX object external/llvh/lib/Support/CMakeFiles/LLVHSupport_obj.dir/FormatVariadic.cpp.o
+### exit: 255  wall: 202s

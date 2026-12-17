@@ -1,0 +1,59 @@
+### step: doctor
+### container: devpath-j1 (chroot /jb, amd64)
+### cmd: cd react-native-qnx && source /opt/qnx800/qnxsdp-env.sh && pnpm qnx doctor
+### start: 2026-12-16T17:12:27Z
+QNX_HOST=/opt/qnx800/host/linux/x86_64
+QNX_TARGET=/opt/qnx800/target/qnx
+MAKEFLAGS=-I/opt/qnx800/target/qnx/usr/include
+$ node packages/react-native-qnx-cli/src/bin.mjs doctor
+react-native-qnx doctor
+Started at 2026-12-16T17:13:26Z
+Log: /root/react-native-qnx/artifacts/logs/2026-12-16-qnx-doctor.txt
+
+[1/8] Host environment
+  OK: Host OS is Linux (Linux 6.8.0-117-generic x86_64)
+  OK: Host architecture is x86-64
+
+[2/8] QNX SDP
+  OK: QNX_HOST=/opt/qnx800/host/linux/x86_64
+  OK: QNX_TARGET=/opt/qnx800/target/qnx
+  OK: qcc target list is readable (cc: targets available in /opt/qnx800/host/linux/x86_64/etc/qcc:)
+  OK: q++ target list is readable (cc: targets available in /opt/qnx800/host/linux/x86_64/etc/qcc:)
+  OK: QNX Screen headers present
+  OK: QNX Screen library present (/opt/qnx800/target/qnx/aarch64le/usr/lib/libscreen.so)
+  OK: EGL headers present
+
+[3/8] Build tools
+  OK: cmake 3.31.9 satisfies >=3.31.9
+  OK: ninja 1.11.1 satisfies >=1.11
+  WARNING: Qt host tools (qtpaths/qmake) not found. The host renderer and rnqnx_playground_qnx need them; the Screen probe does not.
+    Fix: install Qt 6.11.1 or newer host tools (brew install qt on macOS, or the Qt online installer) and put its bin directory on PATH; see docs/toolchain.md
+
+[4/8] Node.js tooling
+  OK: node 26.15.0 satisfies >=26.0.0
+  OK: pnpm 12.26.0 matches the repository pin
+  OK: package.json found
+
+[5/8] Python
+  OK: python3 3.12.3 satisfies >=3.11
+
+[6/8] React Native / Expo / Nitro compatibility
+  OK: compatibility-matrix.md found
+  OK: Installed dependency pins and source contracts validated
+
+[7/8] Target device configuration
+  SKIPPED: target device (no target configured; configure and build do not need one. Before deploy-qnx, export QNX_TARGET_IP and QNX_TARGET_USER)
+
+[8/8] Project structure
+  OK: native/ directory present
+  OK: packages/ directory present
+  OK: apps/ directory present
+  OK: scripts/ directory present
+  OK: tests/ directory present
+  OK: docs/ directory present
+  OK: cmake/ directory present
+
+------------------------------
+Environment OK (1 warnings).
+Next step: pnpm qnx configure-qnx --arch aarch64 --config Debug
+### exit: 0  wall: 147s

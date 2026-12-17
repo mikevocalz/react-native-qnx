@@ -2,7 +2,10 @@
 
 This runbook takes a new app from `project create` to a window on a Raspberry
 Pi 400 running QNX 8.0.5, on a host that starts with nothing but Ubuntu and
-the QNX SDP. Run the steps in order.
+the QNX SDP. Run the steps in order. Every step below ran in this order on a
+fresh Ubuntu 24.04 amd64 root filesystem on 2026-12-17, from `main` at
+`e2af2f3c`, in about 95 minutes of wall time on 6 CPU cores:
+[receipt](../evidence/developer-path-journey-2026-12-16/README.md).
 
 You need:
 
@@ -154,6 +157,8 @@ B=qnxuser@<board-address>
 K=~/.ssh/qnx-pi400        # a private key that qnxuser on the board accepts
 ssh -i $K $B uname -a
 ```
+
+The first connection asks you to confirm the board's host key; answer `yes`.
 
 If you have no key the board accepts yet, make one and install it with the
 image's `qnxuser` password, then run the `ssh` line again:
