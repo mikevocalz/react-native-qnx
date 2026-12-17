@@ -17,6 +17,8 @@ namespace rnqnx::fabric {
 /// had focus before the modal opened gets it back when the modal leaves the
 /// window. The item's `requestClose()` signal (Escape, from its Qt Quick Keys
 /// handler) calls `onRequestClose`, which sends onRequestClose to JavaScript.
+/// `onShow` runs once, the first time the modal is in a window, which is when
+/// it is presented on this host (there is no open animation).
 ///
 /// The bridge is parented to the modal item and dies with it.
 class QtModalBridge final : public QObject {
@@ -25,7 +27,10 @@ class QtModalBridge final : public QObject {
  public:
   /// `modal` must declare a `requestClose()` signal and the object name
   /// returned by `modalObjectName()`.
-  QtModalBridge(QQuickItem& modal, std::function<void()> onRequestClose);
+  QtModalBridge(
+      QQuickItem& modal,
+      std::function<void()> onRequestClose,
+      std::function<void()> onShow = {});
   ~QtModalBridge() override;
 
   static QString modalObjectName();
@@ -45,6 +50,7 @@ class QtModalBridge final : public QObject {
 
   QQuickItem& modal_;
   std::function<void()> onRequestClose_;
+  std::function<void()> onShow_;
   QPointer<QQuickWindow> window_;
   QPointer<QQuickItem> previousFocus_;
   QPointer<QQuickItem> watchedFocus_;

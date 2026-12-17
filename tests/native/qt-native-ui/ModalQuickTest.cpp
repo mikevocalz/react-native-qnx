@@ -109,6 +109,26 @@ class ModalQuickTest : public QObject {
     delete modal;
   }
 
+  // onShow reaches JavaScript once, when the modal first enters the window.
+  // Moving it to another parent in the same window is not a second show.
+  void showRunsOnceWhenTheModalEntersTheWindow() {
+    QQmlComponent component(&engine_);
+    component.setData(rnqnx::views::modalQml(), QUrl());
+    std::unique_ptr<QQuickItem> modal(qobject_cast<QQuickItem*>(component.create()));
+    QVERIFY(modal != nullptr);
+    int shows = 0;
+    new QtModalBridge(*modal, [] {}, [&shows] { shows += 1; });
+    QCOMPARE(shows, 0);
+
+    modal->setParentItem(window_->contentItem());
+    QCOMPARE(shows, 1);
+
+    std::unique_ptr<QQuickItem> holder(create(kAppItemQml, window_->contentItem()));
+    modal->setParentItem(nullptr);
+    modal->setParentItem(holder.get());
+    QCOMPARE(shows, 1);
+  }
+
   void otherKeysDoNotRequestClose() {
     QQuickItem* modal = openModal(&closes_);
     QTest::keyClick(window_.get(), Qt::Key_A);

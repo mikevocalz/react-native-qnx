@@ -259,7 +259,16 @@ export async function syncDocs(root, write = false, release = false) {
     generatedBy: 'pnpm docs:sync',
     dependencyBaseline: baseline,
     evidenceBaseline: record.evidenceBaseline,
-    activeMilestone: 'v1 preparation; release gates remain open',
+    // Released once every gate is passed or carries an owner waiver.
+    activeMilestone: record.gates.every((/** @type {{status: string}} */ gate) =>
+      ['passed', 'waived'].includes(gate.status)
+    )
+      ? 'v1.0.0 released; ' +
+        record.gates
+          .filter((/** @type {{status: string}} */ gate) => gate.status === 'waived')
+          .map((/** @type {{id: string}} */ gate) => `${gate.id} waived by the owner`)
+          .join(', ')
+      : 'v1 preparation; release gates remain open',
     releaseGates: record.gates.map((/** @type {{id: string, status: string}} */ gate) => ({
       id: gate.id,
       status: gate.status,

@@ -1,18 +1,18 @@
 ---
 title: How releases are gated
-description: How v1 release gates, required CI checks, device receipts and the release dossier fit together, and why nothing is released yet.
+description: How v1 release gates, required CI checks, device receipts and the release dossier fit together, and how v1.0.0 cleared them.
 ---
 
-React Native QNX has no release. `docs/v1/release-notes.md` opens with "Not released. No tag, npm package or binary exists for v1", and `CHANGELOG.md` has one section, "Unreleased". The release process is therefore a set of gates and checks that are defined and enforced in part. This page describes them. The current status of each gate is on the [release gates](/docs/reference/release-gates) page, which the docs build generates from `docs/releases/v1-readiness.json`.
+React Native QNX v1.0.0 was released on 2026-12-17. [`docs/v1/release-notes.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/release-notes.md) records that ten of the eleven gates passed and that the owner waived `cold-boot`, and `CHANGELOG.md` has a `1.0.0 - 2026-12-17` section. The packages are not on npm: the `@rn-qnx` scope does not exist, so the CLI and templates run from a checkout. This page describes the gates and checks the release went through. The current status of each gate is on the [release gates](/docs/reference/release-gates) page, which the docs build generates from `docs/releases/v1-readiness.json`.
 
 ## One record, eleven gates
 
-`docs/releases/v1-readiness.json` holds the v1 record: a schema version, an `evidenceBaseline` block and a list of gates. Each gate has an `id`, a `title`, a `status` (`blocked`, `pending` or `passed`), an `acceptance` text and an `evidence` list. The eleven ids are `distribution`, `ci`, `cold-boot`, `device-parity`, `performance`, `developer-path`, `documentation`, `app-identity`, `window-chrome`, `expo` and `dependencies`. The generated [release gates](/docs/reference/release-gates) page gives each status; at `main` 4a4c4818 ten were `pending` and `dependencies` was `passed`.
+`docs/releases/v1-readiness.json` holds the v1 record: a schema version, an `evidenceBaseline` block and a list of gates. Each gate has an `id`, a `title`, a `status` (`blocked`, `pending`, `passed` or `waived`), an `acceptance` text and an `evidence` list. A `waived` gate also carries a `waiver` with `by`, `at`, `reason` and `followUp`. The eleven ids are `distribution`, `ci`, `cold-boot`, `device-parity`, `performance`, `developer-path`, `documentation`, `app-identity`, `window-chrome`, `expo` and `dependencies`. The generated [release gates](/docs/reference/release-gates) page gives each status. For v1.0.0, ten are `passed` and `cold-boot` is `waived`: the owner, Mike Allen, waived it on 2026-12-16 because about 20 supervised cold boots on 2026-12-15 were not captured. Its follow-up is to capture 20 cycles with `scripts/pi400-cold-boot-capture.mjs` at the release commit. A waived gate is never counted as passed.
 
 Two scripts read the record through `scripts/lib/docs-model.mjs`.
 
 - `pnpm validate:docs` (`scripts/validate-docs.mjs`) checks that generated tables in the docs match their sources. It rejects an invalid or duplicate gate and a record that drops one of the eleven. It also rejects a `passed` gate with an empty evidence list and checks that evidence paths exist and that relative documentation links resolve.
-- `pnpm validate:v1` runs the same check with `--release`. It exits nonzero with a list of every gate whose status is not `passed`.
+- `pnpm validate:v1` runs the same check with `--release`. It exits nonzero with `v1 is not release-ready:` and a list of every gate whose status is neither `passed` nor `waived`. It exits 0 for v1.0.0.
 
 `docs/releases/v1-readiness.md` adds the rule that governs both: "A reviewer must inspect the cited revision and actual result before changing a gate; a file's existence cannot prove the claim inside it." The scripts check that evidence is present. A human decides whether it supports the gate.
 
@@ -38,7 +38,7 @@ The acceptance text in the record is the authority. In summary, from `docs/relea
 | `documentation`                                         | Versioned getting-started, support limits, evidence gallery, ADRs and release notes with reviewed local links                                  |
 | `app-identity`, `window-chrome`, `expo`, `dependencies` | Icon and name handling, a native QML title bar, Expo create and prebuild behaviour, and updated or held packages                               |
 
-The Pi 400 is the release board under ADR-0023. Keyboard and pointer work on QNX. Existing board receipts cover focus, key repeat, pointer presses and drawer dragging. Physical touch remains unverified. The performance receipt contains 20 runs per workload and records Qt swap times. Physical display presentation remains open. See the [architecture decisions](/docs/explanation/adr-index).
+The Pi 400 is the release board under ADR-0023. Keyboard and pointer work on QNX. Existing board receipts cover focus, key repeat, pointer presses, drawer dragging and, from 2026-12-16, touch with two contacts at once. The touches were injected through QNX Screen's input-provider layer; no physical touchscreen panel was attached. The performance receipt contains 20 runs per workload and records Qt swap times. Physical display presentation remains open. See the [architecture decisions](/docs/explanation/adr-index).
 
 ## Required checks and three result categories
 
@@ -46,12 +46,12 @@ See also [CI checks](/docs/reference/ci-checks).
 `docs/releases/required-checks.md` defines the Candidate CI gate. Results fall into three categories that are reported separately:
 
 - **Hosted**: GitHub-hosted `ubuntu-24.04` runners, covering Linux host builds, source contracts and bundles. "None of them compile for QNX."
-- **QNX cross-build**: a QNX SDP toolchain build. `qnx-cross-build.yml` does this on a self-hosted runner holding a licensed SDP. No runner is registered, so it has not run on GitHub.
+- **QNX cross-build**: a QNX SDP toolchain build. `qnx-cross-build.yml` does this on a self-hosted runner holding a licensed SDP. The owner registered one on 2026-12-16, and the QNX cross-build and QNX VM lanes passed there in v1 candidate run 49993665659.
 - **Device**: supervised runs on named hardware, recorded as evidence receipts under the other gates and not as CI checks.
 
 A local run never substitutes for a hosted check, and a hosted pass says nothing about QNX or a device. A run on an earlier commit does not count for a later one, "even when only documentation changed after it".
 
-The v1 candidate workflow runs all 19 required hosted workflows on one revision. It also requests the licensed QNX cross-build and QEMU lanes. The aggregate reports skipped prerequisites. See [CI checks](/docs/reference/ci-checks).
+The v1 candidate workflow runs all 19 required hosted workflows on one revision. It also requests the licensed QNX cross-build and QEMU lanes. The aggregate fails when a lane fails or a QNX lane is skipped. Run 49993665659 at `8e66bd61` passed 28 of 28 jobs and is the `ci` gate's evidence. See [CI checks](/docs/reference/ci-checks).
 
 Several workflows in `.github/workflows/` are not required: the one that builds against the separately licensed Forge engine, the informational workflows for the Linux/Wayland target, and `websocket-host.yml`, whose backend is OFF by default. `docs-site.yml` checks the documentation site (`npm run data:check` confirms generated pages are current), and `runner-release.yml` attests prebuilt runners.
 
@@ -65,7 +65,7 @@ Workflows set `permissions: contents: read` at the top level, and each action is
 
 ## Evidence and the gallery
 
-Gate evidence lives under `docs/evidence/` as receipts, and `docs/v1/evidence-gallery.md` lists them by target. The draft release notes list the Hello World, Nitro dispatcher, Pressable and CLI receipts as "dated results from earlier candidates" and state that a release candidate "needs its own". Device receipts exist only for a Raspberry Pi 400 on a custom image. The generated [release gates](/docs/reference/release-gates) table records the current decisions.
+Gate evidence lives under `docs/evidence/` as receipts, and `docs/v1/evidence-gallery.md` lists them by target. The [v1.0.0 release notes](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/release-notes.md) link the receipts behind each gate. Device receipts exist only for a Raspberry Pi 400 on a custom image; no stock Pi 4 or Pi 5 on QSTI has a result. The generated [release gates](/docs/reference/release-gates) table records the current decisions.
 
 ## Publishing a runner
 
@@ -73,4 +73,4 @@ Runner releases follow [ADR-0018](https://github.com/mikevocalz/react-native-qnx
 
 ## What is not decided
 
-Package versions stay at their current values "until package ownership, release units and publication are reviewed" (`docs/releases/v1-readiness.md`). Nitro stays on an exact alpha pin, and v1 does not promise a stable Nitro ABI. No versioning scheme, tag format or npm publication step is documented for the packages.
+Package versions stay at their current values "until package ownership, release units and publication are reviewed" (`docs/releases/v1-readiness.md`). Nitro stays on an exact nightly pin (`1.0.0-nightly.141.gd8c0fd3b1c0d`), and v1 does not promise a stable Nitro ABI. The repository release is tagged `v1.0.0`, but no versioning scheme or npm publication step is documented for the packages.

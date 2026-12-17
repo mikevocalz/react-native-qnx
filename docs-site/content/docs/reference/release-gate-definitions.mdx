@@ -1,6 +1,6 @@
 ---
 title: Release gate definitions
-description: What each of the eleven v1 release gates requires to pass, the evidence kinds it names, and why each is still pending.
+description: What each of the eleven v1 release gates requires to pass, the evidence kinds it names, and the evidence v1.0.0 passed or waived it on.
 ---
 
 The [release gates](/docs/reference/release-gates) page is generated from `docs/releases/v1-readiness.json` and lists each gate's id, status and evidence count. This page explains the definitions behind that table. It summarizes each gate's `acceptance` text; the full text is in [`docs/releases/v1-readiness.json`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json) and [`docs/releases/v1-readiness.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.md), and a summary here does not replace it.
@@ -9,19 +9,20 @@ The [release gates](/docs/reference/release-gates) page is generated from `docs/
 
 From `scripts/lib/docs-model.mjs`:
 
-- A gate has `status` of `blocked`, `pending` or `passed`.
+- A gate has `status` of `blocked`, `pending`, `passed` or `waived`.
+- A `waived` gate must carry a `waiver` with `by`, `at`, `reason` and `followUp`. Only a waived gate may carry one, and a waiver is never counted as passed.
 - Every entry in a gate's `evidence` array must be a path that starts with `docs/evidence/` and contains no `..`.
 - A `passed` gate with an empty `evidence` array is rejected.
-- `pnpm validate:v1` (`node scripts/validate-docs.mjs --release`) exits nonzero while any gate is not `passed`, and prints `v1 is not release-ready:` followed by each open gate.
+- `pnpm validate:v1` (`node scripts/validate-docs.mjs --release`) exits nonzero while any gate is neither `passed` nor `waived`, and prints `v1 is not release-ready:` followed by each open gate. It exits 0 for v1.0.0.
 - The record must contain exactly these eleven ids: `distribution`, `ci`, `cold-boot`, `device-parity`, `performance`, `developer-path`, `documentation`, `app-identity`, `window-chrome`, `expo`, `dependencies`.
 
 `docs/releases/v1-readiness.md` adds a review rule: a reviewer inspects the cited revision and the actual result before changing a gate, because a file's existence cannot prove the claim inside it.
 
 ## Recorded state
 
-At `main` 4a4c4818, ten gates were `pending` and `dependencies` was `passed`. Only `dependencies` and `window-chrome` have a non-empty `evidence` array; `window-chrome` stays `pending`. The generated [release gates](/docs/reference/release-gates) page is the current state. `evidenceBaseline.reviewedAt` is `2026-11-07`, with source commit `be71bc9`, QNX SDP `8.0.5`, stock target `Pi 4/5 QSTI 0.5.0 build 50; full-runtime device result pending`, and experimental target `Pi 400 custom BCM2711 image; scoped Hello World/Nitro/runtime/input receipts`. The baseline also records `performance` as `unmeasured on QNX`. Later entries in `evidenceBaseline` (named `pr105`, `pr149...`, `pr159...`, `pr161...`) carry receipts for individual changes and state, in each case, that the release gates stay pending.
+v1.0.0 was released on 2026-12-17 ([release notes](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/release-notes.md)). Ten gates are `passed`. `cold-boot` is `waived`: the owner, Mike Allen, waived it on 2026-12-16 because about 20 supervised cold boots on 2026-12-15 were not captured. The generated [release gates](/docs/reference/release-gates) page is the current state. `evidenceBaseline.reviewedAt` is still `2026-11-07`, with source commit `be71bc9`, QNX SDP `8.0.5` and stock target `Pi 4/5 QSTI 0.5.0 build 50; full-runtime device result pending`; that baseline predates the gate evidence below. No stock Pi 4 or Pi 5 QSTI result exists.
 
-Pi 400 results never count for the stock Pi 4 QSTI board. Hosted CI, QNX cross-build and device runs are separate categories (`docs/releases/required-checks.md`).
+Pi 400 results never count for the stock Pi 4 QSTI board; ADR-0023 makes the Pi 400 the release board. Hosted CI, QNX cross-build and device runs are separate categories (`docs/releases/required-checks.md`).
 
 ## The eleven gates
 
@@ -29,79 +30,79 @@ Pi 400 results never count for the stock Pi 4 QSTI board. Hosted CI, QNX cross-b
 
 - **Passes when:** the public-source Qt build is qualified, with exact module and QPA plugin notices and hashes, the shared-library and plugin closure, and the applicable source and library replacement materials. Evaluation artifacts and QNX SDK payloads stay separate. No paid Qt subscription is a prerequisite.
 - **Evidence kinds:** build record with hashes, notices, library and plugin closure manifest.
-- **Why pending:** public-source Qt 6.12.0 Pi 400 receipts exist from 2026-11-12 (`docs/evidence/pi400-public-qt-2026-11-12-b51b49c.md`, `docs/evidence/pi400-public-qt-o2-2026-11-12-a79e16a.md`). The baseline says "no gate is closed by them". The release notes list this gate as missing "A public-source Qt build with its notices, hashes and library/plugin closure" for a release artifact. See [Qt module tiers](/docs/reference/qt-tiers).
+- **Evidence for v1 (passed):** [`docs/evidence/distribution-v1-2026-12-16/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/distribution-v1-2026-12-16/README.md), with the runtime verification, VM replacement log and separation check in the same directory. See [Qt module tiers](/docs/reference/qt-tiers).
 
 ### ci: Candidate CI
 
 - **Passes when:** every required check succeeds on the exact release candidate commit, on runners the owner authorizes. Local runs are labeled separately.
 - **Evidence kinds:** hosted workflow runs on the candidate head, QNX cross-build runs, labeled by category.
-- **Why pending:** `docs/releases/required-checks.md` lists the required hosted workflows (the `v1-candidate` workflow calls them) and a required QNX cross-build check. `qnx-cross-build.yml` exists but has not run, because no self-hosted runner holding the licensed SDP is registered. Hosted results do not stand in for it. See [CI checks](/docs/reference/ci-checks).
+- **Evidence for v1 (passed):** [`docs/evidence/ci-v1-2026-12-16/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/ci-v1-2026-12-16/README.md), [`docs/evidence/v1-987efee8/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/v1-987efee8/README.md). v1 candidate run 49993665659 at `8e66bd61` passed 28 of 28 jobs, including the QNX cross-build and QNX VM lanes on the owner's self-hosted runner. Hosted CI does not run on a device. See [CI checks](/docs/reference/ci-checks).
 
 ### cold-boot: Repeatable graphics cold boot
 
 - **Passes when:** 20 consecutive supervised cold boots succeed on the named release board and image, with recovery and logs. Application relaunch trials do not count.
 - **Evidence kinds:** per-boot logs and recovery record.
-- **Why pending:** the release notes state that graphics starts manually on the Pi 400 and the recovery boot stays selected. `docs/handoff/CURRENT_STATE.md` says ten application trials do not establish cold boot.
+- **Waived for v1:** the owner waived this gate on 2026-12-16. He ran about 20 supervised cold boots on 2026-12-15 without per-cycle capture, and a search of the board and the Mac proved none of them ([`docs/evidence/pi400-cold-boot-2026-12-16/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-cold-boot-2026-12-16/README.md)). Follow-up: run `node scripts/pi400-cold-boot-capture.mjs` on the Pi 400 at the release commit, commit the capture and set the gate to `passed`.
 
 ### device-parity: Device component and input results
 
-- **Passes when:** every component has a device disposition and tested limits on stock Pi 4 QSTI, and keyboard and touch input plus the selected interaction scope are proven. Pi 400 results stay separate.
-- **Evidence kinds:** device receipts per component on stock Pi 4 QSTI, input receipts.
-- **Why pending:** no receipt exists for stock Pi 4 QSTI (`docs/v1/release-notes.md`, "Known limits"). IME and multi-touch are listed as unsupported there. See [component matrix](/docs/reference/component-matrix).
+- **Passes when:** every component has a device disposition and tested limits on the Pi 400 (ADR-0023, owner Mike, 2026-11-23), and keyboard and touch input plus the selected interaction scope are proven. Receipts name the board as Pi 400, never as a stock Pi 4 QSTI.
+- **Evidence kinds:** device receipts per component on the Pi 400, input receipts.
+- **Evidence for v1 (passed):** [`docs/evidence/pi400-v1-qualification-2026-12-08/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-v1-qualification-2026-12-08/README.md), [`docs/evidence/pi400-v1-gates-2026-11-24/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-v1-gates-2026-11-24/README.md), [`docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-button-refreshcontrol-2026-11-24/README.md), [`docs/evidence/pi400-touch-2026-12-16/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-touch-2026-12-16/README.md). Every component has a Pi 400 disposition. Two touch contacts reached React at once on 2026-12-16, injected through QNX Screen's input-provider layer; no physical touchscreen panel was attached. Gesture Handler's Pinch, Rotation, Native and Hover recognizers are not implemented. See [component matrix](/docs/reference/component-matrix).
 
 ### performance: QNX performance measurements
 
 - **Passes when:** startup-to-first-frame, presented-frame intervals and RSS are published for Hello World, a 1000-row list and a drawer drag, with revision, sample sizes and capture limitations.
 - **Evidence kinds:** measurement receipts with sample counts.
-- **Why pending:** the baseline records performance as unmeasured on QNX. The release notes say no startup, frame or memory figure exists.
+- **Evidence for v1 (passed):** [`docs/evidence/pi400-v1-qualification-2026-12-08/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-v1-qualification-2026-12-08/README.md) plus the host baselines. All six ADR-0025 ceilings pass for Hello World and the 1,000-row list on the Pi 400 on 2026-12-08. See [performance](/docs/explanation/performance).
 
 ### developer-path: Clean-host app workflow
 
 - **Passes when:** a new licensed developer can create, build, deploy and run an app from the documented prerequisites. Package ownership and contents are verified before any npm publication.
 - **Evidence kinds:** a recorded end-to-end run from documented prerequisites.
-- **Why pending:** the release notes say the CLI and template work inside the repository checkout and no npm package is published.
+- **Evidence for v1 (passed):** [`docs/evidence/developer-path-journey-2026-12-16/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/developer-path-journey-2026-12-16/README.md), [`docs/evidence/s11-developer-path-h14-host-2026-11-22/receipt.json`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/s11-developer-path-h14-host-2026-11-22/receipt.json). A Claude Code agent worked through the published docs as a new licensed developer on a fresh Ubuntu root filesystem; it is not a human developer. The CLI and template run from a checkout of the repository; the `@rn-qnx` npm scope does not exist, so nothing is published.
 
 ### documentation: Versioned v1 documentation
 
 - **Passes when:** getting-started, API and support limits, the evidence gallery, ADRs and release notes are published at a versioned location with reviewed local links.
 - **Evidence kinds:** the published, versioned set.
-- **Why pending:** `docs/v1/README.md` calls the set a draft. `scripts/lib/docs-model.mjs` already checks that local links in the documentation resolve; publishing at a versioned location is the open part.
+- **Evidence for v1 (passed):** [`docs/evidence/v1-predevice-2026-12-06/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/v1-predevice-2026-12-06/README.md): a frozen docs export and a Pages deployment whose published URLs returned HTTP 200 (`published-http.txt`). `scripts/lib/docs-model.mjs` checks that local links resolve.
 
 ### app-identity: App identity, icon and name
 
 - **Passes when (summary):** `prepare-native` and `doctor` read the Expo icon (optional `extra.rnqnx.icon`), reject anything but a square PNG of at least 1024x1024, generate each target's size set at build time and hash it into `native-app.json`, and apply it to the launcher tile, title bar, task switcher and `QGuiApplication::setWindowIcon`. A default template icon is used with a one-line notice naming `expo.icon` when none is set. Tile labels (`extra.rnqnx.shortName`, else `expo.name`) must fit by measured rendered width in the launcher font; overflow fails with the measured size instead of truncating. Tests cover the longest fitting name, one glyph over, wide glyphs, CJK, emoji and RTL.
 - **Evidence kinds:** host and device receipts showing the custom icon in every location, and a tile grid where a maximum-length and a short name give identical tile sizes; unit tests for the cases listed.
-- **Why pending:** the evidence array is empty. The release notes tag the gate to PR #115. Doctor already reports `app-icon` and `tile-label` checks (see [error codes](/docs/reference/error-codes)), but a check in code is not a receipt. See [icons and app name](/docs/how-to/icons-and-app-name).
+- **Evidence for v1 (passed):** [`docs/evidence/app-identity-pi400-2026-12-16/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/app-identity-pi400-2026-12-16/README.md), [`docs/evidence/app-identity-host-vm-2026-11-21/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/app-identity-host-vm-2026-11-21/README.md). Doctor reports the `app-icon` and `tile-label` checks (see [error codes](/docs/reference/error-codes)). See [icons and app name](/docs/how-to/icons-and-app-name).
 
 ### window-chrome: Window chrome and windows API
 
 - **Passes when (summary):** a native QML title bar outside the Fabric root, with macOS-style and Windows-style control layouts selectable in config and at runtime, `titleBarStyle` of `default`, `hidden` or `none`, and a title bar inset exposed to JavaScript and `SafeAreaView`. Drag-move and edge resize only where the QPA plugin is verified to support them, with a per-target receipt. An ADR defines minimize on QNX Screen. A Nitro v1 HybridClass windows API covers title, size, position, minimize, close, close guards, focus and visibility events, and states its multi-window scope. Controls are keyboard operable with visible focus and finger-sized targets.
 - **Evidence kinds:** device receipts for both layouts, minimize and restore with the AppState transition logged, a close guard that cancels and one that proceeds, chrome operable while JS is blocked; a test or receipt showing inset values reaching JavaScript; an ADR.
-- **Why pending:** the evidence array is empty; tagged to PR #115 in the release notes. The windows API in the acceptance text is a Nitro HybridClass, and [Nitro module API on QNX](/docs/reference/nitro-api) records that the only generated binding today is the `PlatformInfo` proof. `docs/getting-started/window-chrome.md` (line 215) says there is "No runtime layout change or close guard yet", and no source matching a windows HybridClass was found in `docs`, `native`, `packages` or `vnext`. See [window chrome](/docs/how-to/window-chrome).
+- **Evidence for v1 (passed):** [`docs/evidence/pi400-v1-gates-2026-11-24/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/pi400-v1-gates-2026-11-24/README.md), [`docs/evidence/s8-app-identity-window-chrome-2026-11-21/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/s8-app-identity-window-chrome-2026-11-21/README.md), [`docs/evidence/s2-vm-2026-11-21/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/s2-vm-2026-11-21/README.md). The Pi 400 receipt covers the Nitro windows API, minimize and restore with AppState, a close guard that cancels and one that proceeds, and keyboard focus on the controls. See [window chrome](/docs/how-to/window-chrome).
 
 ### expo: Expo readiness
 
 - **Passes when (summary):** one-command create and an add-to-existing-Expo-app path; static `app.json` and dynamic `app.config.js` or `.ts` resolved through `@expo/config`; `packages/expo-qnx-config-plugins` as the single source of native configuration with no hand-edited native files, and a second prebuild that changes nothing; Expo CLI owning Metro, logs and reload; a prebuilt development runner, versioned against SDP, Qt and React Native and verified against a published hash on download, for the QNX release board and macOS and Linux hosts; a custom development build and a standalone package; a native-module requirement check before JavaScript loads; autolinking of Expo and Nitro modules outside the checkout; a committed Expo SDK 58 support list generated from tests with a drift check; `apps/expo-router-example` running on device.
 - **Evidence kinds:** an end-to-end recording. On a clean host without the SDP: create an app, change name, icon and chrome layout only through Expo config, run it on device in the downloaded runner with Fast Refresh. Then with the SDP, build and launch the standalone package on device.
-- **Why pending:** the evidence array is empty; tagged to PR #115. `runner.mjs` states "No runner manifest is published yet" in its error text (`packages/react-native-qnx-cli/src/runner.mjs:565`), which bears on the prebuilt runner requirement. See [Expo setup](/docs/how-to/expo-setup) and [prebuilt runner](/docs/how-to/prebuilt-runner).
+- **Evidence for v1 (passed):** [`docs/evidence/expo-v1-2026-12-16/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/expo-v1-2026-12-16/README.md), [`docs/evidence/expo-runner-pack-2026-11-24/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/expo-runner-pack-2026-11-24/README.md), [`docs/evidence/expo-cli-qnx-platform-2026-11-24/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/expo-cli-qnx-platform-2026-11-24/README.md), [`docs/evidence/host-runner-release-2026-11-24/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/host-runner-release-2026-11-24/README.md), and the Pi 400 runs. See [Expo setup](/docs/how-to/expo-setup) and [prebuilt runner](/docs/how-to/prebuilt-runner).
 
 ### dependencies: Packages updated
 
 - **Passes when:** every `Bump` row in `docs/releases/v1-dependency-baseline.md` has landed, every `Hold` row has its reason in the compatibility matrix, `pnpm outdated -r` output is attached with each remaining item bumped or held with a recorded reason, `pnpm validate:dependencies`, `pnpm audit:dependencies`, typecheck, host suites and every required hosted workflow pass on the updated graph, and the README dependency table is regenerated.
 - **Evidence kinds:** `pnpm outdated -r` output, passing validation and audit runs, hosted workflow runs.
-- **Why pending:** the baseline, checked on 2026-11-11, has open Bump rows (for example expo, expo-modules-core, babel-preset-expo, expo-modules-autolinking, prettier, node-forge, pnpm, Node) and a Qt row marked Rebuild. See [compatibility](/docs/reference/compatibility).
+- **Evidence for v1 (passed):** [`docs/evidence/dependencies-2026-11-21/README.md`](https://github.com/mikevocalz/react-native-qnx/tree/main/docs/evidence/dependencies-2026-11-21/README.md). See [compatibility](/docs/reference/compatibility).
 
-## Summary of pending reasons
+## Summary for v1.0.0
 
-| Gate                                                    | Blocking item                                                                           |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `distribution`                                          | No release artifact built and recorded from public-source Qt                            |
-| `ci`                                                    | QNX cross-build workflow has not run (no self-hosted runner); no candidate-head run set |
-| `cold-boot`                                             | No 20-boot series                                                                       |
-| `device-parity`                                         | No stock Pi 4 QSTI receipts                                                             |
-| `performance`                                           | Nothing measured on QNX                                                                 |
-| `developer-path`                                        | No recorded clean-host run; no published npm package                                    |
-| `documentation`                                         | Draft, not published at a versioned location                                            |
-| `app-identity`, `window-chrome`, `expo`, `dependencies` | Empty evidence arrays; acceptance text not yet backed by receipts                       |
+| Gate                                                    | Status   | Basis                                                                 |
+| ------------------------------------------------------- | -------- | --------------------------------------------------------------------- |
+| `distribution`                                          | `passed` | Public-source Qt runtime with notices, hashes and closure, 2026-12-16 |
+| `ci`                                                    | `passed` | Candidate run 49993665659 at `8e66bd61`, 28 of 28 jobs                |
+| `cold-boot`                                             | `waived` | Owner waiver, 2026-12-16; the 2026-12-15 boots were not captured      |
+| `device-parity`                                         | `passed` | Pi 400 dispositions for every component, touch on 2026-12-16          |
+| `performance`                                           | `passed` | All six ADR-0025 ceilings on the Pi 400, 2026-12-08                   |
+| `developer-path`                                        | `passed` | Agent-run journey from the docs, 2026-12-16 and 17; nothing on npm    |
+| `documentation`                                         | `passed` | Frozen docs export and Pages deployment, 2026-12-06                   |
+| `app-identity`, `window-chrome`, `expo`, `dependencies` | `passed` | Receipts listed under each gate above                                 |
 
 For the underlying device evidence by component, see the [component matrix](/docs/reference/component-matrix), [status](/docs/reference/status) and [verification log](/docs/reference/verification-log).

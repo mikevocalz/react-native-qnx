@@ -61,4 +61,4 @@ The path is a placeholder. The host must be built with `RNQNX_ENABLE_QT_VIDEO=ON
 - There is no dedicated audio component or audio-only API.
 - Audibility, HDMI audio, USB audio, and the Audio card buttons were not tested.
 - `io-snd` must be started by hand as root on the evaluated image.
-- Host result is unverified. This row records QtVideo audio, not a separate component.
+- Host evidence is `playsAudioOnlyToTheEnd` in `tests/native/qt-video/VideoItemTest.cpp`: a 0.5 s 440 Hz WAV (`tests/native/qt-video/tone.wav`) loads with a 0 by 0 picture size and reaches its end. The `host-renderer` workflow requires it to play rather than skip; on macOS Homebrew Qt it skips ([host component receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/host-components-2026-12-17/README.md)). This row records QtVideo audio, not a separate component.

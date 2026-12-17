@@ -335,6 +335,10 @@ function ModalApp() {
       transparent: false,
       collapsable: false,
       style: { flex: 1, backgroundColor: '#336699' },
+      // Read by QtReactHostHostTest::modalMounts: onShow from the host.
+      onShow: () => {
+        globalThis.rnqnxModalShows = (globalThis.rnqnxModalShows || 0) + 1;
+      },
     },
     React.createElement(Text, { style: { color: '#ffffff' } }, 'Modal')
   );

@@ -250,7 +250,7 @@
       "independentReviewers": ["root", "finish_expo159"]
     }
   },
-  "activeMilestone": "v1 preparation; release gates remain open",
+  "activeMilestone": "v1.0.0 released; cold-boot waived by the owner",
   "releaseGates": [
     { "id": "distribution", "status": "passed" },
     { "id": "ci", "status": "passed" },

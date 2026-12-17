@@ -18,7 +18,8 @@ add_executable(rnqnx_qt_video_test VideoItemTest.cpp)
 set_target_properties(rnqnx_qt_video_test PROPERTIES AUTOMOC ON)
 target_compile_features(rnqnx_qt_video_test PRIVATE cxx_std_17)
 target_compile_definitions(rnqnx_qt_video_test PRIVATE QT_NO_KEYWORDS
-  RNQNX_QT_VIDEO_CLIP="${CMAKE_CURRENT_LIST_DIR}/clip.webm")
+  RNQNX_QT_VIDEO_CLIP="${CMAKE_CURRENT_LIST_DIR}/clip.webm"
+  RNQNX_QT_AUDIO_CLIP="${CMAKE_CURRENT_LIST_DIR}/tone.wav")
 target_link_libraries(rnqnx_qt_video_test PRIVATE rnqnx_qt_video Qt6::Test)
 
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
