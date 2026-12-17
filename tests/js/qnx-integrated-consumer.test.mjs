@@ -291,7 +291,9 @@ module.exports = withPublicEntry(${factory}(__dirname, {
         const built = run(
           'cmake',
           ['--build', consumerBuild, '--target', 'rnqnx_consumer_app', '-j', '2'],
-          180000
+          // Two hosted cores compile the consumer target in 3 to 5 minutes; the
+          // job's own timeout still bounds a real hang.
+          600000
         );
         const output = path.join(consumerBuild, 'consumer', platform, appIdentity.appId);
         const executable = path.join(output, appIdentity.appId);
