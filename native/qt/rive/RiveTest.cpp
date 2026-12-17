@@ -29,15 +29,20 @@ int main(int argc, char** argv) {
     if (item.frame() != first) ++changed;
   }
   std::printf("changed frames: %d/30\n", changed);
-  if (!changed) return 2;
+  if (changed != 30) return 2;
+  // Freeze the simulation before Qt processes timers during window creation.
+  item.configure("ball_test.riv", "Artboard", {}, {}, {}, true);
   window.show();
   app.processEvents();
   const auto capture = window.grabWindow();
-  if (capture.isNull()) return 12;
+  if (capture.size() != QSize(480, 640)) return 12;
   if (argc > 1 && !capture.save(QString::fromLocal8Bit(argv[1]))) return 13;
+  item.configure("ball_test.riv", "Artboard", {}, {}, {}, false);
   item.advance(0.2f);
+  item.configure("ball_test.riv", "Artboard", {}, {}, {}, true);
   app.processEvents();
-  if (capture == window.grabWindow()) return 14;
+  const auto next = window.grabWindow();
+  if (next.size() != capture.size() || capture == next) return 14;
   std::printf("window %dx%d backend %d\n", capture.width(), capture.height(),
               int(window.rendererInterface()->graphicsApi()));
   item.configure("ball_test.riv", "Artboard", {}, {}, {}, true);
