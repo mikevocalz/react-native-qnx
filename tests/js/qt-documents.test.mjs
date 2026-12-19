@@ -58,7 +58,7 @@ runtime.construct = () => {
       for (const pick of this.picks.splice(0)) pick.resolve([]);
     },
     addDropTarget(tag, listener) {
-      if (!Number.isInteger(tag)) throw new Error('INVALID_ARGUMENT: tag');
+      if (tag === 99) throw new Error('QnxDocuments.addDropTarget(...): INVALID_ARGUMENT: tag');
       const id = ++nextId;
       this.calls.push(['addDropTarget', tag, id]);
       this.listeners.set(id, listener);
@@ -163,6 +163,9 @@ assert.equal(nativeB.calls.filter(([op]) => op === 'cancelPicks').length, 1);
 emit(nativeB, disposedId, 'enter');
 assert.deepEqual(events, []);
 await assert.rejects(b.documentSource.pick(), { code: 'DOCUMENTS_DISPOSED' });
+const prefixed = [];
+a.dropSource.subscribe({ tag: 99 }, { error: (e) => prefixed.push([e.code, e.message]) });
+assert.deepEqual(prefixed, [['INVALID_ARGUMENT', 'tag']]);
 const late = [];
 b.dropSource.subscribe({ tag: 45 }, { error: (e) => late.push(e.code) });
 assert.deepEqual(late, ['DOCUMENTS_DISPOSED']);

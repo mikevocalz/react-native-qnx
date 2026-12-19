@@ -133,7 +133,8 @@ void exercise(bool jsThread) {
       docs.addDropTarget(9, (kind, message) => log.push('missing ' + kind + ': ' + message));
       let invalid = '';
       try { docs.addDropTarget(1.5, () => {}); } catch (error) { invalid = error.message; }
-      check(invalid.startsWith('INVALID_ARGUMENT:'), 'a fractional tag was accepted: ' + invalid);
+      // Nitro prefixes a synchronous throw with the method name.
+      check(invalid.includes('INVALID_ARGUMENT: '), 'a fractional tag was accepted: ' + invalid);
       globalThis.logText = '';
       globalThis.sync = () => { logText = log.join('|'); };
     )JS");
@@ -162,7 +163,7 @@ void exercise(bool jsThread) {
       docs.pick(false).then(() => { busy = 'resolved'; }, e => { busy = e.message; });
     )JS");
     pumpUntil([&] { return read("busy") != "pending"; }, "a second pick did not settle");
-    require(read("busy") == "DOCUMENT_PICK_FAILED: Another document picker is open",
+    require(read("busy").find("DOCUMENT_PICK_FAILED: Another document picker is open") != std::string::npos,
             mode + "second pick: " + read("busy"));
     evaluate("docs.cancelPicks(); docs.cancelPicks();");
     pumpUntil([&] { return read("picked") != "pending" && !documents.inputShield().isVisible(); },
