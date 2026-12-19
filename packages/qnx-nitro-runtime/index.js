@@ -16,10 +16,13 @@ function createQnxPlatformInfo() {
 // callbacks that return nothing. This file builds the public contract on it.
 // ---------------------------------------------------------------------------
 
-/** Native rejections and throws carry `CODE: reason`; the code becomes error.code. */
+/**
+ * Native rejections and throws carry `CODE: reason`; the code becomes error.code.
+ * Nitro puts `Class.method(...): ` in front of a synchronous throw.
+ */
 function mapWindowsError(error) {
   const message = error instanceof Error ? error.message : String(error);
-  const match = /^([A-Z][A-Z_]+): ([\s\S]*)$/.exec(message);
+  const match = /^(?:[\w$.]+\(\.\.\.\): )?([A-Z][A-Z_]+): ([\s\S]*)$/.exec(message);
   if (match === null) return error instanceof Error ? error : new Error(message);
   const mapped = new Error(match[2]);
   mapped.code = match[1];
