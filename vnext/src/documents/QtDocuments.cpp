@@ -17,6 +17,9 @@ class DropTarget final : public QQuickItem {
   using Notify = std::function<void(const QString&, const QJsonArray&)>;
   DropTarget(QQuickItem* owner, Notify notify) : QQuickItem(owner), notify_(std::move(notify)) {
     setFlag(ItemAcceptsDrops);
+    // Drag and drop reach this item through Qt; presses must still reach the
+    // React views under it, so QtTouchDispatcher's hit test skips it.
+    setProperty("rnqnxInputTransparent", true);
     setSize(owner->size());
     connect(owner, &QQuickItem::widthChanged, this, [this, owner] { setWidth(owner->width()); });
     connect(owner, &QQuickItem::heightChanged, this, [this, owner] { setHeight(owner->height()); });
