@@ -4,6 +4,13 @@
 
 #include <react/renderer/components/view/TouchEventEmitter.h>
 
+#if RNQNX_ENABLE_TABLET_INPUT
+#include "react-native-qnx/fabric/QtTabletInput.h"
+#include <folly/dynamic.h>
+#include <QSet>
+#include <functional>
+#endif
+
 #include <QHash>
 #include <QList>
 #include <QObject>
@@ -50,6 +57,13 @@ class QtTouchDispatcher final : public QObject {
       Tag tag,
       std::shared_ptr<const facebook::react::TouchEventEmitter> emitter);
   void forgetTag(Tag tag);
+
+#if RNQNX_ENABLE_TABLET_INPUT
+  using TabletSink = std::function<void(folly::dynamic)>;
+  // The playground owns this token for the lifetime of its JS host.
+  [[nodiscard]] std::shared_ptr<TabletSink> bindTablet(TabletSink sink);
+  void setTabletSurface(Tag tag, bool enabled);
+#endif
 
   /// React Native tells the platform which view has claimed the JavaScript
   /// responder (`SchedulerDelegate::schedulerDidSetIsJSResponder`). While one is
@@ -100,6 +114,13 @@ class QtTouchDispatcher final : public QObject {
   std::optional<facebook::react::Touch> mouseTouch_;
   Tag responderTag_{-1};
   int dispatchedCount_{0};
+#if RNQNX_ENABLE_TABLET_INPUT
+  bool handleTablet(QEvent* event);
+  void emitTablet(const char* phase, const TabletSample& sample);
+  std::weak_ptr<TabletSink> tabletSink_;
+  QSet<Tag> tabletSurfaces_;
+  TabletTracking tablet_;
+#endif
 };
 
 }  // namespace rnqnx::fabric

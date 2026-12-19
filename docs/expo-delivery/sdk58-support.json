@@ -6692,6 +6692,7 @@
         "tests/js/qnx-runner-compat.test.mjs",
         "tests/js/qnx-safe-area-inset.test.mjs",
         "tests/js/qnx-touchables-sectionlist-render.test.mjs",
+        "tests/js/qt-documents.test.mjs",
         "tests/js/qt-package-exports.test.mjs",
         "tests/js/qt-video.test.mjs",
         "tests/js/rnsvg-layout-transport.test.mjs",

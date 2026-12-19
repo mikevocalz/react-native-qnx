@@ -179,6 +179,16 @@ function createWindowsApi(native) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Documents (docs/qt-community-controls.md). The raw QnxDocuments Nitro class;
+// `@rn-qnx/react-native-qnx/qt/documents` builds the public API on it.
+// ---------------------------------------------------------------------------
+
+function createQnxDocuments() {
+  const QnxDocuments = NitroModules.getHybridClass('QnxDocuments');
+  return new QnxDocuments();
+}
+
 let windows;
 
 function getQnxWindows() {
@@ -202,6 +212,7 @@ function getQnxWindows() {
 
 module.exports = {
   createQnxPlatformInfo,
+  createQnxDocuments,
   getQnxWindows,
   getCurrentWindow: require('./window').getCurrentWindow,
 };

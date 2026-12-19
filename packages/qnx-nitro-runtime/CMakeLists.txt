@@ -13,6 +13,9 @@ add_library(rnqnx_nitro_qnx STATIC
   cpp/QnxWindows.cpp
   cpp/QnxWindowsBackend.cpp
   cpp/generated/QnxWindows.binding.cpp
+  cpp/QnxDocuments.cpp
+  cpp/QnxDocumentsBackend.cpp
+  cpp/generated/QnxDocuments.binding.cpp
 )
 target_include_directories(rnqnx_nitro_qnx PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}/cpp"

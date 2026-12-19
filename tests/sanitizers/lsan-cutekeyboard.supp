@@ -1,0 +1,8 @@
+# CuteKeyboard (amarula/cutekeyboard, pinned in cmake/RnqnxCuteKeyboard.cmake)
+# builds its input context as a process-wide singleton in
+# VirtualKeyboardInputContext::instance() and never frees it. LeakSanitizer
+# reports that object and everything it owns when the playground host exits.
+# Only CuteKeyboard frames are suppressed; leaks in our own code still fail.
+leak:VirtualKeyboardInputContext
+leak:DeclarativeInputEngine
+leak:InputPanelIface

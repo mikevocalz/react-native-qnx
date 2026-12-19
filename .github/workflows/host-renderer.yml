@@ -24,13 +24,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { input-lifecycle: 'OFF', qt: '6.11.1', series: '6.11' }
-          - { input-lifecycle: 'ON', qt: '6.11.1', series: '6.11' }
+          - { input-lifecycle: 'OFF', qt: '6.12.1', series: '6.12' }
           - { input-lifecycle: 'ON', qt: '6.12.1', series: '6.12' }
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
       QT_QPA_PLATFORM: offscreen
+      LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/sanitizers/lsan-cutekeyboard.supp:print_suppressions=0
       QT_QUICK_BACKEND: software
       QSG_RHI_BACKEND: software
       # Qt Multimedia warns on stderr when PipeWire is missing; the consumer test parses stderr as JSON.
@@ -66,6 +66,16 @@ jobs:
           arch: linux_gcc_64
           modules: qtmultimedia
           cache: true
+      - name: Check installed Qt and record the exact build
+        run: |
+          mkdir -p build/linux-host-renderer/evidence
+          "$QT_ROOT_DIR/bin/qtpaths" --qt-version | tee build/linux-host-renderer/evidence/qt-version.txt
+          grep -Fx '${{ matrix.qt }}' build/linux-host-renderer/evidence/qt-version.txt
+      - name: Fetch pinned standalone input plugin
+        if: matrix.input-lifecycle == 'ON'
+        run: |
+          curl --fail --location --retry 3 https://codeload.github.com/amarula/cutekeyboard/tar.gz/ac20f4bf15ac4fdd4a5c883fa5707ca91c27f4b9 -o "$RUNNER_TEMP/cutekeyboard.tar.gz"
+          echo "b19e18578bc8523a58791bd05c9936581aabd83b57f60f0e6d976332e7607887  $RUNNER_TEMP/cutekeyboard.tar.gz" | sha256sum -c -
       - name: Verify reproducible SVG bindings
         if: matrix.input-lifecycle == 'ON'
         run: |
@@ -82,6 +92,10 @@ jobs:
             cp -R "$(realpath node_modules/nitro-core)" build/window-nitro-core
           fi
           cmake --preset linux-host-renderer \
+            -DRNQNX_ENABLE_TABLET_INPUT=${{ matrix.input-lifecycle }} \
+            -DRNQNX_ENABLE_QT_DOCUMENTS=${{ matrix.input-lifecycle }} \
+            -DRNQNX_ENABLE_CUTE_KEYBOARD=${{ matrix.input-lifecycle }} \
+            -DRNQNX_CUTE_KEYBOARD_ARCHIVE="$RUNNER_TEMP/cutekeyboard.tar.gz" \
             -DRNQNX_ENABLE_INPUT_LIFECYCLE=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_TEXT_INPUT_CONTRACT=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_ACCESSIBILITY_BRIDGE=${{ matrix.input-lifecycle }} \

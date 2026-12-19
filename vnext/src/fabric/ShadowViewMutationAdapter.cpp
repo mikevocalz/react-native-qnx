@@ -1063,6 +1063,10 @@ void ShadowViewMutationAdapter::registerEventEmitter(const ShadowView& view) {
   if (touchDispatcher_ == nullptr) {
     return;
   }
+#if RNQNX_ENABLE_TABLET_INPUT
+  touchDispatcher_->setTabletSurface(
+      view.tag, view.props && view.props->nativeId == "rnqnx-tablet-surface");
+#endif
   // ShadowView::eventEmitter (ShadowView.h:45) is the shadow node's emitter.
   // Only view emitters carry touches; anything else simply does not register.
   touchDispatcher_->setEventEmitter(
