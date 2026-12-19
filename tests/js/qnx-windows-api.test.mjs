@@ -242,5 +242,27 @@ const tick = () => new Promise((resolve) => setImmediate(resolve));
   assert.doesNotThrow(() => windows.addOnFocusChangedListener(() => {})());
 }
 
+// Nitro puts `Class.method(...): ` in front of a synchronous throw; the code
+// behind it still becomes error.code, for calls and for construction.
+{
+  const native = fakeNative();
+  native.getState = () => {
+    throw new Error('QnxWindows.getState(...): WINDOWS_DISPOSED: gone');
+  };
+  host.construct = () => native;
+  const { getQnxWindows } = freshModule();
+  assert.throws(
+    () => getQnxWindows().getState(),
+    (e) => e.code === 'WINDOWS_DISPOSED' && e.message === 'gone'
+  );
+  host.construct = () => {
+    throw new Error('QnxWindows.constructor(...): WINDOWS_UNAVAILABLE: no services');
+  };
+  assert.throws(
+    () => freshModule().getQnxWindows(),
+    (e) => e.code === 'WINDOWS_UNAVAILABLE' && e.message === 'no services'
+  );
+}
+
 Module._load = originalLoad;
 console.log('qnx-windows-api.test.mjs passed');
