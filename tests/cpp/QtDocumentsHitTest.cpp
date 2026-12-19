@@ -51,7 +51,7 @@ void pressChildUnderDropTarget(bool inputLifecycle) {
   adapter.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
   adapter.setTouchDispatcher(&dispatcher);
   rnqnx::documents::QtDocuments documents(engine, window,
-      [&layer](int tag) { return layer.itemForTag(tag); }, [](const QByteArray&) {});
+      [&layer](int tag) { return layer.itemForTag(tag); });
   rnqnx::runtime::QtReactHost host(adapter);
   host.delegate().setTouchDispatcher(&dispatcher);
   host.installComponentProvider();
@@ -61,7 +61,7 @@ void pressChildUnderDropTarget(bool inputLifecycle) {
   window.show();
   host.pumpEvents();
 
-  documents.command(QStringLiteral("attach"), 1, 601, false);
+  documents.attach(1, 601);
   QCoreApplication::processEvents();
 
   std::vector<double> targets;

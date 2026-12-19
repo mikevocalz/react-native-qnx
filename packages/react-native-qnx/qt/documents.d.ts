@@ -7,11 +7,26 @@ export interface QtDocument {
   readonly mimeType: string;
 }
 
+/**
+ * `error.code` on failures: DOCUMENTS_UNAVAILABLE (host built without
+ * RNQNX_ENABLE_QT_DOCUMENTS, or Marathon), DOCUMENTS_DISPOSED,
+ * DOCUMENT_PICK_FAILED (for example a second picker while one is open),
+ * DROP_TARGET_FAILED (no mounted view, or 64 targets attached) and
+ * INVALID_ARGUMENT.
+ */
+export type QtDocumentErrorCode =
+  | 'DOCUMENTS_UNAVAILABLE'
+  | 'DOCUMENTS_DISPOSED'
+  | 'DOCUMENT_PICK_FAILED'
+  | 'DROP_TARGET_FAILED'
+  | 'INVALID_ARGUMENT';
+
 export interface QtDropEvents {
   enter(): void;
   leave(): void;
   drop(event: { assets: Array<{ uri: string; fileName: string; type: string }> }): void;
-  error(error: Error): void;
+  /** Usually carries `code` (QtDocumentErrorCode). The subscription is over after an error. */
+  error(error: Error & { code?: QtDocumentErrorCode }): void;
 }
 
 export interface QtDocumentSources {
@@ -27,5 +42,10 @@ export interface QtDocumentSources {
   dispose(): void;
 }
 
-/** One owner per app or screen. Requires a Qt host with document commands enabled. */
+/**
+ * One owner per app or screen. Backed by the QnxDocuments Nitro v1 class, so
+ * it works with JavaScript on the Qt GUI thread or on its own thread. In a
+ * host built without RNQNX_ENABLE_QT_DOCUMENTS, picks reject and
+ * subscriptions report an error with code DOCUMENTS_UNAVAILABLE.
+ */
 export function createQtDocumentSources(): QtDocumentSources;

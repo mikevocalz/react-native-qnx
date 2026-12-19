@@ -72,6 +72,7 @@ for (const [feature, name] of [
   ['TABLET_INPUT', 'qt_tablet_input'],
   ['QT_DOCUMENTS', 'qt_documents'],
   ['QT_DOCUMENTS', 'qt_documents_hit'],
+  ['QT_DOCUMENTS', 'qt_documents_nitro'],
   ['CUTE_KEYBOARD', 'rnqnx_cute_keyboard_smoke'],
 ]) {
   const enabled = new RegExp(`^RNQNX_ENABLE_${feature}:BOOL=ON$`, 'm').test(cache);

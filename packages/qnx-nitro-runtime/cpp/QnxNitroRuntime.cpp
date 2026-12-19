@@ -1,4 +1,5 @@
 #include "QnxNitroRuntime.hpp"
+#include "QnxDocuments.hpp"
 #include "QnxPlatformInfo.hpp"
 #include "QnxWindows.hpp"
 
@@ -41,6 +42,16 @@ std::shared_ptr<QnxWindowsBackend> installQnxWindows(
                                                              QnxWindows::Class::get());
   }
   return QnxWindowsBackend::create(std::move(dispatcher), std::move(services));
+}
+
+std::shared_ptr<QnxDocumentsBackend> installQnxDocuments(
+    std::shared_ptr<margelo::nitro::Dispatcher> dispatcher,
+    std::shared_ptr<DocumentServices> services) {
+  if (!margelo::nitro::HybridClassRegistry::hasHybridClass("QnxDocuments")) {
+    margelo::nitro::HybridClassRegistry::registerHybridClass("QnxDocuments",
+                                                             QnxDocuments::Class::get());
+  }
+  return QnxDocumentsBackend::create(std::move(dispatcher), std::move(services));
 }
 
 } // namespace rnqnx::nitro

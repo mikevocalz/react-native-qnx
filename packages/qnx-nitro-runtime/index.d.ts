@@ -23,6 +23,45 @@ export interface QnxPlatformInfo {
  */
 export function createQnxPlatformInfo(): QnxPlatformInfo;
 
+/** One local file the user picked or dropped. Metadata only: nothing was read. */
+export interface QnxDocumentFile {
+  readonly name: string;
+  readonly uri: string;
+  readonly mimeType: string;
+}
+
+/**
+ * The QnxDocuments Nitro v1 class (specs/QnxDocuments.nitro.ts). Apps use
+ * `createQtDocumentSources()` from `@rn-qnx/react-native-qnx/qt/documents`,
+ * which is built on it. Rejections and throws carry `CODE: reason` messages.
+ */
+export interface QnxDocuments {
+  /** Opens the Qt Quick file dialog. Cancel resolves to an empty list. */
+  pick(multiple: boolean): Promise<QnxDocumentFile[]>;
+  /** Resolves this object's unfinished picks with an empty list. */
+  cancelPicks(): void;
+  /** The listener gets (kind, message, names, uris, mimeTypes); kind is enter, leave, drop or error. */
+  addDropTarget(
+    tag: number,
+    listener: (
+      kind: string,
+      message: string,
+      names: string[],
+      uris: string[],
+      mimeTypes: string[]
+    ) => void
+  ): number;
+  /** Detaches a drop target. Unknown or removed ids are ignored. */
+  removeDropTarget(id: number): void;
+}
+
+/**
+ * Constructs the documents class. Throws `DOCUMENTS_UNAVAILABLE: ...` in a
+ * host built without `RNQNX_ENABLE_QT_DOCUMENTS` (and on Marathon), and a
+ * Nitro error when the class is not registered at all.
+ */
+export function createQnxDocuments(): QnxDocuments;
+
 export { getCurrentWindow } from './window';
 export type { Window, WindowSubscription, WindowSnapshot, WindowInsets } from './window';
 

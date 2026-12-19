@@ -20,11 +20,23 @@ if(RNQNX_ENABLE_TABLET_INPUT)
 endif()
 
 if(RNQNX_ENABLE_QT_DOCUMENTS)
+  # JavaScript reaches the picker through the QnxDocuments Nitro v1 class,
+  # whose Promises and events cross the owned Qt dispatcher.
+  if(NOT RNQNX_ENABLE_NITRO_QT_DISPATCHER OR NOT TARGET rnqnx_nitro_qt OR NOT TARGET rnqnx_nitro_qnx)
+    message(FATAL_ERROR "RNQNX_ENABLE_QT_DOCUMENTS requires the owned Nitro Qt dispatcher "
+      "(RNQNX_BUILD_NITRO_QNX=ON, RNQNX_ENABLE_NITRO_QT_DISPATCHER=ON)")
+  endif()
   find_package(Qt6 REQUIRED COMPONENTS QuickDialogs2 QuickControls2)
   add_library(rnqnx_qt_documents STATIC vnext/src/documents/QtDocuments.cpp vnext/src/documents/QtDocuments.h)
   set_target_properties(rnqnx_qt_documents PROPERTIES AUTOMOC ON)
   target_include_directories(rnqnx_qt_documents PUBLIC vnext/src/documents)
   target_link_libraries(rnqnx_qt_documents PUBLIC Qt6::Quick Qt6::QuickDialogs2 Qt6::QuickControls2)
+  # GUI half of the Nitro class. Its service header is Qt-free and Nitro-free.
+  add_library(rnqnx_qt_document_services STATIC vnext/src/documents/QtDocumentServices.cpp)
+  target_include_directories(rnqnx_qt_document_services PUBLIC packages/qnx-nitro-runtime/cpp)
+  target_link_libraries(rnqnx_qt_document_services PUBLIC rnqnx_qt_documents rnqnx_react_host)
+  target_compile_features(rnqnx_qt_document_services PUBLIC cxx_std_20)
+  rnqnx_enable_strict_warnings(rnqnx_qt_document_services)
   if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     add_executable(rnqnx_qt_documents_test tests/cpp/QtDocumentsTest.cpp)
     target_link_libraries(rnqnx_qt_documents_test PRIVATE rnqnx_qt_documents)
@@ -38,6 +50,16 @@ if(RNQNX_ENABLE_QT_DOCUMENTS)
     add_test(NAME qt_documents_hit COMMAND rnqnx_qt_documents_hit_test -platform offscreen)
     set_tests_properties(qt_documents_hit PROPERTIES TIMEOUT 30
       ENVIRONMENT "QT_QUICK_BACKEND=software;ASAN_OPTIONS=detect_leaks=0:halt_on_error=1")
+    # The Nitro class in Hermes, with JavaScript on the GUI thread and on its
+    # own thread (ADR-0021).
+    add_executable(rnqnx_qt_documents_nitro_test tests/cpp/QtDocumentsNitroTest.cpp)
+    target_link_libraries(rnqnx_qt_documents_nitro_test PRIVATE
+      rnqnx_qt_document_services rnqnx_nitro_qt rnqnx_nitro_qnx)
+    target_compile_options(rnqnx_qt_documents_nitro_test PRIVATE "-include" "${RNQNX_NITRO_V1_COMPAT}")
+    rnqnx_enable_strict_warnings(rnqnx_qt_documents_nitro_test)
+    add_test(NAME qt_documents_nitro COMMAND rnqnx_qt_documents_nitro_test -platform offscreen)
+    set_tests_properties(qt_documents_nitro PROPERTIES TIMEOUT 60
+      ENVIRONMENT "QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic;ASAN_OPTIONS=detect_leaks=0:halt_on_error=1")
   endif()
   function(_rnqnx_attach_documents)
     set(_attached FALSE)
@@ -45,8 +67,9 @@ if(RNQNX_ENABLE_QT_DOCUMENTS)
       if(TARGET ${_app})
         get_target_property(_defs ${_app} COMPILE_DEFINITIONS)
         if(NOT "RNQNX_MARATHON_HOST=1" IN_LIST _defs)
-          target_link_libraries(${_app} PRIVATE rnqnx_qt_documents)
-          target_compile_definitions(${_app} PRIVATE RNQNX_ENABLE_QT_DOCUMENTS=1)
+          target_link_libraries(${_app} PRIVATE rnqnx_qt_document_services rnqnx_nitro_qnx rnqnx_nitro_qt)
+          target_compile_definitions(${_app} PRIVATE RNQNX_ENABLE_QT_DOCUMENTS=1
+            RNQNX_PLAYGROUND_NITRO_QNX=1 RNQNX_PLAYGROUND_NITRO_QT=1)
           set(_attached TRUE)
         endif()
       endif()

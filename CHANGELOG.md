@@ -11,9 +11,12 @@ when package manifests and independent release units are created.
   by default: an in-app Qt Quick keyboard (`RNQNX_ENABLE_CUTE_KEYBOARD`, from a
   hash-pinned CuteKeyboard archive), a Qt Quick file picker and local file
   drops (`RNQNX_ENABLE_QT_DOCUMENTS`, JS in
-  `@rn-qnx/react-native-qnx/qt/documents`) and stylus pressure and tilt for
+  `@rn-qnx/react-native-qnx/qt/documents` over the `QnxDocuments` Nitro v1
+  class, with JavaScript on the GUI thread or its own thread; the option
+  needs the owned Nitro Qt dispatcher) and stylus pressure and tilt for
   views marked `nativeID="rnqnx-tablet-surface"` (`RNQNX_ENABLE_TABLET_INPUT`).
-  A host holds at most 64 drop targets. Linux/Wayland Qt host builds never
+  A host holds at most 64 drop targets, and presses pass through a drop
+  target to the views under it. Linux/Wayland Qt host builds never
   include the keyboard or the document adapter, so the shell keyboard keeps the
   input panel and the Keyboard events; a build that sets both stops at compile
   time. Host and CI tests with offscreen Qt only; no device run

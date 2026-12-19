@@ -1,8 +1,6 @@
 #include "QtDocuments.h"
 
 #include <QDragEnterEvent>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QMimeData>
 #include <QMimeDatabase>
 #include <QQmlComponent>
@@ -14,7 +12,7 @@ namespace rnqnx::documents {
 namespace {
 class DropTarget final : public QQuickItem {
  public:
-  using Notify = std::function<void(const QString&, const QJsonArray&)>;
+  using Notify = std::function<void(const QString&, const QList<LocalFile>&)>;
   DropTarget(QQuickItem* owner, Notify notify) : QQuickItem(owner), notify_(std::move(notify)) {
     setFlag(ItemAcceptsDrops);
     // Drag and drop reach this item through Qt; presses must still reach the
@@ -58,8 +56,8 @@ class DropTarget final : public QQuickItem {
 };
 } // namespace
 
-QtDocuments::QtDocuments(QQmlEngine& engine, QQuickWindow& window, Resolve resolve, Deliver deliver)
-    : engine_(engine), window_(window), shield_(window.contentItem()), resolve_(std::move(resolve)), deliver_(std::move(deliver)) {
+QtDocuments::QtDocuments(QQmlEngine& engine, QQuickWindow& window, Resolve resolve)
+    : engine_(engine), window_(window), shield_(window.contentItem()), resolve_(std::move(resolve)) {
   shield_.setVisible(false);
   const auto resize = [this] { shield_.setSize(window_.contentItem()->size()); };
   resize();
@@ -68,28 +66,33 @@ QtDocuments::QtDocuments(QQmlEngine& engine, QQuickWindow& window, Resolve resol
 }
 
 QtDocuments::~QtDocuments() {
+  deliver_ = {};
+  reset();
+}
+
+void QtDocuments::reset() {
   closePicker();
   const auto targets = std::exchange(targets_, {});
   for (const auto& target : targets) delete target.data();
 }
 
-QJsonArray QtDocuments::localFiles(const QList<QUrl>& urls) {
-  QJsonArray files;
+QList<LocalFile> QtDocuments::localFiles(const QList<QUrl>& urls) {
+  QList<LocalFile> files;
   if (urls.size() > 128) return files;
   QMimeDatabase db;
   for (const auto& url : urls) {
     if (!url.isValid() || !url.isLocalFile() || !url.authority().isEmpty() ||
         !url.path().startsWith('/') || url.fileName().isEmpty() || url.path().contains(QChar::Null) ||
         url.hasQuery() || url.hasFragment() || url.toEncoded().size() > 4096) continue;
-    files.append(QJsonObject{{"name", url.fileName()}, {"uri", url.toString(QUrl::FullyEncoded)},
-        {"mimeType", db.mimeTypeForFile(url.fileName(), QMimeDatabase::MatchExtension).name()}});
+    files.append(LocalFile{url.fileName(), url.toString(QUrl::FullyEncoded),
+        db.mimeTypeForFile(url.fileName(), QMimeDatabase::MatchExtension).name()});
   }
   return files;
 }
 
-void QtDocuments::send(int id, const QString& kind, const QJsonArray& files, const QString& message) {
-  deliver_(QJsonDocument(QJsonObject{{"id", id}, {"kind", kind}, {"files", files},
-      {"message", message}}).toJson(QJsonDocument::Compact));
+void QtDocuments::send(int id, const QString& kind, const QList<LocalFile>& files,
+                       const QString& message) {
+  if (deliver_) deliver_(id, kind, message, files);
 }
 
 void QtDocuments::closePicker() {
@@ -120,31 +123,32 @@ void QtDocuments::reject() {
   send(id, "picked");
 }
 
-void QtDocuments::command(const QString& operation, int id, int tag, bool multiple) {
-  if (operation == "cancel") {
-    if (pending_ == id) closePicker();
+void QtDocuments::cancelPick(int id) {
+  if (pending_ == id) closePicker();
+}
+
+void QtDocuments::detach(int id) { delete targets_.take(id).data(); }
+
+void QtDocuments::attach(int id, int tag) {
+  auto* item = resolve_(tag);
+  if (!item || item->window() != &window_ || targets_.contains(id)) {
+    send(id, "error", {}, "No mounted view has this tag");
     return;
   }
-  if (operation == "detach") {
-    delete targets_.take(id).data();
+  if (targets_.size() >= kMaxDropTargets) {
+    send(id, "error", {}, "64 drop targets are attached; detach one first");
     return;
   }
-  if (operation == "attach") {
-    auto* item = resolve_(tag);
-    if (!item || item->window() != &window_ || targets_.contains(id) ||
-        targets_.size() >= kMaxDropTargets) {
-      send(id, "error", {}, "Drop target is unavailable");
-      return;
-    }
-    auto* target = new DropTarget(item, [this, id](const QString& kind, const QJsonArray& files) {
-      if (!pending_) send(id, kind, files);
-    });
-    targets_.insert(id, target);
-    connect(target, &QObject::destroyed, this, [this, id] { targets_.remove(id); });
-    return;
-  }
-  if (operation != "pick" || pending_) {
-    send(id, "error", {}, "Document picker busy or invalid command");
+  auto* target = new DropTarget(item, [this, id](const QString& kind, const QList<LocalFile>& files) {
+    if (!pending_) send(id, kind, files);
+  });
+  targets_.insert(id, target);
+  connect(target, &QObject::destroyed, this, [this, id] { targets_.remove(id); });
+}
+
+void QtDocuments::pick(int id, bool multiple) {
+  if (pending_) {
+    send(id, "error", {}, "Another document picker is open");
     return;
   }
   QQmlComponent component(&engine_);

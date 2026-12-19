@@ -28,8 +28,13 @@
 #include "CuteKeyboard.h"
 #endif
 #ifdef RNQNX_ENABLE_QT_DOCUMENTS
+#if !defined(RNQNX_PLAYGROUND_NITRO_QNX) || !defined(RNQNX_PLAYGROUND_NITRO_QT)
+#error "RNQNX_ENABLE_QT_DOCUMENTS reaches JavaScript through Nitro v1; build with the owned Nitro Qt dispatcher"
+#endif
+#include "QnxDocumentsBackend.hpp"
+#include "QtDocumentServices.h"
 #include "QtDocuments.h"
-#include <cmath>
+#include "react-native-qnx/runtime/QueuedCallTarget.h"
 #endif
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
@@ -1031,6 +1036,15 @@ int main(int argc, char** argv) {
 #ifdef RNQNX_ENABLE_CUTE_KEYBOARD
   touchDispatcher.addInputShield(*cuteKeyboard);
 #endif
+#ifdef RNQNX_ENABLE_QT_DOCUMENTS
+  // Outlive every React host: the QnxDocuments Nitro class queues its calls
+  // here from the JS thread until the host's teardown hook has run.
+  rnqnx::runtime::QueuedCallTarget documentCalls;
+  rnqnx::documents::QtDocuments documents(engine, window,
+      [&layer](int tag) { return layer.itemForTag(tag); });
+  const auto documentServices = rnqnx::documents::makeDocumentServices(documents, documentCalls);
+  touchDispatcher.addInputShield(documents.inputShield());
+#endif
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (chrome) for (auto* shield : chrome->inputShields()) touchDispatcher.addInputShield(*shield);
 #endif
@@ -1219,6 +1233,17 @@ int main(int argc, char** argv) {
     host.addTeardownHook([windowsBackend] { windowsBackend->teardown(); });
   }
 #endif
+#ifdef RNQNX_ENABLE_QT_DOCUMENTS
+  {
+    // The documents class owns pick Promises and drop listeners; its teardown
+    // hook releases them on the JS thread before Hermes goes.
+    std::shared_ptr<rnqnx::nitro::QnxDocumentsBackend> documentsBackend;
+    host.runOnJsThread([&] {
+      documentsBackend = rnqnx::nitro::installQnxDocuments(nitroDispatcher, documentServices);
+    });
+    host.addTeardownHook([documentsBackend] { documentsBackend->teardown(); });
+  }
+#endif
 #else
   rnqnx::nitro::installQnxNitroRuntime(host.runtime());
 #endif
@@ -1271,37 +1296,6 @@ int main(int argc, char** argv) {
   host.installComponentProvider();
   host.installPlatformConstants();
   host.installTimers();
-#ifdef RNQNX_ENABLE_QT_DOCUMENTS
-  rnqnx::documents::QtDocuments documents(engine, window,
-      [&layer](int tag) { return layer.itemForTag(tag); },
-      [&host](const QByteArray& event) {
-        host.callFunctionOnModule("RCTDeviceEventEmitter", "emit",
-            folly::dynamic::array("rnqnxDocuments", event.toStdString()), true);
-      });
-  touchDispatcher.addInputShield(documents.inputShield());
-  // Only single-threaded standalone hosts own this UI hook. Never retain a
-  // runtime value across a queued call or service a request after teardown.
-  if (!host.jsThreadEnabled()) {
-    auto& runtime = host.runtime();
-    runtime.global().setProperty(runtime, "__rnqnxDocumentCommand",
-        facebook::jsi::Function::createFromHostFunction(runtime,
-            facebook::jsi::PropNameID::forAscii(runtime, "__rnqnxDocumentCommand"), 4,
-            [owner = QPointer<rnqnx::documents::QtDocuments>(&documents)](
-                facebook::jsi::Runtime& rt, const facebook::jsi::Value&,
-                const facebook::jsi::Value* args, size_t count) -> facebook::jsi::Value {
-              if (!owner || count != 4 || !args[0].isString() || !args[1].isNumber() ||
-                  !args[2].isNumber() || !args[3].isBool()) return false;
-              const auto op = QString::fromStdString(args[0].getString(rt).utf8(rt));
-              const double id = args[1].getNumber(), tag = args[2].getNumber();
-              if (id < 1 || id > 2147483647 || id != std::floor(id) || tag < 0 ||
-                  tag > 2147483647 || tag != std::floor(tag)) return false;
-              return QMetaObject::invokeMethod(owner.data(),
-                  [owner, op, id, tag, multiple = args[3].getBool()] {
-                    if (owner) owner->command(op, static_cast<int>(id), static_cast<int>(tag), multiple);
-                  }, Qt::QueuedConnection);
-            }));
-  }
-#endif
 #ifdef RNQNX_MARATHON_HOST
   {
     // BackHandler.exitApp: the shell treats a client that leaves as closed

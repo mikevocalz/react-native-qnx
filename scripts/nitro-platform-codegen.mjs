@@ -13,11 +13,19 @@ const require = createRequire(import.meta.url);
 const ts = require('@typescript/typescript6');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const specPath = 'packages/qnx-nitro-runtime/specs/PlatformInfo.nitro.ts';
-const windowsSpecPath = 'packages/qnx-nitro-runtime/specs/QnxWindows.nitro.ts';
-const windowsTarget = {
-  className: 'QnxWindows',
-  output: 'packages/qnx-nitro-runtime/cpp/generated/QnxWindows.binding.cpp',
-};
+// Specs on the general path (type table below), one generated binding each.
+const generalTargets = [
+  {
+    spec: 'packages/qnx-nitro-runtime/specs/QnxWindows.nitro.ts',
+    className: 'QnxWindows',
+    output: 'packages/qnx-nitro-runtime/cpp/generated/QnxWindows.binding.cpp',
+  },
+  {
+    spec: 'packages/qnx-nitro-runtime/specs/QnxDocuments.nitro.ts',
+    className: 'QnxDocuments',
+    output: 'packages/qnx-nitro-runtime/cpp/generated/QnxDocuments.binding.cpp',
+  },
+];
 const targets = [
   {
     className: 'QnxPlatformInfo',
@@ -154,8 +162,9 @@ export function renderBinding(spec, target) {
 
 // ---------------------------------------------------------------------------
 // General spec path (type table). The PlatformInfo path above stays as it is;
-// this one covers the windows API: number, boolean, string, string[], named
-// structs, Promise<T> and callback parameters. Anything else is rejected.
+// this one covers the windows and documents APIs: number, boolean, string,
+// string[], named structs, arrays of named structs as a return or Promise
+// value, Promise<T> and callback parameters. Anything else is rejected.
 // ---------------------------------------------------------------------------
 
 const SCALARS = {
@@ -164,9 +173,9 @@ const SCALARS = {
   string: { cpp: 'std::string' },
 };
 
-/** @typedef {{kind: 'scalar', name: string} | {kind: 'strings'} | {kind: 'struct', name: string} | {kind: 'void'} | {kind: 'promise', of: any} | {kind: 'callback', params: any[]}} TypeRef */
+/** @typedef {{kind: 'scalar', name: string} | {kind: 'strings'} | {kind: 'struct', name: string} | {kind: 'structs', name: string} | {kind: 'void'} | {kind: 'promise', of: any} | {kind: 'callback', params: any[]}} TypeRef */
 
-/** @param {any} node @param {Set<string>} structs @param {any} file @param {{promise?: boolean, callback?: boolean, void?: boolean}} allow @returns {TypeRef} */
+/** @param {any} node @param {Set<string>} structs @param {any} file @param {{promise?: boolean, callback?: boolean, void?: boolean, structArray?: boolean}} allow @returns {TypeRef} */
 function resolveType(node, structs, file, allow) {
   assert.ok(node, 'Every member needs an explicit type');
   switch (node.kind) {
@@ -179,13 +188,21 @@ function resolveType(node, structs, file, allow) {
     case ts.SyntaxKind.VoidKeyword:
       assert.ok(allow.void, 'void is only allowed as a return type');
       return { kind: 'void' };
-    case ts.SyntaxKind.ArrayType:
-      assert.equal(
-        node.elementType.kind,
-        ts.SyntaxKind.StringKeyword,
-        'Only string[] arrays supported'
+    case ts.SyntaxKind.ArrayType: {
+      if (node.elementType.kind === ts.SyntaxKind.StringKeyword) return { kind: 'strings' };
+      // A struct array converts through the struct's JSIConverter, which only
+      // the generated binding defines. A method return or Promise value
+      // converts there; a callback argument converts in the native caller's
+      // file, which cannot see it, so callbacks take parallel string[]s.
+      assert.ok(
+        allow.structArray && node.elementType.kind === ts.SyntaxKind.TypeReference,
+        'Only string[] arrays, or arrays of a named struct as a return or Promise value'
       );
-      return { kind: 'strings' };
+      const name = node.elementType.typeName.getText(file);
+      assert.equal(node.elementType.typeArguments, undefined, 'No generic type references');
+      assert.ok(structs.has(name), `Unknown type ${name}`);
+      return { kind: 'structs', name };
+    }
     case ts.SyntaxKind.FunctionType: {
       assert.ok(allow.callback, 'Callbacks are only allowed as parameters');
       assert.equal(node.type.kind, ts.SyntaxKind.VoidKeyword, 'Callbacks must return void');
@@ -205,7 +222,10 @@ function resolveType(node, structs, file, allow) {
         assert.equal(node.typeArguments?.length, 1, 'Promise needs one type argument');
         return {
           kind: 'promise',
-          of: resolveType(node.typeArguments[0], structs, file, { void: true }),
+          of: resolveType(node.typeArguments[0], structs, file, {
+            void: true,
+            structArray: true,
+          }),
         };
       }
       assert.equal(node.typeArguments, undefined, 'No generic type references');
@@ -226,6 +246,8 @@ export function cppType(type) {
       return 'std::vector<std::string>';
     case 'struct':
       return type.name;
+    case 'structs':
+      return `std::vector<${type.name}>`;
     case 'void':
       return 'void';
     case 'promise':
@@ -331,7 +353,11 @@ export function parseHybridSpec(source, expectedClass) {
         assert.notEqual(type.kind, 'void');
         return { name: p.name.text, type };
       });
-      const returns = resolveType(m.type, structNames, file, { promise: true, void: true });
+      const returns = resolveType(m.type, structNames, file, {
+        promise: true,
+        void: true,
+        structArray: true,
+      });
       assert.notEqual(returns.kind, 'callback');
       methods.push({ name: m.name.text, params, returns });
     } else {
@@ -464,20 +490,22 @@ export async function generate(mode) {
       assert.equal(actual, expected, `Out-of-date generated Nitro binding: ${target.output}`);
     }
   }
-  const windows = parseHybridSpec(
-    await readFile(path.join(root, windowsSpecPath), 'utf8'),
-    windowsTarget.className
-  );
-  const windowsOutput = path.join(root, windowsTarget.output);
-  const windowsExpected = renderGeneralBinding(windows);
-  if (mode === '--write') {
-    await writeFile(windowsOutput, windowsExpected, 'utf8');
-  } else {
-    assert.equal(
-      await readFile(windowsOutput, 'utf8'),
-      windowsExpected,
-      `Out-of-date generated Nitro binding: ${windowsTarget.output}`
+  for (const target of generalTargets) {
+    const spec = parseHybridSpec(
+      await readFile(path.join(root, target.spec), 'utf8'),
+      target.className
     );
+    const output = path.join(root, target.output);
+    const expected = renderGeneralBinding(spec);
+    if (mode === '--write') {
+      await writeFile(output, expected, 'utf8');
+    } else {
+      assert.equal(
+        await readFile(output, 'utf8'),
+        expected,
+        `Out-of-date generated Nitro binding: ${target.output}`
+      );
+    }
   }
   console.log(`Platform Nitro v1 binding ${mode === '--check' ? 'check' : 'generation'} passed`);
 }
