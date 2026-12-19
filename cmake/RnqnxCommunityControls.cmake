@@ -30,6 +30,14 @@ if(RNQNX_ENABLE_QT_DOCUMENTS)
     target_link_libraries(rnqnx_qt_documents_test PRIVATE rnqnx_qt_documents)
     add_test(NAME qt_documents COMMAND rnqnx_qt_documents_test)
     set_tests_properties(qt_documents PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic")
+    # A drop target must not hide a React view's children from the touch
+    # dispatcher's hit test (input lifecycle off and on, real Fabric mount).
+    add_executable(rnqnx_qt_documents_hit_test tests/cpp/QtDocumentsHitTest.cpp)
+    target_link_libraries(rnqnx_qt_documents_hit_test PRIVATE rnqnx_qt_documents rnqnx_react_host)
+    rnqnx_enable_strict_warnings(rnqnx_qt_documents_hit_test)
+    add_test(NAME qt_documents_hit COMMAND rnqnx_qt_documents_hit_test -platform offscreen)
+    set_tests_properties(qt_documents_hit PROPERTIES TIMEOUT 30
+      ENVIRONMENT "QT_QUICK_BACKEND=software;ASAN_OPTIONS=detect_leaks=0:halt_on_error=1")
   endif()
   function(_rnqnx_attach_documents)
     set(_attached FALSE)
