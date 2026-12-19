@@ -1,5 +1,6 @@
 #include "QnxDocuments.hpp"
 
+#include <cmath>
 #include <stdexcept>
 #include <utility>
 
@@ -42,7 +43,7 @@ double QnxDocuments::addDropTarget(
 
 void QnxDocuments::removeDropTarget(double id) {
   // Ids are positive integers below 2^31; anything else names no target.
-  if (!(id >= 1 && id <= 2147483647.0)) return;
+  if (!(id >= 1 && id <= 2147483647.0) || id != std::floor(id)) return;
   if (auto backend = QnxDocumentsBackend::active()) {
     backend->removeDropTarget(static_cast<std::uint64_t>(id));
   }

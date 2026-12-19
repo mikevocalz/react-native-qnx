@@ -46,10 +46,15 @@ void QnxDocumentsBackend::connect() {
   services_->connect([weak](DocumentEvent event) {
     auto self = weak.lock();
     if (!self) return;
-    self->dispatcher_->runAsync([weak, event = std::move(event)]() mutable {
-      auto backend = weak.lock();
-      if (backend && !backend->disposed_) backend->deliver(std::move(event));
-    });
+    try {
+      self->dispatcher_->runAsync([weak, event = std::move(event)]() mutable {
+        auto backend = weak.lock();
+        if (backend && !backend->disposed_) backend->deliver(std::move(event));
+      });
+    } catch (const std::exception&) {
+      // The host closed its task queue during teardown; nobody is left to
+      // tell. Never let the throw escape into the Qt event handler.
+    }
   });
 }
 
