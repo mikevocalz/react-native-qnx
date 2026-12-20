@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
-const expected = '1.0.0-nightly.141.gd8c0fd3b1c0d';
+const expected = '1.0.0-nightly.145.g8bde43445887';
 /** @param {string} p */
 const read = (p) => readFile(p, 'utf8');
 const coreManifestPath = require.resolve('nitro-core/package.json');
@@ -40,6 +40,8 @@ for (const p of [
   'src/InstallNitro.cpp',
 ])
   await access(path.join(base, p));
+const defines = await read(path.join(base, 'include/NitroModules/NitroDefines.hpp'));
+assert.ok(defines.split(/\r?\n/).includes(`#define NITRO_VERSION "${expected}"`));
 const reg = await read(path.join(base, 'include/NitroModules/HybridClassRegistry.hpp'));
 const hybr = await read(path.join(base, 'include/NitroModules/HybridClass.hpp'));
 assert.match(reg, /registerHybridClass/);

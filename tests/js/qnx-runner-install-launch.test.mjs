@@ -66,7 +66,7 @@ exec sh -c "$1"
       target: 'qnx-aarch64-pi400',
       versions: { reactNative, sdp: '8.0.5' },
       hermesBytecodeVersion: 99,
-      nitroAbi: '1.0.0-nightly.141.gd8c0fd3b1c0d',
+      nitroAbi: '1.0.0-nightly.145.g8bde43445887',
       builtins: { nitroModules: [], expoModules: [], fabricComponents: [] },
     })
   );

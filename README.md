@@ -190,7 +190,7 @@ Read the [architecture decisions](docs/adr/index.md) and the
 - A real USB keyboard held down is unproven.
 - Video and Audio cards do not run in the current showcase build, because QtVideo was off in it.
   The Pi 400 image has no HDMI audio driver.
-- The Nitro Pi 400 receipts (2026-11-07) ran Nitro `1.0.0-alpha.nightly.105.g69d365fc9b18`. The pin is nightly 141, and the Nitro device result was not rerun on it.
+- The Nitro Pi 400 receipts (2026-11-07) ran Nitro `1.0.0-alpha.nightly.105.g69d365fc9b18`. The pin is nightly 145, and the Nitro device result was not rerun on it.
 - Device performance was measured on one Pi 400 on 2026-12-08
   ([evidence](docs/evidence/pi400-v1-qualification-2026-12-08/README.md)): all six ADR-0025
   ceilings pass for Hello World and the 1,000-row list. Host timings still do not predict
@@ -213,9 +213,9 @@ Read the [architecture decisions](docs/adr/index.md) and the
 | metro                  | `0.88.1`                          |
 | reactNativeMetroConfig | `0.88.1`                          |
 | babelPresetExpo        | `58.0.28`                         |
-| nitroCore              | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
-| nitroModules           | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
-| nitrogen               | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
+| nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
+| nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
+| nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
 | typescript             | `7.0.2`                           |
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |
