@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import {
   copyFile,
@@ -23,11 +24,15 @@ const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const help = [
   'React Native QNX - create a shared Expo application',
   '  project create --project <NEW-directory> --app-id org.example.notes --name Notes',
-  '                 [--component-name main] [--template qnx-router] [--with-marathon] [--dry-run]',
+  '                 [--component-name main] [--template qnx-router] [--with-marathon]',
+  '                 [--packages registry|vendor] [--dry-run]',
   '',
   'QNX is the default target. --with-marathon adds a native Linux/Wayland target.',
   '--template picks a versioned template tarball; the output names its version and hash.',
-  'This creates source and locally packed platform packages. It does not install,',
+  '--packages registry depends on the published @rn-qnx packages and CLI; vendor',
+  'packs them from this CLI into vendor/. Default: vendor in a source checkout,',
+  'registry otherwise. The app gets start, qnx and prebuild:qnx scripts.',
+  'This creates source and, with vendor, locally packed packages. It does not install,',
   'build, deploy, publish, or qualify any native executable.',
 ].join('\n');
 
@@ -258,6 +263,47 @@ async function writeRouterStarter(destination, identity, packed) {
   }
 }
 
+export const CLI_PACKAGE = '@rn-qnx/react-native-qnx-cli';
+
+/** True when this CLI runs from a git checkout of react-native-qnx, not from
+ * an installed package. */
+export function isSourceCheckout(root = sourceRoot) {
+  return existsSync(path.join(root, '.git'));
+}
+
+/** The published @rn-qnx packages a registry-mode app depends on, at the
+ * versions of this CLI's consumer contract.
+ * @param {boolean} marathon */
+export function registryPlatformPackages(marathon) {
+  const names = ['react-native-qnx', 'metro-config-qnx', 'expo-qnx-config-plugins'];
+  if (marathon) names.push('react-native-marathon', 'metro-config-marathon');
+  else names.push('expo-router-qnx');
+  /** @type {Record<string, string>} */
+  const expected = {
+    ...CONSUMER_CONTRACT.packages,
+    ...CONSUMER_CONTRACT.routerPackages,
+    ...CONSUMER_CONTRACT.marathonPackages,
+  };
+  return Object.fromEntries(names.map((name) => ['@rn-qnx/' + name, expected['@rn-qnx/' + name]]));
+}
+
+/** The app's Expo-style scripts. In vendor mode the CLI is not a dependency
+ * of the app, so the scripts call this checkout's CLI by path.
+ * @param {string[]} platforms @param {string} packages */
+export function appScripts(platforms, packages) {
+  const rnqnx =
+    packages === 'vendor'
+      ? 'node ' + JSON.stringify(path.join(sourceRoot, 'packages/react-native-qnx-cli/src/bin.mjs'))
+      : 'rnqnx';
+  /** @type {Record<string, string>} */
+  const scripts = { start: 'expo start' };
+  for (const platform of platforms) {
+    scripts[platform] = `${rnqnx} run ${platform}`;
+    scripts[`prebuild:${platform}`] = `${rnqnx} prebuild --platform ${platform}`;
+  }
+  return scripts;
+}
+
 /** @param {string[]} argv */
 export async function createProjectMain(argv) {
   const { values, positionals, tokens } = parseArgs({
@@ -273,6 +319,7 @@ export async function createProjectMain(argv) {
       'component-name': { type: 'string' },
       template: { type: 'string' },
       'with-marathon': { type: 'boolean' },
+      packages: { type: 'string' },
       'dry-run': { type: 'boolean' },
     },
   });
@@ -318,6 +365,13 @@ export async function createProjectMain(argv) {
   const packed = selected ? await packVerified(selected.name) : undefined;
   const templateReceipt = packed ? receipt(packed) : null;
   const platforms = marathon ? ['qnx', 'marathon'] : ['qnx'];
+  const packages = values.packages ?? (isSourceCheckout() ? 'vendor' : 'registry');
+  if (!['registry', 'vendor'].includes(packages))
+    throw new Error('Use --packages registry or vendor.');
+  if (marathon && packages === 'registry')
+    throw new Error(
+      'The Marathon packages are not released to npm; create a Marathon app from a source checkout or with --packages vendor.'
+    );
   if (values['dry-run']) {
     console.log(
       JSON.stringify(
@@ -326,6 +380,8 @@ export async function createProjectMain(argv) {
           destination,
           identity,
           platforms,
+          packages,
+          scripts: appScripts(platforms, packages),
           template: templateReceipt,
           nativeBuildVerified: false,
         },
@@ -338,10 +394,12 @@ export async function createProjectMain(argv) {
   await mkdir(destination, { mode: 0o700 });
   const originalDestination = await lstat(destination);
   try {
-    const artifacts = await packLocalPackages(destination, marathon);
+    const artifacts = packages === 'vendor' ? await packLocalPackages(destination, marathon) : {};
+    const registry = packages === 'registry' ? registryPlatformPackages(marathon) : {};
     const versions = CONSUMER_CONTRACT.packages;
     /** @type {Record<string, string>} */
     const scripts = {
+      ...appScripts(platforms, packages),
       'bundle:qnx':
         'metro build index.js --config metro.config.js --platform qnx --dev false --out build/qnx/app.bundle.js',
     };
@@ -373,8 +431,10 @@ export async function createProjectMain(argv) {
         ...Object.fromEntries(
           Object.entries(artifacts).map(([name, entry]) => [name, 'file:' + entry.file])
         ),
+        ...registry,
       },
       devDependencies: {
+        ...(packages === 'registry' ? { [CLI_PACKAGE]: CONSUMER_CONTRACT.cliVersion } : {}),
         metro: versions.metro,
         'metro-config': versions.metro,
         'babel-preset-expo': versions['babel-preset-expo'],
@@ -455,7 +515,7 @@ export async function createProjectMain(argv) {
     await writeFile(
       path.join(destination, 'pnpm-workspace.yaml'),
       "packages:\n  - '.'\n\n" +
-        consumerPolicy.replace('overrides:\n', 'overrides:\n' + locals + '\n')
+        consumerPolicy.replace('overrides:\n', 'overrides:\n' + (locals ? locals + '\n' : ''))
     );
     await mkdir(path.join(destination, 'patches'));
     for (const match of patches) {
@@ -500,8 +560,8 @@ export async function createProjectMain(argv) {
           {
             schemaVersion: 1,
             ...templateReceipt,
-            source: 'local-source-checkout',
-            published: false,
+            source: packages === 'vendor' ? 'local-source-checkout' : 'cli-package',
+            published: packages === 'registry',
           },
           null,
           2
@@ -541,12 +601,9 @@ export async function createProjectMain(argv) {
     await writeFile(
       path.join(destination, 'platform-packages.json'),
       JSON.stringify(
-        {
-          schemaVersion: 1,
-          source: 'local-source-checkout',
-          artifacts,
-          published: false,
-        },
+        packages === 'vendor'
+          ? { schemaVersion: 1, source: 'local-source-checkout', artifacts, published: false }
+          : { schemaVersion: 1, source: 'npm-registry', packages: registry, published: true },
         null,
         2
       ) + '\n'
@@ -559,6 +616,7 @@ export async function createProjectMain(argv) {
           identity,
           platforms,
           template: templateReceipt,
+          packages,
           archives: Object.keys(artifacts),
           dependenciesInstalled: false,
           nativeBuildVerified: false,

@@ -56,6 +56,8 @@ try {
       'org.example.notes',
       '--name',
       'Notes',
+      '--packages',
+      'vendor',
     ],
     { encoding: 'utf8', cwd: temporary }
   );
@@ -75,6 +77,39 @@ try {
       'expo-modules-autolinking@58.1.0.patch'
     ),
     'created app carries the Expo CLI qnx platform patch'
+  );
+  // Outside a checkout the default is the published packages, and the app's
+  // scripts call the rnqnx it installs as a devDependency.
+  const registryApp = path.join(temporary, 'apps', 'registry');
+  const registry = spawnSync(process.execPath, [bin, 'create', registryApp, '--name', 'Registry'], {
+    encoding: 'utf8',
+    cwd: temporary,
+  });
+  ok(registry.status === 0, `create defaults to npm packages: ${registry.stderr}`);
+  const registryManifest = JSON.parse(
+    await readFile(path.join(registryApp, 'package.json'), 'utf8')
+  );
+  ok(
+    registryManifest.dependencies['@rn-qnx/react-native-qnx'] === manifest.version &&
+      registryManifest.devDependencies['@rn-qnx/react-native-qnx-cli'] === manifest.version &&
+      registryManifest.scripts.qnx === 'rnqnx run qnx' &&
+      registryManifest.scripts['prebuild:qnx'] === 'rnqnx prebuild --platform qnx',
+    'registry app pins the published packages and calls rnqnx'
+  );
+  ok(
+    manifest.publishConfig?.provenance === true &&
+      manifest.repository?.directory === 'packages/react-native-qnx-cli' &&
+      manifest.bin['react-native-qnx'] === manifest.bin.rnqnx,
+    'packed manifest is ready for a provenance publish'
+  );
+  for (const command of ['prebuild', 'run:qnx', 'start']) {
+    const help = spawnSync(process.execPath, [bin, command, '--help'], { encoding: 'utf8' });
+    ok(help.status === 0, `packed rnqnx ${command} --help`);
+  }
+  ok(
+    listing.includes('package/packages/expo-qnx/src/cli.mjs') &&
+      listing.includes('package/packages/expo-qnx-autolinking/src/index.js'),
+    'archive holds the Expo module link step prebuild loads'
   );
   console.log(`packed CLI: ${checks} checks passed (created an app with no checkout present)`);
 } finally {

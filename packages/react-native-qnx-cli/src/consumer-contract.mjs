@@ -5,6 +5,8 @@ export const CONSUMER_CONTRACT = Object.freeze({
   baseline: '43f0692aabea57e0f965b892858811349db8ec5a',
   minimumNodeMajor: 26,
   packageManager: 'pnpm@12.26.0',
+  // @rn-qnx/react-native-qnx-cli, the rnqnx command a registry-mode app installs.
+  cliVersion: '0.1.0',
   packages: Object.freeze({
     react: '19.3.0',
     'react-native': '0.88.1',
