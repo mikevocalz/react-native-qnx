@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(RnqnxWorkletsLifecycleTests LANGUAGES CXX)
 include(CTest)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Quick Test)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Quick Test)
 option(RNQNX_WORKLETS_SANITIZERS "Instrument the worklet queue and frame lifecycle test" OFF)
 set(root "${CMAKE_CURRENT_LIST_DIR}/../../..")
 add_executable(rnqnx_worklets_lifecycle_test

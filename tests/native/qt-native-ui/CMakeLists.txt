@@ -7,7 +7,7 @@ endif()
 # Loads the real drawer, tab bar and ExpoImage items in an offscreen
 # QQuickWindow and drives them with Qt pointer and key events. Host evidence
 # only: no Fabric, no React Native, no QNX.
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Qml Quick Test Network)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Qml Quick Test Network)
 set(RNQNX_NATIVE_UI_QML_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../native/qt/nativeui")
 cmake_path(NORMAL_PATH RNQNX_NATIVE_UI_QML_DIR)
 set(RNQNX_VNEXT "${CMAKE_CURRENT_LIST_DIR}/../../../vnext")

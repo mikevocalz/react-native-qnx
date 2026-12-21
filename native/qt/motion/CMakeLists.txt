@@ -11,7 +11,7 @@ if(NOT CMAKE_SYSTEM_NAME MATCHES "^(QNX|Linux|Darwin)$")
   message(FATAL_ERROR "Native Qt motion is audited only for QNX and Linux/macOS hosts")
 endif()
 
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Quick)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Quick)
 add_library(rnqnx_qt_motion STATIC
   MotionController.cpp MotionController.h MotionTypes.h
   MotionTransform.cpp MotionTransform.h)

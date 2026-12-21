@@ -12,7 +12,7 @@ if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
   message(FATAL_ERROR "The Qt video component supports Linux, macOS and QNX build targets only")
 endif()
 
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Qml Quick Multimedia)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Qml Quick Multimedia)
 add_library(rnqnx_qt_video STATIC QtVideoItem.cpp QtVideoItem.h)
 set_target_properties(rnqnx_qt_video PROPERTIES AUTOMOC ON POSITION_INDEPENDENT_CODE ON)
 target_compile_features(rnqnx_qt_video PUBLIC cxx_std_17)

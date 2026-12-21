@@ -10,7 +10,7 @@ if(NOT RNQNX_ENABLE_QT_RNSVG)
 endif()
 
 option(RNQNX_QT_RNSVG_SANITIZERS "Instrument the react-native-svg renderer and tests with ASan/UBSan" OFF)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Quick Test)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Quick Test)
 if(NOT TARGET rnqnx_qt_rnsvg)
   add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../../native/qt/rnsvg" "${CMAKE_CURRENT_BINARY_DIR}/rnsvg")
 endif()

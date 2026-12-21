@@ -6,7 +6,7 @@
     "reactNativeQnx": "0.1.0",
     "reactNative": "0.88.1",
     "hermes": "hermes-v260318099.0.5",
-    "qt": "6.11.1",
+    "qt": "6.12.0",
     "sdp": null
   },
   "hermesBytecodeVersion": 99,

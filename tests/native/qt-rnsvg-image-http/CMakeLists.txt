@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # `-DRNQNX_QT_RNSVG_SANITIZERS=ON` instruments everything with ASan and UBSan
 # (Linux Clang or GCC).
 option(RNQNX_QT_RNSVG_SANITIZERS "Instrument the renderer and this test with ASan/UBSan" OFF)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Network Quick Test)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Network Quick Test)
 
 set(RNQNX_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../..")
 add_subdirectory("${RNQNX_ROOT}/native/qt/rnsvg" "${CMAKE_CURRENT_BINARY_DIR}/rnsvg")

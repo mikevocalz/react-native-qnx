@@ -12,7 +12,7 @@ if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
   message(FATAL_ERROR "The Qt SVG experiment supports Linux, macOS and QNX build targets only")
 endif()
 
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Quick Svg)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Quick Svg)
 add_library(rnqnx_qt_svg STATIC
   QtSvgItem.cpp QtSvgItem.h SvgDocument.h
   SvgDocumentValidation.cpp SvgDocumentValidation.h

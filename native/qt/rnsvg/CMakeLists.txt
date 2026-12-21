@@ -14,7 +14,7 @@ endif()
 
 # Core, Gui and Quick only: this renderer paints with QPainter and does not
 # link Qt6::Svg, so it adds no module the QNX Qt runtime would have to carry.
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Quick)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Quick)
 
 # One directory per responsibility: the model and Qt items at this level,
 # then scene/ (traversal and painting), text/, filter/ and image/. Sources are

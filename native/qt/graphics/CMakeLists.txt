@@ -10,7 +10,7 @@ endif()
 if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
   message(FATAL_ERROR "RNQNX_ENABLE_QT_GRAPHICS requires a Linux, macOS or QNX Qt host")
 endif()
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Quick)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Quick)
 add_library(rnqnx_qt_graphics STATIC
   GraphicsSurfaceState.cpp GraphicsSurfaceState.h QtGraphicsSurface.cpp QtGraphicsSurface.h)
 set_target_properties(rnqnx_qt_graphics PROPERTIES AUTOMOC ON POSITION_INDEPENDENT_CODE ON)
