@@ -393,6 +393,29 @@ try {
       JSON.stringify(dev).includes('org.example.renamed'),
     'run:qnx plans Metro and the runner launch from env and the Expo config'
   );
+  // With Expo CLI installed, qnx runs expo start; Marathon, which Expo CLI
+  // does not serve, defaults to the rnqnx server instead of failing.
+  await mkdir(path.join(project, 'node_modules/expo/bin'), { recursive: true });
+  await writeFile(
+    path.join(project, 'node_modules/expo/package.json'),
+    JSON.stringify({ name: 'expo', version: '58.1.1' })
+  );
+  await writeFile(path.join(project, 'node_modules/expo/bin/cli'), '');
+  const board = {
+    RNQNX_DEVICE: 'user@board.local',
+    RNQNX_RUNNER_DIR: '/data/home/qnxuser/rnqnx-runners/runner-1',
+  };
+  /** @param {string} platform */
+  const server = async (platform) =>
+    JSON.parse(
+      (
+        await captured(() =>
+          expoRunMain([platform, '--project', project, '--dry-run'], undefined, board)
+        )
+      ).out
+    ).metro.server;
+  ok((await server('qnx')) === 'expo start', 'run qnx uses Expo CLI when installed');
+  ok((await server('marathon')) === 'project start', 'run marathon uses the rnqnx server');
   const release = JSON.parse(
     (
       await captured(() =>

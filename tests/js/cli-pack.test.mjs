@@ -73,6 +73,10 @@ try {
     await lstat(path.join(app, appManifest.dependencies[name].slice('file:'.length)));
   }
   ok(
+    appManifest.scripts.qnx === 'rnqnx run qnx',
+    'a vendor app made by an installed CLI calls rnqnx, not a cache path'
+  );
+  ok(
     (await readFile(path.join(app, 'pnpm-workspace.yaml'), 'utf8')).includes(
       'expo-modules-autolinking@58.1.0.patch'
     ),

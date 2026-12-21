@@ -429,7 +429,8 @@ export async function expoRunMain(argv, fixed, env = process.env) {
     ...opt('--runner', runner),
     ...opt('--launcher', values.launcher),
     ...opt('--port', values.port),
-    ...opt('--metro', values.metro),
+    // Expo CLI serves only the qnx platform; Marathon uses the rnqnx server.
+    ...opt('--metro', values.metro ?? (platform === 'marathon' ? 'rnqnx' : undefined)),
     ...opt('--host-address', values['host-address']),
     ...ssh,
     ...(values['reset-cache'] ? ['--reset-cache'] : []),

@@ -296,12 +296,15 @@ export function registryPlatformPackages(marathon) {
   return Object.fromEntries(names.map((name) => ['@rn-qnx/' + name, expected['@rn-qnx/' + name]]));
 }
 
-/** The app's Expo-style scripts. In vendor mode the CLI is not a dependency
- * of the app, so the scripts call this checkout's CLI by path.
+/** The app's Expo-style scripts. A vendor-mode app made from a source
+ * checkout calls that checkout's CLI by path, which lasts as long as the
+ * checkout. Every other app calls rnqnx: registry apps install it as a
+ * devDependency, and vendor apps made from an installed CLI use the rnqnx on
+ * PATH (npm install --global), like project add-qnx, never an npx cache path.
  * @param {string[]} platforms @param {string} packages */
 export function appScripts(platforms, packages) {
   const rnqnx =
-    packages === 'vendor'
+    packages === 'vendor' && isSourceCheckout()
       ? 'node ' + JSON.stringify(path.join(sourceRoot, 'packages/react-native-qnx-cli/src/bin.mjs'))
       : 'rnqnx';
   /** @type {Record<string, string>} */
