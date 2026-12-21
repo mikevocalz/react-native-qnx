@@ -11,8 +11,11 @@ function(rnqnx_add_runtime_robustness_host_test)
     message(FATAL_ERROR "rnqnx_add_runtime_robustness_host_test requires rnqnx_react_host")
   endif()
   get_filename_component(root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/.." ABSOLUTE)
+  # QtUiThread is compiled in directly: rnqnx_worklets exists only with
+  # RNQNX_ENABLE_WORKLETS, and this test does not link it.
   add_executable(rnqnx_runtime_robustness_host_test
-    "${root}/tests/cpp/RuntimeRobustnessHostTest.cpp")
+    "${root}/tests/cpp/RuntimeRobustnessHostTest.cpp"
+    "${root}/vnext/src/worklets/QtUiThread.cpp")
   target_link_libraries(rnqnx_runtime_robustness_host_test PRIVATE rnqnx_react_host)
   rnqnx_enable_strict_warnings(rnqnx_runtime_robustness_host_test)
   set_target_properties(rnqnx_runtime_robustness_host_test PROPERTIES

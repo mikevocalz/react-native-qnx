@@ -17,6 +17,7 @@
 #include "react-native-qnx/runtime/QtRuntimeTaskQueue.h"
 #include "react-native-qnx/runtime/QueuedCallTarget.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
+#include "react-native-qnx/worklets/QtUiThread.h"
 
 #include <jsi/jsi.h>
 
@@ -448,6 +449,23 @@ void jsThreadCallsDuringShutdownFailInsteadOfWaiting() {
   thread.close();  // Idempotent.
 }
 
+/// The UI-worklet thread's constructor returns with the thread's id published
+/// and its loop accepting posts. It now sleeps on a condition variable until
+/// the thread starts instead of spinning on yield(); the contract is the same.
+void uiThreadStartsWithItsIdPublished() {
+  for (int i = 0; i < 50; ++i) {
+    rnqnx::worklets::QtUiThread ui(QStringLiteral("robustness-ui"));
+    EXPECT(ui.id() != std::thread::id{});
+    EXPECT(ui.id() != std::this_thread::get_id());
+    EXPECT(!ui.isCurrent());
+    std::promise<std::thread::id> ranOn;
+    EXPECT(ui.post([&ranOn] { ranOn.set_value(std::this_thread::get_id()); }));
+    auto future = ranOn.get_future();
+    EXPECT(future.wait_for(5s) == std::future_status::ready);
+    EXPECT(future.get() == ui.id());
+  }
+}
+
 struct ChildResult {
   std::string stderrText;
   int signal{0};
@@ -564,6 +582,7 @@ int main(int argc, char** argv) {
       {"queuedWorkThatThrowsIsReported", queuedWorkThatThrowsIsReported},
       {"jsThreadCallsDuringShutdownFailInsteadOfWaiting",
        jsThreadCallsDuringShutdownFailInsteadOfWaiting},
+      {"uiThreadStartsWithItsIdPublished", uiThreadStartsWithItsIdPublished},
   };
 
   for (const auto& test : tests) {

@@ -53,7 +53,7 @@ Cancellation does not free a running worker's slot early. A cancelled task that 
 
 ## Worklets
 
-`QtUiThread` is a `QThread` with an event loop whose id is published after start. `QtUIScheduler` posts one wakeup per batch of UI jobs. Its header states that this thread is neither the GUI thread nor a separate JavaScript thread. Dedicated JavaScript-thread work for Worklets is listed as open in [`docs/handoff/CURRENT_STATE.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/handoff/CURRENT_STATE.md).
+`QtUiThread` is a `QThread` with an event loop whose id is published after start; the constructor sleeps on a condition variable until the new thread has published it. `QtUIScheduler` posts one wakeup per batch of UI jobs. Its header states that this thread is neither the GUI thread nor a separate JavaScript thread. Dedicated JavaScript-thread work for Worklets is listed as open in [`docs/handoff/CURRENT_STATE.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/handoff/CURRENT_STATE.md).
 
 ## Shutdown
 
