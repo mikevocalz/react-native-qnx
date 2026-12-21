@@ -39,6 +39,6 @@ ADR-0015 was filed as a second ADR-0013 and renumbered on 2026-11-11. Links to
 open-source Qt decision only.
 
 Statuses were checked against each record's Status section on 2026-12-21.
-ADR-0012 (Quick Controls style) remains Proposed: the `Basic` default is in
-use (`vnext/src/keyboard/CuteKeyboard.cpp` sets it), but the Pi gallery proof
-and owner acceptance it names are not recorded.
+ADR-0012 (Quick Controls style) remains Proposed: the opt-in in-app keyboard
+selects its `Basic` style (`vnext/src/keyboard/CuteKeyboard.cpp`), but the Pi
+gallery proof and owner acceptance the record names are not recorded.
