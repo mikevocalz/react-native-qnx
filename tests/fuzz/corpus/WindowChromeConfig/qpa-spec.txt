@@ -1,0 +1,1 @@
+qnx:no-fullscreen; qnx ;xcb:foo;wayland-egl

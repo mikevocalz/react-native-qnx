@@ -145,6 +145,44 @@ QNX validation must use the exact commands and evidence requirements in
 QNX validation row from a host-only result. Host tests are not a substitute for
 compiling against the installed SDP and running on the target.
 
+## Fuzzing
+
+`tests/fuzz` holds libFuzzer targets for the native parsers that read app-,
+network- or config-supplied input: the Qt SVG document validator
+(`SvgDocument`), react-native-svg path data (`RnsvgPath`), the BlurHash and
+ThumbHash decoders (`ImageHash`), the runner preflight reader
+(`RuntimePreflight`) and the window chrome config and QPA spec parsing
+(`WindowChromeConfig`). Each target compiles only its parser plus Qt Core and
+Gui, so it needs neither Hermes nor the React Native graph. The
+[`fuzz` workflow](.github/workflows/fuzz.yml) runs every target for 60 seconds
+on pull requests that touch a fuzzed parser and for 10 minutes weekly.
+
+The build needs LLVM Clang with its compiler-rt runtime (Ubuntu:
+`clang-18 libclang-rt-18-dev`; AppleClang has no libFuzzer) and the project's
+host Qt. `RNQNX_BUILD_FUZZERS` defaults to OFF and is rejected for QNX and
+cross builds.
+
+```bash
+cmake -S . -B build/fuzz -G Ninja \
+  -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+  -DBUILD_TESTING=OFF -DRNQNX_FETCH_REACT_NATIVE_DEPS=OFF \
+  -DRNQNX_BUILD_FUZZERS=ON
+cmake --build build/fuzz
+# Fuzz one target for a minute from a scratch copy of its seeds:
+mkdir -p /tmp/rnqnx-fuzz && cp tests/fuzz/corpus/RnsvgPath/* /tmp/rnqnx-fuzz/
+build/fuzz/fuzz/rnqnx_fuzz_RnsvgPath /tmp/rnqnx-fuzz \
+  -dict=tests/fuzz/dict/RnsvgPath.dict -max_total_time=60
+# Reproduce a saved crash:
+build/fuzz/fuzz/rnqnx_fuzz_RnsvgPath crash-<hash>
+```
+
+A finding is a bug in the parser, not in the target: fix the source, add the
+minimised input to `tests/fuzz/corpus/<Target>/` as `regression-<what>`, and
+add a unit test next to the parser's existing tests. Keep seed files small and
+hand-written. A target may also assert a property the parser documents
+(`RNQNX_FUZZ_ASSERT` in `tests/fuzz/FuzzSupport.h`); a broken property fails
+like a sanitizer report.
+
 ## Handoff
 
 Keep the handoff usable throughout the work, not only at the end. Before
