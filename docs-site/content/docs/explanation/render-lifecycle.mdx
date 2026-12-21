@@ -106,6 +106,8 @@ A React update reaches the screen in six steps: React renders in JavaScript, Fab
 
 The host builds one `QtReactHost`, then runs these calls in order (`vnext/probes/playground/main.cpp`): `installTurboModuleBinding`, `installComponentProvider`, `installPlatformConstants`, `installTimers`, `evaluate` the bundle, `startSurface`, `setWindowSize`.
 
+`evaluate` takes the script as a string or as a `jsi::Buffer`. `QtMappedFileBuffer::open(path)` maps a bundle file read-only (`QFile::map`) and hands Hermes the mapping: Hermes bytecode runs from it in place, and JavaScript source skips the host's copies (Hermes still makes one zero-terminated copy to compile). The React probe (`vnext/probes/react-qnx/main.cpp`) loads its bundle this way; the playground still reads the file into memory and passes a string.
+
 `startSurface` creates a `SurfaceHandler`, registers it with the `Scheduler`, sets props and layout constraints, and starts it. `UIManager::startSurface` then hops the runtime executor and calls `RN$AppRegistry.runApplication`, which makes React render the first tree. `evaluate` must return before this point, so the bundle has already registered the app component.
 
 ## 1. React renders

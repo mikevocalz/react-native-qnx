@@ -13,6 +13,7 @@
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtFrameClock.h"
 #include "react-native-qnx/runtime/QtJsThread.h"
+#include "react-native-qnx/runtime/QtMappedFileBuffer.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
 #include "react-native-qnx/runtime/QtRuntimeTaskQueue.h"
 #include "react-native-qnx/runtime/QueuedCallTarget.h"
@@ -23,12 +24,14 @@
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QDebug>
 #include <QGuiApplication>
 #include <QMetaObject>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QTemporaryDir>
 #include <QThread>
 
 #include <algorithm>
@@ -54,6 +57,7 @@ using rnqnx::fabric::QtQuickMountingLayer;
 using rnqnx::fabric::ShadowViewMutationAdapter;
 using rnqnx::runtime::QtFrameClock;
 using rnqnx::runtime::QtJsThread;
+using rnqnx::runtime::QtMappedFileBuffer;
 using rnqnx::runtime::QtReactHost;
 using rnqnx::runtime::QtRuntimeTaskQueue;
 using rnqnx::runtime::QueuedCallTarget;
@@ -449,6 +453,49 @@ void jsThreadCallsDuringShutdownFailInsteadOfWaiting() {
   thread.close();  // Idempotent.
 }
 
+void writeFile(const QString& path, const QByteArray& contents) {
+  QFile file(path);
+  if (!file.open(QIODevice::WriteOnly) || file.write(contents) != contents.size()) {
+    throw TestFailure("could not write " + path.toStdString());
+  }
+}
+
+/// A bundle file reaches Hermes through a mapped buffer, with no host-side
+/// string copy, in both threading modes; the source URL still feeds
+/// SourceCode. An empty file maps to an empty buffer, a missing one to null
+/// with an error, and a null buffer is refused.
+void bundlesEvaluateFromAMappedFile() {
+  QTemporaryDir dir;
+  EXPECT(dir.isValid());
+  const QString path = dir.filePath(QStringLiteral("bundle.js"));
+  writeFile(path, "globalThis.mappedAnswer = 6 * 7;\n");
+
+  QString error;
+  const auto bundle = QtMappedFileBuffer::open(path, &error);
+  EXPECT_DETAIL(bundle != nullptr, error.toStdString());
+  EXPECT(bundle->isMapped());
+  EXPECT(bundle->size() == static_cast<std::size_t>(QFile(path).size()));
+
+  for (const bool jsThread : {false, true}) {
+    HostFixture fixture(QtReactHost::Options{.jsThread = jsThread});
+    auto& host = fixture.host();
+    host.installTurboModuleBinding();
+    EXPECT_DETAIL(host.evaluate(bundle, path.toStdString()), host.lastError().toStdString());
+    EXPECT(number(host, "globalThis.mappedAnswer") == 42);
+    EXPECT(number(host, "nativeModuleProxy.SourceCode.getConstants().scriptURL.startsWith('file://') ? 1 : 0") == 1);
+    EXPECT(!host.evaluate(std::shared_ptr<const facebook::jsi::Buffer>{}, "null.js"));
+    EXPECT(host.lastError().contains(QStringLiteral("No script")));
+  }
+
+  const QString emptyPath = dir.filePath(QStringLiteral("empty.js"));
+  writeFile(emptyPath, QByteArray());
+  const auto empty = QtMappedFileBuffer::open(emptyPath);
+  EXPECT(empty != nullptr && empty->size() == 0);
+  error.clear();
+  EXPECT(QtMappedFileBuffer::open(dir.filePath(QStringLiteral("missing.js")), &error) == nullptr);
+  EXPECT(!error.isEmpty());
+}
+
 /// The UI-worklet thread's constructor returns with the thread's id published
 /// and its loop accepting posts. It now sleeps on a condition variable until
 /// the thread starts instead of spinning on yield(); the contract is the same.
@@ -583,6 +630,7 @@ int main(int argc, char** argv) {
       {"jsThreadCallsDuringShutdownFailInsteadOfWaiting",
        jsThreadCallsDuringShutdownFailInsteadOfWaiting},
       {"uiThreadStartsWithItsIdPublished", uiThreadStartsWithItsIdPublished},
+      {"bundlesEvaluateFromAMappedFile", bundlesEvaluateFromAMappedFile},
   };
 
   for (const auto& test : tests) {

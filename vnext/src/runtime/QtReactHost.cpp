@@ -1163,8 +1163,18 @@ const std::shared_ptr<const ContextContainer>& QtReactHost::contextContainer()
 bool QtReactHost::evaluate(
     const std::string& source,
     const std::string& sourceUrl) {
+  return evaluate(std::make_shared<const facebook::jsi::StringBuffer>(source), sourceUrl);
+}
+
+bool QtReactHost::evaluate(
+    std::shared_ptr<const facebook::jsi::Buffer> script,
+    std::string sourceUrl) {
   if (jsThread_ && !jsThread_->isCurrent()) {
-    return onJs([&] { return evaluate(source, sourceUrl); });
+    return onJs([&] { return evaluate(script, sourceUrl); });
+  }
+  if (!script) {
+    impl_->lastError = QStringLiteral("No script to evaluate");
+    return false;
   }
 #if RNQNX_ENABLE_FRAME_TRACE
   TraceSpan trace(impl_->trace, TraceStage::Evaluate);
@@ -1201,8 +1211,7 @@ bool QtReactHost::evaluate(
     impl_->runtimeScheduler->scheduleWork(
         [&](facebook::jsi::Runtime& runtime) {
           try {
-            runtime.evaluateJavaScript(
-                std::make_unique<facebook::jsi::StringBuffer>(source), sourceUrl);
+            runtime.evaluateJavaScript(script, sourceUrl);
           } catch (...) {
             evaluationError = std::current_exception();
           }

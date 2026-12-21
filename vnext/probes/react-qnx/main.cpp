@@ -2,6 +2,7 @@
 // Only a loaded Metro bundle may create/update the items asserted here.
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
+#include "react-native-qnx/runtime/QtMappedFileBuffer.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 
@@ -9,7 +10,6 @@
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QElapsedTimer>
-#include <QFile>
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -112,10 +112,10 @@ int main(int argc, char** argv) {
     }
 #endif
     require(!bundlePath.isEmpty(), "bundle-required");
-    QFile bundleFile(bundlePath);
-    require(bundleFile.open(QIODevice::ReadOnly), "bundle-open");
-    const auto bundle = bundleFile.readAll();
-    require(bundleFile.error() == QFile::NoError && !bundle.isEmpty(), "bundle-read");
+    // Mapped, not read: the bundle reaches Hermes without a host-side copy.
+    const auto bundle = rnqnx::runtime::QtMappedFileBuffer::open(bundlePath);
+    require(bundle != nullptr, "bundle-open");
+    require(bundle->size() > 0, "bundle-read");
 
     QQmlEngine engine;
     QQuickItem root;
@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
     host.installPlatformConstants();
     host.installTimers();
     require(host.hasFabricUIManager(), "fabric-ui-manager-missing");
-    if (!host.evaluate(bundle.toStdString(), bundlePath.toStdString())) {
+    if (!host.evaluate(bundle, bundlePath.toStdString())) {
       throw std::runtime_error("bundle-evaluate: " + host.lastError().toStdString());
     }
 

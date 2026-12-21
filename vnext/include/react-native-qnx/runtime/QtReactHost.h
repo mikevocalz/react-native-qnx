@@ -244,7 +244,17 @@ class QtReactHost {
   /// Evaluates JavaScript on the runtime. Returns false and fills
   /// `lastError()` when the script throws. Must be called on the owning
   /// thread at an idle JS boundary; reentrant evaluation returns false.
+  /// Copies `source` once into a buffer; for a bundle on disk use the buffer
+  /// overload with `QtMappedFileBuffer`.
   bool evaluate(const std::string& source, const std::string& sourceUrl);
+
+  /// Evaluates a script held in `script`, JavaScript source or Hermes
+  /// bytecode, without copying it first (Hermes still copies source that is
+  /// not zero-terminated before compiling). Same contract as the string
+  /// overload; a null `script` returns false. The runtime may keep `script`
+  /// (Hermes runs bytecode in place), so it must stay valid for as long as
+  /// the runtime holds it, which a shared buffer guarantees.
+  bool evaluate(std::shared_ptr<const facebook::jsi::Buffer> script, std::string sourceUrl);
 
   /// True when `global.nativeFabricUIManager` is installed, which is what
   /// proves the UIManagerBinding reached the runtime.

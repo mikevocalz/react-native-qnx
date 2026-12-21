@@ -376,6 +376,7 @@ function(rnqnx_add_react_host_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/CrashReporting.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtRuntimeTaskQueue.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtFrameClock.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtMappedFileBuffer.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtJsThread.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QueuedCallTarget.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxExceptionsManager.cpp"
