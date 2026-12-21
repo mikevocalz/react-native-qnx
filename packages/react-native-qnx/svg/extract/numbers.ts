@@ -9,8 +9,8 @@ const separator = /[\s,]+/;
 
 /** A finite number, or `fallback` for NaN, Infinity or a non-numeric value. */
 export function toNumber(value: unknown, fallback: number): number {
-  if (value === undefined || value === null || value === '') return fallback;
-  const parsed = typeof value === 'number' ? value : parseFloat(String(value));
+  const parsed =
+    typeof value === 'number' ? value : typeof value === 'string' ? parseFloat(value) : NaN;
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 

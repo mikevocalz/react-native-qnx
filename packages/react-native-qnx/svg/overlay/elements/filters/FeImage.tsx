@@ -2,7 +2,7 @@ import React from 'react';
 import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeImage from '../../../fabric/FeImageNativeComponent';
-import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
+import { extractFilter } from '../../lib/extract/extractFilter';
 import { extractImage } from '../../../extract/filterExtras';
 
 export interface FeImageProps {

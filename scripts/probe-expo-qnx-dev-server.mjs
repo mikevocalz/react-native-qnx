@@ -259,10 +259,10 @@ try {
         delay(5000, undefined, { ref: false }).then(() => false),
       ]);
     }
-    if (!stopped)
-      throw new Error(
-        `Owned Expo supervisor ${child.pid} did not stop within the cleanup deadline`
-      );
+    assert.ok(
+      stopped,
+      `Owned Expo supervisor ${child.pid} did not stop within the cleanup deadline`
+    );
     const listening = await new Promise((resolve) => {
       const socket = net.createConnection({ host: '127.0.0.1', port });
       socket.once('connect', () => {

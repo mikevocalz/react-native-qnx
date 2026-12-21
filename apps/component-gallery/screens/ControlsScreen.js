@@ -2,32 +2,14 @@
 const React = require('react');
 const {
   View,
-  Text,
-  Image,
   Pressable,
   ScrollView,
-  FlatList,
-  SectionList,
   TextInput,
   Switch,
   ActivityIndicator,
-  Modal,
 } = require('react-native');
 const ui = require('../ui');
-const {
-  h,
-  INK,
-  MUTED,
-  ACCENT,
-  PANEL,
-  BACKGROUND,
-  GAP,
-  gridColumns,
-  useConformance,
-  Label,
-  Heading,
-  ActionButton,
-} = ui;
+const { h, INK, ACCENT, PANEL, useConformance, Label, Heading } = ui;
 
 function ControlsPage() {
   const text = useConformance((state) => state.text);

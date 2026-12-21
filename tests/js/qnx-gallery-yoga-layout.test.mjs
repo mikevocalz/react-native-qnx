@@ -199,8 +199,8 @@ for (const window of WINDOWS) {
           tabsMounted: drawerFirst ? false : true,
           bar,
         });
-        let tree = app.lay();
-        tree = app.patch(drawerFirst ? { tabsMounted: true } : { drawer: ['components'] });
+        app.lay();
+        const tree = app.patch(drawerFirst ? { tabsMounted: true } : { drawer: ['components'] });
         const label = `${window.width}x${window.height} ${bar} tab=${tab} drawerFirst=${drawerFirst}`;
         const screen = tabPage(tree, tab);
         assert.ok(screen, `${label}: the ${tab} page was laid out`);

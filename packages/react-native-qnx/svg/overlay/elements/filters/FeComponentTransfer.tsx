@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeComponentTransfer from '../../../fabric/FeComponentTransferNativeComponent';

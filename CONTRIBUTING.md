@@ -75,6 +75,12 @@ way and its portability claims stay honest.
   `skipLibCheck` would skip, and fails when a TypeScript file in `packages/`
   belongs to no project. Package configs extend `tsconfig.base.json`, with
   `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
+- `pnpm lint` is a hard gate: Prettier's check, then ESLint (`eslint.config.mjs`:
+  `@eslint/js` recommended, type-aware `typescript-eslint` recommended, and the
+  Rules of Hooks). Fix findings instead of disabling rules inline. Packages that
+  another workstream owns (`packages/expo-*`, `packages/react-native-qnx-cli`,
+  `packages/qnx-devtools`, `template/`) are linted with their current findings
+  reported as warnings.
 - `tests/js/declaration-exports.test.mjs` checks that each hand-written `.d.ts`
   exports the same values as its CommonJS module.
 - Keep implementation, tests, generated artifacts, cited seams, support tables,

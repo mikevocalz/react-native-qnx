@@ -96,7 +96,8 @@ async function checkInterruptedSupervisor(signal) {
         try {
           process.kill(directPid, 'SIGKILL');
         } catch (error) {
-          if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'ESRCH') throw error;
+          // Only "already gone" is expected; anything else fails the cleanup.
+          assert.equal(/** @type {NodeJS.ErrnoException} */ (error).code, 'ESRCH');
         }
       }
       child.kill('SIGKILL');

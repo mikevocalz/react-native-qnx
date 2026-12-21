@@ -3,7 +3,7 @@
 // app even when the app's own socket is unreachable.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -168,7 +168,7 @@ done < "${state}/pids"
 
   // 7. Other apps and other users' processes are not this app.
   await reset();
-  const other = await fake('org.rnqnx.animshowcase');
+  await fake('org.rnqnx.animshowcase');
   await fake('org.rnqnx.showcase', String(Number(uid) + 1));
   assert.equal((await run([])).status, 0);
   assert.deepEqual(await calls(), ['']);

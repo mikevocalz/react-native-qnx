@@ -2,7 +2,7 @@ import React from 'react';
 import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeTurbulence from '../../../fabric/FeTurbulenceNativeComponent';
-import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
+import { extractFilter } from '../../lib/extract/extractFilter';
 import { extractTurbulence } from '../../../extract/filterExtras';
 import type { NumberArray, NumberProp } from '../../../extract/numbers';
 

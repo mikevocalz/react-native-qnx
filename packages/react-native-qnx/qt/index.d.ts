@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react';
 import type { NativeSyntheticEvent, ViewProps } from 'react-native';
 
 export interface SvgDocumentLoad {
@@ -59,9 +59,7 @@ export interface QtVideoProps extends Omit<ViewProps, 'children'> {
 }
 
 /** Requires a host built with RNQNX_ENABLE_QT_VIDEO=ON. */
-export const QtVideo: import('react').ForwardRefExoticComponent<
-  QtVideoProps & import('react').RefAttributes<QtVideoHandle>
->;
+export const QtVideo: ForwardRefExoticComponent<QtVideoProps & RefAttributes<QtVideoHandle>>;
 
 export interface RiveViewProps extends Omit<ViewProps, 'children' | 'onError'> {
   readonly source: string;

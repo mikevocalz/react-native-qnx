@@ -50,9 +50,7 @@ export default class Filter extends Shape<FilterProps> {
 
   override render() {
     const { id, x, y, width, height, filterUnits, primitiveUnits } = this.props;
-    const { colorInterpolationFilters } = extractColorInterpolation(
-      this.props as Parameters<typeof extractColorInterpolation>[0]
-    );
+    const { colorInterpolationFilters } = extractColorInterpolation(this.props);
 
     const filterProps = {
       name: id,

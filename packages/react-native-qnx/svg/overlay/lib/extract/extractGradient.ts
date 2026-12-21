@@ -9,7 +9,7 @@ import { own } from '../../../extract/numbers';
 const spreadMethods: { [name: string]: number } = { pad: 0, reflect: 1, repeat: 2 };
 
 type GradientProps = Parameters<typeof upstreamExtractGradient>[0] & {
-  spreadMethod?: 'pad' | 'reflect' | 'repeat' | string;
+  spreadMethod?: 'pad' | 'reflect' | 'repeat' | (string & {});
 };
 
 export default function extractGradient(props: GradientProps, parent: unknown) {
