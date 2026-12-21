@@ -6,7 +6,7 @@ include_guard(GLOBAL)
 #
 # tests/benchmarks/ is also a standalone project for A/B runs against a saved
 # copy of the mounting implementation; see
-# docs/evidence/pi400-host-validation-2026-11-07.md. This target links the
+# the 2026-11-07 Pi 400 host validation receipt. This target links the
 # real rnqnx_views_qt library instead, so it cannot drift from the renderer's
 # source list.
 option(RNQNX_BUILD_BENCHMARKS "Build the opt-in host benchmarks (they print results and gate nothing)" OFF)
