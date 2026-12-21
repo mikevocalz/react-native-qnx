@@ -184,6 +184,22 @@
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_CXX_SCAN_FOR_MODULES": "OFF"
       }
+    },
+    {
+      "name": "linux-host-coverage",
+      "displayName": "Linux host C++ source-based coverage (clang)",
+      "description": "The linux-host-renderer graph in Debug with clang source-based coverage on vnext/ and native/ only (cmake/coverage-profile-list.txt) and the sanitizers off. Used by .github/workflows/coverage.yml with scripts/ci/llvm-coverage-report.sh.",
+      "inherits": "linux-host-renderer",
+      "binaryDir": "${sourceDir}/build/linux-host-coverage",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "RNQNX_ENABLE_HOST_SANITIZERS": "OFF",
+        "CMAKE_C_FLAGS": "-fprofile-instr-generate -fcoverage-mapping -fprofile-list=${sourceDir}/cmake/coverage-profile-list.txt",
+        "CMAKE_CXX_FLAGS": "-fprofile-instr-generate -fcoverage-mapping -fprofile-list=${sourceDir}/cmake/coverage-profile-list.txt",
+        "CMAKE_EXE_LINKER_FLAGS": "-fprofile-instr-generate",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fprofile-instr-generate",
+        "CMAKE_MODULE_LINKER_FLAGS": "-fprofile-instr-generate"
+      }
     }
   ],
   "buildPresets": [
@@ -237,6 +253,11 @@
       "name": "linux-host-renderer",
       "configurePreset": "linux-host-renderer",
       "jobs": 2
+    },
+    {
+      "name": "linux-host-coverage",
+      "configurePreset": "linux-host-coverage",
+      "jobs": 2
     }
   ],
   "testPresets": [
@@ -263,6 +284,17 @@
       "execution": {
         "noTestsAction": "error",
         "timeout": 180
+      }
+    },
+    {
+      "name": "linux-host-coverage",
+      "configurePreset": "linux-host-coverage",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "timeout": 300
       }
     }
   ]
