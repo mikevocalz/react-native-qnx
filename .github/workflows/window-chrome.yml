@@ -32,7 +32,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: jurplel/install-qt-action@v4
         with:
-          version: '6.11.1'
+          version: '6.12.1'
           host: linux
           target: desktop
           arch: linux_gcc_64

@@ -1,3 +1,14 @@
+// Marathon-Shell owns the input panel and React Native Keyboard events on a
+// Marathon host (native/platform/linux-host/MarathonKeyboard.hpp). The
+// in-app CuteKeyboard would select a second input context and hide the shell
+// keyboard, so the two cannot share a binary. CMake skips Marathon targets;
+// this stops a build that sets both by hand. See docs/qt-cute-keyboard.md.
+#if defined(RNQNX_MARATHON_HOST) && defined(RNQNX_ENABLE_CUTE_KEYBOARD)
+#error "RNQNX_ENABLE_CUTE_KEYBOARD is for standalone hosts; Marathon-Shell owns the input panel"
+#endif
+#if defined(RNQNX_MARATHON_HOST) && defined(RNQNX_ENABLE_QT_DOCUMENTS)
+#error "RNQNX_ENABLE_QT_DOCUMENTS is for standalone hosts; Marathon-Shell owns document handling"
+#endif
 #include "react-native-qnx/views/QtTextInputQml.h"
 // Runs apps/rn-playground in a real window.
 //
@@ -13,6 +24,18 @@
 // useful on a machine with no display.
 
 #include "SurfaceGeometry.h"
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+#include "CuteKeyboard.h"
+#endif
+#ifdef RNQNX_ENABLE_QT_DOCUMENTS
+#if !defined(RNQNX_PLAYGROUND_NITRO_QNX) || !defined(RNQNX_PLAYGROUND_NITRO_QT)
+#error "RNQNX_ENABLE_QT_DOCUMENTS reaches JavaScript through Nitro v1; build with the owned Nitro Qt dispatcher"
+#endif
+#include "QnxDocumentsBackend.hpp"
+#include "QtDocumentServices.h"
+#include "QtDocuments.h"
+#include "react-native-qnx/runtime/QueuedCallTarget.h"
+#endif
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
@@ -398,6 +421,9 @@ int main(int argc, char** argv) {
   // QML_NO_TOUCH_COMPRESSION itself keeps its value.
   if (!qEnvironmentVariableIsSet("QML_NO_TOUCH_COMPRESSION"))
     qputenv("QML_NO_TOUCH_COMPRESSION", "1");
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+  if (!rnqnx::keyboard::prepare()) return 1;
+#endif
   QGuiApplication app(argc, argv);
 #if defined(RNQNX_ENABLE_VULKAN)
   // Must precede the first window, including any windows created by QML.
@@ -901,6 +927,10 @@ int main(int argc, char** argv) {
   }
 
   QQmlEngine engine;
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+  auto cuteKeyboard = rnqnx::keyboard::attach(engine, window);
+  if (!cuteKeyboard) return 1;
+#endif
   rnqnx::views::QtQuickItemFactory factory(engine);
   factory.registerType(QStringLiteral("View"), QByteArray(kViewSource));
   factory.registerType(QStringLiteral("Text"), QByteArray(kTextSource));
@@ -1047,6 +1077,18 @@ int main(int argc, char** argv) {
   rnqnx::fabric::QtTouchDispatcher touchDispatcher(layer, *mountRoot);
   adapter.setTouchDispatcher(&touchDispatcher);
   window.installEventFilter(&touchDispatcher);
+#ifdef RNQNX_ENABLE_CUTE_KEYBOARD
+  touchDispatcher.addInputShield(*cuteKeyboard);
+#endif
+#ifdef RNQNX_ENABLE_QT_DOCUMENTS
+  // Outlive every React host: the QnxDocuments Nitro class queues its calls
+  // here from the JS thread until the host's teardown hook has run.
+  rnqnx::runtime::QueuedCallTarget documentCalls;
+  rnqnx::documents::QtDocuments documents(engine, window,
+      [&layer](int tag) { return layer.itemForTag(tag); });
+  const auto documentServices = rnqnx::documents::makeDocumentServices(documents, documentCalls);
+  touchDispatcher.addInputShield(documents.inputShield());
+#endif
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (chrome) for (auto* shield : chrome->inputShields()) touchDispatcher.addInputShield(*shield);
 #endif
@@ -1202,6 +1244,12 @@ int main(int argc, char** argv) {
     return {};
   };
   host.delegate().setTouchDispatcher(&touchDispatcher);
+#if RNQNX_ENABLE_TABLET_INPUT
+  const auto tabletBinding = touchDispatcher.bindTablet([&host](folly::dynamic payload) {
+    host.callFunctionOnModule("RCTDeviceEventEmitter", "emit",
+        folly::dynamic::array("rnqnxTablet", std::move(payload)), true);
+  });
+#endif
 #if RNQNX_ENABLE_DEV_SUPPORT
   if (dev) {
     host.setTurboModuleProvider(
@@ -1230,6 +1278,17 @@ int main(int argc, char** argv) {
       windowsBackend = rnqnx::nitro::installQnxWindows(nitroDispatcher, windowServices->services());
     });
     host.addTeardownHook([windowsBackend] { windowsBackend->teardown(); });
+  }
+#endif
+#ifdef RNQNX_ENABLE_QT_DOCUMENTS
+  {
+    // The documents class owns pick Promises and drop listeners; its teardown
+    // hook releases them on the JS thread before Hermes goes.
+    std::shared_ptr<rnqnx::nitro::QnxDocumentsBackend> documentsBackend;
+    host.runOnJsThread([&] {
+      documentsBackend = rnqnx::nitro::installQnxDocuments(nitroDispatcher, documentServices);
+    });
+    host.addTeardownHook([documentsBackend] { documentsBackend->teardown(); });
   }
 #endif
 #else

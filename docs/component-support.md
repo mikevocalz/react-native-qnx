@@ -154,6 +154,11 @@ Limits:
   open for it. The option is off by default and in the Marathon CI build.
 - The QNX bundle keeps the `KeyboardAvoidingView` stub and the QNX host emits
   no keyboard events.
+- The optional in-app CuteKeyboard (`RNQNX_ENABLE_CUTE_KEYBOARD`,
+  [qt-cute-keyboard.md](qt-cute-keyboard.md)) is never built into a Marathon
+  host, so the shell keyboard keeps the input panel and these events. CMake
+  skips Marathon targets, and `main.cpp` stops a build that sets both
+  definitions (CTest `rnqnx_marathon_rejects_cute_keyboard`).
 
 ## `react-native-svg` elements (opt-in)
 

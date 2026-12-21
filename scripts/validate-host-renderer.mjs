@@ -22,6 +22,8 @@ const expectedTests = [
   'rnqnx_qtquick_host_probe',
   'rnqnx_playground_rejects_reported_fatal',
   'rnqnx_playground_allows_reported_soft',
+  'rnqnx_marathon_rejects_cute_keyboard',
+  'rnqnx_marathon_rejects_qt_documents',
 ];
 
 /** @param {string} command @param {string[]} args @param {boolean} capture */
@@ -66,6 +68,17 @@ if (/^RNQNX_ENABLE_ACCESSIBILITY_BRIDGE:BOOL=ON$/m.test(cache)) {
   );
 }
 const disabledQtTests = [];
+for (const [feature, name] of [
+  ['TABLET_INPUT', 'qt_tablet_input'],
+  ['QT_DOCUMENTS', 'qt_documents'],
+  ['QT_DOCUMENTS', 'qt_documents_hit'],
+  ['QT_DOCUMENTS', 'qt_documents_nitro'],
+  ['CUTE_KEYBOARD', 'rnqnx_cute_keyboard_smoke'],
+]) {
+  const enabled = new RegExp(`^RNQNX_ENABLE_${feature}:BOOL=ON$`, 'm').test(cache);
+  if (enabled) expectedTests.push(name);
+  else disabledQtTests.push(name);
+}
 if (/^RNQNX_ENABLE_WINDOW_API:BOOL=ON$/m.test(cache)) {
   expectedTests.push(
     'rnqnx_window_api',

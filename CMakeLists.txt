@@ -786,3 +786,22 @@ if(RNQNX_BUILD_GPU_CONSUMER)
     VERBATIM)
   add_dependencies(rnqnx_playground_qnx rnqnx_gpu_consumer)
 endif()
+
+# Marathon-Shell keeps the input panel and document handling on Marathon hosts.
+# These checks compile main.cpp with both definitions and expect its #error.
+if(BUILD_TESTING AND TARGET rnqnx_react_host AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  foreach(_rnqnx_owner IN ITEMS "CUTE_KEYBOARD|the input panel" "QT_DOCUMENTS|document handling")
+    string(REPLACE "|" ";" _rnqnx_owner "${_rnqnx_owner}")
+    list(GET _rnqnx_owner 0 _rnqnx_feature)
+    list(GET _rnqnx_owner 1 _rnqnx_owned)
+    string(TOLOWER "${_rnqnx_feature}" _rnqnx_test)
+    add_test(NAME rnqnx_marathon_rejects_${_rnqnx_test}
+      COMMAND "${CMAKE_CXX_COMPILER}" -std=c++20 -fsyntax-only -x c++
+        -DRNQNX_MARATHON_HOST=1 -DRNQNX_ENABLE_${_rnqnx_feature}=1
+        "${CMAKE_CURRENT_SOURCE_DIR}/vnext/probes/playground/main.cpp")
+    set_tests_properties(rnqnx_marathon_rejects_${_rnqnx_test} PROPERTIES
+      PASS_REGULAR_EXPRESSION "Marathon-Shell owns ${_rnqnx_owned}")
+  endforeach()
+endif()
+include(cmake/RnqnxCuteKeyboard.cmake)
+include(cmake/RnqnxCommunityControls.cmake)

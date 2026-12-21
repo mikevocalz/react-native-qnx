@@ -844,3 +844,44 @@ own lifecycle (hardening item H7 asks for per-root state and exactly-once event 
    editing. It returns only with a design decision and a `keyboard` reason.
 3. Closed: `setTitle` changes the bar text and accessible name only. rnqnx-winmgr names its dock and
    switcher entries from the desktop entry (app identity), as ADR-0016 item 5 keeps it.
+
+## Documents API (`RNQNX_ENABLE_QT_DOCUMENTS`): `QnxDocuments`, first slice implemented
+
+The Qt Quick file picker and local file drops of PR #276. Spec
+`packages/qnx-nitro-runtime/specs/QnxDocuments.nitro.ts`; binding
+`cpp/generated/QnxDocuments.binding.cpp` from `scripts/nitro-platform-codegen.mjs`, which now
+accepts an array of a named struct as a return or Promise value (not as a callback argument,
+property or struct field: the struct's `JSIConverter` exists only in the generated file).
+Skill sources as for the windows API (`margelo/react-native-skills@1e9e17be`); host evidence only.
+
+### Shape
+
+- One HybridObject, constructed per owner (`new QnxDocuments()`): `pick(multiple):
+Promise<QnxDocumentFile[]>`, `cancelPicks()`, `addDropTarget(tag, listener): number`,
+  `removeDropTarget(id)`. The listener gets `(kind, message, names, uris, mimeTypes)`, parallel
+  `string[]`s, as the windows inset listener gets eight numbers.
+- `QnxDocumentsBackend` (JS thread, one per runtime) owns the pending Promises and listeners.
+  `QtDocumentServices` (GUI) copies every call into a task on a GUI-owned `QueuedCallTarget` and
+  returns; it never runs a call inline. Events cross back through the Nitro Qt dispatcher.
+- Public API: `createQtDocumentSources()` in `@rn-qnx/react-native-qnx/qt/documents`, unchanged
+  in shape (`documentSource.pick`, `dropSource.subscribe`, `dispose`). It builds on
+  `createQnxDocuments()` from this package. The former `__rnqnxDocumentCommand` global and the
+  `rnqnxDocuments` device event are gone.
+
+### Error set
+
+| Condition                                                      | Code                    |
+| -------------------------------------------------------------- | ----------------------- |
+| No `installQnxDocuments` (option off, Marathon, not a Qt host) | `DOCUMENTS_UNAVAILABLE` |
+| Runtime torn down, or the JS owner disposed                    | `DOCUMENTS_DISPOSED`    |
+| A second picker while one is open; the dialog cannot open      | `DOCUMENT_PICK_FAILED`  |
+| No mounted view for the tag; 64 targets attached               | `DROP_TARGET_FAILED`    |
+| A tag that is not a positive integer below 2^31                | `INVALID_ARGUMENT`      |
+
+### Tests
+
+`qt_documents_nitro` (Hermes, `QtReactHost` with `jsThread` off and on): construction, an attach
+to a missing view, a drop's metadata, a busy second pick, `cancelPicks`, removal, teardown, and
+construction in a host that never installed the services. `qt_documents_hit`: presses reach a
+child view under a drop target with the input lifecycle off and on. `qt-documents.test.mjs`:
+the JS owner over a fake class. Not run: QNX VM, Pi 400, a user driving the dialog.
