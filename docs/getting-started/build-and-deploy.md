@@ -89,7 +89,7 @@ pnpm qnx doctor
 - `qcc` / `q++`, including the case where they exist under `${QNX_HOST}/usr/bin`
   but are not on `PATH`
 - QNX Screen and EGL headers/libraries
-- CMake, Ninja, Qt 6.11.1+ host tools (a warning: only the host renderer and
+- CMake, Ninja, Qt 6.12.0+ host tools (a warning: only the host renderer and
   `rnqnx_playground_qnx` need Qt), Node.js, pnpm, and Python
 - installed React Native/Expo/Nitro version and source contracts
 - target settings: with neither `QNX_TARGET_IP` nor `QNX_TARGET_USER` set, it

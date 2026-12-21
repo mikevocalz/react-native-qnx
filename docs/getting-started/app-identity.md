@@ -274,7 +274,7 @@ what it needs, and writes no `native-app.json`.
 
 | Host                         | Support                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ |
-| Linux, macOS                 | Built on first use with CMake 3.31.9 or later and Qt 6.11.1 or later (Core, Gui).                |
+| Linux, macOS                 | Built on first use with CMake 3.31.9 or later and Qt 6.12.0 or later (Core, Gui).                |
 | Windows and any other host   | The tool's CMake refuses to configure, so prepare-native fails. Run it on a Linux or macOS host. |
 | Cross-compiling environments | The tool is a host program; build it with a native host compiler, never the target one.          |
 

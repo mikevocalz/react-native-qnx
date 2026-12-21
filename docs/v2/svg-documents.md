@@ -135,7 +135,7 @@ rendered pixel colors, crop/fit/stretch, metadata, resizing, replacement,
 clear, invalid input, limits, and ownership. Its result does not establish
 QNX, Wayland, Marathon-shell, or physical-input support.
 
-With a qualified Qt 6.11.1 SDK on `CMAKE_PREFIX_PATH`, run the isolated test:
+With a qualified Qt 6.12.0 or newer SDK on `CMAKE_PREFIX_PATH`, run the isolated test:
 
 ```bash
 cmake -S tests/native/qt-svg -B build/qt-svg \

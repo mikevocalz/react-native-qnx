@@ -11,7 +11,7 @@ Not installable on QNX, per `docs/expo-delivery/sdk58-support.json` (a scan of p
 
 ## Setup
 
-`RNQNX_ENABLE_QT_VIDEO` (default OFF, `cmake/RnqnxQtNative.cmake`) builds `rnqnx_qt_video`. `native/qt/video/CMakeLists.txt` needs Qt 6.11.1 or newer with the Multimedia component, on Linux, macOS or QNX targets. The QML compiles into the binary. The Qt Multimedia add-on is a separate artifact. On the Pi 400 it was a separate directory, `qt612-media`.
+`RNQNX_ENABLE_QT_VIDEO` (default OFF, `cmake/RnqnxQtNative.cmake`) builds `rnqnx_qt_video`. `native/qt/video/CMakeLists.txt` needs Qt 6.12.0 or newer with the Multimedia component, on Linux, macOS or QNX targets. The QML compiles into the binary. The Qt Multimedia add-on is a separate artifact. On the Pi 400 it was a separate directory, `qt612-media`.
 
 Audio on the Pi 400 needs `io-snd` running. It was not running by default and was started as root with `io_snd.conf`. The output device is chosen by the `audioDevice` prop through `pickDevice` in `native/qt/video/QnxVideo.qml:58-74`: an id or description substring wins, empty picks a description containing `usb`, then the first id starting `plughw:`, then the default output. `onLoad` reports the chosen name. See [Qt tiers](/docs/reference/qt-tiers) and [licensing and packaging](/docs/explanation/licensing-and-packaging).
 

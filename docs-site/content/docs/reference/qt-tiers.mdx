@@ -5,7 +5,7 @@ description: Which Qt modules React Native QNX links or ships, by tier, with the
 
 The rule comes from [`docs/build-qt-modules.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/build-qt-modules.md): add one module at a time, with a justification, a licence check and QNX size and build-time data. Development follows the open-source Qt path ([ADR-0013](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0013-open-source-qt.md)). No paid Qt subscription is a prerequisite. Licence status for each module is in [ADR-0011](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0011-qt-module-licensing.md).
 
-Host builds require Qt 6.11.1 or newer (`find_package(Qt6 6.11.1 ...)` in `CMakeLists.txt`). The QNX runtime is built from public Qt 6.12.0 sources (`docs/packaging.md`, "Public-source Qt 6.12.0 for QNX"). The size and build-time columns in the source table read TBD, so no QNX size measurement is published.
+Host builds require Qt 6.12.0 or newer (`find_package(Qt6 6.12.0 ...)` in `CMakeLists.txt`). The QNX runtime is built from public Qt 6.12.0 sources (`docs/packaging.md`, "Public-source Qt 6.12.0 for QNX"). The size and build-time columns in the source table read TBD, so no QNX size measurement is published.
 
 ## Tiers
 

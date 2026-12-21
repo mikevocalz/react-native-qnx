@@ -5,7 +5,7 @@ PR #35 builds a distinct Linux native executable from the existing `vnext/probes
 ## Prerequisites
 
 - The Marathon Metro platform (PR #34, merged 2026-11-02) supplies `metro.marathon.config.js`, the JS platform singleton and the workspace packages. Nothing needs merging first.
-- Linux development host, Qt 6.11.1+ Core/Gui/Qml/Quick/Network and, for a real compositor, the Qt Wayland QPA client plugin, CMake 3.31.9+, Ninja, clang, and the repository's pinned pnpm/Node/RN/Hermes dependencies.
+- Linux development host, Qt 6.12.0+ Core/Gui/Qml/Quick/Network and, for a real compositor, the Qt Wayland QPA client plugin, CMake 3.31.9+, Ninja, clang, and the repository's pinned pnpm/Node/RN/Hermes dependencies.
 - For actual MarathonOS, build with its Linux toolchain and a runtime-compatible Qt/stdlib/libc. A glibc desktop build does not run on Alpine/musl.
 - QNX SDP is not a dependency of this executable.
 
@@ -72,7 +72,7 @@ The first successful native host job, on PR #35 before merge, is [run 4151951998
 ## Open items needing owner or upstream
 
 - Run gate 7 (HackberryPi CM5 and a phone). The VM run covers the compositor, not the device. Owner action: provide the hardware or a Marathon image, run [the VM scripts](../evidence/marathon-vm-2026-11-20/scripts/), and save the log, `WAYLAND_DISPLAY`, compositor commit and a screenshot.
-- The VM run used Alpine's Qt 6.11.1 and clang. Confirm the Qt version and libc inside an actual Marathon image; `ldd` for the VM build is in [environment.txt](../evidence/marathon-vm-2026-11-20/environment.txt).
+- The VM run used Alpine's Qt 6.11.1 and clang. The host Qt floor has since been raised to 6.12.0, so that Qt 6.11.1 package no longer configures this build; the next VM or image run needs a Qt 6.12 package. Confirm the Qt version and libc inside an actual Marathon image; `ldd` for the VM build is in [environment.txt](../evidence/marathon-vm-2026-11-20/environment.txt).
 - Not run in the VM: touch events, mouse wheel (no scroll reached JS, cause not found), the shell's back gesture, `zwp_text_input` enable and commit, keyboard inset, cgroup freeze.
 - Linking, StatusBar and KeyboardAvoidingView need contracts the shell does not have: [SHELL_CONTRACTS](SHELL_CONTRACTS.md). Do not work around bubblewrap or call unrestricted D-Bus.
 - Signed `.marathon` packaging is blocked on upstream: the manifest schema requires a `.qml` `entryPoint`.

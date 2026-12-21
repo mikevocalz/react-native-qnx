@@ -25,7 +25,7 @@ cmake --preset macos-host-tests \
 ```
 
 Use the existing platform preset/toolchain on QNX or the documented Linux host
-configuration. These switches require Qt 6.11.1 and a Linux, macOS or QNX host;
+configuration. These switches require Qt 6.12.0 or newer and a Linux, macOS or QNX host;
 SVG additionally requires `Qt6::Svg`. All three default to OFF. Their native
 unit-test projects can also be configured independently under `tests/native`.
 The flags do not establish third-party package compatibility or device support.
