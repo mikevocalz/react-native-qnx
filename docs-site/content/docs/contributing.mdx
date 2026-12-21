@@ -87,12 +87,12 @@ Before you open a pull request:
 The full list of workflows and jobs is in [CI checks](/docs/reference/ci-checks).
 [`docs/releases/required-checks.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/required-checks.md) records the state of the `main` branch ruleset (id 27120426, active since 2026-11-12). It blocks deletion and force-pushes and requires a pull request. It also requires four checks, which run on every pull request to `main`:
 
-| Check name                                         | Workflow file                            |
-| -------------------------------------------------- | ---------------------------------------- |
-| `validate`                                         | `.github/workflows/sdk58-validation.yml` |
-| `Qt 6.11 / RN 0.88 / Hermes (input lifecycle ON)`  | `.github/workflows/host-renderer.yml`    |
-| `Qt 6.11 / RN 0.88 / Hermes (input lifecycle OFF)` | `.github/workflows/host-renderer.yml`    |
-| `image-cache`                                      | `.github/workflows/image-loader.yml`     |
+| Check name                            | Workflow file                            |
+| ------------------------------------- | ---------------------------------------- |
+| `validate`                            | `.github/workflows/sdk58-validation.yml` |
+| `Host renderer (input lifecycle ON)`  | `.github/workflows/host-renderer.yml`    |
+| `Host renderer (input lifecycle OFF)` | `.github/workflows/host-renderer.yml`    |
+| `image-cache`                         | `.github/workflows/image-loader.yml`     |
 
 The job names match the workflow files. The live ruleset was not queried, so confirm it in the repository settings if the list matters. The same file lists 18 hosted workflows that a v1 release candidate needs, run by dispatch because most of them filter on paths. No workflow compiles for QNX, so those hosted checks say nothing about a QNX build or a device.
 

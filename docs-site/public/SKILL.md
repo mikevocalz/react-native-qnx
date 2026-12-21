@@ -60,7 +60,7 @@ pnpm validate:docs      # generated tables against docs/component-support.json a
 pnpm validate:macos     # the eight host stages in order; no QNX cross-compile
 ```
 
-The checks that gate pull requests to `main` are `validate` (`sdk58-validation.yml`), the two `Qt 6.11 / RN 0.88 / Hermes (input lifecycle ON|OFF)` jobs (`host-renderer.yml`) and `image-cache` (`image-loader.yml`). See `docs/releases/required-checks.md`.
+The checks that gate pull requests to `main` are `validate` (`sdk58-validation.yml`), the two `Host renderer (input lifecycle ON|OFF)` jobs (`host-renderer.yml`) and `image-cache` (`image-loader.yml`). See `docs/releases/required-checks.md`.
 
 Commit subjects use Conventional Commits, for example `fix(screen): preserve errno`.
 

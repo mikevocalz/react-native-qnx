@@ -21,7 +21,8 @@ permissions:
 # so a push to main does not cancel the candidate's copy of these jobs.
 concurrency:
   group: sdk58-validation-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded pull request runs only; every push to main runs to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
