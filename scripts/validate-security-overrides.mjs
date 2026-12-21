@@ -14,7 +14,7 @@ const expected = {
   'ws@7': '7.5.14',
   'ws@8': '8.23.0',
   glob: '14.0.3',
-  'node-forge': '1.4.4',
+  'node-forge': '1.4.5',
 };
 for (const [name, version] of Object.entries(expected)) {
   assert.ok(
