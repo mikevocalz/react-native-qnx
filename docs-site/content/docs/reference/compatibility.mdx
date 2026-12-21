@@ -7,7 +7,7 @@ Every row gives the pin as written in the repository and the file that sets it. 
 
 The generated dependency table in `docs/getting-started/compatibility-matrix.md` is the base for the JavaScript rows. Regenerate it with `pnpm docs:sync`.
 
-The Pi 400 v1 qualification run on 2026-12-08 ([receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-v1-qualification-2026-12-08/README.md)) used the current pins: React Native 0.88.1, Expo SDK 58.1.1, Hermes `260318099.0.5`, Nitro `1.0.0-nightly.141.gd8c0fd3b1c0d` and Qt 6.12.0. Rows that cite an earlier receipt predate the dependency refresh.
+The Pi 400 v1 qualification run on 2026-12-08 ([receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-v1-qualification-2026-12-08/README.md)) used these versions: React Native 0.88.1, Expo SDK 58.1.1, Hermes `260318099.0.5`, Nitro `1.0.0-nightly.141.gd8c0fd3b1c0d` and Qt 6.12.0. Rows that cite an earlier receipt predate the dependency refresh.
 
 ## JavaScript runtime and libraries
 
@@ -25,7 +25,7 @@ The Pi 400 v1 qualification run on 2026-12-08 ([receipt](https://github.com/mike
 | react-native-worklets        | `0.14.1` (Reanimated 4.8.1 requires 0.14.x, per `docs/reanimated-gesture-handler-qnx.md`)    | `package.json`                                                                                     | Same as Reanimated                                                                                                                                                                                                                                                                                                 |
 | react-native-gesture-handler | `3.5.1`                                                                                      | `package.json`                                                                                     | Same as Reanimated                                                                                                                                                                                                                                                                                                 |
 | react-native-svg             | `15.16.2`                                                                                    | `package.json`, `docs/getting-started/compatibility-matrix.md`                                     | Scoped Pi 400 gallery receipt: `docs/v2/validation.md#react-native-svg`. Opt-in via `RNQNX_ENABLE_QT_RNSVG=ON`. Unsupported elements are listed in `docs/v2/react-native-svg.md`                                                                                                                                   |
-| Nitro                        | `nitro-core`, `react-native-nitro-modules`, `nitrogen` all `1.0.0-nightly.141.gd8c0fd3b1c0d` | `package.json`                                                                                     | Pi 400 evidence is for alpha 105 only, not re-run on 141: `docs/evidence/pi400-nitro-qt-2026-11-07.md`. See [Nitro module API on QNX](/docs/reference/nitro-api)                                                                                                                                                   |
+| Nitro                        | `nitro-core`, `react-native-nitro-modules`, `nitrogen` all `1.0.0-nightly.145.g8bde43445887` | `package.json`                                                                                     | Pi 400 evidence is for alpha 105 only, not re-run on 145: `docs/evidence/pi400-nitro-qt-2026-11-07.md`. See [Nitro module API on QNX](/docs/reference/nitro-api)                                                                                                                                                   |
 
 ## Platform, Qt and toolchain
 
@@ -47,6 +47,6 @@ The Pi 400 v1 qualification run on 2026-12-08 ([receipt](https://github.com/mike
 
 ## Notes on provenance
 
-- The dependency baseline (`docs/releases/v1-dependency-baseline.md`, checked 2026-11-11) predates some current pins. It lists pnpm `12.8.1` and Nitro alpha 105 as pinned at baseline. `package.json` now has pnpm `12.26.0` and Nitro nightly 141.
+- The dependency baseline (`docs/releases/v1-dependency-baseline.md`, checked 2026-11-11) predates some current pins. It lists pnpm `12.8.1` and Nitro alpha 105 as pinned at baseline. `package.json` now has pnpm `12.26.0` and Nitro nightly 145.
 - `docs/qnx/release-matrix-2026-11-02.json` is built from public QNX release notes. Its own caveat says only QNX Software Center for the account can confirm entitled platform components.
 - Rows that say "Same receipts" do not claim the receipt was recorded at the version in the Pin column. Several receipts predate the latest pins, and the files read do not always say which version they ran.

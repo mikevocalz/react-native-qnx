@@ -22,6 +22,9 @@ It holds no QNX SDP file. libc, libscreen, EGL and the other QNX libraries come
 from the board image; the manifest entry lists them as `targetLibraries`, and
 `runner install` checks the board has them before it copies anything.
 
+The prebuilt runner uses Nitro nightly 141. For source projects on nightly 145,
+rebuild the runner and app with matching pins before deployment.
+
 Native code the runner carries: React Native 0.88.1 on Hermes, Fabric through
 Qt Quick, window chrome, AppState, the input lifecycle, Nitro (nightly 141),
 Reanimated 4.8.1, Worklets 0.14.2 and Gesture Handler 3.5.1. Screens 4.31.0

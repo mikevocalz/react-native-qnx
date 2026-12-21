@@ -77,7 +77,7 @@ const pack = (out, extra = [], env = {}) =>
       '--react-native',
       '0.88.1',
       '--nitro-abi',
-      '1.0.0-nightly.141.gd8c0fd3b1c0d',
+      '1.0.0-nightly.145.g8bde43445887',
       ...extra,
     ],
     { encoding: 'utf8', env: { ...process.env, SOURCE_DATE_EPOCH: '', ...env } }
