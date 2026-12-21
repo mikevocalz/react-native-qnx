@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeComponentTransfer from '../../../fabric/FeComponentTransferNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
@@ -20,10 +20,10 @@ export default class FeComponentTransfer extends FilterPrimitive<FeComponentTran
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeComponentTransfer
-        ref={(ref) => this.refMethod(ref as (FeComponentTransfer & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeComponentTransfer & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractComponentTransfer(this.props)}

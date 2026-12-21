@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeDropShadow from '../../../fabric/FeDropShadowNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
@@ -27,10 +27,10 @@ export default class FeDropShadow extends FilterPrimitive<FeDropShadowProps> {
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeDropShadow
-        ref={(ref) => this.refMethod(ref as (FeDropShadow & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeDropShadow & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractDropShadow(this.props)}

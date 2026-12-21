@@ -3,11 +3,11 @@ export interface GridLayoutOptions {
   /** Measured content width after its parent padding and navigation have been removed. */
   readonly width: number;
   /** Preferred minimum item width. A narrower container still shows one fitting column. @default 300 */
-  readonly minItemWidth?: number;
+  readonly minItemWidth?: number | undefined;
   /** Space between columns, in logical units. @default 16 */
-  readonly gap?: number;
+  readonly gap?: number | undefined;
   /** Maximum number of columns. @default 3 */
-  readonly maxColumns?: 1 | 2 | 3;
+  readonly maxColumns?: 1 | 2 | 3 | undefined;
 }
 
 /** Resolved column sizing from {@linkcode getGridLayout}. */

@@ -57,8 +57,8 @@ function privateOverride(origin, moduleName, privateRoots) {
 }
 
 /**
- * @param {string} marathonOverridesRoot
- * @param {string} qnxOverridesRoot
+ * @param {string} [marathonOverridesRoot]
+ * @param {string} [qnxOverridesRoot]
  * @returns {(context: any, moduleName: string, platform: string | null) => any}
  */
 function createMarathonResolveRequest(

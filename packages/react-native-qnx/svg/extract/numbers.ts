@@ -38,9 +38,9 @@ export function toNumberList(value: NumberArray | undefined | null): number[] {
  * `stdDeviation`, `order`): one value applies to both axes.
  */
 export function toPair(value: NumberArray | undefined | null, fallback: number): [number, number] {
-  const list = toNumberList(value);
-  if (list.length === 0) return [fallback, fallback];
-  return [list[0], list.length > 1 ? list[1] : list[0]];
+  const [first, second] = toNumberList(value);
+  if (first === undefined) return [fallback, fallback];
+  return [first, second ?? first];
 }
 
 /** The value if it is one of `allowed`, else undefined. */

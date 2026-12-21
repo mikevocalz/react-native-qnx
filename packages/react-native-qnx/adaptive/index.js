@@ -1,12 +1,11 @@
 'use strict';
 
-const { getWindowSizeClass, getGridLayout } = require('./layout');
+const { getWindowSizeClass, useWindowSizeClass } = require('./WindowSizeClass');
+const { getGridLayout } = require('./GridLayout');
 module.exports = {
   getWindowSizeClass,
   getGridLayout,
-  useWindowSizeClass() {
-    return getWindowSizeClass(require('react-native').useWindowDimensions());
-  },
+  useWindowSizeClass,
   get AdaptiveGrid() {
     return require('./AdaptiveGrid').AdaptiveGrid;
   },

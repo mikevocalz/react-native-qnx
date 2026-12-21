@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeTurbulence from '../../../fabric/FeTurbulenceNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
@@ -24,10 +24,10 @@ export default class FeTurbulence extends FilterPrimitive<FeTurbulenceProps> {
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeTurbulence
-        ref={(ref) => this.refMethod(ref as (FeTurbulence & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeTurbulence & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractTurbulence(this.props)}
       />
