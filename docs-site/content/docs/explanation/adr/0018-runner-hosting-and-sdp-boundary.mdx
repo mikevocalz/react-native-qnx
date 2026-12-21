@@ -9,6 +9,8 @@ Record: [`docs/adr/0018-runner-hosting-and-sdp-boundary.md`](https://github.com/
 
 The record states: "Accepted, 2026-11-12. The owner delegated this decision. No runner has been built or published yet. QNX's redistribution terms for SDP files have not been checked; this ADR avoids needing them."
 
+Update, 2026-12-21: runners have since been published as the GitHub prerelease `runners-0.1.0-rc.1` on 2026-12-16 ([receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/expo-v1-2026-12-16/README.md)). Nothing is on npm.
+
 ## Context
 
 `rnqnx runner fetch` downloads a prebuilt development runner listed in an `rnqnx-runner-manifest/v1` manifest and verifies its size and SHA-256. Four items were open: the publication host, how entries are signed or attested, the manifest URL, and whether a QNX runner archive may carry QNX SDP runtime files.

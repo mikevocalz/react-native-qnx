@@ -1,0 +1,48 @@
+---
+title: 'ADR-0026: Thread roles and scheduling priorities'
+description: Which threads the platform starts, who owns each, and why none of them changes its scheduling priority yet.
+---
+
+Record: [`docs/adr/0026-thread-roles-and-scheduling-priorities.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0026-thread-roles-and-scheduling-priorities.md), dated 2026-12-21.
+
+## Status
+
+The record states: "Proposed, 2026-12-21." It changes no code and answers row E1 of the [hardening coverage](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/hardening-coverage.md).
+
+## Context
+
+Nothing in the repository sets a scheduling policy, priority or CPU affinity. Every thread inherits: `QThread::start()` defaults to `InheritPriority` ([Qt](https://doc.qt.io/qt-6/qthread.html#start)) and QNX gives a new thread its parent's priority ([QNX scheduling priority](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.sys_arch/topic/kernel_Scheduling_priority.html)). Priorities above the unprivileged range need the `PROCMGR_AID_PRIORITY` ability, which the app does not request.
+
+The threads the platform starts:
+
+| Thread                | Role                                                                                                                                | Default           |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Qt GUI thread         | Qt Quick items, mounting, input; also Hermes while `Options::jsThread` is off                                                       | always            |
+| `rnqnx-js`            | Hermes and the React Native scheduler, 8 MiB stack ([ADR-0021](/docs/explanation/adr/0021-javascript-thread-off-the-qt-gui-thread)) | off               |
+| `rnqnx-ui-worklet`    | UI Worklet Runtime                                                                                                                  | with Worklets     |
+| Qt global thread pool | image file reads and decode                                                                                                         | Qt's thread count |
+| `nitro-thread` pool   | Nitro `Promise::async` work, 3 to 10 threads                                                                                        | with Nitro        |
+| `ForgeWorker`         | external Forge adapter queue                                                                                                        | off               |
+| Qt-internal threads   | render loop, network I/O, multimedia                                                                                                | Qt chooses        |
+
+## Decision
+
+One owner per thread role; workers never touch a Qt Quick item or a JSI value. Inherited scheduling is the deliberate default, and new threads are named. Background work is bounded by admission (image fetches at most 6 at once, Nitro pool at most 10), not by priority. A thread that runs Hermes gets an 8 MiB stack. Any priority change needs a QNX trace showing the problem, a priority in the unprivileged range, a measurement against the [Pi 400 budgets](/docs/explanation/adr-index), a tested failure path and a default-OFF switch.
+
+Open: whether any thread needs another priority, which render loop runs on QNX, whether the Qt pool should be capped on the Pi 400, and stack sizes for the worklet thread and the Nitro pool.
+
+## Consequences
+
+- Scheduling is unchanged from v1.0.0.
+- New threads are checked against one table: owner, name, stack, cap and default.
+- A priority change needs a trace and a budget comparison, not a one-line tweak.
+
+## Alternatives rejected
+
+- Raising the GUI or render thread now, with no trace and no ability to do it.
+- Copying Linux `SCHED_RR` constants into QNX.
+- Pinning threads to cores before SMP traces exist.
+
+## What would reverse this
+
+A Pi 400 thread trace that shows starvation or a missed frame budget caused by scheduling, which this record asks for before any change.
