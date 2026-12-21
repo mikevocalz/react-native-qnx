@@ -27,11 +27,19 @@ to pack otherwise. No archive holds a QNX SDP file, a Qt binary or a runner.
 ## One-time setup (owner)
 
 1. Create the `rn-qnx` organization on npm ([docs](https://docs.npmjs.com/creating-an-organization)).
-2. For each package, add a Trusted Publisher for GitHub Actions: repository
+2. In GitHub, create the `npm-publish` environment with a required reviewer and
+   a deployment branch rule that allows only `main`, and an `npm-dry-run`
+   environment with no reviewer. A missing environment is created on first use
+   without reviewers, so create both first.
+3. First publish: a Trusted Publisher is attached to a package that exists, so
+   the first version of each package goes out once with a short-lived granular
+   access token limited to the `@rn-qnx` scope, added as the `NPM_TOKEN`
+   secret of the `npm-publish` environment and deleted afterwards. Check npm's
+   current guidance first ([trusted publishers](https://docs.npmjs.com/trusted-publishers),
+   [access tokens](https://docs.npmjs.com/about-access-tokens)).
+4. Then add a Trusted Publisher to each package: repository
    `mikevocalz/react-native-qnx`, workflow `npm-publish.yml`, environment
-   `npm-publish` ([docs](https://docs.npmjs.com/trusted-publishers)). A first
-   publish of a new package name may need a token instead; see npm's docs.
-3. In GitHub, create the `npm-publish` environment with a required reviewer.
+   `npm-publish`. Later releases need no token.
 
 ## Each release
 
@@ -42,6 +50,11 @@ to pack otherwise. No archive holds a QNX SDP file, a Qt binary or a runner.
    each archive against `release.json` and runs `npm publish --dry-run`.
 3. Run it again with `dry_run` off and the dist-tag (`next` until v1), and
    approve the `npm-publish` environment.
+
+A re-run skips any package version already on npm, so a partly failed
+release can be finished. The SHA-256 check in the workflow compares each
+archive with the `release.json` packed in the same run; it catches corruption
+between jobs, not a compromised build.
 
 Each package is published with `--provenance`, so npm shows the workflow run
 that built it ([provenance docs](https://docs.npmjs.com/generating-provenance-statements)).

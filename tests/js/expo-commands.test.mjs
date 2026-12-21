@@ -333,6 +333,18 @@ try {
     kept.result.results.find((r) => r.step === 'bundle')?.status === 'kept',
     '--no-bundle keeps the bundle'
   );
+  await assert.rejects(
+    prebuild({ project, clean: true, bundle: false }),
+    /--clean deletes the bundle/
+  );
+  ok(
+    (await lstat(path.join(project, 'build/qnx/app.bundle.js'))).isFile(),
+    '--clean with --no-bundle is refused before anything is removed'
+  );
+  await writeFile(path.join(project, 'build/qnx/.prebuild-leftover.js'), 'x');
+  await captured(() => prebuild({ project, clean: true }));
+  await assert.rejects(lstat(path.join(project, 'build/qnx/.prebuild-leftover.js')));
+  checks++;
   const bare = await fixture('no-bundle-app');
   await assert.rejects(prebuild({ project: bare, bundle: false }), /--no-bundle needs/);
   checks++;
@@ -419,6 +431,16 @@ try {
   await assert.rejects(
     expoRunMain(['windows', '--project', project], undefined, {}),
     /qnx or marathon/
+  );
+  checks++;
+  const late = await captured(() => expoRunMain(['--project', project, 'marathon'], undefined, {}));
+  ok(
+    late.result === NEEDS_DEVICE_EXIT && late.err.includes('run marathon'),
+    'platform after options'
+  );
+  await assert.rejects(
+    expoRunMain(['qnx', '--identity-tool', '/x', '--project', project], undefined, {}),
+    /applies with --release/
   );
   checks++;
 

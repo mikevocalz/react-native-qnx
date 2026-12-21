@@ -39,7 +39,7 @@ export function nativeBuildArgs(root, platform) {
 const help = `React Native QNX - build, deploy and launch an Expo app on QNX
   project run --project <directory> [--platform qnx|marathon] [--device <user@host>]
               [--launcher <remote script>] [--identity <ssh key>] [--known-hosts <file>]
-              [--runtime <rnqnx-runtime.json>] [--dry-run]
+              [--runtime <rnqnx-runtime.json>] [--identity-tool <path>] [--dry-run]
 
 --runtime names the prebuilt runner you launch on. Before anything is built or
 copied, the runner and the bundle are compared on React Native version, Hermes
@@ -242,6 +242,7 @@ export async function runMain(argv) {
       launcher: { type: 'string' },
       identity: { type: 'string' },
       'known-hosts': { type: 'string' },
+      'identity-tool': { type: 'string' },
       'dry-run': { type: 'boolean' },
     },
   });
@@ -295,6 +296,9 @@ export async function runMain(argv) {
     launcher: values.launcher,
     identity: values.identity,
     knownHosts: values['known-hosts'],
+    env: values['identity-tool']
+      ? { ...process.env, RNQNX_IDENTITY_TOOL: values['identity-tool'] }
+      : process.env,
   });
   for (const { step, status, detail } of steps)
     console.log(`${step.padEnd(18)} ${status.padEnd(13)} ${detail}`);

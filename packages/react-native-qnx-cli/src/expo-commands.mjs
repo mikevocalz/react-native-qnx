@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { lstat, readFile, realpath, rename, rm } from 'node:fs/promises';
+import { lstat, readFile, readdir, realpath, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { createProjectMain } from './create-project.mjs';
@@ -87,7 +87,7 @@ const createHelp = `React Native QNX - create an Expo app for QNX
                [--packages registry|vendor] [--dry-run]
 
 Same as npm create @rn-qnx/app. --name defaults to the directory name and
---app-id to org.example.<name>. --packages registry depends on the published
+--app-id to org.example.<directory name>. --packages registry depends on the published
 @rn-qnx packages; vendor packs them from this CLI into vendor/. The default is
 vendor in a source checkout and registry otherwise. Nothing is installed.
 `;
@@ -157,6 +157,8 @@ export async function planPrebuild(options) {
   const platform = platformOf(options.platform);
   if (options.arch !== undefined && !['aarch64', 'x86_64'].includes(options.arch))
     throw new Error('Use --arch aarch64 or x86_64.');
+  if (options.clean && options.bundle === false)
+    throw new Error('--clean deletes the bundle that --no-bundle keeps; use one of them.');
   const root = await realpath(path.resolve(options.project));
   const expo = await loadExpoConfig(root);
   const steps = [];
@@ -192,6 +194,15 @@ export async function prebuild(options) {
       const target = await projectPath(root, `build/${platform}/${file}`);
       await rm(target, { recursive: true, force: true });
     }
+    // Staging left by an interrupted prebuild or project bundle.
+    const directory = path.join(root, 'build', platform);
+    const entries = (await exists(directory)) ? await readdir(directory) : [];
+    for (const name of entries)
+      if (name.startsWith('.prebuild-') || name.startsWith('.rnqnx-bundle-'))
+        await rm(await projectPath(root, `build/${platform}/${name}`), {
+          recursive: true,
+          force: true,
+        });
     results.push({ step: 'clean', status: 'done', detail: `generated files in build/${platform}` });
   }
   if (options.bundle === false) {
@@ -231,6 +242,8 @@ export async function prebuild(options) {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      // expo-qnx prepare never overwrites: changed modules mean changed files.
+      if (!message.includes('choose a new --out')) throw error;
       throw new Error(
         `${message}\nThe Expo module link files changed. Run rnqnx prebuild --clean to regenerate them.`
       );
@@ -290,22 +303,11 @@ export async function prebuildMain(argv) {
   return 0;
 }
 
-/** Split `run:qnx` into ['run', 'qnx'] and pick the platform positional.
- * @param {string[]} argv arguments after `run` */
-function runArguments(argv) {
-  const [first, ...rest] = argv;
-  if (first !== undefined && !first.startsWith('-')) return { platform: first, rest };
-  return { platform: undefined, rest: argv };
-}
-
 /** @param {string[]} argv arguments after `run` or `run:<platform>` @param {string} [fixed]
  * @param {NodeJS.ProcessEnv} [env] */
 export async function expoRunMain(argv, fixed, env = process.env) {
-  const { platform: positional, rest } = fixed
-    ? { platform: fixed, rest: argv }
-    : runArguments(argv);
   const { values, positionals } = parseArgs({
-    args: rest,
+    args: argv,
     strict: true,
     allowPositionals: true,
     options: {
@@ -330,8 +332,9 @@ export async function expoRunMain(argv, fixed, env = process.env) {
     console.log(runHelp);
     return 0;
   }
-  if (positionals.length) throw new Error('run takes one platform: qnx or marathon.');
-  const platform = platformOf(positional);
+  if (positionals.length > (fixed ? 0 : 1))
+    throw new Error('run takes one platform: qnx or marathon.');
+  const platform = platformOf(fixed ?? positionals[0]);
   const project = values.project ?? '.';
   const device = values.device ?? env.RNQNX_DEVICE;
   const runner = values.runner ?? (values.launcher ? undefined : env.RNQNX_RUNNER_DIR);
@@ -356,6 +359,7 @@ export async function expoRunMain(argv, fixed, env = process.env) {
       ...opt('--runtime', values.runtime),
       ...opt('--device', device),
       ...opt('--launcher', values.launcher),
+      ...opt('--identity-tool', values['identity-tool']),
       ...ssh,
     ];
     if (values['dry-run']) {
@@ -398,6 +402,8 @@ export async function expoRunMain(argv, fixed, env = process.env) {
     throw new Error(
       '--runtime applies with --release; the development client checks the runner itself.'
     );
+  if (values['identity-tool'] !== undefined)
+    throw new Error('--identity-tool applies with --release, where prebuild makes the icon set.');
   if (!device || (!runner && !values.launcher)) {
     console.error(
       [

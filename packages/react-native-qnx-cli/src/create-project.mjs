@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import {
   copyFile,
@@ -265,10 +265,19 @@ async function writeRouterStarter(destination, identity, packed) {
 
 export const CLI_PACKAGE = '@rn-qnx/react-native-qnx-cli';
 
-/** True when this CLI runs from a git checkout of react-native-qnx, not from
- * an installed package. */
+/** True when this CLI runs from a react-native-qnx source tree (a clone or a
+ * downloaded archive), not from the installed npm package: only the source
+ * tree has the workspace root manifest and CMakePresets.json. */
 export function isSourceCheckout(root = sourceRoot) {
-  return existsSync(path.join(root, '.git'));
+  try {
+    const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+    return (
+      manifest.name === 'react-native-qnx-monorepo' &&
+      existsSync(path.join(root, 'CMakePresets.json'))
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** The published @rn-qnx packages a registry-mode app depends on, at the

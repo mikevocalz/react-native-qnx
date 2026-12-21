@@ -5,11 +5,10 @@
 // `rnqnx create` from the matching @rn-qnx/react-native-qnx-cli, so the app is
 // created by the same CLI it will use for prebuild and run.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 
@@ -43,8 +42,7 @@ export async function createArguments(argv, input = process.stdin, output = proc
 }
 
 // Run when executed (npx links the bin), not when imported by a test.
-const invoked = process.argv[1] ? realpathSync(process.argv[1]) : '';
-if (invoked === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   try {
     const args = await createArguments(process.argv.slice(2));
     const result = spawnSync(process.execPath, [cliEntry(), 'create', ...args], {

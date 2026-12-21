@@ -50,6 +50,9 @@ jobs:
           if-no-files-found: error
   publish:
     needs: pack
+    # Releases come from main only; the npm-publish environment should also
+    # allow only main (Settings > Environments > Deployment branches).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: ${{ inputs.dry_run && 'npm-dry-run' || 'npm-publish' }}
@@ -70,6 +73,9 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           TAG: ${{ inputs.tag }}
+          # Only for the first publish of a new package name (see the runbook);
+          # afterwards the secret is deleted and Trusted Publishing (OIDC) is used.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
           [[ "$TAG" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || { echo "Invalid tag"; exit 1; }
@@ -85,6 +91,12 @@ jobs:
               console.log(file);
             }' > order.txt
           while read -r archive; do
+            spec=$(tar -xzOf "$archive" package/package.json | node -e 'const m=JSON.parse(require("node:fs").readFileSync(0,"utf8")); console.log(m.name+"@"+m.version)')
+            # A re-run after a partial failure skips what is already on npm.
+            if npm view "$spec" version >/dev/null 2>&1; then
+              echo "$spec is already published; skipping."
+              continue
+            fi
             flags=(--access public --provenance --tag "$TAG")
             [ "$DRY_RUN" = "true" ] && flags+=(--dry-run)
             npm publish "$archive" "${flags[@]}"
