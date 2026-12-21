@@ -6,6 +6,7 @@
 #endif
 
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#include "react-native-qnx/fabric/QtAccessibilityEvents.h"
 #include "react-native-qnx/fabric/QtViewAccessibility.h"
 #endif
 #include "react-native-qnx/fabric/QtTextFont.h"
@@ -122,6 +123,19 @@ bool QtQuickMountingLayer::isGenericView(Tag tag) const {
   const auto mounted = items_.constFind(tag);
   return mounted != items_.constEnd() && mounted->owned && mounted->genericView;
 }
+
+MountError QtQuickMountingLayer::sendAccessibilityEvent(Tag tag, const QString& eventType) {
+  const auto mounted = items_.constFind(tag);
+  if (mounted == items_.constEnd() || !mounted->owned) {
+    return failWith(MountError::UnknownTag, QStringLiteral("Tag %1 is not mounted").arg(tag));
+  }
+  QString error;
+  if (!rnqnx::fabric::sendAccessibilityEvent(*mounted->item, eventType, error)) {
+    return failWith(MountError::UnsupportedAccessibility, error);
+  }
+  lastError_.clear();
+  return MountError::None;
+}
 #endif
 
 MountError QtQuickMountingLayer::failWith(
@@ -151,6 +165,9 @@ MountError QtQuickMountingLayer::create(
 
   MountedItem mounted{item, true};
   mounted.genericView = componentName == QStringLiteral("View");
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  mounted.accessibilityHost = accessibilityHostFor(componentName);
+#endif
   items_.insert(tag, mounted);
   mountedPointers_.insert(item);
   lastError_.clear();
@@ -398,7 +415,12 @@ MountError QtQuickMountingLayer::updateStyle(Tag tag, const ViewStyle& style) {
 
   // Forward accessibility information as dynamic QML properties. These do not
   // enable a screen reader by themselves, but they make the values observable
-  // from C++ and QML for future accessibility integration or testing.
+  // from C++ and QML for future accessibility integration or testing. A
+  // partial update (native-driver animation) carries none and changes none.
+  if (!style.carriesAccessibility) {
+    lastError_.clear();
+    return MountError::None;
+  }
   item->setProperty("accessible", style.accessible);
   if (style.accessible) {
     item->setProperty(
@@ -419,7 +441,7 @@ MountError QtQuickMountingLayer::updateStyle(Tag tag, const ViewStyle& style) {
   }
 
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
-  if (mounted->genericView) {
+  if (mounted->accessibilityHost) {
     if (!style.accessible) {
       for (const auto* name : {"accessibilityLabel", "accessibilityRole", "accessibilityHint", "accessibilityValue"}) {
         item->setProperty(name, QVariant());
@@ -429,7 +451,7 @@ MountError QtQuickMountingLayer::updateStyle(Tag tag, const ViewStyle& style) {
       }
     }
     QString error;
-    if (!applyViewAccessibility(*item, style, error)) {
+    if (!applyAccessibility(*item, *mounted->accessibilityHost, style, error)) {
       return failWith(MountError::UnsupportedAccessibility, error);
     }
   }
@@ -623,6 +645,11 @@ MountError QtQuickMountingLayer::updateSwitch(
   QQuickItem* item = mounted->item;
   item->setProperty("value", style.value);
   item->setProperty("disabled", style.disabled);
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  // A disabled Switch is a disabled control (its MouseArea already ignores
+  // input), so Qt's accessibility state reads `disabled` from enablement.
+  item->setEnabled(!style.disabled);
+#endif
   if (style.hasTrackOnColor) {
     item->setProperty("trackOnColor", QColor::fromRgba(style.trackOnColor));
   }
@@ -671,6 +698,11 @@ MountError QtQuickMountingLayer::updateText(
     item->setProperty("textFormat", 0);  // Text.PlainText
     item->setProperty("text", style.text);
   }
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  // The plain content is the accessible name when no label is given; the
+  // displayed `text` can be rich-text markup. updateStyle applies it.
+  item->setProperty("accessibilityText", style.text);
+#endif
 
   // `font` is a grouped property holding a QFont value. It is built by
   // makeQFont, the function the text layout manager measures with, so the

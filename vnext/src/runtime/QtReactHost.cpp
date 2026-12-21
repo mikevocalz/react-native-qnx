@@ -44,6 +44,9 @@
 #include <react/renderer/animated/NativeAnimatedNodesManagerProvider.h>
 #include "react-native-qnx/runtime/CrashReporting.h"
 #include "react-native-qnx/runtime/QnxFileReaderModule.h"
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#include "react-native-qnx/runtime/QnxAccessibilityManagerModule.h"
+#endif
 #if RNQNX_ENABLE_APP_STATE
 #include "react-native-qnx/runtime/QnxAppStateModule.h"
 #if RNQNX_ENABLE_APP_STATE
@@ -247,10 +250,30 @@ void QtSchedulerDelegate::schedulerDidDispatchCommand(
 }
 
 void QtSchedulerDelegate::schedulerDidSendAccessibilityEvent(
-    const facebook::react::ShadowView& /*shadowView*/,
-    const std::string& /*eventType*/) {
-  // Accessibility is an honest gap; Qt Quick's accessibility bridge is not
-  // wired up. Recorded in docs/component-support.md rather than faked.
+    const facebook::react::ShadowView& shadowView,
+    const std::string& eventType) {
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  // AccessibilityInfo.sendAccessibilityEvent. React calls this on the JS
+  // thread; Qt items and QAccessible belong to the GUI thread.
+  if (!onOwnerOrPost([this, shadowView, eventType]() {
+        schedulerDidSendAccessibilityEvent(shadowView, eventType);
+      })) {
+    return;
+  }
+  const auto failure = adapter_.sendAccessibilityEvent(shadowView.tag, eventType);
+  // "click" and "viewHoverEnter" are Android-only and have no Qt event; like
+  // iOS, which drops "click", they are not errors.
+  if (failure.error != fabric::MountError::None &&
+      failure.error != fabric::MountError::UnsupportedAccessibility) {
+    std::fprintf(stderr, "RNQNX_ACCESSIBILITY_EVENT_FAILURE tag=%d error=%d %s\n",
+                 static_cast<int>(failure.tag), static_cast<int>(failure.error),
+                 failure.detail.toUtf8().constData());
+  }
+#else
+  // Without the bridge no node carries semantics for an event to target.
+  static_cast<void>(shadowView);
+  static_cast<void>(eventType);
+#endif
 }
 
 void QtSchedulerDelegate::setTouchDispatcher(
@@ -906,6 +929,9 @@ class QtReactHost::Impl {
     // runtime is still alive. RuntimeScheduler work can then drain safely.
     if (appStateModule) appStateModule->invalidate();
 #endif
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+    if (accessibilityManagerModule) accessibilityManagerModule->invalidate();
+#endif
     taskQueue->close();
   }
 
@@ -930,6 +956,9 @@ class QtReactHost::Impl {
   std::shared_ptr<QtRuntimeTaskQueue> taskQueue;
 #if RNQNX_ENABLE_APP_STATE
   std::shared_ptr<QnxAppStateModule> appStateModule;
+#endif
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  std::shared_ptr<QnxAccessibilityManagerModule> accessibilityManagerModule;
 #endif
   std::shared_ptr<const ContextContainer> contextContainer;
   QtSchedulerDelegate delegate;
@@ -1544,6 +1573,16 @@ void QtReactHost::installTurboModuleBinding() {
             impl->appStateModule = std::make_shared<QnxAppStateModule>(callInvoker);
           }
           return impl->appStateModule;
+        }
+#endif
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+        if (name == QnxAccessibilityManagerModule::kModuleName) {
+          // AccessibilityInfo.announceForAccessibility and the screen-reader
+          // state. Qt work is posted to the GUI thread from the module.
+          if (!impl->accessibilityManagerModule) {
+            impl->accessibilityManagerModule = std::make_shared<QnxAccessibilityManagerModule>(callInvoker);
+          }
+          return impl->accessibilityManagerModule;
         }
 #endif
 

@@ -57,6 +57,9 @@
 #include <react/renderer/components/text/BaseParagraphProps.h>
 #include <react/renderer/components/text/ParagraphState.h>
 #include <react/renderer/components/view/ViewProps.h>
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#include <react/renderer/components/view/accessibilityPropsConversions.h>
+#endif
 #include <react/renderer/core/ConcreteState.h>
 #include <react/renderer/graphics/Color.h>
 #include <react/renderer/mounting/ShadowView.h>
@@ -344,8 +347,8 @@ ViewStyle toViewStyle(const ShadowView& view) {
     }
   }
 
-  // Preserve legacy dynamic metadata. The opt-in generic View bridge maps a
-  // bounded subset onto real Qt Accessible attached properties; an OS
+  // Preserve legacy dynamic metadata. The opt-in bridge maps these onto Qt
+  // Accessible attached properties (QtViewAccessibility.h); an OS
   // transport/consumer and RN accessibility actions are separate capabilities.
   style.accessible = viewProps->accessible;
   style.accessibilityLabel =
@@ -366,11 +369,32 @@ ViewStyle toViewStyle(const ShadowView& view) {
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
     style.accessibilityStateCheckable = viewProps->accessibilityState->checked != facebook::react::AccessibilityState::None;
     style.accessibilityStateMixed = viewProps->accessibilityState->checked == facebook::react::AccessibilityState::Mixed;
+    style.accessibilityStateBusy = viewProps->accessibilityState->busy;
+    style.accessibilityStateExpanded = viewProps->accessibilityState->expanded;
 #endif
     style.accessibilityStateChecked =
         viewProps->accessibilityState->checked ==
         facebook::react::AccessibilityState::Checked;
   }
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  // Role::None is both "unset" and role="none"; either way accessibilityRole
+  // decides, as RCTViewComponentView does.
+  if (viewProps->role != facebook::react::Role::None) {
+    style.role = QString::fromStdString(facebook::react::toString(viewProps->role));
+  }
+  style.accessibilityValueMin = viewProps->accessibilityValue.min;
+  style.accessibilityValueMax = viewProps->accessibilityValue.max;
+  style.accessibilityValueNow = viewProps->accessibilityValue.now;
+  style.accessibilityHidden =
+      viewProps->accessibilityElementsHidden ||
+      viewProps->importantForAccessibility == facebook::react::ImportantForAccessibility::No ||
+      viewProps->importantForAccessibility == facebook::react::ImportantForAccessibility::NoHideDescendants;
+  switch (viewProps->accessibilityLiveRegion) {
+    case facebook::react::AccessibilityLiveRegion::Polite: style.accessibilityLiveRegion = LiveRegion::Polite; break;
+    case facebook::react::AccessibilityLiveRegion::Assertive: style.accessibilityLiveRegion = LiveRegion::Assertive; break;
+    case facebook::react::AccessibilityLiveRegion::None: break;
+  }
+#endif
 
   return style;
 }
@@ -386,6 +410,8 @@ std::uint32_t packColorFromDynamic(const folly::dynamic& value) {
 
 ViewStyle viewStyleFromDynamic(const folly::dynamic& props) {
   ViewStyle style;
+  // Animated props only; the mounted accessibility props stay as they are.
+  style.carriesAccessibility = false;
 
   if (props.count("opacity")) {
     style.opacity = static_cast<float>(props["opacity"].asDouble());
@@ -509,6 +535,18 @@ void ShadowViewMutationAdapter::synchronouslyUpdateViewOnUIThread(
     const folly::dynamic& props) {
   layer_.updateStyle(tag, viewStyleFromDynamic(props));
 }
+
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+MutationFailure ShadowViewMutationAdapter::sendAccessibilityEvent(
+    facebook::react::Tag tag, const std::string& eventType) {
+  const auto error = layer_.sendAccessibilityEvent(tag, QString::fromStdString(eventType));
+  MutationFailure failure;
+  failure.tag = tag;
+  failure.error = error;
+  if (error != MountError::None) failure.detail = layer_.lastError();
+  return failure;
+}
+#endif
 
 void ShadowViewMutationAdapter::setTouchDispatcher(
     QtTouchDispatcher* dispatcher) {

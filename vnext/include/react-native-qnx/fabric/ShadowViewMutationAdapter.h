@@ -104,6 +104,12 @@ class ShadowViewMutationAdapter {
   void synchronouslyUpdateViewOnUIThread(
       facebook::react::Tag tag, const folly::dynamic& props);
 
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  /// React Native's sendAccessibilityEvent, on the Qt owner thread. Returns a
+  /// failure for unmounted tags and for event types Qt cannot express.
+  MutationFailure sendAccessibilityEvent(facebook::react::Tag tag, const std::string& eventType);
+#endif
+
  private:
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   MountError applyAccessibilityActions(const facebook::react::ShadowView& view, QString& detail);

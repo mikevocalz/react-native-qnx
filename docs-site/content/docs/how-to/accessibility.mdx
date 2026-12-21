@@ -1,0 +1,70 @@
+---
+title: Expose accessibility semantics
+description: Turn on the accessibility bridge so React Native accessibility props reach Qt's accessibility tree, and know what QNX can and cannot do with it.
+---
+
+React Native accessibility props (`accessibilityLabel`, `role`, `accessibilityState` and the rest) can be mapped onto Qt Quick's `Accessible` attached properties. Qt's accessibility backends then read them: AT-SPI on Linux and NSAccessibility on macOS. QNX ships no screen reader and no Qt accessibility transport, so on QNX the bridge builds a tree that native code and tests can query, and nothing speaks it.
+
+<Callout type="warn">
+  The bridge is off by default. Host tests cover every mapping on this page. Physical QNX evidence
+  covers only the generic View subset recorded on 2026-11-07
+  ([receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/accessibility-view-qnx-2026-11-07.md)).
+  Text, TextInput, Image, Switch, values, events and announcements have host evidence only.
+</Callout>
+
+## Turn it on
+
+```cmake
+-DRNQNX_ENABLE_ACCESSIBILITY_BRIDGE=ON
+```
+
+It needs a Qt built with accessibility (`QT_FEATURE_accessibility`) and the full React host graph; configure fails otherwise. The JavaScript side needs nothing: the QNX view config already passes the props to native code.
+
+## What maps to what
+
+| React Native                                                                                                                | Qt                                                                                                                   |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [`accessibilityRole`](https://reactnative.dev/docs/accessibility#accessibilityrole), all 39 values                          | A `QAccessible::Role`, for example `adjustable` to `Slider`, `header` to `Heading`, `tablist` to `PageTabList`.      |
+| [`role`](https://reactnative.dev/docs/accessibility#role), all 63 values                                                    | A `QAccessible::Role`. `role` wins over `accessibilityRole`, as on iOS and Android. `none` and `presentation` defer. |
+| `accessibilityLabel` (and `alt` on Image)                                                                                   | `Accessible.name`. A Text without a label uses its plain content; a TextInput without one uses its placeholder.      |
+| `accessibilityHint`                                                                                                         | `Accessible.description`.                                                                                            |
+| `accessibilityState` `selected`, `checked` (including `mixed`)                                                              | `Accessible.selected`, `checkable`, `checked`, `checkStateMixed`.                                                    |
+| `accessibilityState` `expanded`                                                                                             | `expandable` and `expanded`: for `Button` on every Qt release, for every role from Qt 6.12.                          |
+| `accessibilityValue` `min`, `max`, `now`                                                                                    | Qt's value interface for `Slider`, `SpinBox`, `ScrollBar`, `ProgressBar` and `Dial` roles.                           |
+| `accessibilityElementsHidden`, `importantForAccessibility` `no` or `no-hide-descendants`                                    | `Accessible.ignored` on that node.                                                                                   |
+| `accessibilityLiveRegion` `polite` or `assertive`                                                                           | A `QAccessibleAnnouncementEvent` when the node's name changes after the first render.                                |
+| [`AccessibilityInfo.announceForAccessibility`](https://reactnative.dev/docs/accessibilityinfo#announceforaccessibility)     | A `QAccessibleAnnouncementEvent` on the focused window. `priority: 'high'` is assertive; everything else is polite.  |
+| [`AccessibilityInfo.sendAccessibilityEvent`](https://reactnative.dev/docs/accessibilityinfo#sendaccessibilityevent) `focus` | `QAccessible::Focus` on the node.                                                                                    |
+| `sendAccessibilityEvent` `windowStateChange`                                                                                | An announcement of the node's name.                                                                                  |
+| `AccessibilityInfo.isScreenReaderEnabled` and `screenReaderChanged`                                                         | `QAccessible::isActive()`, which is true while an assistive technology client is attached.                           |
+
+Per component:
+
+- **View, Image, ScrollView** are in the tree only when `accessible` is true, as on iOS.
+- **Text** is always in the tree, with role `StaticText`, unless hidden.
+- **TextInput** is one `EditableText` node: Qt's own editor reports focus, read-only, multiline and the value, and a `secureTextEntry` field reports `passwordEdit` with a masked value. The wrapper and placeholder stay out of the tree. `accessibilityRole="search"` sets `searchEdit`.
+- **Switch** is a `Switch` with `checked` from its `value`. A disabled Switch is a disabled Qt item, which is how Qt reports `disabled`.
+- **ActivityIndicator** is a `ProgressBar`.
+
+## What does not map
+
+- `accessibilityState.disabled` and `busy` on other components. React Native treats them as metadata. Qt Quick reads `disabled` from item enablement, which would also block input, and has no public setter for `busy`.
+- `accessibilityValue.text`. Qt reports a text value only for editable text.
+- Hiding descendants. `no-hide-descendants` hides the node itself; its children stay in the tree.
+- `click` and `viewHoverEnter` events. They are Android-only and have no Qt event; like iOS with `click`, they do nothing.
+- Bold text, grayscale, invert colors, reduce motion and reduce transparency queries. Neither Qt nor QNX reports them; they answer `false`.
+- Accessibility actions other than one registered `activate` on a View.
+
+## Check it on a host
+
+```bash
+cmake -S tests/native/accessibility -B build/a11y -DCMAKE_PREFIX_PATH=<Qt 6.12 prefix>
+cmake --build build/a11y
+ctest --test-dir build/a11y --output-on-failure
+```
+
+`rnqnx_accessibility_semantics_test` queries real `QAccessibleInterface` objects for every component kind, the full role table and the events. It does not drive a screen reader.
+
+## Why it stays off by default
+
+Turning it on adds Qt attached-property writes to every props update of every mounted View, Text, TextInput, Image and Switch, and that cost has not been measured on a board. The rule for CMake switches is to stay off until a device proves them. To turn it on by default we need: a Pi 400 run of the semantics test and the mounting test, a frame-time comparison of the gallery with the bridge on and off, and an AT-SPI run on a Linux target with a reader attached.

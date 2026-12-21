@@ -19,6 +19,10 @@
 #include <cstdint>
 #include <optional>
 
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#include "react-native-qnx/fabric/QtAccessibilityRoles.h"
+#endif
+
 QT_BEGIN_NAMESPACE
 class QQuickItem;
 QT_END_NAMESPACE
@@ -60,6 +64,9 @@ enum class ViewOverflow : std::uint8_t {
   Hidden,
   Scroll,
 };
+
+/// Mirrors facebook::react::AccessibilityLiveRegion.
+enum class LiveRegion : std::uint8_t { None, Polite, Assertive };
 
 /// The visual props this platform applies, mirrored from
 /// facebook::react::BaseViewProps so the mounting layer stays free of React
@@ -105,7 +112,24 @@ struct ViewStyle {
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   bool accessibilityStateCheckable{false};
   bool accessibilityStateMixed{false};
+  /// AccessibilityState.busy. Qt Quick has no public setter for it; carried so
+  /// the mapping is complete and documented rather than silently dropped.
+  bool accessibilityStateBusy{false};
+  std::optional<bool> accessibilityStateExpanded;
+  /// React Native's `role` prop as its ARIA name; empty for Role::None.
+  QString role;
+  /// AccessibilityValue min/max/now, for range roles (adjustable, progressbar).
+  std::optional<int> accessibilityValueMin;
+  std::optional<int> accessibilityValueMax;
+  std::optional<int> accessibilityValueNow;
+  /// accessibilityElementsHidden, or importantForAccessibility "no" or
+  /// "no-hide-descendants". Hides this node only.
+  bool accessibilityHidden{false};
+  LiveRegion accessibilityLiveRegion{LiveRegion::None};
 #endif
+  /// False for partial updates (the native-driver animation path), which carry
+  /// no accessibility props and must not clear the mounted ones.
+  bool carriesAccessibility{true};
 };
 
 /// The text attributes this platform carries onto a text item. Mirrored from
@@ -327,6 +351,9 @@ class QtQuickMountingLayer {
   QQuickItem* itemForTag(Tag tag) const;
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   bool isGenericView(Tag tag) const;
+  /// React Native's sendAccessibilityEvent for a mounted tag ("focus",
+  /// "windowStateChange"); see QtAccessibilityEvents.h.
+  MountError sendAccessibilityEvent(Tag tag, const QString& eventType);
 #endif
 
   /// Registers the root item of another surface, such as the LogBox surface a
@@ -348,6 +375,10 @@ class QtQuickMountingLayer {
     /// Created from the "View" QML type, so React Native's overflow decides
     /// its clip (and, with the accessibility bridge, its Qt Accessible values).
     bool genericView{false};
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+    /// Set for the QML types that carry semantics (QtAccessibilityRoles.h).
+    std::optional<AccessibilityHost> accessibilityHost{};
+#endif
   };
 
   QList<QQuickItem*> mountedChildren(QQuickItem* parent) const;
