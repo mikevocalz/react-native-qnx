@@ -29,7 +29,7 @@ overrides:
   'terser@5': 5.51.3
   'ws@7': 7.5.14
   'ws@8': 8.23.0
-  'node-forge': 1.4.4
+  'node-forge': 1.4.5
   # Exact pin: patches/expo-modules-autolinking@58.1.0.patch must apply, and pnpm
   # rejects a patch whose version is not installed.
   'expo-modules-autolinking': 58.1.0
