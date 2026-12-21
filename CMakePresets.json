@@ -173,6 +173,7 @@
     {
       "name": "linux-host-renderer",
       "displayName": "Linux full React/Fabric/Qt/Hermes host tests",
+      "description": "Full host renderer graph. CI compiles it through ccache by setting CMAKE_C_COMPILER_LAUNCHER=ccache and CMAKE_CXX_COMPILER_LAUNCHER=ccache in the environment (.github/actions/ccache-restore); export the same two variables before the first configure to do the same locally.",
       "inherits": "linux-host-tests",
       "binaryDir": "${sourceDir}/build/linux-host-renderer",
       "cacheVariables": {

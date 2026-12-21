@@ -100,6 +100,10 @@ jobs:
           rm -rf build/nitro-core-isolated
           mkdir -p build
           cp -RL node_modules/nitro-core build/nitro-core-isolated
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          family: marathon-host
       - name: Build existing Qt/Fabric/Hermes host as Marathon executable with Nitro
         run: |
           mkdir -p build/marathon-host/evidence
@@ -119,6 +123,8 @@ jobs:
           cmake --build build/marathon-host --target rnqnx_marathon_host rnqnx_nitro_qt_test \
             rnqnx_nitro_release_receiver_test rnqnx_marathon_back_key_test rnqnx_marathon_main_stack_test \
             rnqnx_marathon_keyboard_test rnqnx_marathon_text_input_hints_test -j 4
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
       - name: Marathon host offscreen run with Nitro proof
         run: |
           ./build/marathon-host/bin/rnqnx_marathon_host -platform offscreen --nitro-proof \

@@ -72,6 +72,11 @@ jobs:
           arch: linux_gcc_64
           modules: qtmultimedia
           cache: true
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          family: host-budgets-release
+          max-size: 1G
       - name: Timing reader math under ASan and UBSan (host only)
         run: |
           cmake -S tests/native/qnx-timing-reader -B build/timing-reader -G Ninja \
@@ -93,6 +98,8 @@ jobs:
             -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
             -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
           cmake --build build/host-budgets --target rnqnx_playground_host --parallel 2
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
       - name: Bundle the workloads
         run: |
           mkdir -p build/host-budgets/evidence

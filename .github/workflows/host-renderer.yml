@@ -87,6 +87,11 @@ jobs:
           pnpm qt:native-ui:check
           pnpm qt:video:check
           node scripts/window-api-codegen.mjs --check
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          # The OFF leg shares objects with the other linux-host-renderer lanes.
+          family: ${{ matrix.input-lifecycle == 'ON' && 'host-renderer-full' || 'host-renderer-base' }}
       - name: Build and run the required full renderer graph
         run: |
           mkdir -p build/linux-host-renderer/evidence
@@ -139,6 +144,8 @@ jobs:
             -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
           cmake --build build/rnsvg-image-http
           ctest --test-dir build/rnsvg-image-http --output-on-failure
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
       - name: Render the conformance app (Linux host only)
         run: |
           set -euo pipefail
