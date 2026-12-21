@@ -149,7 +149,7 @@ Property changes on `QQuickItem` mark items dirty. Qt Quick synchronizes the sce
 ## Updates that skip the commit
 
 - **Commands.** `schedulerDidDispatchCommand` calls `ShadowViewMutationAdapter::dispatchCommand` for imperative calls such as `ScrollView.scrollTo` and `scrollToEnd`, which set `contentX` and `contentY` on the `Flickable`. The `animated` argument is accepted and ignored.
-- **Native-driven animation.** `schedulerShouldSynchronouslyUpdateViewOnUIThread` calls `synchronouslyUpdateViewOnUIThread`, which applies a prop delta (opacity, transform) straight to the mounted item without a commit. A 16 ms `QTimer` drives the Animated module that produces these.
+- **Native-driven animation.** `schedulerShouldSynchronouslyUpdateViewOnUIThread` calls `synchronouslyUpdateViewOnUIThread`, which applies a prop delta (opacity, transform) straight to the mounted item without a commit. The Animated module that produces these steps once per display frame: `QtFrameClock` ticks on the window's `afterAnimating` signal, or on a 16 ms timer when no exposed window paces it (see [Threading model](/docs/explanation/threading)).
 
 ## Events returning
 

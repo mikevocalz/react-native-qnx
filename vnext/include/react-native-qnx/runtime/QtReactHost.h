@@ -21,6 +21,8 @@
 #include <QObject>
 #include <QString>
 
+class QQuickWindow;
+
 #include <functional>
 #include <memory>
 #include <string>
@@ -342,7 +344,20 @@ class QtReactHost {
   /// JavaScript engine, not a runtime: `setTimeout` and friends are the host's
   /// job, and React needs them. These are backed by `QTimer`, so they fire on
   /// the Qt event loop — which means they only fire when that loop is running.
+  ///
+  /// `requestAnimationFrame` is not a timer: its callbacks run at the next
+  /// display frame with that frame's DOMHighResTimeStamp (the
+  /// `performance.now()` time base), the same frames that step native Animated.
+  /// See `attachFrameWindow`.
   void installTimers();
+
+  /// GUI thread. Paces `requestAnimationFrame` and native Animated with
+  /// `window`'s frames (`QQuickWindow::afterAnimating`). The constructor
+  /// attaches the window that holds the adapter's root item, if it has one;
+  /// call this when the root item moves to another window. With no window, or
+  /// while the window is not exposed, frames come from a 16 ms timer instead
+  /// (see `QtFrameClock`). nullptr detaches.
+  void attachFrameWindow(QQuickWindow* window);
 
   /// Runs pending Qt events, so timers scheduled by JavaScript can fire in a
   /// context with no running event loop, such as a test.
@@ -412,6 +427,7 @@ class QtReactHost {
   void dispatchToJs(std::function<void()> work);
   void flushMounts();
   void setGuiOwnerPoster();
+  std::function<void(std::function<void()>)> guiPoster() const;
   void applyWindowSize(float width, float height, float scale, double screenWidth,
                        double screenHeight);
 

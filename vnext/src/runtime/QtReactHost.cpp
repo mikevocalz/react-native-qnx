@@ -53,6 +53,7 @@
 #include "react-native-qnx/runtime/QnxImageLoader.h"
 #include "react-native-qnx/runtime/QnxSegmentFetcher.h"
 #include "react-native-qnx/runtime/QnxWebSocketModule.h"
+#include "react-native-qnx/runtime/QtFrameClock.h"
 #include "react-native-qnx/runtime/QueuedCallTarget.h"
 
 #include <folly/dynamic.h>
@@ -67,8 +68,11 @@
 #include <QTimer>
 #include <QUrl>
 #include <QMetaObject>
+#include <QQuickItem>
+#include <QQuickWindow>
 
 #include <algorithm>
+#include <map>
 #include <stdexcept>
 #include <atomic>
 #include <cstdio>
@@ -765,6 +769,53 @@ class QtReactHost::Impl {
     callback(*runtime);
   }
 
+  /// Creates the clock that paces requestAnimationFrame and native Animated.
+  /// Owner thread. Display ticks come back through the executor's gate, the
+  /// same way as any foreign-thread runtime call, and are dropped once it
+  /// closes. `postToGui` is empty when the owner is the GUI thread.
+  void createFrameClock(QtFrameClock::Post postToGui) {
+    frameClock = std::make_unique<QtFrameClock>(
+        [this](double timestamp) { onFrame(timestamp); },
+        [gate = gate](std::function<void()> job) {
+          gate->post([gate, job = std::move(job)]() {
+            if (gate->open()) job();
+          });
+        },
+        std::move(postToGui));
+  }
+
+  void requestFrame() {
+    if (frameClock) frameClock->request();
+  }
+
+  /// Owner thread, once per frame that was asked for. Native Animated steps
+  /// first, so the views it moves directly and the JavaScript frame callbacks
+  /// see the same frame. Every requestAnimationFrame callback registered before
+  /// this frame gets the frame's timestamp, each in its own scheduler task (so
+  /// each gets React Native's microtask checkpoint, and one that throws is
+  /// reported without stopping the rest). Callbacks registered while these run
+  /// belong to the next frame; one cancelled while these run does not run.
+  void onFrame(double timestamp) {
+    if (animatedRender->onRender) {
+      // onRender can stop the render callback, which clears it. Call a copy so
+      // the closure being run is not destroyed under it.
+      const auto onRender = animatedRender->onRender;
+      onRender();
+    }
+    dueFrameCallbacks.swap(frameCallbacks);
+    while (!dueFrameCallbacks.empty()) {
+      auto callback = std::move(dueFrameCallbacks.begin()->second);
+      dueFrameCallbacks.erase(dueFrameCallbacks.begin());
+      runtimeScheduler->scheduleWork(
+          [callback = std::move(callback), timestamp](facebook::jsi::Runtime& runtime) {
+            callback->call(runtime, timestamp);
+          });
+    }
+    if (animatedRender->onRender || !frameCallbacks.empty()) {
+      requestFrame();
+    }
+  }
+
   ~Impl() {
     shutdown();
     // Foreign threads that still hold the executor now find it closed. Then
@@ -783,6 +834,12 @@ class QtReactHost::Impl {
     if (runtimeExecutionDepth != 0) {
       std::terminate();
     }
+    // No frame may enter JavaScript from here on, including ticks already
+    // queued behind this call.
+    if (frameClock) frameClock->close();
+    animatedRender->hostAlive = false;
+    frameCallbacks.clear();
+    dueFrameCallbacks.clear();
     // Run the executor callbacks other threads queued before teardown, in
     // arrival order, while Hermes is alive. Left queued, a pending event loop
     // would also hold back the surface stops below, and closing the gate would
@@ -862,17 +919,28 @@ class QtReactHost::Impl {
   bool turboModuleBindingInstalled{false};
   views::ImageLoadedNotifier::Token imageLoadedSubscription{0};
   std::unordered_map<int, std::unique_ptr<QTimer>> timers;
-  /// Drives the NativeAnimated `onRender` callback while at least one animation
-  /// is active. Created on first use and reused for later animations.
-  std::unique_ptr<QTimer> animationTimer;
-  /// The latest frame callback provided by NativeAnimated.
-  std::function<void()> animationFrame;
+  /// NativeAnimated's render callback. While set, every frame steps it and
+  /// asks for the next one. Shared with the module's start/stop callbacks,
+  /// because the module can outlive this object: the runtime holds it and is
+  /// destroyed after these members, and its destructor stops the callback.
+  struct AnimatedRender {
+    std::function<void()> onRender;
+    bool hostAlive{true};
+  };
+  std::shared_ptr<AnimatedRender> animatedRender{std::make_shared<AnimatedRender>()};
+  /// requestAnimationFrame callbacks for the next frame, in request order
+  /// (handles only grow). `dueFrameCallbacks` holds the frame being run.
+  std::map<int, std::shared_ptr<facebook::jsi::Function>> frameCallbacks;
+  std::map<int, std::shared_ptr<facebook::jsi::Function>> dueFrameCallbacks;
   std::vector<JavaScriptError> javaScriptErrors;
   /// The source URL of the most recently evaluated script, reported by the
   /// SourceCode module.
   std::string scriptUrl;
   int nextTimerHandle{0};
   QString lastError;
+  /// Paces frameCallbacks and animatedRender. Declared last, so it is
+  /// destroyed before anything its tick touches.
+  std::unique_ptr<QtFrameClock> frameClock;
 };
 
 #if RNQNX_ENABLE_APP_STATE
@@ -894,6 +962,8 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options opt
     : guiThread_(std::this_thread::get_id()) {
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr);
+    impl_->createFrameClock({});
+    attachFrameWindow(adapter.rootItem().window());
     return;
   }
 #if RNQNX_ENABLE_APP_STATE
@@ -905,8 +975,10 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options opt
   jsThread_->call([&] {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, jsThread_.get());
     setGuiOwnerPoster();
+    impl_->createFrameClock(guiPoster());
     impl_->guiScreen = screen;
   });
+  attachFrameWindow(adapter.rootItem().window());
 }
 
 #if RNQNX_ENABLE_FRAME_TRACE
@@ -919,6 +991,8 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
     : guiThread_(std::this_thread::get_id()) {
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr, std::move(trace));
+    impl_->createFrameClock({});
+    attachFrameWindow(adapter.rootItem().window());
     return;
   }
 #if RNQNX_ENABLE_APP_STATE
@@ -930,8 +1004,10 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
   jsThread_->call([&] {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, jsThread_.get(), std::move(trace));
     setGuiOwnerPoster();
+    impl_->createFrameClock(guiPoster());
     impl_->guiScreen = screen;
   });
+  attachFrameWindow(adapter.rootItem().window());
 }
 #endif
 
@@ -953,10 +1029,23 @@ QtReactHost::~QtReactHost() {
 }
 
 void QtReactHost::setGuiOwnerPoster() {
+  impl_->delegate.setOwnerPoster(guiPoster());
+}
+
+std::function<void(std::function<void()>)> QtReactHost::guiPoster() const {
+  // guiContext_ outlives impl_ and the JS thread (member order), so every
+  // holder of this poster is gone before the receiver is.
   QueuedCallTarget* gui = guiContext_.get();
-  impl_->delegate.setOwnerPoster([gui](std::function<void()> work) {
-    gui->postCall(std::move(work));
-  });
+  return [gui](std::function<void()> work) { gui->postCall(std::move(work)); };
+}
+
+void QtReactHost::attachFrameWindow(QQuickWindow* window) {
+  if (std::this_thread::get_id() != guiThread_) {
+    // The clock reads the window's exposure and connects to its signals,
+    // which only the window's own (GUI) thread may do.
+    throw std::logic_error("QtReactHost::attachFrameWindow must run on the GUI thread");
+  }
+  impl_->frameClock->attachWindow(window);
 }
 
 bool QtReactHost::jsThreadEnabled() const noexcept {
@@ -1350,30 +1439,18 @@ void QtReactHost::installTurboModuleBinding() {
         }
 
         if (name == facebook::react::AnimatedModule::kModuleName) {
+          // The render callback steps once per display frame (QtFrameClock),
+          // the role Android's Choreographer plays. Both callbacks run on the
+          // runtime's owner thread, where the module's methods are called.
           auto startOnRender =
-              [impl](std::function<void()>&& onRender, bool /*isAsync*/) {
-                impl->animationFrame = std::move(onRender);
-                if (!impl->animationTimer) {
-                  impl->animationTimer = std::make_unique<QTimer>();
-                  impl->animationTimer->setInterval(16);
-                  QObject::connect(
-                      impl->animationTimer.get(),
-                      &QTimer::timeout,
-                      [impl]() {
-                        if (impl->animationFrame) {
-                          impl->animationFrame();
-                        }
-                      });
-                }
-                impl->animationTimer->start();
+              [impl, render = impl->animatedRender](
+                  std::function<void()>&& onRender, bool /*isAsync*/) {
+                render->onRender = std::move(onRender);
+                if (render->hostAlive) impl->requestFrame();
               };
-          auto stopOnRender =
-              [impl](bool /*isAsync*/) {
-                impl->animationFrame = nullptr;
-                if (impl->animationTimer) {
-                  impl->animationTimer->stop();
-                }
-              };
+          auto stopOnRender = [render = impl->animatedRender](bool /*isAsync*/) {
+            render->onRender = nullptr;
+          };
           return std::make_shared<facebook::react::AnimatedModule>(
               callInvoker,
               std::make_shared<facebook::react::NativeAnimatedNodesManagerProvider>(
@@ -1560,11 +1637,53 @@ void QtReactHost::installTimers() {
   global.setProperty(runtime, "setImmediate", makeSetTimer(false));
   global.setProperty(
       runtime, "clearImmediate", makeClearTimer("clearImmediate"));
-  global.setProperty(runtime, "requestAnimationFrame", makeSetTimer(false));
+  // React Native's bridgeless setUpTimers.js leaves these to the host
+  // (Libraries/Core/setUpTimers.js, `RN$Bridgeless`). Its own C++ host makes
+  // requestAnimationFrame a zero-delay timer (ReactCommon/react/runtime/
+  // TimerManager.cpp); this one waits for the next display frame (QtFrameClock)
+  // and passes the frame's DOMHighResTimeStamp, as the web does.
+  global.setProperty(
+      runtime,
+      "requestAnimationFrame",
+      facebook::jsi::Function::createFromHostFunction(
+          runtime,
+          facebook::jsi::PropNameID::forAscii(runtime, "requestAnimationFrame"),
+          1,
+          [impl](facebook::jsi::Runtime& jsRuntime,
+                 const facebook::jsi::Value& /*thisValue*/,
+                 const facebook::jsi::Value* args,
+                 size_t count) -> facebook::jsi::Value {
+            if (count < 1 || !args[0].isObject() ||
+                !args[0].asObject(jsRuntime).isFunction(jsRuntime)) {
+              throw facebook::jsi::JSError(
+                  jsRuntime, "requestAnimationFrame requires a function");
+            }
+            const int handle = ++impl->nextTimerHandle;
+            impl->frameCallbacks.emplace(
+                handle,
+                std::make_shared<facebook::jsi::Function>(
+                    args[0].asObject(jsRuntime).asFunction(jsRuntime)));
+            impl->requestFrame();
+            return facebook::jsi::Value(handle);
+          }));
   global.setProperty(
       runtime,
       "cancelAnimationFrame",
-      makeClearTimer("cancelAnimationFrame"));
+      facebook::jsi::Function::createFromHostFunction(
+          runtime,
+          facebook::jsi::PropNameID::forAscii(runtime, "cancelAnimationFrame"),
+          1,
+          [impl](facebook::jsi::Runtime& /*jsRuntime*/,
+                 const facebook::jsi::Value& /*thisValue*/,
+                 const facebook::jsi::Value* args,
+                 size_t count) -> facebook::jsi::Value {
+            if (count >= 1 && args[0].isNumber()) {
+              const int handle = static_cast<int>(args[0].getNumber());
+              impl->frameCallbacks.erase(handle);
+              impl->dueFrameCallbacks.erase(handle);
+            }
+            return facebook::jsi::Value::undefined();
+          }));
 }
 
 void QtReactHost::pumpEvents() {

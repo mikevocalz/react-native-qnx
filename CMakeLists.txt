@@ -574,6 +574,8 @@ else()
             TIMEOUT 120
           )
 
+          include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxRuntimeRobustnessTests.cmake)
+          rnqnx_add_runtime_robustness_host_test()
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxExpoImageHostTests.cmake)
           rnqnx_add_expo_image_host_tests()
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxWorkletsHostTests.cmake)
