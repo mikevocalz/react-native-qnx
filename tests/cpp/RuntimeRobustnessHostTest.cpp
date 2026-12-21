@@ -13,12 +13,14 @@
 #include "react-native-qnx/runtime/QtFrameClock.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
 #include "react-native-qnx/runtime/QtRuntimeTaskQueue.h"
+#include "react-native-qnx/runtime/QueuedCallTarget.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 
 #include <jsi/jsi.h>
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <QDebug>
 #include <QGuiApplication>
 #include <QMetaObject>
 #include <QQmlEngine>
@@ -43,6 +45,7 @@ using rnqnx::fabric::ShadowViewMutationAdapter;
 using rnqnx::runtime::QtFrameClock;
 using rnqnx::runtime::QtReactHost;
 using rnqnx::runtime::QtRuntimeTaskQueue;
+using rnqnx::runtime::QueuedCallTarget;
 using namespace std::chrono_literals;
 using rnqnx::views::QtQuickItemFactory;
 
@@ -331,6 +334,47 @@ void javaScriptErrorsAtTheCapAreNotRecordedTwice() {
   }
 }
 
+/// Collects Qt warnings while alive, then restores the previous handler.
+class WarningCapture {
+ public:
+  WarningCapture() : previous_(qInstallMessageHandler(&WarningCapture::handle)) { active_ = this; }
+  ~WarningCapture() {
+    qInstallMessageHandler(previous_);
+    active_ = nullptr;
+  }
+  WarningCapture(const WarningCapture&) = delete;
+  WarningCapture& operator=(const WarningCapture&) = delete;
+
+  bool contains(const std::string& text) const {
+    return std::any_of(messages_.begin(), messages_.end(),
+                       [&](const std::string& message) { return message.find(text) != std::string::npos; });
+  }
+
+ private:
+  static void handle(QtMsgType type, const QMessageLogContext& context, const QString& message) {
+    if (active_ != nullptr && type == QtWarningMsg) active_->messages_.push_back(message.toStdString());
+    if (active_ != nullptr && active_->previous_ != nullptr) active_->previous_(type, context, message);
+  }
+
+  static inline WarningCapture* active_{nullptr};
+  QtMessageHandler previous_;
+  std::vector<std::string> messages_;
+};
+
+/// Work that throws inside a queued call is reported and does not end the
+/// process or stop the work queued behind it.
+void queuedWorkThatThrowsIsReported() {
+  WarningCapture warnings;
+  QueuedCallTarget target;
+  bool ranAfter = false;
+  target.postCall([] { throw std::runtime_error("queued-boom"); });
+  target.postCall([] { throw 42; });
+  target.postCall([&ranAfter] { ranAfter = true; });
+  EXPECT(pumpEventsUntil([&] { return ranAfter; }));
+  EXPECT(warnings.contains("queued-boom"));
+  EXPECT(warnings.contains("non-standard exception"));
+}
+
 struct TestCase {
   const char* name;
   void (*run)();
@@ -349,6 +393,7 @@ int main(int argc, char** argv) {
       {"taskQueueDrainYieldsToTheEventLoop", taskQueueDrainYieldsToTheEventLoop},
       {"javaScriptErrorsKeepOnlyTheNewest", javaScriptErrorsKeepOnlyTheNewest},
       {"javaScriptErrorsAtTheCapAreNotRecordedTwice", javaScriptErrorsAtTheCapAreNotRecordedTwice},
+      {"queuedWorkThatThrowsIsReported", queuedWorkThatThrowsIsReported},
   };
 
   int failed = 0;

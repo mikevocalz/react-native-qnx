@@ -41,6 +41,7 @@ Workers never touch JSI values. A completion goes through `QtRuntimeTaskQueue`, 
 - `runSync` and `enterJS` require the owner thread and throw `std::runtime_error` otherwise. They never block a worker waiting for Qt.
 - When the outermost native-to-JavaScript entry returns (`runtimeExecutionDepth` back to zero), the queue schedules an empty task to force the checkpoint. This covers Nitro's `Callback::callSync`, which bypasses `runSync`.
 - Nested Qt event pumping cannot reorder the list: `drain()` returns immediately if it is already draining.
+- Every hand-off between threads goes through `QueuedCallTarget`. An exception that escapes posted work is logged with `qWarning` (`Uncaught exception in queued work`) and the event loop goes on: Qt does not allow an exception to leave an event handler, and posted work has no caller to receive it. `QtJsThread::call` still rethrows its work's exception to the waiting caller.
 
 The Nitro-side contract is in [Owned Qt/JavaScript Nitro v1 dispatch](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/nitro/QT_DISPATCHER.md). It was audited at Nitro alpha 105 and re-pinned to alpha 136 with `Dispatcher.hpp` and `Callback.hpp` byte-identical. The QNX cross-build and the Pi 400 run were not repeated at 136. The Pi 400 receipt (`docs/evidence/pi400-nitro-qt-2026-11-07.md`) is for alpha 105.
 

@@ -1,8 +1,10 @@
 #include "react-native-qnx/runtime/QueuedCallTarget.h"
 
 #include <QCoreApplication>
+#include <QDebug>
 #include <QEvent>
 
+#include <exception>
 #include <utility>
 
 #if defined(__SANITIZE_THREAD__)
@@ -50,7 +52,16 @@ bool QueuedCallTarget::event(QEvent* event) {
 #ifdef RNQNX_TSAN
   __tsan_acquire(call);
 #endif
-  call->work();
+  // An exception leaving a Qt event handler is undefined behaviour in Qt and
+  // in practice ends the process. Posted work has no caller to receive it, so
+  // it is reported here and the loop goes on, as QtJsThread::post does.
+  try {
+    call->work();
+  } catch (const std::exception& error) {
+    qWarning() << "Uncaught exception in queued work:" << error.what();
+  } catch (...) {
+    qWarning() << "Uncaught non-standard exception in queued work";
+  }
   return true;
 }
 
