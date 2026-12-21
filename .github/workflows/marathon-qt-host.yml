@@ -94,7 +94,7 @@ jobs:
           # Fail here, with the directory listing, rather than at host start.
           ls -l "$QT_ROOT_DIR/plugins/platforms/"
           ls "$QT_ROOT_DIR"/plugins/platforms/libqwayland*.so
-          ls "$QT_ROOT_DIR/plugins/wayland-shell-integration/" | grep -i 'xdg-shell'
+          find "$QT_ROOT_DIR/plugins/wayland-shell-integration/" -iname '*xdg-shell*' | grep .
       - name: Isolated Nitro core for the Qt dispatcher patches
         run: |
           # cmake/RnqnxNitroQt.cmake patches the Nitro core sources and refuses
@@ -171,7 +171,8 @@ jobs:
         run: |
           set -euo pipefail
           evidence=build/marathon-host/evidence
-          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          XDG_RUNTIME_DIR="$(mktemp -d)"
+          export XDG_RUNTIME_DIR
           chmod 700 "$XDG_RUNTIME_DIR"
           socket=rnqnx-marathon-ci
 
