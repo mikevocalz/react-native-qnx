@@ -2,7 +2,7 @@ name: Public imports native host
 
 on:
   pull_request:
-    branches: [main, feat/qnx-integrated-dx-candidate]
+    branches: [main]
     paths:
       - 'packages/react-native-qnx/Libraries/ReactNative/PublicAPI.js'
       - 'packages/metro-config-qnx/public-entry*'
