@@ -89,6 +89,15 @@ It streams the board's slog2. The development client also writes `RNQNX_DEV_*` l
 
 Every error JavaScript reports, and every error that escapes a scheduler task, is logged when it arrives as `[js fatal]`, `[js error]` or `[js task error]` with its message and stack. Native code that embeds the host can also read them from `QtReactHost::javaScriptErrors()`, oldest first. That list keeps only the newest 100 (`QtReactHost::kMaxRetainedJavaScriptErrors`), so a script that throws on every frame cannot grow the app's memory; the log still has every one.
 
+### Native crashes
+
+Every app that constructs a `QtReactHost`, and the bare Screen probe, installs a small crash reporter once per process (`vnext/src/runtime/CrashReporting.cpp`). It writes one line to stderr and then lets the crash continue exactly as before:
+
+- `RNQNX_FATAL terminate: uncaught exception: <what>; last JavaScript error: <message>` when C++ calls `std::terminate`, followed by the C++ runtime's own message and the abort.
+- `RNQNX_FATAL signal <n> (SIGSEGV|SIGABRT|SIGBUS) pid <pid>` for those signals. The handler uses only `write(2)`, puts back the signal's previous disposition and raises it again, so QNX's `dumper`, core files and sanitizers see the same signal they would have seen.
+
+Search the app's log for `RNQNX_FATAL` to find the last line before a crash. Set `RNQNX_DISABLE_CRASH_HANDLER=1` in the environment to skip the reporter, for example when another crash handler owns those signals. A stack overflow can end the process before the line is written; the core file is still produced.
+
 ## How it works
 
 The bundle comes from `http://<server>/index.bundle?platform=qnx&dev=true&...`. After it runs, the host calls React Native's own `HMRClient.setup`, which opens `ws://<server>/hot` through Qt WebSockets. The host provides `DevSettings`, `DevLoadingView` and `LogBox`, and keeps Metro's `/message` socket open for `r` and `d`, reconnecting every 3 seconds.

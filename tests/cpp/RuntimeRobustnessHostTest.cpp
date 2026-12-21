@@ -8,6 +8,7 @@
  * on Linux or macOS); none of it is QNX VM, Pi 400 or release-board evidence.
  */
 
+#include "react-native-qnx/runtime/CrashReporting.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtFrameClock.h"
@@ -29,6 +30,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <csignal>
 #include <cstddef>
 #include <cstdlib>
 #include <functional>
@@ -37,6 +39,9 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#include <sys/wait.h>
+#include <unistd.h>
 
 namespace {
 
@@ -375,6 +380,91 @@ void queuedWorkThatThrowsIsReported() {
   EXPECT(warnings.contains("non-standard exception"));
 }
 
+struct ChildResult {
+  std::string stderrText;
+  int signal{0};
+  int exitCode{-1};
+};
+
+/// Runs `body` in a forked child with stderr captured. Only called before the
+/// test creates any thread, so the child may allocate and run C++ freely.
+ChildResult runChild(void (*body)()) {
+  int fds[2];
+  if (::pipe(fds) != 0) throw TestFailure("pipe failed");
+  const pid_t pid = ::fork();
+  if (pid < 0) throw TestFailure("fork failed");
+  if (pid == 0) {
+    ::close(fds[0]);
+    ::dup2(fds[1], STDERR_FILENO);
+    ::close(fds[1]);
+    body();
+    ::_exit(0);
+  }
+  ::close(fds[1]);
+  ChildResult result;
+  char buffer[512];
+  ssize_t count = 0;
+  while ((count = ::read(fds[0], buffer, sizeof(buffer))) > 0) {
+    result.stderrText.append(buffer, static_cast<std::size_t>(count));
+  }
+  ::close(fds[0]);
+  int status = 0;
+  ::waitpid(pid, &status, 0);
+  if (WIFSIGNALED(status)) result.signal = WTERMSIG(status);
+  if (WIFEXITED(status)) result.exitCode = WEXITSTATUS(status);
+  return result;
+}
+
+void terminateWithActiveException() {
+  rnqnx::runtime::installCrashReporting();
+  rnqnx::runtime::noteJavaScriptError("js-boom\nat second line");
+  try {
+    throw std::runtime_error("native-boom");
+  } catch (...) {
+    std::terminate();
+  }
+}
+
+void raiseSegmentationFault() {
+  rnqnx::runtime::installCrashReporting();
+  std::raise(SIGSEGV);
+}
+
+void raiseWithHandlerDisabled() {
+  ::setenv(rnqnx::runtime::kDisableCrashHandlerVariable, "1", 1);
+  if (rnqnx::runtime::installCrashReporting()) ::_exit(70);
+  std::raise(SIGSEGV);
+}
+
+/// The terminate handler names the exception and the last JavaScript error on
+/// one RNQNX_FATAL line and the process still aborts. The signal handler
+/// writes its marker and the signal still ends the process (under a sanitizer,
+/// the sanitizer's own handler, which was put back, reports it instead).
+/// RNQNX_DISABLE_CRASH_HANDLER=1 installs nothing.
+void crashReportingWritesMarkersAndKeepsTheSignal() {
+  const auto terminated = runChild(terminateWithActiveException);
+  EXPECT_DETAIL(terminated.signal == SIGABRT, terminated.stderrText);
+  EXPECT_DETAIL(terminated.stderrText.find(
+                    "RNQNX_FATAL terminate: uncaught exception: native-boom; last JavaScript "
+                    "error: js-boom at second line\n") != std::string::npos,
+                terminated.stderrText);
+  EXPECT_DETAIL(terminated.stderrText.find("RNQNX_FATAL signal 6 (SIGABRT)") != std::string::npos,
+                terminated.stderrText);
+
+  const auto faulted = runChild(raiseSegmentationFault);
+  EXPECT_DETAIL(faulted.stderrText.find("RNQNX_FATAL signal " + std::to_string(SIGSEGV) +
+                                        " (SIGSEGV) pid ") != std::string::npos,
+                faulted.stderrText);
+  EXPECT_DETAIL(faulted.signal == SIGSEGV || faulted.exitCode > 0, faulted.stderrText);
+
+  const auto disabled = runChild(raiseWithHandlerDisabled);
+  EXPECT_DETAIL(disabled.exitCode != 70, "installCrashReporting ignored the variable");
+  EXPECT_DETAIL(disabled.stderrText.find("RNQNX_FATAL") == std::string::npos, disabled.stderrText);
+  EXPECT(disabled.signal == SIGSEGV || disabled.exitCode > 0);
+
+  EXPECT(rnqnx::runtime::terminateReport(nullptr).rfind("RNQNX_FATAL terminate: no active exception", 0) == 0);
+}
+
 struct TestCase {
   const char* name;
   void (*run)();
@@ -383,6 +473,16 @@ struct TestCase {
 }  // namespace
 
 int main(int argc, char** argv) {
+  int failed = 0;
+  // Forks, so it runs before Qt starts any thread.
+  try {
+    crashReportingWritesMarkersAndKeepsTheSignal();
+    std::cout << "[PASS] crashReportingWritesMarkersAndKeepsTheSignal" << std::endl;
+  } catch (const std::exception& error) {
+    ++failed;
+    std::cerr << "[FAIL] crashReportingWritesMarkersAndKeepsTheSignal: " << error.what() << std::endl;
+  }
+
   QGuiApplication app(argc, argv);
 
   const std::vector<TestCase> tests{
@@ -396,7 +496,6 @@ int main(int argc, char** argv) {
       {"queuedWorkThatThrowsIsReported", queuedWorkThatThrowsIsReported},
   };
 
-  int failed = 0;
   for (const auto& test : tests) {
     try {
       test.run();
@@ -413,6 +512,6 @@ int main(int argc, char** argv) {
     std::cerr << failed << " runtime robustness test(s) failed.\n";
     return EXIT_FAILURE;
   }
-  std::cout << "RNQNX_RUNTIME_ROBUSTNESS_OK " << tests.size() << " cases\n";
+  std::cout << "RNQNX_RUNTIME_ROBUSTNESS_OK " << tests.size() + 1 << " cases\n";
   return EXIT_SUCCESS;
 }

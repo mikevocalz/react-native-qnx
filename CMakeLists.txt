@@ -171,7 +171,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
 
     add_executable(rnqnx_playground
       native/platform/qnx/application/main.cpp
+      vnext/src/runtime/CrashReporting.cpp
     )
+    target_include_directories(rnqnx_playground PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/vnext/include)
     target_link_libraries(rnqnx_playground PRIVATE qnx_platform)
     rnqnx_enable_strict_warnings(rnqnx_playground)
     set_target_properties(rnqnx_playground PROPERTIES

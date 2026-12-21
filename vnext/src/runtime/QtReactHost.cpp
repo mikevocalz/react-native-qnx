@@ -40,6 +40,7 @@
 #include <react/featureflags/ReactNativeFeatureFlagsDefaults.h>
 #include <react/renderer/animated/AnimatedModule.h>
 #include <react/renderer/animated/NativeAnimatedNodesManagerProvider.h>
+#include "react-native-qnx/runtime/CrashReporting.h"
 #include "react-native-qnx/runtime/QnxFileReaderModule.h"
 #if RNQNX_ENABLE_APP_STATE
 #include "react-native-qnx/runtime/QnxAppStateModule.h"
@@ -796,6 +797,7 @@ class QtReactHost::Impl {
   /// as it arrives, so dropping the oldest loses no diagnostics.
   void recordJavaScriptError(JavaScriptError error) {
     ++javaScriptErrorCount;
+    noteJavaScriptError(error.message);
     if (javaScriptErrors.size() >= QtReactHost::kMaxRetainedJavaScriptErrors) {
       const auto excess =
           javaScriptErrors.size() - QtReactHost::kMaxRetainedJavaScriptErrors + 1;
@@ -980,6 +982,8 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter)
 
 QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options options)
     : guiThread_(std::this_thread::get_id()) {
+  // Once per process; RNQNX_DISABLE_CRASH_HANDLER=1 skips it.
+  installCrashReporting();
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr);
     impl_->createFrameClock({});
@@ -1009,6 +1013,8 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
 QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
                          std::shared_ptr<RuntimeTrace> trace, Options options)
     : guiThread_(std::this_thread::get_id()) {
+  // Once per process; RNQNX_DISABLE_CRASH_HANDLER=1 skips it.
+  installCrashReporting();
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr, std::move(trace));
     impl_->createFrameClock({});
