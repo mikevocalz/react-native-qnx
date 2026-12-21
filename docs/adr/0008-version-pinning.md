@@ -31,6 +31,9 @@ that Expo itself tests for that SDK, and keep the remaining direct npm tooling
 on current published versions when they install coherently. Pin every direct
 dependency exactly.
 
+The current Nitro v1 source pin for core, modules and Nitrogen is
+`1.0.0-nightly.145.g8bde43445887`. Existing device receipts describe older builds.
+
 As of 2026-10-01 the direct development line is:
 
 - Expo 58.0.0 / SDK 58
