@@ -175,6 +175,10 @@ class VertexRecorder {
   // arriving along `endDir`.
   void segment(QPointF end, QPointF startDir, QPointF endDir) {
     if (!out_ || out_->empty()) return;
+    // A drawing command after `z` starts a new, open subpath at the closed
+    // one's start (SVG 1.1 8.3.3), so its last vertex must still be marked as
+    // a subpath end. close() sets the flag again after its own segment.
+    closed_ = false;
     out_->back().outDirection = unit(startDir);
     PathVertex v;
     v.point = end;
