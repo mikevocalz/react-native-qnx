@@ -92,6 +92,10 @@ platform "qnx"`). `patches/expo-modules-autolinking@58.1.0.patch` registers `qnx
 
 ### Changed
 
+- `rnqnx runner` reads the `runners-0.1.0-rc.2` prerelease by default. Its
+  Pi 400, macOS and Linux runners are built on Nitro nightly 145, so apps
+  created from `main` pass the runner's Nitro ABI check again.
+
 - prepare-native always generates the app icon set and `--skip-identity-tool`
   is gone. A `native-app.json` prepared earlier with that option
   (`icon.sizes: []`) is now rejected: delete `build/<platform>/native-app.json`
