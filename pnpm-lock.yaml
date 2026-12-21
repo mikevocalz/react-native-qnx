@@ -201,13 +201,13 @@ overrides:
   terser@5: 5.51.3
   ws@7: 7.5.14
   ws@8: 8.23.0
-  node-forge: 1.4.4
+  node-forge: 1.4.5
   expo-modules-autolinking: 58.1.0
 
 patchedDependencies:
   braces@3.0.3: 6d25bdb49d4029cb4e4527d85fb4925dcf5707f7e93fc8e616518c66dad996c9
   expo-modules-autolinking@58.1.0: 8c8ac8f792aa16c865eabe35a91fbf0f0b1c7d809d5c5ca5916badddfedd0273
-  nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d: 36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150
+  nitro-core@1.0.0-nightly.145.g8bde43445887: 36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150
   react-native@0.88.1: 93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5
 
 importers:
@@ -254,11 +254,11 @@ importers:
         specifier: 0.88.1
         version: 0.88.1(supports-color@8.1.1)
       nitro-core:
-        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
-        version: 1.0.0-nightly.141.gd8c0fd3b1c0d(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
+        specifier: 1.0.0-nightly.145.g8bde43445887
+        version: 1.0.0-nightly.145.g8bde43445887(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
       nitrogen:
-        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
-        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        specifier: 1.0.0-nightly.145.g8bde43445887
+        version: 1.0.0-nightly.145.g8bde43445887
       prettier:
         specifier: 3.10.2
         version: 3.10.2
@@ -272,8 +272,8 @@ importers:
         specifier: 3.5.1
         version: 3.5.1(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-nitro-modules:
-        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
-        version: 1.0.0-nightly.141.gd8c0fd3b1c0d(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        specifier: 1.0.0-nightly.145.g8bde43445887
+        version: 1.0.0-nightly.145.g8bde43445887(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-reanimated:
         specifier: 4.8.1
         version: 4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -494,14 +494,14 @@ importers:
   packages/qnx-nitro-runtime:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
-        version: 1.0.0-nightly.141.gd8c0fd3b1c0d(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
+        specifier: 1.0.0-nightly.145.g8bde43445887
+        version: 1.0.0-nightly.145.g8bde43445887(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
       react-native:
         specifier: 0.88.1
         version: 0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
       react-native-nitro-modules:
-        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
-        version: 1.0.0-nightly.141.gd8c0fd3b1c0d(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        specifier: 1.0.0-nightly.145.g8bde43445887
+        version: 1.0.0-nightly.145.g8bde43445887(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
 
   packages/react-native-marathon:
     dependencies:
@@ -3060,15 +3060,15 @@ packages:
     resolution: {integrity: sha512-8Ofs/AUQh8MaEcrlq5xOX0CQ9ypTF5dl78mjlMNfOK08fzpgTHQRQPBxcPlEtIw0yRpws+Zo/3r+5WRby7u3Gg==}
     engines: {node: '>= 0.6'}
 
-  nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d:
-    resolution: {integrity: sha512-QBN5/ElNbtrziJjkt2M5hlLeEy3f4zg4helRyLJzVyQaGtTxqATxbpNv0vOlbFbbzJjClUmowyKFa9X1e1Ahpg==}
+  nitro-core@1.0.0-nightly.145.g8bde43445887:
+    resolution: {integrity: sha512-y/KY4fE1TkavViRy7EnQ4zf4M0I6BPHokm8PDCWf02wqrpyP9h/d+mjeaMYmsYWUYZaXBqQglh2xLPeiU4fZkw==}
 
-  nitrogen@1.0.0-nightly.141.gd8c0fd3b1c0d:
-    resolution: {integrity: sha512-JrrPNmq/tui/VNnYBQ0lsz1WbyYNd4elzi/hxENGKp8ntAIUOemcMVxcHdlTlyhX1pOUC+BAwZ2N3hJ4ixqHpA==}
+  nitrogen@1.0.0-nightly.145.g8bde43445887:
+    resolution: {integrity: sha512-Z0BgQbbLAnvkDJZSWIYsAzU0X84IyHEULgnMSagWuZuHuzbxiUCGr7QaCsjce1f3LV/Ybelpt2dkgqTifjnaxA==}
     hasBin: true
 
-  node-forge@1.4.4:
-    resolution: {integrity: sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==}
+  node-forge@1.4.5:
+    resolution: {integrity: sha512-z5BfO63F15VDXH2JaidFCClCyILPNIKoy1IewBTLXecAmQGNsSGbepQR+jOpam3QXvs94vj1VP6j6i4QtOojmA==}
     engines: {node: '>= 6.13.0'}
 
   node-int64@0.4.0:
@@ -3329,8 +3329,8 @@ packages:
       react: '*'
       react-native: '*'
 
-  react-native-nitro-modules@1.0.0-nightly.141.gd8c0fd3b1c0d:
-    resolution: {integrity: sha512-uNytawDOILHJKV1epynkdDSUVnkUw1TAma3ZF06Cwq7qBL0ThTIxWsLKAYrZli7gCjUXQ1FlsU3X39eeq370sw==}
+  react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887:
+    resolution: {integrity: sha512-PCxzKc7odqtucH4Ju4tcvNMLp+9CfFofnMm3cMHIVVuirvnInjDitJ0uumZx6S5dLOVyy40O8FTKTL8BsKe/Hg==}
     peerDependencies:
       react: '*'
       react-native: '>=0.88.0'
@@ -4587,7 +4587,7 @@ snapshots:
       fetch-nodeshim: 0.4.10
       lan-network: 0.2.1
       multitars: 1.0.2
-      node-forge: 1.4.4
+      node-forge: 1.4.5
       npm-package-arg: 11.0.3
       ora: 3.4.0
       picomatch: 4.0.5
@@ -4624,7 +4624,7 @@ snapshots:
 
   '@expo/code-signing-certificates@0.0.7':
     dependencies:
-      node-forge: 1.4.4
+      node-forge: 1.4.5
 
   '@expo/config-plugins@58.0.14(supports-color@8.1.1)(typescript@7.0.2)':
     dependencies:
@@ -6812,17 +6812,17 @@ snapshots:
 
   negotiator@1.0.0: {}
 
-  nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150): {}
+  nitro-core@1.0.0-nightly.145.g8bde43445887(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150): {}
 
-  nitrogen@1.0.0-nightly.141.gd8c0fd3b1c0d:
+  nitrogen@1.0.0-nightly.145.g8bde43445887:
     dependencies:
       chalk: 5.6.2
-      nitro-core: 1.0.0-nightly.141.gd8c0fd3b1c0d(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
+      nitro-core: 1.0.0-nightly.145.g8bde43445887(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
       ts-morph: 28.0.0
       yargs: 18.1.0
       zod: 4.6.6
 
-  node-forge@1.4.4: {}
+  node-forge@1.4.5: {}
 
   node-int64@0.4.0: {}
 
@@ -7062,9 +7062,9 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
 
-  react-native-nitro-modules@1.0.0-nightly.141.gd8c0fd3b1c0d(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
+  react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887(react-native@0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:
-      nitro-core: 1.0.0-nightly.141.gd8c0fd3b1c0d(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
+      nitro-core: 1.0.0-nightly.145.g8bde43445887(patch_hash=36a3049c6cac9b38d2a74d37039c2052b3c7adf91c9357c289a152e1d3acc150)
       react: 19.3.0
       react-native: 0.88.1(patch_hash=93cb95dac314df9c65228d9bd5affcc6131434f488158ebaadaa0dd8618b79a5)(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
 
