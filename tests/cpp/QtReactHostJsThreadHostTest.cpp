@@ -456,6 +456,63 @@ void timersAndCompletionsRunOnTheJsThread() {
   EXPECT(onJs.load());
 }
 
+/// A worker that schedules JavaScript work, as a CallInvoker completion does,
+/// reaches the runtime executor on its own thread. The executor must hand the
+/// work to the thread that owns the runtime in both modes, never run it on the
+/// worker. With the flag off the owner is the GUI thread, so the work runs
+/// once the GUI event loop turns.
+void foreignWorkRunsOnTheRuntimeOwner(bool jsThread) {
+  using facebook::react::RuntimeScheduler;
+  std::atomic<bool> ran{false};
+  std::atomic<bool> ranOffOwner{false};
+  {
+    Fixture fixture(jsThread);
+    auto& host = fixture.host();
+    std::thread::id owner;
+    host.runOnJsThread([&] { owner = std::this_thread::get_id(); });
+    EXPECT(owner != std::thread::id{});
+    EXPECT(jsThread == (owner != std::this_thread::get_id()));
+    // The scheduler the host's CallInvoker and TurboModules use. Held weakly,
+    // as RuntimeSchedulerCallInvoker does.
+    const auto scheduler = host.contextContainer()->at<std::weak_ptr<RuntimeScheduler>>(
+        facebook::react::RuntimeSchedulerKey);
+    std::thread::id ranOn;
+    std::thread worker([&] {
+      if (auto live = scheduler.lock()) {
+        live->scheduleWork([&](facebook::jsi::Runtime&) {
+          ranOn = std::this_thread::get_id();
+          ran = true;
+        });
+      }
+    });
+    worker.join();
+    waitUntil([&] { return ran.load(); }, 2000, "work scheduled from a worker ran");
+    EXPECT(ranOn == owner);
+
+    // Queued from a worker, then the host is destroyed before the owner's
+    // event loop turns. The callback may run during shutdown on the owner,
+    // or be dropped with the host; it must never run against a destroyed
+    // runtime or on the worker.
+    ran = false;
+    std::thread late([&] {
+      if (auto live = scheduler.lock()) {
+        live->scheduleWork([&, owner](facebook::jsi::Runtime&) {
+          if (std::this_thread::get_id() != owner) ranOffOwner = true;
+          ran = true;
+        });
+      }
+    });
+    late.join();
+  }
+  // Anything still queued for the destroyed host is gone; turning the loop
+  // must not reach it.
+  QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+  EXPECT(!ranOffOwner.load());
+  result(std::string("foreign scheduleWork with jsThread=") + (jsThread ? "on" : "off") +
+         " ran on the runtime's owner thread; late work " +
+         (ran.load() ? "ran on the owner during shutdown" : "was dropped with the host"));
+}
+
 // Mount a subscribed child and immediately resize twice, before its first
 // layout event must have reached JS. Qt, Dimensions and onLayout must agree
 // on the final geometry even if the intermediate notifications coalesce.
@@ -1185,6 +1242,8 @@ int main(int argc, char** argv) {
       {"jsRunsOnItsOwnThread", jsRunsOnItsOwnThread},
       {"mountsAreAppliedOnTheGuiThread", mountsAreAppliedOnTheGuiThread},
       {"timersAndCompletionsRunOnTheJsThread", timersAndCompletionsRunOnTheJsThread},
+      {"foreignWorkRunsOnTheGuiThreadWithTheFlagOff", [] { foreignWorkRunsOnTheRuntimeOwner(false); }},
+      {"foreignWorkRunsOnTheJsThread", [] { foreignWorkRunsOnTheRuntimeOwner(true); }},
       {"resizeDeliversFinalLayoutOnGuiThread", [] { resizeDeliversFinalLayout(false); }},
       {"resizeDeliversFinalLayoutOnJsThread", [] { resizeDeliversFinalLayout(true); }},
       {"resizeAndWindowSizeDoNotWaitForJavaScript", resizeAndWindowSizeDoNotWaitForJavaScript},
