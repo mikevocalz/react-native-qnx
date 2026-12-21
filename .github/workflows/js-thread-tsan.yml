@@ -2,12 +2,16 @@ name: JS thread under ThreadSanitizer (host)
 
 on:
   workflow_dispatch:
+  # nightly.yml runs this lane every night.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: js-thread-tsan-${{ github.ref }}
+  # github.workflow is the caller's name when nightly.yml calls this file, so a
+  # manual run and the nightly copy do not cancel each other.
+  group: js-thread-tsan-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
