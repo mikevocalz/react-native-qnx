@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <cstdlib>
 #include <functional>
 #include <iostream>
@@ -277,6 +278,59 @@ void taskQueueDrainYieldsToTheEventLoop() {
   EXPECT(order.size() == static_cast<size_t>(kTasks));
 }
 
+std::string throwingJob(const std::string& tag) {
+  return "HermesInternal.enqueueJob(() => { throw new Error('" + tag + "'); });";
+}
+
+/// The host keeps the newest kMaxRetainedJavaScriptErrors reports, oldest
+/// first, and drops older ones instead of growing without bound.
+void javaScriptErrorsKeepOnlyTheNewest() {
+  HostFixture fixture;
+  auto& host = fixture.host();
+  constexpr std::size_t kCap = QtReactHost::kMaxRetainedJavaScriptErrors;
+  constexpr std::size_t kTotal = kCap + 25;
+  for (std::size_t i = 0; i < kTotal; ++i) {
+    EXPECT(!host.evaluate(throwingJob("boom-" + std::to_string(i) + "-end"), "error-cap.js"));
+  }
+  const auto& errors = host.javaScriptErrors();
+  EXPECT_DETAIL(errors.size() == kCap, std::to_string(errors.size()));
+  EXPECT_DETAIL(errors.front().message.find("boom-25-end") != std::string::npos,
+                errors.front().message);
+  EXPECT_DETAIL(errors.back().message.find("boom-" + std::to_string(kTotal - 1) + "-end") !=
+                    std::string::npos,
+                errors.back().message);
+  // The host still recovers after the cap is reached.
+  EXPECT(host.evaluate("1 + 1", "error-cap-recovery.js"));
+}
+
+/// Once the list is full, a task error that JavaScript's ErrorUtils already
+/// reported through ExceptionsManager is not recorded a second time. The host
+/// tells the two apart by a running count; the list's size stops changing at
+/// the cap and cannot.
+void javaScriptErrorsAtTheCapAreNotRecordedTwice() {
+  HostFixture fixture;
+  auto& host = fixture.host();
+  host.installTurboModuleBinding();
+  evaluateOrFail(host, R"JS(
+    globalThis.ErrorUtils = {
+      reportError() {},
+      reportFatalError(error) {
+        nativeModuleProxy.ExceptionsManager.reportException(
+            {message: 'reported:' + error.message, isFatal: true, stack: []});
+      },
+    };
+  )JS", "error-utils.js");
+  constexpr std::size_t kCap = QtReactHost::kMaxRetainedJavaScriptErrors;
+  for (std::size_t i = 0; i < kCap + 10; ++i) {
+    EXPECT(!host.evaluate(throwingJob("hooked-" + std::to_string(i)), "error-hooked.js"));
+  }
+  const auto& errors = host.javaScriptErrors();
+  EXPECT(errors.size() == kCap);
+  for (const auto& error : errors) {
+    EXPECT_DETAIL(error.message.rfind("reported:", 0) == 0, error.message);
+  }
+}
+
 struct TestCase {
   const char* name;
   void (*run)();
@@ -293,6 +347,8 @@ int main(int argc, char** argv) {
       {"animationFramesFollowTheWindowsFrames", animationFramesFollowTheWindowsFrames},
       {"animationFramesReachTheJavaScriptThread", animationFramesReachTheJavaScriptThread},
       {"taskQueueDrainYieldsToTheEventLoop", taskQueueDrainYieldsToTheEventLoop},
+      {"javaScriptErrorsKeepOnlyTheNewest", javaScriptErrorsKeepOnlyTheNewest},
+      {"javaScriptErrorsAtTheCapAreNotRecordedTwice", javaScriptErrorsAtTheCapAreNotRecordedTwice},
   };
 
   int failed = 0;

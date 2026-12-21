@@ -85,6 +85,10 @@ pnpm qnx log-qnx
 
 It streams the board's slog2. The development client also writes `RNQNX_DEV_*` lines, for example `RNQNX_DEV_RELOAD Metro` and `RNQNX_DEV_MENU open`, to `/tmp/rnqnx-<appId>.log` with the guarded launcher, unless `RNQNX_LOG` says otherwise. `RNQNX_DEV_SERVER <url>` means development mode is on, `RNQNX_DEV_BUNDLE_LOADED bytes=... ms=...` means the bundle was fetched, and `RNQNX_DEV_BUNDLE_FAILED <title>: <detail>` means the fetch or build failed and the error screen is up.
 
+### JavaScript errors
+
+Every error JavaScript reports, and every error that escapes a scheduler task, is logged when it arrives as `[js fatal]`, `[js error]` or `[js task error]` with its message and stack. Native code that embeds the host can also read them from `QtReactHost::javaScriptErrors()`, oldest first. That list keeps only the newest 100 (`QtReactHost::kMaxRetainedJavaScriptErrors`), so a script that throws on every frame cannot grow the app's memory; the log still has every one.
+
 ## How it works
 
 The bundle comes from `http://<server>/index.bundle?platform=qnx&dev=true&...`. After it runs, the host calls React Native's own `HMRClient.setup`, which opens `ws://<server>/hot` through Qt WebSockets. The host provides `DevSettings`, `DevLoadingView` and `LogBox`, and keeps Metro's `/message` socket open for `r` and `d`, reconnecting every 3 seconds.

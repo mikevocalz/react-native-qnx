@@ -23,6 +23,7 @@
 
 class QQuickWindow;
 
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <string>
@@ -329,9 +330,15 @@ class QtReactHost {
   /// VM); development builds only.
   void installGlobalEvalWithSourceUrl();
 
-  /// Errors JavaScript has reported through ExceptionsManager, oldest first.
-  /// In JS-thread mode this is a snapshot taken at the call; the reference
-  /// stays valid until the next call, and two threads must not call it at once.
+  /// How many reports `javaScriptErrors` keeps. Older ones are dropped.
+  static constexpr std::size_t kMaxRetainedJavaScriptErrors = 100;
+
+  /// Errors JavaScript has reported through ExceptionsManager or that escaped
+  /// a scheduler task, oldest first: the newest `kMaxRetainedJavaScriptErrors`
+  /// of them. Every report is also logged when it arrives (`[js fatal]`,
+  /// `[js error]`, `[js task error]`). In JS-thread mode this is a snapshot
+  /// taken at the call; the reference stays valid until the next call, and two
+  /// threads must not call it at once.
   const std::vector<JavaScriptError>& javaScriptErrors() const;
 
   /// Installs `globalThis.__RNQNX_PLATFORM_CONSTANTS`, which the platform

@@ -75,6 +75,7 @@
 #include <map>
 #include <stdexcept>
 #include <atomic>
+#include <cstddef>
 #include <cstdio>
 #include <mutex>
 #include <optional>
@@ -601,7 +602,9 @@ class QtReactHost::Impl {
         facebook::react::HighResTimeStamp::now,
         [this](facebook::jsi::Runtime& runtime, facebook::jsi::JSError& error) {
           ++taskErrorSequence;
-          const auto previousReports = javaScriptErrors.size();
+          // A count, not the list's size: the list is capped, so once full
+          // its size no longer changes when ErrorUtils reports.
+          const auto previousReports = javaScriptErrorCount;
           // Preserve an installed JS error hook, but never let a missing or
           // broken ErrorUtils handler escape through scheduleWork's noexcept.
           try {
@@ -616,9 +619,8 @@ class QtReactHost::Impl {
           } catch (...) {
             qWarning() << "ErrorUtils reporting failed; retaining the host error";
           }
-          if (javaScriptErrors.size() == previousReports) {
-            javaScriptErrors.push_back(
-                {error.getMessage(), error.getStack(), true});
+          if (javaScriptErrorCount == previousReports) {
+            recordJavaScriptError({error.getMessage(), error.getStack(), true});
           }
           lastError = QString::fromStdString(error.getMessage());
           qWarning().noquote() << "[js task error]" << lastError;
@@ -788,6 +790,21 @@ class QtReactHost::Impl {
     if (frameClock) frameClock->request();
   }
 
+  /// Keeps the newest kMaxRetainedJavaScriptErrors reports. A script that
+  /// throws in a loop (a failing timer, a render error on every frame) must
+  /// not grow the host's memory without bound; every report is still logged
+  /// as it arrives, so dropping the oldest loses no diagnostics.
+  void recordJavaScriptError(JavaScriptError error) {
+    ++javaScriptErrorCount;
+    if (javaScriptErrors.size() >= QtReactHost::kMaxRetainedJavaScriptErrors) {
+      const auto excess =
+          javaScriptErrors.size() - QtReactHost::kMaxRetainedJavaScriptErrors + 1;
+      javaScriptErrors.erase(javaScriptErrors.begin(),
+                             javaScriptErrors.begin() + static_cast<std::ptrdiff_t>(excess));
+    }
+    javaScriptErrors.push_back(std::move(error));
+  }
+
   /// Owner thread, once per frame that was asked for. Native Animated steps
   /// first, so the views it moves directly and the JavaScript frame callbacks
   /// see the same frame. Every requestAnimationFrame callback registered before
@@ -932,7 +949,10 @@ class QtReactHost::Impl {
   /// (handles only grow). `dueFrameCallbacks` holds the frame being run.
   std::map<int, std::shared_ptr<facebook::jsi::Function>> frameCallbacks;
   std::map<int, std::shared_ptr<facebook::jsi::Function>> dueFrameCallbacks;
+  /// The newest reports, oldest first; see recordJavaScriptError.
   std::vector<JavaScriptError> javaScriptErrors;
+  /// Every report ever recorded, including those the cap dropped.
+  std::size_t javaScriptErrorCount{0};
   /// The source URL of the most recently evaluated script, reported by the
   /// SourceCode module.
   std::string scriptUrl;
@@ -1434,7 +1454,7 @@ void QtReactHost::installTurboModuleBinding() {
                     << (error.isFatal ? "[js fatal]" : "[js error]")
                     << QString::fromStdString(error.message) << '\n'
                     << QString::fromStdString(error.stack);
-                impl->javaScriptErrors.push_back(error);
+                impl->recordJavaScriptError(error);
               });
         }
 
