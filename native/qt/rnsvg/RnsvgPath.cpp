@@ -105,6 +105,17 @@ bool arcTo(QPainterPath& path, QPointF p0, double rx, double ry, double xAxisRot
   double delta = angle((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
   if (!sweep && delta > 0) delta -= 2 * kPi;
   if (sweep && delta < 0) delta += 2 * kPi;
+  // Finite radii far apart in magnitude ("A1e300 1e-300 ...") overflow the
+  // products above to inf, and inf - inf or 0 * inf to NaN. No ellipse can be
+  // drawn from that, and converting the NaN segment count below to int is
+  // undefined behavior, so the arc degrades as a zero radius does (F.6.2): a
+  // straight line to its end point. Found by tests/fuzz/RnsvgPathFuzzer.
+  if (!std::isfinite(rx) || !std::isfinite(ry) || !std::isfinite(cx) || !std::isfinite(cy) ||
+      !std::isfinite(theta1) || !std::isfinite(delta)) {
+    path.lineTo(p1);
+    segment(p1, p1 - p0, p1 - p0);
+    return true;
+  }
   // Split into <= 90 degree segments and approximate each with a cubic.
   const int segments = std::max(1, int(std::ceil(std::abs(delta) / (kPi / 2) - 1e-9)));
   const double step = delta / segments;
