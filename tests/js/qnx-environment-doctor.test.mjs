@@ -29,7 +29,7 @@ async function stub(dir, name, body) {
  * @typedef {{os?: string, arch?: string, node?: string|null, pnpm?: string|null,
  *   cmake?: string|null, ninja?: string|null, python?: string|null, qt?: string|null,
  *   qcc?: 'path'|'sdp-only'|'none', sdp?: boolean, screen?: boolean,
- *   manifest?: string|null,
+ *   manifest?: string|null, nto?: string|null, qccTargets?: string,
  *   env?: Record<string, string>}} Scenario
  */
 let counter = 0;
@@ -83,6 +83,7 @@ async function run(scenario) {
     HOME: root,
     RNQNX_DOCTOR_LOG_DIR: logs,
     RNQNX_DOCTOR_PROJECT_ROOT: project,
+    RNQNX_QNX_SDP_VERSION: '8.0.5',
   };
   if (scenario.sdp ?? true) {
     const host = path.join(root, 'sdp/host');
@@ -92,13 +93,26 @@ async function run(scenario) {
     const qcc = scenario.qcc ?? 'path';
     if (qcc !== 'none') {
       for (const tool of ['qcc', 'q++']) {
+        // The `qcc -V` format recorded in
+        // docs/evidence/s5-vm-lane-2026-11-21/cross-build-local/qcc-V.txt.
+        const targets =
+          scenario.qccTargets ??
+          '\\t12.2.0,gcc_ntox86_64\\t(default)\\n\\t12.2.0,gcc_ntoaarch64le\\n\\t12.2.0,gcc_ntoaarch64le_cxx';
         await stub(
           path.join(host, 'usr/bin'),
           tool,
-          'echo "cc: targets available: gcc_ntoaarch64le"'
+          `printf 'cc: targets available in /opt/qnx800/host/linux/x86_64/etc/qcc:\\n${targets}\\n'`
         );
         if (qcc === 'path') await symlink(path.join(host, 'usr/bin', tool), path.join(bin, tool));
       }
+    }
+    const nto = scenario.nto === undefined ? '800' : scenario.nto;
+    if (nto !== null) {
+      await mkdir(path.join(target, 'usr/include/sys'), { recursive: true });
+      await writeFile(
+        path.join(target, 'usr/include/sys/nto_version.h'),
+        `#ifndef _NTO_VERSION\n#define _NTO_VERSION ${nto}\n#endif\n`
+      );
     }
     if (scenario.screen ?? true) {
       await mkdir(path.join(target, 'usr/include/screen'), { recursive: true });
@@ -128,6 +142,9 @@ try {
   assert.match(r.out, /OK: QNX Screen library present .*libscreen\.so/);
   assert.match(r.out, /OK: Qt 6\.12\.0 host tools found/);
   assert.match(r.out, /SKIPPED: target device \(no target configured;/);
+  assert.match(r.out, /OK: QNX target ABI line: _NTO_VERSION 800/);
+  assert.match(r.out, /OK: qcc gcc_ntoaarch64le is GCC 12\.2\.0/);
+  assert.match(r.out, /OK: QNX SDP 8\.0\.5 declared \(RNQNX_QNX_SDP_VERSION\)/);
   assert.match(r.out, /Next step: pnpm qnx configure-qnx --arch aarch64 --config Debug/);
   assert.doesNotMatch(r.out, /WARNING/);
   checks += 1;
@@ -172,6 +189,32 @@ try {
   assert.match(r.out, /ERROR: QNX Screen headers missing/);
   assert.match(r.out, /Fix: install the Screen\/graphics development package/);
   assert.match(r.out, /WARNING: EGL headers not found/);
+  checks += 1;
+
+  // SDP and compiler identity: warnings, because configure is the gate.
+  r = await run({ env: { RNQNX_QNX_SDP_VERSION: '' } });
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /WARNING: QNX SDP update level not declared/);
+  assert.match(
+    r.out,
+    /Fix: confirm SDP 8\.0\.5 or newer in QNX Software Center .*RNQNX_QNX_SDP_VERSION/
+  );
+  r = await run({ env: { RNQNX_QNX_SDP_VERSION: '8.0.2' } });
+  assert.match(
+    r.out,
+    /WARNING: RNQNX_QNX_SDP_VERSION declares QNX SDP 8\.0\.2; this repository needs 8\.0\.5 or newer/
+  );
+  r = await run({ env: { RNQNX_QNX_SDP_VERSION: '8.0' } });
+  assert.match(r.out, /WARNING: RNQNX_QNX_SDP_VERSION='8\.0' is not a version/);
+  r = await run({ nto: '710', qccTargets: '\\t8.3.0,gcc_ntoaarch64le' });
+  assert.match(r.out, /WARNING: QNX_TARGET is a QNX 7\.1 sysroot \(_NTO_VERSION 710\)/);
+  assert.match(
+    r.out,
+    /WARNING: qcc gcc_ntoaarch64le is GCC 8\.3\.0; QNX SDP 8\.0\.5 ships GCC 12\.2\.0/
+  );
+  r = await run({ nto: null, qccTargets: '\\t12.2.0,gcc_ntoaarch64le_cxx' });
+  assert.match(r.out, /WARNING: Could not read _NTO_VERSION/);
+  assert.match(r.out, /WARNING: qcc -V does not list gcc_ntoaarch64le/);
   checks += 1;
 
   // Node missing and too old.
@@ -252,7 +295,11 @@ try {
   checks += 1;
 
   // Every ERROR or WARNING carries a Fix line.
-  for (const scenario of [{ sdp: false, node: null, pnpm: null, qt: null }, { screen: false }]) {
+  for (const scenario of [
+    { sdp: false, node: null, pnpm: null, qt: null },
+    { screen: false },
+    { nto: '710', qccTargets: '', env: { RNQNX_QNX_SDP_VERSION: '' } },
+  ]) {
     r = await run(scenario);
     const lines = r.out.split('\n');
     lines.forEach((line, index) => {

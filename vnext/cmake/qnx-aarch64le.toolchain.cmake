@@ -47,6 +47,11 @@ find_program(CMAKE_CXX_COMPILER
   REQUIRED
 )
 
+# Stop on an SDP older than the supported 8.0.5 (RNQNX_ALLOW_UNSUPPORTED_SDP=ON
+# overrides). See cmake/RnqnxQnxSdp.cmake for what each source proves.
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/RnqnxQnxSdp.cmake")
+rnqnx_qnx_sdp_toolchain_check("${RNQNX_QNX_TARGET}" "${CMAKE_C_COMPILER}" "${RNQNX_QCC_TARGET}")
+
 find_program(CMAKE_AR
   NAMES aarch64-unknown-nto-qnx8.0.0-ar aarch64-unknown-nto-qnx8.0.0-ar.exe
   HINTS "${RNQNX_QNX_HOST}/usr/bin"
