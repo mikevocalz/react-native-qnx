@@ -12,10 +12,12 @@
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtFrameClock.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
+#include "react-native-qnx/runtime/QtRuntimeTaskQueue.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 
 #include <jsi/jsi.h>
 
+#include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QMetaObject>
@@ -23,6 +25,8 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 
+#include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <functional>
 #include <iostream>
@@ -37,6 +41,8 @@ using rnqnx::fabric::QtQuickMountingLayer;
 using rnqnx::fabric::ShadowViewMutationAdapter;
 using rnqnx::runtime::QtFrameClock;
 using rnqnx::runtime::QtReactHost;
+using rnqnx::runtime::QtRuntimeTaskQueue;
+using namespace std::chrono_literals;
 using rnqnx::views::QtQuickItemFactory;
 
 constexpr facebook::react::SurfaceId kSurfaceId = 11;
@@ -219,6 +225,58 @@ void animationFramesReachTheJavaScriptThread() {
   EXPECT(before <= timestamp && timestamp <= after);
 }
 
+bool pumpEventsUntil(const std::function<bool()>& ready, int timeoutMs = 5000) {
+  QElapsedTimer deadline;
+  deadline.start();
+  while (!ready()) {
+    if (deadline.elapsed() > timeoutMs) return false;
+    QCoreApplication::processEvents();
+  }
+  return true;
+}
+
+/// Burns wall-clock time on purpose: the case is about how long tasks run.
+void busyFor(std::chrono::milliseconds duration) {
+  const auto end = std::chrono::steady_clock::now() + duration;
+  while (std::chrono::steady_clock::now() < end) {
+  }
+}
+
+/// One wakeup runs for kDrainBudget at most, then yields: an event posted
+/// after the whole list runs before the list finishes, and the list keeps its
+/// order. close() is not budgeted and drains the rest at once.
+void taskQueueDrainYieldsToTheEventLoop() {
+  constexpr int kTasks = 12;
+  static constexpr auto kTaskCost = 3ms;
+  static_assert(kTasks * kTaskCost > 2 * QtRuntimeTaskQueue::kDrainBudget);
+  std::vector<std::string> order;
+  auto queue = std::make_shared<QtRuntimeTaskQueue>(
+      [](QtRuntimeTaskQueue::Task task) { task(); }, [] {}, [] {});
+  for (int i = 0; i < kTasks; ++i) {
+    queue->post([&order, i] {
+      busyFor(kTaskCost);
+      order.push_back("task" + std::to_string(i));
+    });
+  }
+  QObject other;
+  QMetaObject::invokeMethod(&other, [&order] { order.push_back("other"); }, Qt::QueuedConnection);
+  EXPECT(pumpEventsUntil([&] { return order.size() == static_cast<size_t>(kTasks + 1); }));
+  const auto otherAt = std::find(order.begin(), order.end(), "other") - order.begin();
+  EXPECT_DETAIL(otherAt > 0 && otherAt < kTasks, "other ran at " + std::to_string(otherAt));
+  order.erase(order.begin() + otherAt);
+  for (int i = 0; i < kTasks; ++i) EXPECT(order[static_cast<size_t>(i)] == "task" + std::to_string(i));
+
+  order.clear();
+  for (int i = 0; i < kTasks; ++i) {
+    queue->post([&order, i] {
+      busyFor(kTaskCost);
+      order.push_back("task" + std::to_string(i));
+    });
+  }
+  queue->close();
+  EXPECT(order.size() == static_cast<size_t>(kTasks));
+}
+
 struct TestCase {
   const char* name;
   void (*run)();
@@ -234,6 +292,7 @@ int main(int argc, char** argv) {
        animationFramesFallBackToTimerWithTimestamps},
       {"animationFramesFollowTheWindowsFrames", animationFramesFollowTheWindowsFrames},
       {"animationFramesReachTheJavaScriptThread", animationFramesReachTheJavaScriptThread},
+      {"taskQueueDrainYieldsToTheEventLoop", taskQueueDrainYieldsToTheEventLoop},
   };
 
   int failed = 0;

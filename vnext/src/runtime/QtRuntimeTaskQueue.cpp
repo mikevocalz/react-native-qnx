@@ -75,11 +75,7 @@ void QtRuntimeTaskQueue::post(Task task) {
   if (!wakePending_) {
     // Admission protects the receiver against concurrent owner-thread close.
     // QueuedConnection never executes user work while this mutex is held.
-    context_->postCall([weak]() {
-      if (const auto queue = weak.lock()) {
-        queue->drain();
-      }
-    });
+    postWakeup();
     wakePending_ = true;
   }
 #if RNQNX_ENABLE_FRAME_TRACE
@@ -87,7 +83,17 @@ void QtRuntimeTaskQueue::post(Task task) {
 #endif
 }
 
-void QtRuntimeTaskQueue::drain() {
+void QtRuntimeTaskQueue::postWakeup() {
+  // Callers hold mutex_ (post) or are the owner with the receiver alive
+  // (drain), so context_ is valid here.
+  context_->postCall([weak = weak_from_this()]() {
+    if (const auto queue = weak.lock()) {
+      queue->drain(kDrainBudget);
+    }
+  });
+}
+
+void QtRuntimeTaskQueue::drain(std::optional<std::chrono::steady_clock::duration> budget) {
   requireOwner();
   if (draining_) {
     return;
@@ -97,6 +103,9 @@ void QtRuntimeTaskQueue::drain() {
     bool& flag;
     ~ResetDraining() { flag = false; }
   } reset{draining_};
+  const auto deadline = budget ? std::chrono::steady_clock::now() + *budget
+                               : std::chrono::steady_clock::time_point::max();
+  bool ranOne = false;
   while (true) {
     Task task;
     {
@@ -105,10 +114,17 @@ void QtRuntimeTaskQueue::drain() {
         wakePending_ = false;
         break;
       }
+      // At least one task per wakeup, so a budget can never stall the queue.
+      if (ranOne && std::chrono::steady_clock::now() >= deadline) {
+        // wakePending_ stays true: this wakeup is the one posters see.
+        postWakeup();
+        break;
+      }
       task = std::move(pending_.front());
       pending_.pop_front();
     }
     execute_(std::move(task));
+    ranOne = true;
   }
 }
 
@@ -157,8 +173,9 @@ void QtRuntimeTaskQueue::close() {
     return;
   }
   // Do not cancel opaque Nitro awaitable closures: dropping them strands the
-  // returned native Promise. Drain while Hermes and the RN scheduler are alive.
-  drain();
+  // returned native Promise. Drain while Hermes and the RN scheduler are alive,
+  // all of it: there is no later wakeup to hand the rest to.
+  drain(std::nullopt);
   context_.reset();
   execute_ = {};
   enterJS_ = {};

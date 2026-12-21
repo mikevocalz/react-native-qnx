@@ -37,6 +37,7 @@ Workers never touch JSI values. A completion goes through `QtRuntimeTaskQueue`, 
 
 - `post(task)` appends to a mutex-guarded list and, if no wakeup is pending, posts one `Qt::QueuedConnection` call to the queue's `QObject`. User work never runs while the mutex is held.
 - The wakeup runs `drain()` on the owner thread. Each task goes to `RuntimeScheduler::scheduleWork`, so it runs inside a scheduler task and gets React Native's microtask checkpoint and rendering update afterward.
+- One wakeup runs tasks for at most `QtRuntimeTaskQueue::kDrainBudget` (8 ms), and always at least one. With work left it posts a new wakeup behind the events already waiting and returns, so a producer that posts faster than JavaScript completes delays input, paint and timers by one budget at most. The rest of the list keeps its order and runs first at the next wakeup.
 - `runSync` and `enterJS` require the owner thread and throw `std::runtime_error` otherwise. They never block a worker waiting for Qt.
 - When the outermost native-to-JavaScript entry returns (`runtimeExecutionDepth` back to zero), the queue schedules an empty task to force the checkpoint. This covers Nitro's `Callback::callSync`, which bypasses `runSync`.
 - Nested Qt event pumping cannot reorder the list: `drain()` returns immediately if it is already draining.
@@ -60,7 +61,7 @@ The `QtReactHost` destructor runs in a fixed order on the owner thread, at an id
 1. Run the runtime-executor callbacks that other threads queued before teardown, then stop and unregister every surface, so React unmount cleanup can still call native callbacks.
 2. Run teardown hooks in reverse registration order. Libraries that own threads, such as the worklet runtime, stop them here while Hermes is alive.
 3. Invalidate the AppState module when it is enabled.
-4. Call `QtRuntimeTaskQueue::close()`, which stops worker admission, drains every accepted task (including settlement tasks that the drain itself posts from the owner thread), then deletes the `QObject`.
+4. Call `QtRuntimeTaskQueue::close()`, which stops worker admission, drains every accepted task without a time budget (including settlement tasks that the drain itself posts from the owner thread), then deletes the `QObject`.
 5. Close the runtime executor's gate and delete its owner-thread receiver, which drops executor callbacks that other threads queued after step 1.
 
 Close is a drain, not a cancellation or a deadline. A task that never returns, or one that keeps posting owner work, can delay shutdown. `close()` throws if it is called during a drain or inside a JavaScript entry. The destructor calls `std::terminate` if `runtimeExecutionDepth` is not zero, so destroying the host during active JavaScript is invalid. Late posts to a closed queue throw `Qt JavaScript task queue is closed`.
