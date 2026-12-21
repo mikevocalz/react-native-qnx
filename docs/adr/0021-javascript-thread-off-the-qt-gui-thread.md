@@ -154,8 +154,17 @@ the host reads the screen on the GUI thread at construction and hands it over.
 
 Known and left: resize and window-size posts are not coalesced, so a long drag
 during a long block queues one call per event and replays them when JavaScript
-is free. `QtJsThread::post` and `call` check `isRunning()` and then enqueue; a
-`call` racing `quit()` could wait forever, which only the destructor can cause.
+is free.
+
+Fixed on 2026-12-21: `QtJsThread::post` and `call` used to check `isRunning()`
+and then enqueue, so a `call` racing `quit()` could wait forever. They now
+enqueue under a mutex that also guards a closed flag. `QtJsThread::close()`
+(which the destructor calls) sets the flag before it quits the loop, so a post
+or call made after that throws at once, and it drops the work still queued
+once the thread has stopped. A dropped `call` closure wakes its caller, which
+throws `The JavaScript thread stopped before the call ran`. Host test:
+`jsThreadCallsDuringShutdownFailInsteadOfWaiting` in
+`tests/cpp/RuntimeRobustnessHostTest.cpp`.
 
 ## Results
 

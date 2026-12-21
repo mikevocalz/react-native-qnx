@@ -12,6 +12,7 @@
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtFrameClock.h"
+#include "react-native-qnx/runtime/QtJsThread.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
 #include "react-native-qnx/runtime/QtRuntimeTaskQueue.h"
 #include "react-native-qnx/runtime/QueuedCallTarget.h"
@@ -27,6 +28,7 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QThread>
 
 #include <algorithm>
 #include <chrono>
@@ -34,10 +36,12 @@
 #include <cstddef>
 #include <cstdlib>
 #include <functional>
+#include <future>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <sys/wait.h>
@@ -48,6 +52,7 @@ namespace {
 using rnqnx::fabric::QtQuickMountingLayer;
 using rnqnx::fabric::ShadowViewMutationAdapter;
 using rnqnx::runtime::QtFrameClock;
+using rnqnx::runtime::QtJsThread;
 using rnqnx::runtime::QtReactHost;
 using rnqnx::runtime::QtRuntimeTaskQueue;
 using rnqnx::runtime::QueuedCallTarget;
@@ -380,6 +385,69 @@ void queuedWorkThatThrowsIsReported() {
   EXPECT(warnings.contains("non-standard exception"));
 }
 
+/// A call queued behind running work when close() begins must return (its
+/// queued closure is dropped and wakes it), and calls and posts made after
+/// close() fail at once. Before the closed state, such a call waited forever
+/// on a closure that the stopped thread would never run (ADR-0021).
+void jsThreadCallsDuringShutdownFailInsteadOfWaiting() {
+  QtJsThread thread;
+  bool ran = false;
+  thread.call([&ran] { ran = true; });
+  EXPECT(ran);
+
+  std::promise<void> blockerEntered;
+  thread.post([&] {
+    blockerEntered.set_value();
+    // Hold the loop until close() has begun, then end it here, so the loop
+    // exits before it reaches anything queued behind this job.
+    while (!thread.isClosed()) std::this_thread::yield();
+    QThread::currentThread()->quit();
+  });
+  EXPECT(blockerEntered.get_future().wait_for(5s) == std::future_status::ready);
+
+  std::promise<void> racerStarted;
+  auto racer = std::async(std::launch::async, [&]() -> std::string {
+    racerStarted.set_value();
+    try {
+      thread.call([] {});
+      return "ran";
+    } catch (const std::runtime_error& error) {
+      return error.what();
+    }
+  });
+  racerStarted.get_future().wait();
+  // Gives the racer time to queue its call behind the blocker. Either order
+  // is a valid outcome below; only waiting forever is not.
+  std::this_thread::sleep_for(50ms);
+  thread.close();
+  if (racer.wait_for(5s) != std::future_status::ready) {
+    std::cerr << "[FAIL] jsThreadCallsDuringShutdownFailInsteadOfWaiting: a call racing "
+                 "close() never returned\n";
+    std::_Exit(EXIT_FAILURE);  // The hung thread cannot be joined.
+  }
+  const auto outcome = racer.get();
+  std::cout << "  racing call: " << outcome << std::endl;
+  EXPECT_DETAIL(outcome == "The JavaScript thread stopped before the call ran" ||
+                    outcome == "The JavaScript thread is not running",
+                outcome);
+
+  bool threwCall = false;
+  try {
+    thread.call([] {});
+  } catch (const std::runtime_error&) {
+    threwCall = true;
+  }
+  EXPECT(threwCall);
+  bool threwPost = false;
+  try {
+    thread.post([] {});
+  } catch (const std::runtime_error&) {
+    threwPost = true;
+  }
+  EXPECT(threwPost);
+  thread.close();  // Idempotent.
+}
+
 struct ChildResult {
   std::string stderrText;
   int signal{0};
@@ -494,6 +562,8 @@ int main(int argc, char** argv) {
       {"javaScriptErrorsKeepOnlyTheNewest", javaScriptErrorsKeepOnlyTheNewest},
       {"javaScriptErrorsAtTheCapAreNotRecordedTwice", javaScriptErrorsAtTheCapAreNotRecordedTwice},
       {"queuedWorkThatThrowsIsReported", queuedWorkThatThrowsIsReported},
+      {"jsThreadCallsDuringShutdownFailInsteadOfWaiting",
+       jsThreadCallsDuringShutdownFailInsteadOfWaiting},
   };
 
   for (const auto& test : tests) {
