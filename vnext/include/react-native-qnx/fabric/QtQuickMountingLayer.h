@@ -8,6 +8,8 @@
 #define RNQNX_ENABLE_TEXT_INPUT_CONTRACT 0
 #endif
 
+#include "react-native-qnx/fabric/QtTextFont.h"
+
 #include <QHash>
 #include <QList>
 #include <QSet>
@@ -91,15 +93,18 @@ struct ViewStyle {
 };
 
 /// The text attributes this platform carries onto a text item. Mirrored from
-/// facebook::react::TextAttributes; only the first fragment's values are used,
-/// because Qt Quick's `Text` styles the whole item.
+/// facebook::react::TextAttributes. Font, alignment and line height are the
+/// first text fragment's, because Qt Quick's `Text` styles the whole item; a
+/// paragraph with mixed styles carries each fragment's font in `richText`.
 struct TextStyle {
   QString text;
   /// The same content with per-fragment styling as Qt rich text. Used when a
   /// paragraph mixes styles, which Qt Quick's `Text` cannot express through its
   /// own font and colour properties.
   QString richText;
-  float fontSize{0.0F};
+  /// The first fragment's font. The item is painted with makeQFont(font), the
+  /// function the text layout manager measures with.
+  TextFont font;
   bool hasColor{false};
   std::uint32_t color{0};
   /// True when the paragraph has more than one styled fragment.
@@ -108,7 +113,13 @@ struct TextStyle {
   int maximumNumberOfLines{0};
   /// Qt Quick `elide` value to use when `maximumNumberOfLines > 0`.
   int elideMode{1};
-  QString fontFamily;
+  /// Qt Quick `Text.horizontalAlignment` (AlignLeft 1, AlignRight 2,
+  /// AlignHCenter 4, AlignJustify 8) from `textAlign`, or 0 to keep the item's
+  /// implicit alignment, which follows the text direction.
+  int horizontalAlignment{0};
+  /// React Native's `lineHeight` in pixels, painted with Qt Quick's
+  /// `Text.FixedHeight` line height mode. Zero keeps natural line heights.
+  float lineHeight{0.0F};
 };
 
 /// The properties of an editable text field this platform can apply.

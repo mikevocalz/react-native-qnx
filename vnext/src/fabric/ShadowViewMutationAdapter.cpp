@@ -7,6 +7,8 @@
 #include "react-native-qnx/fabric/QtTextInputBridge.h"
 #endif
 #include "react-native-qnx/fabric/TextInputImeHints.h"
+#include "react-native-qnx/fabric/QtTextFont.h"
+#include "react-native-qnx/fabric/TextAttributesFont.h"
 
 #include "react-native-qnx/fabric/QtImageBridge.h"
 #include "react-native-qnx/fabric/QtScrollBridge.h"
@@ -40,6 +42,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <utility>
 
 #include <react/renderer/core/LayoutMetrics.h>
@@ -96,37 +99,58 @@ std::uint32_t packColor(const facebook::react::SharedColor& color) {
       static_cast<std::uint32_t>(facebook::react::blueFromColor(color));
 }
 
-/// CSS for one fragment, in the subset Qt's rich text understands.
+/// CSS for one fragment, in the subset Qt's rich text understands. The font
+/// declarations come from the same TextFont the text layout manager measures
+/// the fragment with (QtTextFont.h), so a span paints the font it was measured
+/// with.
 QString fragmentStyleAttribute(const facebook::react::TextAttributes& attributes) {
-  QStringList parts;
-  if (!std::isnan(attributes.fontSize) && attributes.fontSize > 0) {
-    parts << QStringLiteral("font-size:%1px").arg(static_cast<int>(attributes.fontSize));
-  }
+  QString css = textFontCss(textFontFromAttributes(attributes));
   if (facebook::react::isColorMeaningful(attributes.foregroundColor)) {
-    parts << QStringLiteral("color:%1").arg(
+    if (!css.isEmpty()) {
+      css += QLatin1Char(';');
+    }
+    css += QStringLiteral("color:%1").arg(
         QColor::fromRgba(packColor(attributes.foregroundColor)).name(QColor::HexRgb));
   }
-  if (attributes.fontWeight.has_value()) {
-    parts << QStringLiteral("font-weight:%1")
-                 .arg(static_cast<int>(*attributes.fontWeight));
+  return css;
+}
+
+/// Qt Quick `Text.horizontalAlignment` for React Native's `textAlign`, or 0 to
+/// keep the item's implicit alignment.
+///
+/// `natural` and `start` keep the implicit alignment, which Qt Quick derives
+/// from the text direction. `end` is mapped to the right edge, which is the end
+/// only for left-to-right text; this platform does not read
+/// `baseWritingDirection`.
+int horizontalAlignmentFor(
+    const std::optional<facebook::react::TextAlignment>& alignment) {
+  if (!alignment.has_value()) {
+    return 0;
   }
-  if (attributes.fontStyle.has_value() &&
-      *attributes.fontStyle == facebook::react::FontStyle::Italic) {
-    parts << QStringLiteral("font-style:italic");
+  switch (*alignment) {
+    case facebook::react::TextAlignment::Left:
+      return 1;  // Text.AlignLeft
+    case facebook::react::TextAlignment::Right:
+    case facebook::react::TextAlignment::End:
+      return 2;  // Text.AlignRight
+    case facebook::react::TextAlignment::Center:
+      return 4;  // Text.AlignHCenter
+    case facebook::react::TextAlignment::Justified:
+      return 8;  // Text.AlignJustify
+    case facebook::react::TextAlignment::Natural:
+    case facebook::react::TextAlignment::Start:
+      return 0;
   }
-  if (!attributes.fontFamily.empty()) {
-    parts << QStringLiteral("font-family:'%1'").arg(
-        QString::fromStdString(attributes.fontFamily));
-  }
-  return parts.join(QLatin1Char(';'));
+  return 0;
 }
 
 /// Flattens a paragraph's attributed string into the text of one Qt item.
 ///
-/// Per-fragment attributes (font size, colour, weight, italic, family) are
-/// carried as rich text: each fragment is wrapped with the CSS from
-/// fragmentStyleAttribute(). A paragraph with more than one fragment sets
-/// mixedStyles and renders from that rich text, so it can show several styles.
+/// Per-fragment attributes (font and colour) are carried as rich text: each
+/// fragment is wrapped with the CSS from fragmentStyleAttribute(). A paragraph
+/// with more than one fragment sets mixedStyles and renders from that rich
+/// text, so it can show several styles. A single-fragment paragraph is painted
+/// from the first fragment's TextFont, alignment and line height.
 TextStyle paragraphTextStyle(const ShadowView& view) {
   using ParagraphState = facebook::react::ParagraphState;
   const auto* state =
@@ -148,24 +172,26 @@ TextStyle paragraphTextStyle(const ShadowView& view) {
 
     // Per-fragment styling is carried as rich text, because Qt Quick's Text
     // applies its own font and colour to the whole item. The plain string is
-    // kept alongside it for anything that reads text without markup.
-    style.richText += QStringLiteral("<span style=\"%1\">%2</span>")
-                          .arg(fragmentStyleAttribute(fragment.textAttributes))
-                          .arg(QString::fromStdString(fragment.string).toHtmlEscaped());
+    // kept alongside it for anything that reads text without markup. The CSS
+    // is HTML-escaped as well as the text: a font family is free text and may
+    // hold a quote, which would otherwise end the attribute. Both values are
+    // substituted in one pass, so a '%' in either is never read as a marker.
+    style.richText +=
+        QStringLiteral("<span style=\"%1\">%2</span>")
+            .arg(
+                fragmentStyleAttribute(fragment.textAttributes).toHtmlEscaped(),
+                QString::fromStdString(fragment.string).toHtmlEscaped());
 
     if (first) {
       first = false;
-      if (!std::isnan(fragment.textAttributes.fontSize)) {
-        style.fontSize = static_cast<float>(fragment.textAttributes.fontSize);
-      }
+      style.font = textFontFromAttributes(fragment.textAttributes);
+      style.horizontalAlignment =
+          horizontalAlignmentFor(fragment.textAttributes.alignment);
+      style.lineHeight = fixedLineHeight(fragment.textAttributes);
       if (facebook::react::isColorMeaningful(
               fragment.textAttributes.foregroundColor)) {
         style.hasColor = true;
         style.color = packColor(fragment.textAttributes.foregroundColor);
-      }
-      if (!fragment.textAttributes.fontFamily.empty()) {
-        style.fontFamily =
-            QString::fromStdString(fragment.textAttributes.fontFamily);
       }
     }
   }
