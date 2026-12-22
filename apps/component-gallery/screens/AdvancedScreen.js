@@ -1,35 +1,9 @@
 // Advanced tab: every card in components/advanced/*.card.js.
 const React = require('react');
-const {
-  View,
-  Text,
-  Image,
-  Pressable,
-  ScrollView,
-  FlatList,
-  SectionList,
-  TextInput,
-  Switch,
-  ActivityIndicator,
-  Modal,
-} = require('react-native');
+const { View, FlatList } = require('react-native');
 const { ADVANCED_CARDS } = require('../components/advanced');
 const ui = require('../ui');
-const {
-  h,
-  INK,
-  MUTED,
-  ACCENT,
-  PANEL,
-  BACKGROUND,
-  GAP,
-  gridColumns,
-  useConformance,
-  Label,
-  Heading,
-  ActionButton,
-  useViewport,
-} = ui;
+const { h, PANEL, GAP, gridColumns, Heading, useViewport } = ui;
 
 // Cards registered under components/advanced/ (one *.card.js file each). A
 // FlatList rather than a ScrollView, so a card may itself hold a vertical

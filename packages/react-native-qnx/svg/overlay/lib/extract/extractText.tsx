@@ -15,7 +15,7 @@ export type { TextChild, TextProps } from 'react-native-svg/src/lib/extract/extr
 type ExtractTextArguments = Parameters<typeof upstreamExtractText>;
 type TextLengthProps = ExtractTextArguments[0] & {
   textLength?: number | string;
-  lengthAdjust?: 'spacing' | 'spacingAndGlyphs' | string;
+  lengthAdjust?: 'spacing' | 'spacingAndGlyphs' | (string & {});
 };
 
 export default function extractText(props: TextLengthProps, container: ExtractTextArguments[1]) {

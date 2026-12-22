@@ -17,8 +17,8 @@ if [[ ! -d "node_modules" ]]; then
 fi
 
 echo ""
-echo "[1/8] Format check"
-pnpm format:check
+echo "[1/8] Format and lint"
+pnpm lint
 
 echo ""
 echo "[2/8] TypeScript type check"

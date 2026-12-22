@@ -1,0 +1,49 @@
+---
+title: 'ADR-0028: Device access safety'
+description: What the app process touches on a QNX device today, and the rules for adding access.
+---
+
+Record: [`docs/adr/0028-device-access-safety.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0028-device-access-safety.md), dated 2026-12-21.
+
+## Status
+
+The record states: "Proposed, 2026-12-21." It changes no code. No QNX security policy or denied-operation test exists yet (row E2 of the [hardening coverage](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/v1/hardening-coverage.md)).
+
+## Context
+
+QNX has no app permission prompt. What a process may open depends on its user, the modes of `/dev` nodes and, where installed, a [security policy](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/security_policies.html). The app reaches:
+
+| Resource                     | How                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| Display                      | Qt's QNX QPA plugin; window chrome reads and flushes its own Screen window                   |
+| GPU nodes                    | Mesa through EGL; the Pi 400 boot script grants the app user access                          |
+| Touch, pointer, keyboard     | Screen events to the app's window only; no input device node is opened                       |
+| Audio                        | Qt Multimedia for `QtVideo`; `io-snd` is started at boot by a root-only script               |
+| Camera, microphone, location | not used                                                                                     |
+| Picked and dropped files     | names, URIs and MIME types only; default-OFF                                                 |
+| Local paths                  | image and video sources by path or `file://`, images capped at 16 MiB                        |
+| Network                      | `http`/`https` images, WebSockets, Metro in development builds; credentials in URLs rejected |
+
+Operator tools (`rnqnx-winmgr`, `rnqnx-inject`, boot scripts) open window-manager and input-provider contexts or run as root; the app never does.
+
+## Decision
+
+The app runs unprivileged and assumes no root or `procmgr` ability. It reaches display, input, GPU and audio only through Qt and the system services behind it, never through `/dev` nodes or resource managers of its own. It never creates a window-manager or input-provider Screen context. Picked files stay metadata. Every input from JavaScript is bounded and refused with an error. New device classes or wider file scope need an update to this record, a denied-access test and a default-OFF switch.
+
+Open: a QNX security policy and non-root policy-enforced run; confining image and video paths to app-owned directories; a network policy (none today); a documented GPU grant for stock images.
+
+## Consequences
+
+- Behaviour is unchanged from v1.0.0.
+- A native change is reviewed against one table: what it opens, who triggers it, what happens on refusal.
+- Direct hardware features need a service boundary and a record first.
+
+## Alternatives rejected
+
+- Running the app as root to avoid device-node permissions.
+- Opening input devices directly instead of using Screen's routing.
+- Reading picked file contents in native code.
+
+## What would reverse this
+
+A required feature that Qt and the system services cannot reach, which would need a reviewed service boundary under [Plan 07](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/platform-modernization/07-qnx-ipc.md) and an update to this record.

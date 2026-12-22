@@ -11,12 +11,14 @@ export interface QtDocument {
  * `error.code` on failures: DOCUMENTS_UNAVAILABLE (host built without
  * RNQNX_ENABLE_QT_DOCUMENTS, or Marathon), DOCUMENTS_DISPOSED,
  * DOCUMENT_PICK_FAILED (for example a second picker while one is open),
- * DROP_TARGET_FAILED (no mounted view, or 64 targets attached) and
- * INVALID_ARGUMENT.
+ * DROP_TARGET_FAILED (no mounted view, or 64 targets attached),
+ * DOCUMENTS_EXHAUSTED (the runtime used every native request id,
+ * QnxDocumentsBackend.cpp) and INVALID_ARGUMENT.
  */
 export type QtDocumentErrorCode =
   | 'DOCUMENTS_UNAVAILABLE'
   | 'DOCUMENTS_DISPOSED'
+  | 'DOCUMENTS_EXHAUSTED'
   | 'DOCUMENT_PICK_FAILED'
   | 'DROP_TARGET_FAILED'
   | 'INVALID_ARGUMENT';
@@ -32,7 +34,10 @@ export interface QtDropEvents {
 export interface QtDocumentSources {
   readonly documentSource: {
     /** Accept filters are applied to selected files. Cancel resolves to an empty list. */
-    pick(options?: { accept?: string; multiple?: boolean }): Promise<readonly QtDocument[]>;
+    pick(options?: {
+      accept?: string | undefined;
+      multiple?: boolean | undefined;
+    }): Promise<readonly QtDocument[]>;
   };
   readonly dropSource: {
     /** Attach after the target mounts. Detach on disable, replacement or unmount. */

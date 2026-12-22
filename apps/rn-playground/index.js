@@ -178,7 +178,7 @@ function FlatListApp() {
       onContentSizeChange: (w, h) => {
         globalThis.__listContentH = h;
       },
-      renderItem: ({ item }) =>
+      renderItem: () =>
         React.createElement(View, {
           style: { width: 200, height: 30, backgroundColor: '#3366cc' },
           collapsable: false,

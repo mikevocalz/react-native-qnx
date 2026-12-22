@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // svg/overlay replaces react-native-svg 15.16.2's own src/ files and spreads
+    // its extractor results, whose declared types carry explicit `undefined`
+    // into codegen NativeProps. Those upstream types are not written for
+    // exactOptionalPropertyTypes, so only that flag is off for these files.
+    "exactOptionalPropertyTypes": false
+  },
+  "include": ["svg/overlay/**/*.ts", "svg/overlay/**/*.tsx"],
+  "exclude": []
+}
