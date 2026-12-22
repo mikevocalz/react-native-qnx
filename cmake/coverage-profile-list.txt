@@ -1,0 +1,12 @@
+# Clang -fprofile-list for the linux-host-coverage preset (CMakePresets.json).
+# Instrument only first-party native code: functions whose source file sits
+# under vnext/ or native/, including inline functions from their headers that
+# a test translation unit uses. Hermes, folly, React Native and Qt are compiled
+# without counters, which keeps the build and the test run close to a normal
+# Debug build. The report (scripts/ci/llvm-coverage-report.sh) then drops
+# generated code and anything under build/, _deps/ or node_modules/.
+# Format: https://clang.llvm.org/docs/UsersManual.html#instrumenting-only-selected-files-or-functions
+[clang]
+default:skip
+source:*/vnext/*=allow
+source:*/native/*=allow

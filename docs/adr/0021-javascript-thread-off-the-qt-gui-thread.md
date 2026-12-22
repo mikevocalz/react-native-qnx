@@ -62,12 +62,23 @@ runtime from the GUI thread uses `runOnJsThread`.
 The `runtimeExecutor` given to the `RuntimeScheduler` runs the callback inline
 when already on the JS thread, so `evaluate` keeps its synchronous contract.
 From any other thread it posts the callback through a gate that holds a mutex
-and an open flag. `~QtReactHost` closes the gate on the JS thread after
-`shutdown()`, so a worker that still holds a `CallInvoker` finds a closed gate
-and drops the callback, and a callback queued earlier checks the flag again on
-the JS thread before it touches `Impl`. The UIManager's
-executor goes through `scheduleWork`, so AppRegistry start and stop cross the
-same way.
+and an open flag, to a `QueuedCallTarget` that `Impl` creates on its own
+thread. `~QtReactHost` closes the gate on the JS thread after `shutdown()`, so
+a worker that still holds a `CallInvoker` finds a closed gate and drops the
+callback, and a callback queued earlier checks the flag again on the JS thread
+before it touches `Impl`. The UIManager's executor goes through `scheduleWork`,
+so AppRegistry start and stop cross the same way.
+
+The same gate serves the single-thread mode, where the owner is the GUI
+thread. Until 2026-12-21 the executor there ran a foreign caller's callback
+inline on the caller's thread, so a worker completing through a `CallInvoker`
+ran Hermes off the GUI thread. It now posts to the GUI thread as the JS-thread
+mode posts to the JS thread. `Impl::shutdown` first runs the callbacks already
+queued, while Hermes is alive, and `~Impl` then closes the gate and deletes the
+receiver, which drops any that arrive later. The cases
+`foreignWorkRunsOnTheGuiThreadWithTheFlagOff` and
+`foreignWorkRunsOnTheJsThread` in `tests/cpp/QtReactHostJsThreadHostTest.cpp`
+cover both modes.
 
 ### Public API: awaited, posted, thread-bound
 

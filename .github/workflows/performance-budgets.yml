@@ -9,6 +9,7 @@ on:
       - 'tests/js/performance-budgets.test.mjs'
       - 'tests/native/timing-probe/**'
       - 'tests/native/qnx-timing-reader/**'
+      - 'tests/benchmarks/**'
       - 'vnext/probes/timing/**'
       - 'vnext/probes/playground/**'
       - 'vnext/src/**'
@@ -45,6 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -72,6 +74,11 @@ jobs:
           arch: linux_gcc_64
           modules: qtmultimedia
           cache: true
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          family: host-budgets-release
+          max-size: 1G
       - name: Timing reader math under ASan and UBSan (host only)
         run: |
           cmake -S tests/native/qnx-timing-reader -B build/timing-reader -G Ninja \
@@ -85,14 +92,17 @@ jobs:
           cmake --build build/timing-probe --parallel 2
           ctest --test-dir build/timing-probe --output-on-failure
       - name: Build the playground host (Release, base runtime, probe ON)
+        id: build-host
         run: |
           cmake -S . -B build/host-budgets -G Ninja \
             -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
             -DRNQNX_REQUIRE_FULL_HOST_RENDERER=ON -DRNQNX_BUILD_HERMES=ON \
             -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON -DRNQNX_ENABLE_TIMING_PROBE=ON \
             -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-            -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
-          cmake --build build/host-budgets --target rnqnx_playground_host --parallel 2
+            -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DRNQNX_BUILD_BENCHMARKS=ON
+          cmake --build build/host-budgets --target rnqnx_playground_host rnqnx_mounting_benchmark --parallel 2
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
       - name: Bundle the workloads
         run: |
           mkdir -p build/host-budgets/evidence
@@ -157,6 +167,23 @@ jobs:
           node -p "'host: ' + require('os').cpus().length + ' cpus, ' + require('os').cpus()[0].model" | tee "$evidence/host.txt"
       - name: Host lane budget check
         run: node scripts/validate-budgets.mjs --check-run build/host-budgets/evidence
+      # Prints numbers only. There is no budget for it yet, so it never fails
+      # the lane; the JSON lines land in the evidence artifact and the summary.
+      - name: Mounting-layer mutation benchmark (printed, not gated)
+        if: ${{ !cancelled() && steps.build-host.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p build/host-budgets/evidence
+          out="$PWD/build/host-budgets/evidence/mounting-benchmark.jsonl"
+          timeout 300s build/host-budgets/bin/rnqnx_mounting_benchmark -platform offscreen | tee "$out"
+          {
+            echo '### Mounting-layer mutation benchmark (Linux host, Release, offscreen, not gated)'
+            echo 'Run 0 warms the process; compare runs 1 to 5. Host numbers are not QNX evidence.'
+            echo '```json'
+            cat "$out"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve the raw timing results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

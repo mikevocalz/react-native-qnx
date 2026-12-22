@@ -1,4 +1,4 @@
-# ADR-0026: Thread roles and scheduling priorities
+# ADR-0027: Thread roles and scheduling priorities
 
 ## Status
 

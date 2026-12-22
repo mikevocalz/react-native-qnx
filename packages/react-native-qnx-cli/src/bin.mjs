@@ -13,6 +13,7 @@ import { devMain, startMain } from './dev-server.mjs';
 import { runnerMain } from './runner.mjs';
 import { analyzeMain } from './analyze.mjs';
 import { marathonMain } from '../../qnx-devtools/src/marathon.mjs';
+import { expoCreateMain, expoRunMain, expoStartMain, prebuildMain } from './expo-commands.mjs';
 
 // Preserve the existing root environment doctor unless this mode is explicit.
 const targetRuntimeDoctor =
@@ -44,12 +45,29 @@ try {
     process.exitCode = await desktopEntryMain(args.slice(2));
   else if (args[0] === 'project' && args[1] === 'marathon-entry')
     process.exitCode = await marathonEntryMain(args.slice(2));
+  else if (args[0] === 'prebuild') process.exitCode = await prebuildMain(args.slice(1));
+  else if (args[0] === 'run') process.exitCode = await expoRunMain(args.slice(1));
+  else if (args[0] === 'run:qnx' || args[0] === 'run:marathon')
+    process.exitCode = await expoRunMain(args.slice(1), args[0].slice(4));
+  else if (args[0] === 'start') process.exitCode = await expoStartMain(args.slice(1));
+  else if (args[0] === 'create') process.exitCode = await expoCreateMain(args.slice(1));
   else if (args[0] === 'analyze') process.exitCode = await analyzeMain(args.slice(1));
   else if (args[0] === 'runner') process.exitCode = await runnerMain(args.slice(1));
   else if (args[0] === 'marathon') process.exitCode = await marathonMain(args.slice(1));
   else if (args[0] === 'project') process.exitCode = await projectMain(args.slice(1));
   else process.exitCode = await main(args);
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
+    console.log('\nApp commands (each has --help), the QNX side of npx expo ...:');
+    console.log(
+      '  rnqnx create <dir>                      Create an Expo app (npm create @rn-qnx/app)'
+    );
+    console.log(
+      '  rnqnx prebuild [--platform qnx]         Generate build/qnx from the Expo config'
+    );
+    console.log(
+      '  rnqnx run qnx --device <user@host>      Run on a board with Fast Refresh (run:qnx)'
+    );
+    console.log('  rnqnx start                             Metro with Fast Refresh');
     console.log('\nMore commands (each has --help):');
     console.log('  pnpm qnx project --help                 Bundle an app outside this checkout');
     console.log('  pnpm qnx project create --help          Create a shared Expo app');

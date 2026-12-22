@@ -164,11 +164,34 @@ assert.match(workflow, /not a MarathonOS device proof/);
 assert.doesNotMatch(workflow, /\bsleep [1-9]\d*\b(?!\.)/, 'no fixed sleeps');
 
 // Every action is pinned by commit SHA, and the SHAs match nitro-v1-host.yml.
-const uses = [...workflow.matchAll(/^\s*(?:- )?uses: (\S+)(?: # (\S+))?$/gm)];
-assert.ok(uses.length >= 4);
-for (const [, ref, comment] of uses) {
-  assert.match(ref, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, `action must be pinned by SHA: ${ref}`);
-  assert.match(comment ?? '', /^v\d+\.\d+\.\d+$/, `pinned action needs a version comment: ${ref}`);
+// A repository-local action (./.github/actions/...) is versioned with this
+// workflow, so the pin rule applies to the actions it uses instead.
+const pinnedUses = (/** @type {string} */ text, /** @type {string} */ where) => {
+  const found = [...text.matchAll(/^\s*(?:- )?uses: (\S+)(?: # (\S+))?$/gm)];
+  const local = [];
+  for (const [, ref, comment] of found) {
+    if (ref.startsWith('./.github/actions/')) {
+      local.push(ref);
+      continue;
+    }
+    assert.match(
+      ref,
+      /^[\w.-]+\/[\w.-]+(?:\/[\w.-]+)*@[0-9a-f]{40}$/,
+      `action must be pinned by SHA: ${ref} (${where})`
+    );
+    assert.match(
+      comment ?? '',
+      /^v\d+\.\d+\.\d+$/,
+      `pinned action needs a version comment: ${ref} (${where})`
+    );
+  }
+  return { count: found.length, local };
+};
+const uses = pinnedUses(workflow, 'marathon-qt-host.yml');
+assert.ok(uses.count >= 4);
+for (const ref of new Set(uses.local)) {
+  const action = `${ref.slice(2)}/action.yml`;
+  pinnedUses(await read(action), action);
 }
 for (const action of ['actions/checkout', 'actions/setup-node', 'actions/upload-artifact']) {
   const pin = (/** @type {string} */ text) =>

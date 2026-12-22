@@ -1,4 +1,4 @@
-# ADR-0027: Device access safety
+# ADR-0028: Device access safety
 
 ## Status
 

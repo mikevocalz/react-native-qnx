@@ -131,7 +131,7 @@ The Qt GUI thread runs React, Hermes, module calls and Qt item changes. By defau
 
 **JS to UI.** `QtUiThread::post` queues one call per batch, scheduled by `QtUIScheduler` (`vnext/src/worklets/`).
 
-**UI to JS.** `QtTaskQueueCallInvoker` posts to `QtRuntimeTaskQueue`. React Native's own call invoker cannot serve here. This host's runtime executor runs a callback inline on the caller, which would execute JavaScript on the UI-worklet thread.
+**UI to JS.** `QtTaskQueueCallInvoker` posts to `QtRuntimeTaskQueue`. This was chosen when the host's runtime executor ran a callback inline on the caller, which would have executed JavaScript on the UI-worklet thread. The executor now posts a call from any thread other than the owner to the owner thread ([Threading model](/docs/explanation/threading)); the UI-worklet seam still goes through the task queue.
 
 **Frames.** `QtFrameBridge` (`vnext/src/worklets/QtFrameBridge.cpp`) connects to `QQuickWindow::afterAnimating`. A frame request marks the window dirty once per outstanding batch. When the signal fires on the GUI thread, the bridge swaps the pending callbacks into a batch and runs them on the UI thread with a `steady_clock` millisecond timestamp. No timer is involved. A hidden or unexposed window produces no frames, and so no callbacks. The bridge follows one window.
 
