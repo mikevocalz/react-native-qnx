@@ -7,6 +7,13 @@ Proposed, 2026-11-12. Host tests exist. The chrome ran on the Pi 400 on
 (items 3, 8, 9) await their device run. The v1 `window-chrome` gate stays
 `pending`.
 
+Update, 2026-12-21: the v1 `window-chrome` gate is `passed` in
+[v1-readiness.json](../releases/v1-readiness.json), on the
+[2026-11-24 Pi 400 receipts](../evidence/pi400-v1-gates-2026-11-24/README.md),
+which include both layouts and minimize and restore. The sentence above is the
+record as of 2026-11-12. This ADR stays Proposed because the owner has not
+recorded acceptance.
+
 ## Context
 
 The v1 `window-chrome` gate asks for a native title bar outside the Fabric root

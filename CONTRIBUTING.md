@@ -12,53 +12,84 @@ the handoff set before starting.
   Qt's QPA plugin and may also support a separately documented bare-Screen
   experiment; it is not the React Native component backend.
 - Yoga is the only layout authority. Qt items are absolutely positioned leaves.
-- Native modules use Nitro HybridObjects with manual registry integration. Do
-  not introduce TurboModules as the QNX module architecture.
+- Native modules use Nitro v1 HybridObjects. The platform's own classes
+  register in `packages/qnx-nitro-runtime/cpp/QnxNitroRuntime.cpp`; an app's
+  Nitro packages declare their QNX build in `package.json` and are registered
+  by the header `prepare-native` generates
+  ([ADR-0019](docs/adr/0019-nitro-package-metadata.md)). Do not introduce
+  TurboModules as the QNX module architecture.
 - Hermes is the JavaScript engine and must be built from the source tag selected
   by the pinned React Native release.
 
-## Gate order
+## Gates and evidence
 
-Technical work follows this order without skipping evidence:
-
-1. G0-A: installed SDP identity, `qcc -V`, C++20 cross-build, and execution on
-   the Pi.
-2. G0-D: physical-device deploy/run/log loop with measured round-trip time.
-3. G0-B: source-pinned Qt build and an on-glass Qt Quick proof.
-4. G0-C: source-backed built-in-item strategy and Pi benchmark.
-5. P1 onward in the order defined by the platform specification.
+The G0 gates (SDP identity and cross-build, the device deploy loop, the
+source-pinned Qt build and the built-in-item strategy) set the order for
+bringing the platform up. Their records are in [the toolchain
+notes](docs/toolchain.md) and ADR-0001 and ADR-0002; ADR-0002 still lists
+G0-C's 1,000-item Pi benchmark as open. Since v1.0.0 (2026-12-17), release work
+is held to the eleven gates in [the readiness
+record](docs/releases/v1-readiness.md); `pnpm validate:v1` reviews them.
 
 A locally prepared harness is not a passed gate. Host emulation, configuration
 failure, and official documentation are useful evidence but cannot replace an
-installed-header audit, a QNX cross-build, or target execution.
+installed-header audit, a QNX cross-build, or target execution. Label host,
+QNX VM and physical-board results separately.
 
-Work that does not depend on the QNX toolchain or the target device is not
-gated by this order. Anything verifiable against an installed header on the
-authoring host — React Native, Yoga, Nitro, Expo, Hermes, and a host Qt
-installation — may proceed ahead of G0, provided its seams are cited the same
-way and its portability claims stay honest.
+Work that does not depend on the QNX toolchain or the target device can proceed
+on the authoring host: anything verifiable against an installed header of
+React Native, Yoga, Nitro, Expo, Hermes or a host Qt installation, provided its
+seams are cited and its portability claims stay honest.
 
 ## Source and API discipline
 
 - Before calling a QNX, Qt, React Native, Hermes, Yoga, Nitro, or Expo native
   symbol, cite the installed header/source file and symbol or an exact pinned
-  upstream source path in the Cited Seams ledger.
+  upstream source path in the [Cited Seams ledger](docs/cited-seams.md).
 - Stop when the authoritative source is unavailable or disagrees with the
   proposed API. Never infer a native API shape from another platform.
-- Run Nitrogen before implementing a HybridObject. Commit generated output with
-  the specification that produced it.
+- Write the Nitro spec first. Nitrogen has no QNX target, so the repository
+  does not run it and `pnpm codegen:check` rejects a `nitro.json` under
+  `packages/`. Add the spec to the list in `scripts/nitro-platform-codegen.mjs`
+  (`packages/qnx-nitro-runtime/specs/*.nitro.ts`), run
+  `pnpm nitro:platform:generate`, and commit the generated
+  `packages/qnx-nitro-runtime/cpp/generated/<Name>.binding.cpp` with the spec.
+  `pnpm nitro:platform:check` and `pnpm codegen:check` (which also checks the
+  window API bindings from `scripts/window-api-codegen.mjs`) fail when the
+  committed output differs. The generator accepts only the types listed in
+  [the Nitro API contracts](docs/nitro/API_CONTRACTS.md); do not hand-write a
+  binding.
 - Unsupported behavior is an explicit typed error, documented no-op, or honest
   support-table gap. Never return invented success data.
 - Do not commit QNX headers, libraries, images, license material, account data,
   device credentials, private keys, or proprietary Qt deliverables.
+
+## License headers
+
+New source files (`.cpp`, `.h`, `.hpp`, `.c`, `.mjs`, `.js`, `.ts`, `.tsx`,
+`.qml`, `.cmake`, `.py`, `.sh`) start with an SPDX header in their first ten
+lines, after any shebang:
+
+```cpp
+// SPDX-License-Identifier: MIT
+```
+
+Use `#` instead of `//` in `.cmake`, `.py` and `.sh` files. `pnpm check:spdx`
+checks the files added since `origin/main` (`--base <ref>` or `SPDX_BASE`
+selects another base). Existing files are not required to change. Paths under
+`patches/` and `docs/evidence/`, and any path with a `generated`, `vendor`,
+`third_party`, `third-party`, `3rdparty` or `node_modules` directory, are
+skipped, because their license is not ours to set or a generator writes them.
 
 ## Changes
 
 - Use a Conventional Commit subject such as `feat(toolchain): add Pi probe` or
   `fix(screen): preserve errno`. Include a task identifier only when that task is
   defined in the repository.
-- Keep a change focused. Include tests, generated Nitrogen output, cited native
+- Keep a change focused. Include tests, generated Nitro bindings, cited native
   seams, support-table changes, and documentation with the implementation.
+- Fill in the [pull request template](.github/pull_request_template.md); it is
+  the report AGENTS.md requires.
 - Do not claim a real QNX build or runtime result without the recorded host,
   target, command, exit status, and observable evidence.
 
@@ -96,7 +127,13 @@ frozen lockfile:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm validate:macos
+pnpm validate:macos   # macOS; on Linux run the checks below directly
+pnpm format:check
+pnpm typecheck
+pnpm test:js
+pnpm codegen:check
+pnpm check:spdx
+pnpm validate:docs    # when docs change
 git diff --check
 ```
 
@@ -125,8 +162,25 @@ conversation. Do not describe untracked work as committed or reproducible from
 
 ## Releases
 
-Packages will use independent release-please releases once real package
-manifests, owners, and the publishable npm organization exist. Until then, do
-not publish to npm or invent a CODEOWNERS identity. The owner creates platform
-release tags, such as `v1.0.0`, once every gate in
-[the readiness record](docs/releases/v1-readiness.md) is passed or waived.
+What exists today:
+
+- One hand-written [`CHANGELOG.md`](CHANGELOG.md) at the root. Add an entry
+  under `Unreleased` with each user-visible change.
+- Platform tags, such as `v1.0.0`, which the owner creates once every gate in
+  [the readiness record](docs/releases/v1-readiness.md) is passed or waived.
+  `scripts/qnx-release-dossier.mjs` builds the candidate dossier
+  ([release dossier](docs/getting-started/release-dossier.md)).
+- Prebuilt development runners, packed by `scripts/pack-*-runner.sh` and
+  published to a GitHub prerelease with `scripts/publish-runner-release.mjs`
+  and the Runner release attestation workflow
+  ([procedure](docs/releases/publish-runner-release.md),
+  [ADR-0018](docs/adr/0018-runner-hosting-and-sdp-boundary.md)).
+- The planned release units in
+  [release-units.json](docs/releases/release-units.json), still marked
+  provisional.
+
+Not set up yet: per-package changelogs, automated versioning (no
+release-please or Changesets configuration exists) and npm publishing. The
+`@rn-qnx` npm scope does not exist, so do not publish to npm.
+[`.github/CODEOWNERS`](.github/CODEOWNERS) names the repository owner only; do
+not add owners the owner has not named.

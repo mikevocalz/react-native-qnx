@@ -24,6 +24,7 @@
     "test:js": "node scripts/run-js-tests.mjs",
     "test:cpp:host": "node scripts/run-cpp-host-tests.mjs",
     "codegen:check": "node scripts/codegen-check.mjs",
+    "check:spdx": "node scripts/check-spdx-headers.mjs",
     "build:packages": "node scripts/build-packages.mjs",
     "audit:dependencies": "node scripts/audit-dependencies.mjs",
     "validate:dependencies": "node scripts/validate-dependencies.mjs",
