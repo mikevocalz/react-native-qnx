@@ -19,9 +19,16 @@ passed merely because a version is patched upstream.
 | `glob`              | 13.0.6     | 14.0.3           | GHSA-3g3m-2fjr-6pw4                                                        |
 | `node-forge`        | 1.4.0      | 1.4.2            | eight new Forge advisories, fixed >=1.4.1                                  |
 | `node-forge`        | 1.4.2      | 1.4.3            | GHSA-w4xr-hqv8-ch44, GHSA-6cv4-p8m7-4r25, GHSA-j8rw-jp99-435v (2026-11-11) |
+| `plist`             | 3.1.1      | 5.2.2            | GHSA-rwwr-mcmf-whxp, high (2026-12-22), scoped to `simple-plist>plist`     |
 
 The node-forge rows are supported by the published security releases for
 [node-forge 1.4.2 and 1.4.3](https://www.npmjs.com/package/node-forge).
+The plist row is the advisory's own fixed range, `>=5.0.1`
+([GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp)). plist 5 is
+ESM, and `simple-plist` loads it with `require()` through Node's require(esm);
+`tests/js/plist-security.test.mjs` checks the version Expo's chain resolves
+and an Info.plist round trip. 6.0.1 is newer but was under a day old, inside
+pnpm's minimum release age, when the override was set.
 `glob` / `minimatch` contain major version changes, so **do not**
 treat a clean audit as sufficient compatibility proof. Check the Expo
 CLI, Metro bundles, native QNX/Marathon host graph and file glob tests
