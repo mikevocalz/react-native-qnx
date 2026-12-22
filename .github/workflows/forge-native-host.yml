@@ -15,9 +15,12 @@ jobs:
     steps:
       - name: Check out QNX integration
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Check out the exact shared engine source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           repository: mikevocalz/nitro-forge
           ref: 2f33f2fb204077c4a493788ee36890c76f03b31a
           path: .deps/nitro-forge
