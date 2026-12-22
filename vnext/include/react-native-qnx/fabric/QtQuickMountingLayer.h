@@ -49,6 +49,16 @@ struct LayoutFrame {
   float height{0.0F};
 };
 
+/// Mirrors facebook::yoga::Overflow (yoga/enums/Overflow.h), which React
+/// Native reads as `yogaStyle.overflow()` (yoga/style/Style.h). Like
+/// BaseViewProps::getClipsContentToBounds, every value but Visible clips the
+/// view's children to its bounds.
+enum class ViewOverflow : std::uint8_t {
+  Visible,
+  Hidden,
+  Scroll,
+};
+
 /// The visual props this platform applies, mirrored from
 /// facebook::react::BaseViewProps so the mounting layer stays free of React
 /// Native headers.
@@ -76,6 +86,12 @@ struct ViewStyle {
   float translateY{0.0F};
   float scale{1.0F};
   float rotation{0.0F};
+  /// Whether a generic View clips its children. Empty leaves the item's clip
+  /// as it is, for updates that do not carry the prop. Applied only to items
+  /// created from the "View" QML type: ScrollView, TextInput and Modal items
+  /// keep the clip their own QML sets. The clip is the item's rectangle; it
+  /// does not follow rounded corners.
+  std::optional<ViewOverflow> overflow;
   bool accessible{false};
   QString accessibilityLabel;
   QString accessibilityRole;
@@ -315,9 +331,9 @@ class QtQuickMountingLayer {
   struct MountedItem {
     QQuickItem* item{nullptr};
     bool owned{false};
-#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+    /// Created from the "View" QML type, so React Native's overflow decides
+    /// its clip (and, with the accessibility bridge, its Qt Accessible values).
     bool genericView{false};
-#endif
   };
 
   QList<QQuickItem*> mountedChildren(QQuickItem* parent) const;

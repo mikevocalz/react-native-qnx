@@ -175,7 +175,7 @@ constexpr const char* kViewSource =
     "Item {\n"
     "  id: root\n"
     "  visible: true\n"
-    "  clip: true\n"
+    "  clip: false\n"
     "  property real radius: 0\n"
     "  property real topLeftRadius: 0\n"
     "  property real topRightRadius: 0\n"

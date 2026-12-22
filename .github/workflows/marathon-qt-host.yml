@@ -59,6 +59,8 @@ jobs:
       QSG_RHI_BACKEND: software
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 26.14.0
@@ -92,7 +94,7 @@ jobs:
           # Fail here, with the directory listing, rather than at host start.
           ls -l "$QT_ROOT_DIR/plugins/platforms/"
           ls "$QT_ROOT_DIR"/plugins/platforms/libqwayland*.so
-          ls "$QT_ROOT_DIR/plugins/wayland-shell-integration/" | grep -i 'xdg-shell'
+          find "$QT_ROOT_DIR/plugins/wayland-shell-integration/" -iname '*xdg-shell*' | grep .
       - name: Isolated Nitro core for the Qt dispatcher patches
         run: |
           # cmake/RnqnxNitroQt.cmake patches the Nitro core sources and refuses
@@ -100,6 +102,10 @@ jobs:
           rm -rf build/nitro-core-isolated
           mkdir -p build
           cp -RL node_modules/nitro-core build/nitro-core-isolated
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          family: marathon-host
       - name: Build existing Qt/Fabric/Hermes host as Marathon executable with Nitro
         run: |
           mkdir -p build/marathon-host/evidence
@@ -119,6 +125,8 @@ jobs:
           cmake --build build/marathon-host --target rnqnx_marathon_host rnqnx_nitro_qt_test \
             rnqnx_nitro_release_receiver_test rnqnx_marathon_back_key_test rnqnx_marathon_main_stack_test \
             rnqnx_marathon_keyboard_test rnqnx_marathon_text_input_hints_test -j 4
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
       - name: Marathon host offscreen run with Nitro proof
         run: |
           ./build/marathon-host/bin/rnqnx_marathon_host -platform offscreen --nitro-proof \
@@ -169,7 +177,8 @@ jobs:
         run: |
           set -euo pipefail
           evidence=build/marathon-host/evidence
-          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          XDG_RUNTIME_DIR="$(mktemp -d)"
+          export XDG_RUNTIME_DIR
           chmod 700 "$XDG_RUNTIME_DIR"
           socket=rnqnx-marathon-ci
 

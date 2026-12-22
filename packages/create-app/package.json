@@ -1,0 +1,43 @@
+{
+  "name": "@rn-qnx/create-app",
+  "version": "0.1.0",
+  "description": "Create an Expo app for React Native QNX: npm create @rn-qnx/app",
+  "license": "MIT",
+  "keywords": [
+    "create",
+    "expo",
+    "qnx",
+    "react-native"
+  ],
+  "homepage": "https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/cli-create.md",
+  "bugs": {
+    "url": "https://github.com/mikevocalz/react-native-qnx/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/react-native-qnx.git",
+    "directory": "packages/create-app"
+  },
+  "type": "module",
+  "bin": {
+    "create-app": "index.mjs"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "dependencies": {
+    "@rn-qnx/react-native-qnx-cli": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

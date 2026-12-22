@@ -10,8 +10,15 @@ function nativePlatform(platform = 'qnx') {
   }
   return platform;
 }
-function loadExpoAutolinking() {
-  const expoManifest = require.resolve('expo/package.json');
+// The app's expo comes first: an app outside this checkout (or a CLI run from
+// npx) has its own expo, and its autolinking must find the app's modules.
+function loadExpoAutolinking(projectRoot) {
+  let expoManifest;
+  try {
+    expoManifest = require.resolve('expo/package.json', { paths: [projectRoot] });
+  } catch {
+    expoManifest = require.resolve('expo/package.json');
+  }
   const expoRequire = createRequire(expoManifest);
   return expoRequire('expo-modules-autolinking/exports');
 }
@@ -68,7 +75,7 @@ function resolveQnxSearchResults(searchResults) {
 }
 async function findExpoModulesForPlatform(projectRoot = process.cwd(), requestedPlatform = 'qnx') {
   const platform = nativePlatform(requestedPlatform);
-  const { findModulesAsync } = loadExpoAutolinking();
+  const { findModulesAsync } = loadExpoAutolinking(projectRoot);
   const searchResults = await findModulesAsync({ projectRoot, platform });
   return resolveExpoSearchResults(searchResults, platform);
 }

@@ -1,0 +1,103 @@
+name: npm publish
+# Publishes the @rn-qnx packages listed in scripts/release-pack.mjs with npm
+# Trusted Publishing and provenance (https://docs.npmjs.com/trusted-publishers).
+# It only runs when started by hand, and a real publish also waits for approval
+# in the npm-publish environment. dry_run (the default) packs, verifies and
+# runs `npm publish --dry-run` without contacting the registry's write API.
+# Runbook: docs/releases/npm-publishing.md
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Pack and verify only; publish nothing'
+        type: boolean
+        default: true
+      tag:
+        description: 'npm dist-tag'
+        type: string
+        default: next
+permissions:
+  contents: read
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - name: Tests the published packages depend on
+        run: |
+          pnpm typecheck
+          node tests/js/release-pack.test.mjs
+          node tests/js/cli-pack.test.mjs
+          node tests/js/expo-commands.test.mjs
+      - name: Pack
+        run: node scripts/release-pack.mjs --out "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: npm-release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+  publish:
+    needs: pack
+    # Releases come from main only; the npm-publish environment should also
+    # allow only main (Settings > Environments > Deployment branches).
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ inputs.dry_run && 'npm-dry-run' || 'npm-publish' }}
+    permissions:
+      contents: read
+      id-token: write # npm Trusted Publishing and provenance
+    steps:
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 26.14.0
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: npm-release
+          path: release
+      - name: Publish in dependency order
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          TAG: ${{ inputs.tag }}
+          # Only for the first publish of a new package name (see the runbook);
+          # afterwards the secret is deleted and Trusted Publishing (OIDC) is used.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || { echo "Invalid tag"; exit 1; }
+          node -e '
+            const fs = require("node:fs");
+            const crypto = require("node:crypto");
+            const path = require("node:path");
+            const report = JSON.parse(fs.readFileSync("release/release.json", "utf8"));
+            for (const entry of report.packages) {
+              const file = path.join("release", path.basename(entry.file));
+              const hash = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+              if (hash !== entry.sha256) throw new Error(`${entry.name}: hash mismatch`);
+              console.log(file);
+            }' > order.txt
+          while read -r archive; do
+            spec=$(tar -xzOf "$archive" package/package.json | node -e 'const m=JSON.parse(require("node:fs").readFileSync(0,"utf8")); console.log(m.name+"@"+m.version)')
+            # A re-run after a partial failure skips what is already on npm.
+            if npm view "$spec" version >/dev/null 2>&1; then
+              echo "$spec is already published; skipping."
+              continue
+            fi
+            flags=(--access public --provenance --tag "$TAG")
+            [ "$DRY_RUN" = "true" ] && flags+=(--dry-run)
+            npm publish "$archive" "${flags[@]}"
+          done < order.txt

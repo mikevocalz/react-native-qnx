@@ -148,12 +148,22 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 
 ## Expo and the prebuilt runner
 
-The CLI runs from this checkout. Expo SDK 58 is pinned, and development builds replace Expo Go
-([ADR-0006](docs/adr/0006-expo-dev-builds.md)). To create a native Expo app, run
-`node packages/react-native-qnx-cli/src/bin.mjs project create --project ../notes-qnx --app-id org.example.notes --name "Notes"`.
-Add `--dry-run` to validate the path and identity first. See
+Expo SDK 58 is pinned, and development builds replace Expo Go
+([ADR-0006](docs/adr/0006-expo-dev-builds.md)). An app uses the Expo steps with `rnqnx` for
+the QNX target ([ADR-0026](docs/adr/0026-expo-commands-for-out-of-tree-platforms.md)):
+
+```bash
+npm create @rn-qnx/app my-app   # once the packages are on npm; from this checkout:
+                                # node packages/react-native-qnx-cli/src/bin.mjs create ../my-app
+cd my-app && pnpm install
+pnpm prebuild:qnx               # rnqnx prebuild: bundle, native-app.json, icons
+pnpm qnx                        # rnqnx run qnx: Metro + Fast Refresh on the board's runner
+```
+
+See [the app commands](docs/getting-started/cli-commands.md),
 [creating an Expo project](docs/getting-started/expo-project-create.md) and
-[adding QNX to an existing app](docs/getting-started/expo-add-to-existing.md).
+[adding QNX to an existing app](docs/getting-started/expo-add-to-existing.md). Nothing is on npm
+yet; [publishing](docs/releases/npm-publishing.md) waits for the owner.
 
 `pnpm qnx runner fetch` downloads and checksum-verifies a prebuilt development runner from a
 manifest. No manifest is published yet, so you pass the URL of your own with `--manifest`. See

@@ -23,7 +23,7 @@ JavaScript, React Native's scheduler, the Fabric mount and every Qt Quick item s
 
 ## Entering JavaScript
 
-The `runtimeExecutor` that `QtReactHost` gives the `RuntimeScheduler` calls straight into Hermes on the current thread and counts nesting in `runtimeExecutionDepth`. The executor handed to the UIManager (for starting and stopping surfaces) goes through `RuntimeScheduler::scheduleWork`, so React's callbacks always run inside a scheduler task. Timers follow the same rule: `setTimeout`, `setInterval`, `setImmediate` and `requestAnimationFrame` are `QTimer` objects whose callbacks run through `scheduleWork`. The comment in `installTimers` gives the reason: a direct JSI call skips React Native's microtask and rendering checkpoint and can strand updates.
+The `runtimeExecutor` that `QtReactHost` gives the `RuntimeScheduler` calls straight into Hermes when the caller is the owner thread, and counts nesting in `runtimeExecutionDepth`. That keeps `evaluate` synchronous. A call from any other thread, such as a worker completing through a `CallInvoker` or the UI-worklet thread, does not run JavaScript there: the executor posts the callback to the owner thread through a `QueuedCallTarget` the host creates on that thread. The post goes through a gate that the host closes when it is destroyed, so a late caller's callback is dropped instead of reaching a destroyed runtime. The executor handed to the UIManager (for starting and stopping surfaces) goes through `RuntimeScheduler::scheduleWork`, so React's callbacks always run inside a scheduler task. Timers follow the same rule: `setTimeout`, `setInterval`, `setImmediate` and `requestAnimationFrame` are `QTimer` objects whose callbacks run through `scheduleWork`. The comment in `installTimers` gives the reason: a direct JSI call skips React Native's microtask and rendering checkpoint and can strand updates.
 
 `requestAnimationFrame` is a zero-delay timer here. It is not tied to Qt Quick frames. The native Animated driver has its own 16 ms `QTimer`. Worklet frame callbacks are the only per-frame hook: `QtFrameBridge` fires on `QQuickWindow::afterAnimating`, once per rendered frame, and only while a request is pending, so an idle app does not tick.
 
@@ -55,10 +55,11 @@ Cancellation does not free a running worker's slot early. A cancelled task that 
 
 The `QtReactHost` destructor runs in a fixed order on the owner thread, at an idle JavaScript boundary:
 
-1. Stop and unregister every surface, so React unmount cleanup can still call native callbacks.
+1. Run the runtime-executor callbacks that other threads queued before teardown, then stop and unregister every surface, so React unmount cleanup can still call native callbacks.
 2. Run teardown hooks in reverse registration order. Libraries that own threads, such as the worklet runtime, stop them here while Hermes is alive.
 3. Invalidate the AppState module when it is enabled.
 4. Call `QtRuntimeTaskQueue::close()`, which stops worker admission, drains every accepted task (including settlement tasks that the drain itself posts from the owner thread), then deletes the `QObject`.
+5. Close the runtime executor's gate and delete its owner-thread receiver, which drops executor callbacks that other threads queued after step 1.
 
 Close is a drain, not a cancellation or a deadline. A task that never returns, or one that keeps posting owner work, can delay shutdown. `close()` throws if it is called during a drain or inside a JavaScript entry. The destructor calls `std::terminate` if `runtimeExecutionDepth` is not zero, so destroying the host during active JavaScript is invalid. Late posts to a closed queue throw `Qt JavaScript task queue is closed`.
 

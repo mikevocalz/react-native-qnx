@@ -64,12 +64,16 @@
     "validate:clean-app": "bash scripts/validate-clean-app.sh",
     "docs:sync": "node scripts/validate-docs.mjs --write",
     "validate:docs": "node scripts/validate-docs.mjs",
-    "validate:v1": "node scripts/validate-docs.mjs --release"
+    "validate:v1": "node scripts/validate-docs.mjs --release",
+    "changeset": "changeset",
+    "release:pack": "node scripts/release-pack.mjs",
+    "version-packages": "changeset version && node scripts/sync-release-versions.mjs && pnpm install --lockfile-only"
   },
   "devDependencies": {
     "@babel/core": "7.29.17",
     "@babel/plugin-transform-modules-commonjs": "7.29.17",
     "@babel/plugin-transform-react-jsx": "7.29.17",
+    "@changesets/cli": "3.2.0",
     "@legendapp/list": "3.9.3",
     "@legendapp/motion": "2.5.3",
     "@react-native/metro-config": "0.88.1",
