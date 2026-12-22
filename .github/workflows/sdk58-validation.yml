@@ -78,9 +78,21 @@ jobs:
           test -s build/component-conformance.bundle.js
           sha256sum build/component-conformance.bundle.js
 
+      - name: Run JavaScript tests with coverage
+        run: pnpm test:js -- --coverage --junit=build/test-results/js-junit.xml
+
+      - name: Preserve JavaScript test results and coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: js-tests-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            build/test-results/js-junit.xml
+            coverage/js/lcov.info
+          if-no-files-found: warn
+
       - name: Validate repository structure and codegen state
         run: |
-          pnpm test:js
           pnpm build:packages
           pnpm validate:architecture
           pnpm codegen:check
