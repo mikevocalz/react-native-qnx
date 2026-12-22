@@ -336,7 +336,13 @@ async function main() {
   const xcode = await readJson(xcodeManifestPath);
   const simplePlistManifestPath = xcodeRequire.resolve('simple-plist/package.json');
   const simplePlistRequire = createRequire(simplePlistManifestPath);
-  const plistManifestPath = simplePlistRequire.resolve('plist/package.json');
+  // plist 5 has an exports map without './package.json', so walk up from its
+  // entry point to the package root.
+  let plistRoot = path.dirname(simplePlistRequire.resolve('plist'));
+  while (path.basename(plistRoot) !== 'plist' && path.dirname(plistRoot) !== plistRoot) {
+    plistRoot = path.dirname(plistRoot);
+  }
+  const plistManifestPath = path.join(plistRoot, 'package.json');
   const plistRequire = createRequire(plistManifestPath);
   const plistXmldom = await readJson(plistRequire.resolve('@xmldom/xmldom/package.json'));
   const nitrogenRoot = path.dirname(manifests.get('nitrogen').manifestPath);
