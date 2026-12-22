@@ -27,7 +27,7 @@ The Candidate CI gate (`ci`) in [v1-readiness.json](https://github.com/mikevocal
 
 Most of them filter on paths, so a pull request that touches other files does not start them. Use `gh workflow run v1-candidate.yml --ref <candidate-branch>` for the full suite, or push the candidate commit to `release/v1-candidate`. Each run has to belong to the candidate's head commit.
 
-Separately, the document records a branch ruleset on `main` that requires a pull request and three checks on every pull request: `validate` (from SDK 58 validation), the two `Qt 6.11 / RN 0.88 / Hermes (input lifecycle ON|OFF)` jobs (from SDK 58 full host renderer) and `image-cache` (from Image loader HTTP and cache). Path-filtered workflows are left out of the ruleset because a skipped required check would wait forever.
+Separately, the document records a branch ruleset on `main` that requires a pull request and three checks on every pull request: `validate` (from SDK 58 validation), the two `Host renderer (input lifecycle ON|OFF)` jobs (from SDK 58 full host renderer) and `image-cache` (from Image loader HTTP and cache). Path-filtered workflows are left out of the ruleset because a skipped required check would wait forever.
 
 required-checks.md does not list `window-chrome.yml`, `docs-site.yml`, `runner-release.yml` or `webgpu-host.yml` as required or as not required. The `window-chrome` gate in the readiness record names device receipts and a native test as its evidence.
 

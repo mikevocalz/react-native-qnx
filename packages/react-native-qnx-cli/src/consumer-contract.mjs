@@ -5,13 +5,15 @@ export const CONSUMER_CONTRACT = Object.freeze({
   baseline: '43f0692aabea57e0f965b892858811349db8ec5a',
   minimumNodeMajor: 26,
   packageManager: 'pnpm@12.26.0',
+  // @rn-qnx/react-native-qnx-cli, the rnqnx command a registry-mode app installs.
+  cliVersion: '0.1.0',
   packages: Object.freeze({
     react: '19.3.0',
     'react-native': '0.88.1',
     expo: '58.1.1',
     // Match the runner's existing Nitro ABI and carry its reviewed release
     // receiver-safety patch into standalone native consumers.
-    'nitro-core': '1.0.0-nightly.141.gd8c0fd3b1c0d',
+    'nitro-core': '1.0.0-nightly.145.g8bde43445887',
     metro: '0.88.1',
     'babel-preset-expo': '58.0.28',
     '@react-native/metro-config': '0.88.1',

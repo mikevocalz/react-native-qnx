@@ -11,6 +11,7 @@ python-embed/
 
 # Node
 node_modules/
+coverage/
 .pnpm-store/
 *.log
 !tests/native/marathon-wayland/fixtures/*.log

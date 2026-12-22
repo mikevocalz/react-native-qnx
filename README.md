@@ -148,12 +148,22 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 
 ## Expo and the prebuilt runner
 
-The CLI runs from this checkout. Expo SDK 58 is pinned, and development builds replace Expo Go
-([ADR-0006](docs/adr/0006-expo-dev-builds.md)). To create a native Expo app, run
-`node packages/react-native-qnx-cli/src/bin.mjs project create --project ../notes-qnx --app-id org.example.notes --name "Notes"`.
-Add `--dry-run` to validate the path and identity first. See
+Expo SDK 58 is pinned, and development builds replace Expo Go
+([ADR-0006](docs/adr/0006-expo-dev-builds.md)). An app uses the Expo steps with `rnqnx` for
+the QNX target ([ADR-0026](docs/adr/0026-expo-commands-for-out-of-tree-platforms.md)):
+
+```bash
+npm create @rn-qnx/app my-app   # once the packages are on npm; from this checkout:
+                                # node packages/react-native-qnx-cli/src/bin.mjs create ../my-app
+cd my-app && pnpm install
+pnpm prebuild:qnx               # rnqnx prebuild: bundle, native-app.json, icons
+pnpm qnx                        # rnqnx run qnx: Metro + Fast Refresh on the board's runner
+```
+
+See [the app commands](docs/getting-started/cli-commands.md),
 [creating an Expo project](docs/getting-started/expo-project-create.md) and
-[adding QNX to an existing app](docs/getting-started/expo-add-to-existing.md).
+[adding QNX to an existing app](docs/getting-started/expo-add-to-existing.md). Nothing is on npm
+yet; [publishing](docs/releases/npm-publishing.md) waits for the owner.
 
 `pnpm qnx runner fetch` downloads and checksum-verifies a prebuilt development runner from a
 manifest. No manifest is published yet, so you pass the URL of your own with `--manifest`. See
@@ -190,7 +200,7 @@ Read the [architecture decisions](docs/adr/index.md) and the
 - A real USB keyboard held down is unproven.
 - Video and Audio cards do not run in the current showcase build, because QtVideo was off in it.
   The Pi 400 image has no HDMI audio driver.
-- The Nitro Pi 400 receipts (2026-11-07) ran Nitro `1.0.0-alpha.nightly.105.g69d365fc9b18`. The pin is nightly 141, and the Nitro device result was not rerun on it.
+- The Nitro Pi 400 receipts (2026-11-07) ran Nitro `1.0.0-alpha.nightly.105.g69d365fc9b18`. The pin is nightly 145, and the Nitro device result was not rerun on it.
 - Device performance was measured on one Pi 400 on 2026-12-08
   ([evidence](docs/evidence/pi400-v1-qualification-2026-12-08/README.md)): all six ADR-0025
   ceilings pass for Hello World and the 1,000-row list. Host timings still do not predict
@@ -213,9 +223,9 @@ Read the [architecture decisions](docs/adr/index.md) and the
 | metro                  | `0.88.1`                          |
 | reactNativeMetroConfig | `0.88.1`                          |
 | babelPresetExpo        | `58.0.28`                         |
-| nitroCore              | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
-| nitroModules           | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
-| nitrogen               | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
+| nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
+| nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
+| nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
 | typescript             | `7.0.2`                           |
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |

@@ -2,7 +2,7 @@ name: SDK 58 full host renderer
 
 on:
   pull_request:
-    branches: [main, feat/qnx-integrated-dx-candidate, feat/qnx-phases-1-7-integration]
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -15,11 +15,14 @@ permissions:
 # so a push to main does not cancel the candidate's copy of these jobs.
 concurrency:
   group: host-renderer-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded pull request runs only; every push to main runs to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   renderer:
-    name: Qt ${{ matrix.series }} / RN 0.88 / Hermes (input lifecycle ${{ matrix.input-lifecycle }})
+    # The name carries no Qt or RN version so the ruleset's required check names
+    # survive version bumps. The Qt series is still in the matrix and the logs.
+    name: Host renderer (input lifecycle ${{ matrix.input-lifecycle }})
     strategy:
       fail-fast: false
       matrix:
@@ -41,6 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -84,6 +88,11 @@ jobs:
           pnpm qt:native-ui:check
           pnpm qt:video:check
           node scripts/window-api-codegen.mjs --check
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          # The OFF leg shares objects with the other linux-host-renderer lanes.
+          family: ${{ matrix.input-lifecycle == 'ON' && 'host-renderer-full' || 'host-renderer-base' }}
       - name: Build and run the required full renderer graph
         run: |
           mkdir -p build/linux-host-renderer/evidence
@@ -136,6 +145,8 @@ jobs:
             -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
           cmake --build build/rnsvg-image-http
           ctest --test-dir build/rnsvg-image-http --output-on-failure
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
       - name: Render the conformance app (Linux host only)
         run: |
           set -euo pipefail

@@ -16,6 +16,8 @@
 #include <react/renderer/graphics/Color.h>
 #include <QColor>
 #include <react/renderer/mounting/ShadowViewMutation.h>
+#include <folly/dynamic.h>
+#include <yoga/enums/Overflow.h>
 
 #include <QByteArray>
 #include <QGuiApplication>
@@ -29,6 +31,7 @@
 #include <exception>
 #include <functional>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -47,6 +50,12 @@ using rnqnx::views::QtQuickItemFactory;
 
 constexpr Tag kRootTag = 1;
 constexpr const char* kViewSource = "import QtQuick\nRectangle { id: root; visible: true; property alias backgroundColor: root.color }\n";
+// The View QML the playground host used before overflow was honoured: it
+// clipped every View, so a default (visible) View must turn the clip off.
+constexpr const char* kClippingViewSource =
+    "import QtQuick\nRectangle { id: root; visible: true; clip: true; property alias backgroundColor: root.color }\n";
+// ScrollView QML clips in QML itself; a style update must not undo that.
+constexpr const char* kScrollViewSource = "import QtQuick\nFlickable { visible: true; clip: true }\n";
 
 class TestFailure final : public std::runtime_error {
  public:
@@ -103,12 +112,14 @@ ShadowView makeShadowView(
 
 class Fixture {
  public:
-  Fixture()
+  explicit Fixture(const char* viewSource = kViewSource)
       : factory_(engine_),
         layer_(factory_, *window_.contentItem(), kRootTag),
         adapter_(layer_) {
-    factory_.registerType(QStringLiteral("View"), QByteArray(kViewSource));
+    factory_.registerType(QStringLiteral("View"), QByteArray(viewSource));
     adapter_.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
+    factory_.registerType(QStringLiteral("ScrollView"), QByteArray(kScrollViewSource));
+    adapter_.mapComponent(QStringLiteral("ScrollView"), QStringLiteral("ScrollView"));
   }
 
   ShadowViewMutationAdapter& adapter() { return adapter_; }
@@ -214,6 +225,68 @@ void transparentAndRemovedBackgroundClearThePreviousFill() {
   }
 }
 
+ShadowView withOverflow(ShadowView view, facebook::yoga::Overflow overflow) {
+  auto props = std::make_shared<facebook::react::ViewProps>();
+  props->yogaStyle.setOverflow(overflow);
+  view.props = props;
+  return view;
+}
+
+void overflowDecidesWhetherAViewClips() {
+  Fixture fixture(kClippingViewSource);
+  using facebook::yoga::Overflow;
+  // React Native's default is overflow: 'visible', so a View does not clip.
+  const ShadowView visible = withOverflow(makeShadowView(2, "View", 0, 0, 100, 40), Overflow::Visible);
+  EXPECT_NO_FAILURES(fixture.adapter().apply({
+      ShadowViewMutation::CreateMutation(visible),
+      ShadowViewMutation::InsertMutation(kRootTag, visible, 0)}));
+  QQuickItem* item = fixture.layer().itemForTag(2);
+  EXPECT(item != nullptr);
+  EXPECT(!item->clip());
+
+  const ShadowView hidden = withOverflow(visible, Overflow::Hidden);
+  EXPECT_NO_FAILURES(fixture.adapter().apply({ShadowViewMutation::UpdateMutation(visible, hidden, kRootTag)}));
+  EXPECT(item->clip());
+
+  const ShadowView scroll = withOverflow(visible, Overflow::Scroll);
+  EXPECT_NO_FAILURES(fixture.adapter().apply({ShadowViewMutation::UpdateMutation(hidden, scroll, kRootTag)}));
+  EXPECT(item->clip());
+
+  EXPECT_NO_FAILURES(fixture.adapter().apply({ShadowViewMutation::UpdateMutation(scroll, visible, kRootTag)}));
+  EXPECT(!item->clip());
+
+  // A View created with overflow: 'hidden' clips from its first frame.
+  const ShadowView hiddenAtCreate = withOverflow(makeShadowView(3, "View", 0, 0, 10, 10), Overflow::Hidden);
+  EXPECT_NO_FAILURES(fixture.adapter().apply({
+      ShadowViewMutation::CreateMutation(hiddenAtCreate),
+      ShadowViewMutation::InsertMutation(kRootTag, hiddenAtCreate, 1)}));
+  EXPECT(fixture.layer().itemForTag(3)->clip());
+
+  // The synchronous props path changes the clip only when it carries overflow.
+  fixture.adapter().synchronouslyUpdateViewOnUIThread(2, folly::dynamic::object("overflow", "hidden"));
+  EXPECT(item->clip());
+  fixture.adapter().synchronouslyUpdateViewOnUIThread(2, folly::dynamic::object("opacity", 0.5));
+  EXPECT(item->clip());
+  fixture.adapter().synchronouslyUpdateViewOnUIThread(2, folly::dynamic::object("overflow", "visible"));
+  EXPECT(!item->clip());
+}
+
+void overflowLeavesAScrollViewClipAlone() {
+  Fixture fixture;
+  // ViewProps stand in for ScrollViewProps: the adapter reads overflow from the
+  // ViewProps base either way, and only the "View" QML type takes it.
+  const ShadowView scrollView =
+      withOverflow(makeShadowView(2, "ScrollView", 0, 0, 100, 40), facebook::yoga::Overflow::Visible);
+  EXPECT_NO_FAILURES(fixture.adapter().apply({
+      ShadowViewMutation::CreateMutation(scrollView),
+      ShadowViewMutation::InsertMutation(kRootTag, scrollView, 0)}));
+  QQuickItem* item = fixture.layer().itemForTag(2);
+  EXPECT(item != nullptr);
+  EXPECT(item->clip());
+  EXPECT_NO_FAILURES(fixture.adapter().apply({ShadowViewMutation::UpdateMutation(scrollView, scrollView, kRootTag)}));
+  EXPECT(item->clip());
+}
+
 void removeThenDeleteUnmountsAndFrees() {
   Fixture fixture;
   const ShadowView view = makeShadowView(2, "View");
@@ -307,6 +380,8 @@ int main(int argc, char** argv) {
       {"insertOrderFollowsMutationIndex", insertOrderFollowsMutationIndex},
       {"updateAppliesNewFrame", updateAppliesNewFrame},
       {"transparentAndRemovedBackgroundClearThePreviousFill", transparentAndRemovedBackgroundClearThePreviousFill},
+      {"overflowDecidesWhetherAViewClips", overflowDecidesWhetherAViewClips},
+      {"overflowLeavesAScrollViewClipAlone", overflowLeavesAScrollViewClipAlone},
       {"removeThenDeleteUnmountsAndFrees", removeThenDeleteUnmountsAndFrees},
       {"nestedTransactionBuildsATree", nestedTransactionBuildsATree},
       {"unmappedComponentIsReportedNotSkipped", unmappedComponentIsReportedNotSkipped},

@@ -57,7 +57,7 @@ Several workflows in `.github/workflows/` are not required: the one that builds 
 
 The document records a dispatch run on branch `v1/gate2-ci` at `0e8e8939a9f257e2624f76fc9eaeb83bac6ede46` (2026-11-12 UTC), noted as "not a release candidate". Four workflows failed there on one step, `pnpm audit:dependencies`, which rejected node-forge 1.4.2. Pull request 117 pinned node-forge 1.4.3, and later runs of those four passed. The failures stay in the document.
 
-Workflows set `permissions: contents: read` at the top level, and each action is pinned to a full commit SHA. A ruleset on `main` (id 27120426, active since 2026-11-12 per the document) blocks deletion and force-pushes, requires a pull request, and requires `validate`, the two `Qt 6.11 / RN 0.88 / Hermes` renderer jobs and `image-cache`. No approving review is required while one maintainer owns the repository. Path-filtered workflows stay out of the ruleset because a pull request that skips them would wait forever.
+Workflows set `permissions: contents: read` at the top level, and each action is pinned to a full commit SHA. A ruleset on `main` (id 27120426, active since 2026-11-12 per the document) blocks deletion and force-pushes, requires a pull request, and requires `validate`, the two `Host renderer (input lifecycle ON|OFF)` jobs and `image-cache`. No approving review is required while one maintainer owns the repository. Path-filtered workflows stay out of the ruleset because a pull request that skips them would wait forever.
 
 ## The release dossier
 
@@ -73,4 +73,4 @@ Runner releases follow [ADR-0018](https://github.com/mikevocalz/react-native-qnx
 
 ## What is not decided
 
-Package versions stay at their current values "until package ownership, release units and publication are reviewed" (`docs/releases/v1-readiness.md`). Nitro stays on an exact nightly pin (`1.0.0-nightly.141.gd8c0fd3b1c0d`), and v1 does not promise a stable Nitro ABI. The repository release is tagged `v1.0.0`, but no versioning scheme or npm publication step is documented for the packages.
+Package versions stay at their current values "until package ownership, release units and publication are reviewed" (`docs/releases/v1-readiness.md`). Nitro stays on an exact nightly pin (`1.0.0-nightly.145.g8bde43445887`), and v1 does not promise a stable Nitro ABI. The repository release is tagged `v1.0.0`, but no versioning scheme or npm publication step is documented for the packages.

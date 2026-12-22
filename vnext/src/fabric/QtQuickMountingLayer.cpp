@@ -150,9 +150,7 @@ MountError QtQuickMountingLayer::create(
   }
 
   MountedItem mounted{item, true};
-#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   mounted.genericView = componentName == QStringLiteral("View");
-#endif
   items_.insert(tag, mounted);
   mountedPointers_.insert(item);
   lastError_.clear();
@@ -351,6 +349,13 @@ MountError QtQuickMountingLayer::updateStyle(Tag tag, const ViewStyle& style) {
 
   QQuickItem* item = mounted->item;
   item->setOpacity(static_cast<qreal>(style.opacity));
+
+  // React Native's default is overflow: 'visible', so a View clips its
+  // children only for hidden or scroll. Other items (ScrollView, TextInput,
+  // Modal) set their own clip in QML and are left alone.
+  if (mounted->genericView && style.overflow.has_value()) {
+    item->setClip(*style.overflow != ViewOverflow::Visible);
+  }
 
   // The QML View is now an Item with either a uniform Rectangle or a per-corner
   // Shape child. Set all properties on the root; the relevant child reads them.

@@ -60,6 +60,7 @@
 #include <react/renderer/core/ConcreteState.h>
 #include <react/renderer/graphics/Color.h>
 #include <react/renderer/mounting/ShadowView.h>
+#include <yoga/enums/Overflow.h>
 
 #include "react-native-qnx/fabric/ViewObserver.h"
 
@@ -225,6 +226,19 @@ TextStyle paragraphTextStyle(const ShadowView& view) {
   return style;
 }
 
+/// Yoga's overflow (yoga/enums/Overflow.h) as the mounting layer's mirror.
+ViewOverflow toViewOverflow(facebook::yoga::Overflow overflow) {
+  switch (overflow) {
+    case facebook::yoga::Overflow::Hidden:
+      return ViewOverflow::Hidden;
+    case facebook::yoga::Overflow::Scroll:
+      return ViewOverflow::Scroll;
+    case facebook::yoga::Overflow::Visible:
+      break;
+  }
+  return ViewOverflow::Visible;
+}
+
 }  // namespace
 
 ViewStyle toViewStyle(const ShadowView& view) {
@@ -239,6 +253,9 @@ ViewStyle toViewStyle(const ShadowView& view) {
   }
 
   style.opacity = static_cast<float>(viewProps->opacity);
+  // React Native keeps overflow in the Yoga style (YogaStylableProps.h,
+  // yoga/style/Style.h `overflow()`), defaulting to Visible.
+  style.overflow = toViewOverflow(viewProps->yogaStyle.overflow());
 
   // Transparent and removed fills are updates too. A generic React View
   // defaults to transparent; native controls keep their own unset defaults.
@@ -384,6 +401,17 @@ ViewStyle viewStyleFromDynamic(const folly::dynamic& props) {
 
   if (props.count("borderRadius")) {
     style.borderRadius = static_cast<float>(props["borderRadius"].asDouble());
+  }
+
+  if (props.count("overflow") && props["overflow"].isString()) {
+    const std::string overflow = props["overflow"].asString();
+    if (overflow == "hidden") {
+      style.overflow = ViewOverflow::Hidden;
+    } else if (overflow == "scroll") {
+      style.overflow = ViewOverflow::Scroll;
+    } else if (overflow == "visible") {
+      style.overflow = ViewOverflow::Visible;
+    }
   }
 
   if (props.count("borderWidth")) {
