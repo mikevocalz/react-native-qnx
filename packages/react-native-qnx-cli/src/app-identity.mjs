@@ -210,7 +210,7 @@ function reason(error) {
 
 const IDENTITY_TOOL_HOSTS = ['linux', 'darwin'];
 const BUILD_HINT =
-  'It needs CMake 3.31.9 or later and Qt 6.11.1 or later (Core and Gui); point CMAKE_PREFIX_PATH at Qt if CMake cannot find it. Or pass --identity-tool with a tool built on another machine of the same OS.';
+  'It needs CMake 3.31.9 or later and Qt 6.12.0 or later (Core and Gui); point CMAKE_PREFIX_PATH at Qt if CMake cannot find it. Or pass --identity-tool with a tool built on another machine of the same OS.';
 
 /** Where prepare-native builds rnqnx_identity_tool when no tool is given.
  * RNQNX_IDENTITY_TOOL_BUILD_DIR moves it (tests use this). */

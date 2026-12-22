@@ -372,7 +372,7 @@ if (args[0] === '--build') {
     process.env.FAKE_CMAKE_FAIL = '1';
     await rejectsWith(
       () => prepareNativeMain(autoArgs),
-      /Cannot build rnqnx_identity_tool, which generates the app icon set; "cmake -S" failed:\n[^]*Qt6[^]*Qt 6\.11\.1 or later[^]*No native-app\.json was written/
+      /Cannot build rnqnx_identity_tool, which generates the app icon set; "cmake -S" failed:\n[^]*Qt6[^]*Qt 6\.12\.0 or later[^]*No native-app\.json was written/
     );
     await rejectsWith(
       () => lstat(path.join(autoApp, 'build', 'marathon', 'native-app.json')),
