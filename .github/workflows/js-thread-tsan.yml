@@ -2,12 +2,16 @@ name: JS thread under ThreadSanitizer (host)
 
 on:
   workflow_dispatch:
+  # nightly.yml runs this lane every night.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: js-thread-tsan-${{ github.ref }}
+  # github.workflow is the caller's name when nightly.yml calls this file, so a
+  # manual run and the nightly copy do not cancel each other.
+  group: js-thread-tsan-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -49,7 +54,11 @@ jobs:
           arch: linux_gcc_64
           modules: qtmultimedia
           cache: true
-      - name: Build and run the JS-thread host test under ThreadSanitizer
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          family: js-thread-tsan
+      - name: Build the JS-thread host test under ThreadSanitizer
         run: |
           set -euo pipefail
           mkdir -p build/js-thread-tsan/evidence
@@ -63,6 +72,11 @@ jobs:
             -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON -DRNQNX_ENABLE_HOST_SANITIZERS=OFF \
             -DRNQNX_ENABLE_WINDOW_CHROME=ON
           cmake --build build/js-thread-tsan --target qt_react_host_js_thread_host_test --parallel 2
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
+      - name: Run the JS-thread host test under ThreadSanitizer
+        run: |
+          set -euo pipefail
           # Qt is not instrumented. Without ignore_noninstrumented_modules the
           # allocations Qt makes on one thread and frees on another (its QML
           # loader thread) read as races, because ThreadSanitizer cannot see

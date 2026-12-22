@@ -10,8 +10,14 @@
       "licenses": ["LGPL-3.0-only", "see licenses/THIRD_PARTY_ATTRIBUTIONS.txt"],
       "buildRecipe": "scripts/qt-public/",
       "pluginVariants": {
-        "default": { "QNX_SOFTWARE_GRAB": "0", "softwareGrab": false },
-        "no-gpu-capture": { "QNX_SOFTWARE_GRAB": "1", "softwareGrab": true },
+        "default": {
+          "QNX_SOFTWARE_GRAB": "0",
+          "softwareGrab": false
+        },
+        "no-gpu-capture": {
+          "QNX_SOFTWARE_GRAB": "1",
+          "softwareGrab": true
+        },
         "manifestRequirements": ["softwareGrab", "patchesApplied", "plugin SHA-256"],
         "qualification": "Separate pristine build, corresponding-source manifest, hashes and target receipt for each variant. Neither variant is qualified by this declaration."
       },
@@ -47,6 +53,7 @@
       "kind": "npm-packages",
       "description": "The @rn-qnx workspace packages. The scope stays provisional until the owner names the publishable npm organization.",
       "members": [
+        "create-app",
         "expo-constants-qnx",
         "expo-image-qnx",
         "expo-modules-core-qnx",
@@ -62,7 +69,7 @@
         "metro-config-marathon": "frozen scope",
         "react-native-marathon": "frozen scope"
       },
-      "releaseTool": "release-please, once real manifests, owners and the organization exist",
+      "releaseTool": "Changesets for versions (.changeset/), scripts/release-pack.mjs for the archives and .github/workflows/npm-publish.yml (manual, provenance) to publish; the first publish set is PLATFORM_PACKAGES plus the CLI and create-app in that script. Waits for the owner's npm organization and yes (docs/releases/npm-publishing.md).",
       "published": false,
       "releaseEligible": false
     }
