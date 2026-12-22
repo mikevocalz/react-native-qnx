@@ -20,6 +20,12 @@ assert.equal(
 );
 assert.equal(hasSpdxHeader('int x;\n'), false);
 assert.equal(
+  hasSpdxHeader('// SPDX-License-Identifier: MIT OR GPL-3.0-only\n'),
+  false,
+  'a compound expression is not MIT-only'
+);
+assert.equal(hasSpdxHeader('<!-- SPDX-License-Identifier: MIT -->\n'), true);
+assert.equal(
   hasSpdxHeader(`${'\n'.repeat(10)}// SPDX-License-Identifier: MIT\n`),
   false,
   'the header must be near the top'

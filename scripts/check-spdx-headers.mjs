@@ -30,7 +30,8 @@ export const EXTENSIONS = new Set([
 
 // The header must be in the first lines, after an optional shebang.
 export const HEADER_LINES = 10;
-const HEADER = /SPDX-License-Identifier:\s*MIT(?![\w.+-])/;
+// The whole expression must be MIT: only a comment closer may follow it.
+const HEADER = /SPDX-License-Identifier:[ \t]*MIT[ \t]*(?:\*\/|-->)?[ \t\r]*$/m;
 
 // Paths whose files are not ours to license or are written by a generator.
 const EXEMPT_SEGMENTS = new Set([
