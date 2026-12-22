@@ -1,5 +1,5 @@
-import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type React from 'react';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeDiffuseLighting from '../../../fabric/FeDiffuseLightingNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
@@ -26,10 +26,10 @@ export default class FeDiffuseLighting extends FilterPrimitive<FeDiffuseLighting
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeDiffuseLighting
-        ref={(ref) => this.refMethod(ref as (FeDiffuseLighting & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeDiffuseLighting & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractDiffuseLighting(this.props)}

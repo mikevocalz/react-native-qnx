@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, TextInput } from 'react-native';
 import { INK, MUTED } from '../../ui';
 import { ProofShell, resolveComponent } from './proofCard';
 

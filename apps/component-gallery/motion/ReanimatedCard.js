@@ -28,7 +28,6 @@ const { createStore } = require('zustand/vanilla');
 
 const h = React.createElement;
 const INK = '#e9f0f7';
-const MUTED = '#9dafc2';
 const ACCENT = '#79e8dc';
 const PANEL = '#142538';
 

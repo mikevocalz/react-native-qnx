@@ -62,15 +62,18 @@ function AdaptiveShell({
   const focusBeforeLayout = focusOwner.current;
   const colors = { ...defaultAdaptiveColors, ...overrides };
   const closeMenu = () => menuStore.setState({ menuOpen: false });
-  const restoreNavigationFocus = () => {
+  // Effect events read this render's values without re-running the effects
+  // below when those values change (https://react.dev/reference/react/useEffectEvent).
+  const restoreNavigationFocus = React.useEffectEvent(() => {
     const target = wide ? navigationRefs.current[selectedId] : menuButtonRef.current;
     target?.focus();
-  };
+  });
+  const navigationHadFocus = React.useEffectEvent(() => focusBeforeLayout !== null);
   React.useEffect(() => {
     if (wide) menuStore.setState({ menuOpen: false });
   }, [wide, menuStore]);
   React.useEffect(() => {
-    if (previousWide.current !== wide && focusBeforeLayout !== null && !menuWasVisible.current)
+    if (previousWide.current !== wide && navigationHadFocus() && !menuWasVisible.current)
       restoreNavigationFocus();
     previousWide.current = wide;
   }, [wide]);

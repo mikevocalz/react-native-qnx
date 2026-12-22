@@ -67,7 +67,22 @@ way and its portability claims stay honest.
 - Use exact direct dependency pins and a frozen pnpm lockfile. A version bump
   requires registry verification, peer/source-contract validation, and a
   recorded decision when the platform specification pins a conflicting version.
-- `tsc --noEmit` is a hard gate for every TypeScript package.
+- `pnpm typecheck` is a hard gate. It runs `tsc --noEmit` for every project
+  listed in `scripts/typecheck.mjs`: the root `tsconfig.json` (scripts and tests
+  checked through JSDoc), each package's `tsconfig.json`, and the type-level
+  tests in `tests/types/` that pin the shipped `.d.ts` files to their Nitro and
+  Fabric specs. It also checks the repository's own `.d.ts` files, which
+  `skipLibCheck` would skip, and fails when a TypeScript file in `packages/`
+  belongs to no project. Package configs extend `tsconfig.base.json`, with
+  `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
+- `pnpm lint` is a hard gate: Prettier's check, then ESLint (`eslint.config.mjs`:
+  `@eslint/js` recommended, type-aware `typescript-eslint` recommended, and the
+  Rules of Hooks). Fix findings instead of disabling rules inline. Packages that
+  another workstream owns (`packages/expo-*`, `packages/react-native-qnx-cli`,
+  `packages/qnx-devtools`, `template/`) are linted with their current findings
+  reported as warnings.
+- `tests/js/declaration-exports.test.mjs` checks that each hand-written `.d.ts`
+  exports the same values as its CommonJS module.
 - Keep implementation, tests, generated artifacts, cited seams, support tables,
   and relevant docs in the same change.
 - Do not publish, tag, or claim QNX support until the applicable real-device
