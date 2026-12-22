@@ -59,6 +59,8 @@ export async function runInterop({
   const root = tgpu.initFromDevice({ device });
   const cleanup = [() => root.destroy()];
   let primaryError;
+  let cleanupError;
+  let result;
   try {
     const texture = device.createTexture({
       size: [4, 4],
@@ -151,7 +153,7 @@ export async function runInterop({
         context.present();
       }
     }
-    return {
+    result = {
       backend,
       packed,
       center: Array.from(pixel.slice(0, 4)),
@@ -170,6 +172,9 @@ export async function runInterop({
         failure ??= error;
       }
     }
-    if (failure && !primaryError) throw failure;
+    if (failure && !primaryError) cleanupError = failure;
   }
+  // Thrown here, not in `finally`, so it never replaces the primary error.
+  if (cleanupError) throw cleanupError;
+  return result;
 }
