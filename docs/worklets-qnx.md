@@ -66,9 +66,10 @@ thread is the third thread, not a replacement for the JS thread. The seams
 between them:
 
 - UI to JS: `QtTaskQueueCallInvoker` posts to the host's `QtRuntimeTaskQueue`.
-  React Native's own call invoker cannot be used here, because this host's
-  runtime executor runs the callback inline on the caller and would execute
-  JavaScript on the UI-worklet thread.
+  This was chosen when the host's runtime executor ran the callback inline on
+  the caller, which would have executed JavaScript on the UI-worklet thread.
+  The executor now posts a call from any thread other than the owner to the
+  owner thread; the UI-worklet seam still goes through the task queue.
 - JS to UI: `QtUiThread::post`, one queued call per batch (`QtUIScheduler`).
 - Frames: `QtFrameBridge` marks the window dirty on a request and delivers one
   batch per `QQuickWindow::afterAnimating` on the GUI thread, then runs the
