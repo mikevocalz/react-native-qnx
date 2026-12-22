@@ -9,7 +9,7 @@ Record: [`docs/adr/0021-javascript-thread-off-the-qt-gui-thread.md`](https://git
 
 Proposed. The mode sits behind `QtReactHost::Options::jsThread` and is off by default. Evidence exists for the host and for the QNX VM (QEMU, TCG emulation, software render; not the Pi 400, not the release board). No Pi 400 or release-board run exists, so the `window-chrome` and `device-parity` gates stay pending.
 
-Update, 2026-12-21: the JS-thread test host ran on the Pi 400 on 2026-11-24 (all 10 tests passed, chrome operable while JavaScript was blocked; [receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-v1-gates-2026-11-24/README.md)), and both gates are `passed`. The flag stays off by default and the playground binary does not run in this mode, so the record stays Proposed. Thread priorities and stacks for every thread are recorded in [ADR-0026](/docs/explanation/adr/0026-thread-roles-and-scheduling-priorities).
+Update, 2026-12-21: the JS-thread test host ran on the Pi 400 on 2026-11-24 (all 10 tests passed, chrome operable while JavaScript was blocked; [receipt](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-v1-gates-2026-11-24/README.md)), and both gates are `passed`. The flag stays off by default and the playground binary does not run in this mode, so the record stays Proposed. Thread priorities and stacks for every thread are recorded in [ADR-0027](/docs/explanation/adr/0027-thread-roles-and-scheduling-priorities).
 
 ## Context
 

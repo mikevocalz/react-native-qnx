@@ -20,7 +20,7 @@
     "0019-nitro-package-metadata",
     "0020-worklets-reanimated-gesture-handler-bootstrap",
     "0021-javascript-thread-off-the-qt-gui-thread",
-    "0026-thread-roles-and-scheduling-priorities",
-    "0027-device-access-safety"
+    "0027-thread-roles-and-scheduling-priorities",
+    "0028-device-access-safety"
   ]
 }
