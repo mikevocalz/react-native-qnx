@@ -83,9 +83,16 @@ The QNX runner and app must be rebuilt together for Nitro nightly 145, Reanimate
 
 Qt 6.12.1 is available from the [public Qt release archive](https://download.qt.io/official_releases/qt/6.12/6.12.1/). The public-source QNX runner receipts used Qt 6.12.0. Producing a new device runtime requires the matching host tools and a QNX SDP 8 build.
 
+### Held: React 19.3.1
+
+React stays at `19.3.0`. React Native 0.88.2 bundles a 19.3.0 renderer, and
+Expo 58.1.4 tests React 19.3.0, so React moves with the next React Native
+release.
+
 ### Held: Babel 8
 
-`@babel/core`, `@babel/runtime` and the two Babel plugins stay at `7.29.17`.
+`@babel/core` is `7.29.21`, `@babel/runtime` `7.29.20`, and the two Babel plugins
+`7.29.17`, the newest 7.x of each (npm `latest-7`).
 `@react-native/babel-preset` 0.88.2 depends on `@babel/core` `^7.25.2`, and
 Babel 8 is outside that range.
 
