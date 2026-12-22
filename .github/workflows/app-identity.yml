@@ -27,7 +27,7 @@ jobs:
       ASAN_OPTIONS: detect_leaks=0:halt_on_error=1
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -61,7 +61,7 @@ jobs:
             --font native/app-identity/fonts/source-sans-3/SourceSans3-Regular.ttf \
             --font native/app-identity/fonts/source-sans-3/SourceSans3-Light.ttf \
             --pixel-size 20 --box-width 92.4 | tee build/app-identity-evidence/label-calculator.json
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
           package-manager-cache: false
@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           RNQNX_IDENTITY_TOOL="$PWD/build/app-identity/rnqnx_identity_tool" node tests/js/app-identity.test.mjs 2>&1 | tee build/app-identity-evidence/cli.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: app-identity-${{ matrix.sanitizers }}-${{ github.event.pull_request.head.sha || github.sha }}
