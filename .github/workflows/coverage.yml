@@ -1,0 +1,129 @@
+name: Host C++ coverage
+
+# Clang source-based coverage of first-party native code (vnext/ and native/)
+# from the linux-host-renderer test graph. It is a full Hermes/folly/React
+# Native build, so it runs after a merge to main, weekly and by hand, never on
+# pull requests, and it gates nothing. Fetched dependencies are compiled
+# without counters (cmake/coverage-profile-list.txt). Host coverage is not QNX
+# or Marathon device evidence.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vnext/**'
+      - 'native/**'
+      - 'tests/cpp/**'
+      - 'tests/native/**'
+      - 'cmake/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - 'pnpm-lock.yaml'
+      - 'scripts/ci/llvm-coverage-report.sh'
+      - '.github/actions/ccache-*/**'
+      - '.github/workflows/coverage.yml'
+  schedule:
+    - cron: '41 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  # Only the newest main commit's report matters.
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Host C++ coverage (vnext/, native/; Qt 6.12, Debug, clang)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      QSG_RHI_BACKEND: software
+      QT_LOGGING_RULES: qt.multimedia.symbolsresolver=false
+      # ccache does not read -fprofile-list files; hash this one into every
+      # object so a change to it recompiles.
+      CCACHE_EXTRAFILES: ${{ github.workspace }}/cmake/coverage-profile-list.txt
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - name: Install native build and coverage tools
+        run: |
+          # The image ships a packages.microsoft.com source these jobs never use;
+          # its 403s failed apt-get update, so drop it before updating.
+          { grep -rl 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | xargs -r sudo rm -f
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y clang llvm ninja-build libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libclang-dev libicu-dev libva2 libva-drm2
+          python3 -m pip install --user --break-system-packages cmake==3.31.10
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          # llvm-profdata and llvm-cov must match the clang that compiles.
+          llvm_bin="/usr/lib/llvm-$(clang -dumpversion | cut -d. -f1)/bin"
+          "$llvm_bin/llvm-profdata" --version
+          {
+            echo "LLVM_PROFDATA=$llvm_bin/llvm-profdata"
+            echo "LLVM_COV=$llvm_bin/llvm-cov"
+            echo "LLVM_READELF=$llvm_bin/llvm-readelf"
+          } >> "$GITHUB_ENV"
+      - name: Install exact host Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.12.1'
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: qtmultimedia
+          cache: true
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          family: coverage
+          absolute-paths: 'true'
+      - name: Build the instrumented host tests
+        run: |
+          cmake --preset linux-host-coverage \
+            -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON \
+            -DRNQNX_ENABLE_TEXT_INPUT_CONTRACT=ON \
+            -DRNQNX_ENABLE_ACCESSIBILITY_BRIDGE=ON
+          cmake --build --preset linux-host-coverage
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
+      - name: Run the host tests with profiling on
+        run: |
+          mkdir -p build/linux-host-coverage/profiles
+          LLVM_PROFILE_FILE="$PWD/build/linux-host-coverage/profiles/%p-%m.profraw" \
+            ctest --preset linux-host-coverage
+      - name: Merge the profiles and write the report
+        # A failing test still leaves profiles worth reading; the job stays red.
+        if: ${{ !cancelled() && hashFiles('build/linux-host-coverage/profiles/*.profraw') != '' }}
+        run: |
+          set -euo pipefail
+          scripts/ci/llvm-coverage-report.sh build/linux-host-coverage \
+            build/linux-host-coverage/profiles build/coverage-report
+          {
+            echo '### Host C++ coverage (vnext/, native/)'
+            echo 'Linux host tests only. Not QNX or Marathon device evidence.'
+            echo '```'
+            tail -n 3 build/coverage-report/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the lcov and HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: host-cpp-coverage-${{ github.sha }}
+          path: |
+            build/coverage-report/coverage.lcov
+            build/coverage-report/summary.txt
+            build/coverage-report/objects.txt
+            build/coverage-report/html/
+            build/linux-host-coverage/Testing/Temporary/
+          if-no-files-found: warn

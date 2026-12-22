@@ -2,7 +2,7 @@ name: Public imports native host
 
 on:
   pull_request:
-    branches: [main, feat/qnx-integrated-dx-candidate]
+    branches: [main]
     paths:
       - 'packages/react-native-qnx/Libraries/ReactNative/PublicAPI.js'
       - 'packages/metro-config-qnx/public-entry*'
@@ -32,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -55,12 +56,20 @@ jobs:
           target: desktop
           arch: linux_gcc_64
           cache: true
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          # Pull request lane: it restores the linux-host-renderer objects that
+          # host-renderer.yml saves on main and never saves its own.
+          family: host-renderer-base
       - name: Build existing native host and regression tests
         run: |
           mkdir -p build/linux-host-renderer/evidence
           git rev-parse HEAD > build/linux-host-renderer/evidence/commit.txt
           cmake --preset linux-host-renderer -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON -DRNQNX_ENABLE_TEXT_INPUT_CONTRACT=ON -DRNQNX_ENABLE_ACCESSIBILITY_BRIDGE=ON
           node scripts/validate-host-renderer.mjs
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
       - name: Render public import bundles on shared Linux host
         run: |
           set -euo pipefail

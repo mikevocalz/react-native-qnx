@@ -43,7 +43,11 @@ exit 0
     { mode: 0o755 }
   );
   // Fake pidin: prints "pid name uid" for the pids in state/pids that are alive.
-  const uid = spawnSync('id', ['-u']).stdout.toString().trim();
+  // The launcher treats root as allowed to stop any login's copy, so a run as
+  // root (a container, some CI images) would change the expected calls. Play
+  // an ordinary user unless a case sets RNQNX_UID itself.
+  const realUid = spawnSync('id', ['-u']).stdout.toString().trim();
+  const uid = realUid === '0' ? '1000' : realUid;
   await writeFile(
     path.join(dir, 'pidin'),
     `#!/bin/sh
@@ -67,6 +71,7 @@ done < "${state}/pids"
             RNQNX_PIDIN: path.join(dir, 'pidin'),
             RNQNX_LOG: path.join(dir, 'app.log'),
             RNQNX_TERM_WAIT: '2',
+            RNQNX_UID: uid,
             ...env,
           },
           stdio: ['ignore', 'pipe', 'pipe'],

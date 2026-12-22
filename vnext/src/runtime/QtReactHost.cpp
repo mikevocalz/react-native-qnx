@@ -53,6 +53,7 @@
 #include "react-native-qnx/runtime/QnxImageLoader.h"
 #include "react-native-qnx/runtime/QnxSegmentFetcher.h"
 #include "react-native-qnx/runtime/QnxWebSocketModule.h"
+#include "react-native-qnx/runtime/QueuedCallTarget.h"
 
 #include <folly/dynamic.h>
 #include <jsi/JSIDynamic.h>
@@ -481,22 +482,26 @@ class QnxFeatureFlags : public facebook::react::ReactNativeFeatureFlagsDefaults 
 } // namespace
 
 namespace {
-/// How threads other than the JS thread reach the JS thread's queue without
-/// touching `Impl`. Foreign threads (workers holding a CallInvoker) can call the
+/// How threads other than the runtime's owner reach it without touching
+/// `Impl`. The owner is the JS thread in JS-thread mode and the GUI thread
+/// otherwise. Foreign threads (workers holding a CallInvoker) can call the
 /// runtime executor while the host is being destroyed; they must find a closed
-/// gate, not a freed object. `close()` waits for any in-flight post.
+/// gate, not a freed object. `close()` waits for any in-flight post, and the
+/// owner-thread receiver is only dereferenced while the gate is open.
 class JsGate {
  public:
-  JsGate(QtJsThread* thread, std::thread::id jsId) : thread_(thread), jsId_(jsId) {}
+  /// `owner` lives on the runtime's owner thread and outlives the open gate.
+  JsGate(QueuedCallTarget* owner, std::thread::id ownerId) : owner_(owner), ownerId_(ownerId) {}
 
-  bool onJsThread() const noexcept { return std::this_thread::get_id() == jsId_; }
+  bool onOwnerThread() const noexcept { return std::this_thread::get_id() == ownerId_; }
   bool open() const noexcept { return open_.load(); }
 
-  /// Queues `work` unless the gate is closed. Returns whether it was queued.
+  /// Queues `work` on the owner thread unless the gate is closed. Returns
+  /// whether it was queued.
   bool post(std::function<void()> work) {
     std::lock_guard lock(mutex_);
     if (!open_.load()) return false;
-    thread_->post(std::move(work));
+    owner_->postCall(std::move(work));
     return true;
   }
 
@@ -507,8 +512,8 @@ class JsGate {
 
  private:
   std::mutex mutex_;
-  QtJsThread* thread_;
-  const std::thread::id jsId_;
+  QueuedCallTarget* owner_;
+  const std::thread::id ownerId_;
   std::atomic<bool> open_{true};
 };
 }  // namespace
@@ -516,19 +521,20 @@ class JsGate {
 class QtReactHost::Impl {
  public:
   /// `guiThread` is the thread that owns Qt items; `jsThread` is null when
-  /// JavaScript shares that thread. In JS-thread mode this constructor runs on
-  /// the JS thread, so the task queue, the event beat and every timer it
-  /// creates have that thread's affinity.
+  /// JavaScript shares that thread. This constructor runs on the thread that
+  /// owns the runtime: the JS thread in JS-thread mode, the GUI thread
+  /// otherwise. The task queue, the event beat, every timer it creates and the
+  /// executor's receiver have that thread's affinity.
   Impl(fabric::ShadowViewMutationAdapter& adapter, std::thread::id guiThread,
        QtJsThread* jsThreadOwner
 #if RNQNX_ENABLE_FRAME_TRACE
        , std::shared_ptr<RuntimeTrace> traceSession = nullptr
 #endif
        )
-      : jsThread(jsThreadOwner), delegate(adapter, guiThread) {
-    if (jsThread != nullptr) {
-      gate = std::make_shared<JsGate>(jsThread, std::this_thread::get_id());
-    }
+      : jsThread(jsThreadOwner),
+        ownerContext(std::make_unique<QueuedCallTarget>()),
+        gate(std::make_shared<JsGate>(ownerContext.get(), std::this_thread::get_id())),
+        delegate(adapter, guiThread) {
 #if RNQNX_ENABLE_FRAME_TRACE
     trace = std::move(traceSession);
 #endif
@@ -549,28 +555,38 @@ class QtReactHost::Impl {
             .withMicrotaskQueue(true)
             .build());
 
-    // On the owning thread the executor calls straight through, which keeps
+    // On the owner thread the executor calls straight through, which keeps
     // evaluate() synchronous. From any other thread (a worker completing a
-    // native call, the GUI thread scheduling an AppRegistry start) it queues
-    // the callback to the JS thread. The executor runs a callback or hands it
-    // over; it never runs one on a thread that does not own the runtime.
+    // native call, a CallInvoker, the GUI thread scheduling an AppRegistry
+    // start in JS-thread mode) it queues the callback to the owner thread, in
+    // both modes. The executor never runs a callback on a thread that does not
+    // own the runtime.
     facebook::react::RuntimeExecutor runtimeExecutor =
         [this, gate = gate](std::function<void(facebook::jsi::Runtime&)>&& callback) {
-          if (gate && !gate->onJsThread()) {
-            // The posted callback checks the gate again on the JS thread: a
-            // callback queued before close() but run after it must not touch
-            // an Impl that is being destroyed.
-            const bool queued = gate->post([this, gate, callback = std::move(callback)]() {
-              if (gate->open()) runCallback(callback);
-            });
-            if (!queued) {
-              // Closed: the host is tearing down. Dropping the callback is the
-              // only choice, as for a closed task queue.
-              qWarning() << "JavaScript callback dropped: the host is shutting down";
-            }
+          if (gate->onOwnerThread()) {
+            runCallback(callback);
             return;
           }
-          runCallback(callback);
+          // The posted callback checks the gate again on the owner thread: a
+          // callback queued before close() but run after it must not touch an
+          // Impl that is being destroyed.
+          const bool queued = gate->post([this, gate, callback = std::move(callback)]() {
+            if (!gate->open()) return;
+            // An exception leaving a Qt event handler ends the process, and
+            // posted work has no caller to receive it. Report it and go on.
+            try {
+              runCallback(callback);
+            } catch (const std::exception& error) {
+              qWarning() << "Uncaught exception in a posted JavaScript callback:" << error.what();
+            } catch (...) {
+              qWarning() << "Uncaught non-standard exception in a posted JavaScript callback";
+            }
+          });
+          if (!queued) {
+            // Closed: the host is tearing down. Dropping the callback is the
+            // only choice, as for a closed task queue.
+            qWarning() << "JavaScript callback dropped: the host is shutting down";
+          }
         };
 
     // RN's default error handler calls JS ErrorUtils and may throw if a
@@ -746,6 +762,10 @@ class QtReactHost::Impl {
 
   ~Impl() {
     shutdown();
+    // Foreign threads that still hold the executor now find it closed. Then
+    // drop the callbacks they queued earlier, while Hermes is still alive.
+    gate->close();
+    ownerContext.reset();
   }
 
   /// Stops surfaces, runs teardown hooks and closes the task queue, while
@@ -758,6 +778,12 @@ class QtReactHost::Impl {
     if (runtimeExecutionDepth != 0) {
       std::terminate();
     }
+    // Run the executor callbacks other threads queued before teardown, in
+    // arrival order, while Hermes is alive. Left queued, a pending event loop
+    // would also hold back the surface stops below, and closing the gate would
+    // then drop them. In JS-thread mode the shutdown call was queued behind
+    // these, so this usually finds nothing.
+    QCoreApplication::sendPostedEvents(ownerContext.get(), 0);
     views::ImageLoadedNotifier::shared().unsubscribe(imageLoadedSubscription);
     for (auto& [surfaceId, handler] : surfaces) {
 #if RNQNX_ENABLE_FRAME_TRACE
@@ -791,7 +817,11 @@ class QtReactHost::Impl {
   std::unordered_map<SurfaceId, std::uint64_t> surfaceGenerations;
 #endif
   QtJsThread* jsThread{nullptr};
-  /// Null unless JavaScript has its own thread.
+  /// Receives runtime-executor callbacks posted from foreign threads. Lives on
+  /// the owner thread; destroying it drops callbacks not yet run.
+  std::unique_ptr<QueuedCallTarget> ownerContext;
+  /// The executor's way in from foreign threads. Closed before ownerContext is
+  /// destroyed, so it never posts to a freed receiver.
   std::shared_ptr<JsGate> gate;
   /// Screen size read on the GUI thread, so JS never reads a QScreen.
   std::optional<QnxDeviceInfo::ScreenMetrics> guiScreen;
