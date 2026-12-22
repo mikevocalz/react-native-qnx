@@ -32,6 +32,8 @@
 #include <react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h>
 #include <jserrorhandler/ErrorUtils.h>
 #include <string_view>
+#include <utility>
+#include <vector>
 #include <ReactCommon/TurboModuleBinding.h>
 #include <react/nativemodule/defaults/DefaultTurboModules.h>
 #include <react/renderer/scheduler/SchedulerToolbox.h>
@@ -821,13 +823,29 @@ class QtReactHost::Impl {
       const auto onRender = animatedRender->onRender;
       onRender();
     }
-    dueFrameCallbacks.swap(frameCallbacks);
-    while (!dueFrameCallbacks.empty()) {
-      auto callback = std::move(dueFrameCallbacks.begin()->second);
-      dueFrameCallbacks.erase(dueFrameCallbacks.begin());
+    // Entries whose task already ran hold no function any more. Entries that
+    // still hold one belong to an earlier frame whose tasks are queued behind
+    // a running task; they stay cancellable until they run.
+    std::erase_if(dueFrameCallbacks,
+                  [](const auto& entry) { return !entry.second->callback; });
+    std::vector<std::shared_ptr<DueFrameCallback>> frame;
+    frame.reserve(frameCallbacks.size());
+    for (auto& [handle, callback] : frameCallbacks) {
+      auto due = std::make_shared<DueFrameCallback>(DueFrameCallback{std::move(callback)});
+      dueFrameCallbacks.emplace(handle, due);
+      frame.push_back(std::move(due));
+    }
+    frameCallbacks.clear();
+    // On the owner thread outside a task, scheduleWork runs each task before
+    // it returns; inside a task it only queues it. Either way the task reads
+    // the function when it runs, so cancelAnimationFrame from an earlier
+    // callback, or from any JavaScript in between, still stops it.
+    for (auto& due : frame) {
       runtimeScheduler->scheduleWork(
-          [callback = std::move(callback), timestamp](facebook::jsi::Runtime& runtime) {
-            callback->call(runtime, timestamp);
+          [due = std::move(due), timestamp](facebook::jsi::Runtime& runtime) {
+            if (const auto callback = std::exchange(due->callback, nullptr)) {
+              callback->call(runtime, timestamp);
+            }
           });
     }
     if (animatedRender->onRender || !frameCallbacks.empty()) {
@@ -858,6 +876,9 @@ class QtReactHost::Impl {
     if (frameClock) frameClock->close();
     animatedRender->hostAlive = false;
     frameCallbacks.clear();
+    // Queued frame tasks share these entries; empty them so none of those
+    // tasks calls into JavaScript after shutdown.
+    for (auto& entry : dueFrameCallbacks) entry.second->callback.reset();
     dueFrameCallbacks.clear();
     // Run the executor callbacks other threads queued before teardown, in
     // arrival order, while Hermes is alive. Left queued, a pending event loop
@@ -948,9 +969,16 @@ class QtReactHost::Impl {
   };
   std::shared_ptr<AnimatedRender> animatedRender{std::make_shared<AnimatedRender>()};
   /// requestAnimationFrame callbacks for the next frame, in request order
-  /// (handles only grow). `dueFrameCallbacks` holds the frame being run.
+  /// (handles only grow).
   std::map<int, std::shared_ptr<facebook::jsi::Function>> frameCallbacks;
-  std::map<int, std::shared_ptr<facebook::jsi::Function>> dueFrameCallbacks;
+  /// One callback of a frame being run. Its scheduler task and
+  /// dueFrameCallbacks share it; cancelAnimationFrame empties it, and the task
+  /// calls only a function that is still there.
+  struct DueFrameCallback {
+    std::shared_ptr<facebook::jsi::Function> callback;
+  };
+  /// The callbacks of frames being run whose tasks have not run yet.
+  std::map<int, std::shared_ptr<DueFrameCallback>> dueFrameCallbacks;
   /// The newest reports, oldest first; see recordJavaScriptError.
   std::vector<JavaScriptError> javaScriptErrors;
   /// Every report ever recorded, including those the cap dropped.
@@ -1715,7 +1743,11 @@ void QtReactHost::installTimers() {
             if (count >= 1 && args[0].isNumber()) {
               const int handle = static_cast<int>(args[0].getNumber());
               impl->frameCallbacks.erase(handle);
-              impl->dueFrameCallbacks.erase(handle);
+              if (const auto due = impl->dueFrameCallbacks.find(handle);
+                  due != impl->dueFrameCallbacks.end()) {
+                due->second->callback.reset();
+                impl->dueFrameCallbacks.erase(due);
+              }
             }
             return facebook::jsi::Value::undefined();
           }));
