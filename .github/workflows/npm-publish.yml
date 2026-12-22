@@ -87,7 +87,7 @@ jobs:
             for (const entry of report.packages) {
               const file = path.join("release", path.basename(entry.file));
               const hash = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-              if (hash !== entry.sha256) throw new Error(entry.name + ": hash mismatch");
+              if (hash !== entry.sha256) throw new Error(`${entry.name}: hash mismatch`);
               console.log(file);
             }' > order.txt
           while read -r archive; do
