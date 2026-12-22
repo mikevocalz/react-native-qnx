@@ -38,6 +38,8 @@ export const CLI_PAYLOAD = Object.freeze([
   'packages/react-native-marathon',
   'packages/metro-config-marathon',
   'packages/qnx-devtools/src',
+  'packages/expo-qnx/src',
+  'packages/expo-qnx-autolinking',
 ]);
 const SKIP = new Set(['node_modules', 'build', '.DS_Store']);
 
@@ -74,8 +76,22 @@ export async function packCli(options) {
       version: cli.version,
       description: 'React Native QNX command line: create, run and package Expo apps for QNX',
       license: 'MIT',
+      keywords: ['react-native', 'expo', 'qnx', 'cli', 'prebuild'],
+      homepage:
+        'https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/cli-commands.md',
+      bugs: { url: 'https://github.com/mikevocalz/react-native-qnx/issues' },
+      repository: {
+        type: 'git',
+        url: 'git+https://github.com/mikevocalz/react-native-qnx.git',
+        directory: 'packages/react-native-qnx-cli',
+      },
       type: 'module',
-      bin: { rnqnx: 'packages/react-native-qnx-cli/src/bin.mjs' },
+      bin: {
+        rnqnx: 'packages/react-native-qnx-cli/src/bin.mjs',
+        'react-native-qnx': 'packages/react-native-qnx-cli/src/bin.mjs',
+      },
+      exports: { './package.json': './package.json' },
+      publishConfig: { access: 'public', provenance: true },
       engines: cli.engines,
       packageManager: workspace.packageManager,
       files: [...CLI_PAYLOAD],

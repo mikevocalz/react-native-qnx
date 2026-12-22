@@ -26,8 +26,11 @@ permissions:
 jobs:
   patch:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Fetch audited Hermes source
         run: |
           git clone --filter=blob:none --no-checkout https://github.com/facebook/hermes.git /tmp/hermes
@@ -41,5 +44,12 @@ jobs:
           test -n "$(git -C /tmp/hermes status --short)"
       - name: Reject historical runtime workaround
         run: |
-          ! grep -q 'qnxNextVA' scripts/patch-hermes-qnx.mjs
-          ! grep -q 'memset(static_cast<SHRuntime' scripts/patch-hermes-qnx.mjs
+          # A bare `! grep` does not stop a bash -e step, so test explicitly.
+          if grep -q 'qnxNextVA' scripts/patch-hermes-qnx.mjs; then
+            echo "scripts/patch-hermes-qnx.mjs still has the qnxNextVA workaround" >&2
+            exit 1
+          fi
+          if grep -q 'memset(static_cast<SHRuntime' scripts/patch-hermes-qnx.mjs; then
+            echo "scripts/patch-hermes-qnx.mjs still has the SHRuntime memset workaround" >&2
+            exit 1
+          fi

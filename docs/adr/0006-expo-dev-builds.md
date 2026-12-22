@@ -10,7 +10,16 @@ Expo Go provides a generic runtime for development, but it cannot include QNX-sp
 
 ## Decision
 
-Target Expo development builds, not Expo Go. The `expo-qnx` platform layer implements Continuous Native Generation (CNG), prebuild, `run:qnx`, and `export --platform qnx` workflows.
+Target Expo development builds, not Expo Go. The platform provides Continuous Native Generation (CNG) for QNX through its own CLI, not through Expo CLI.
+
+Correction, 2026-12-21: this ADR first said the `expo-qnx` layer implements
+prebuild, `run:qnx` and `export --platform qnx`. Expo CLI cannot run any of
+these for a new platform, and until 2026-12-21 none existed under those names
+(`packages/expo-qnx` only inspects and prepares Expo module link files). They
+now exist as `rnqnx prebuild`, `rnqnx run qnx` (`rnqnx run:qnx`) and the
+production bundle that prebuild writes; see
+[ADR-0026](0026-expo-commands-for-out-of-tree-platforms.md). There is no
+`npx expo run:qnx`.
 
 ## Consequences
 
@@ -27,6 +36,7 @@ Target Expo development builds, not Expo Go. The `expo-qnx` platform layer imple
 ## Related files
 
 - `packages/expo-qnx/`
+- `packages/react-native-qnx-cli/src/expo-commands.mjs`
 - `template/qnx/`
 
 ## Notes

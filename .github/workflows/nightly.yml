@@ -1,0 +1,92 @@
+name: Nightly
+
+# Lanes that are too slow or too noisy for every pull request, run once a day
+# on main: ThreadSanitizer on the JS thread, the registry dependency audit and
+# the full host renderer. A failed scheduled run opens, or comments on, one
+# issue titled "Nightly failure".
+#
+# The self-hosted QNX lanes (qnx-cross-build.yml, qnx-vm-validation.yml) are
+# deliberately not called. Their job-level `if:` accepts only workflow_dispatch
+# and push, and only when github.triggering_actor is the owner. For a schedule
+# event that actor is whoever last changed the cron line, not someone who chose
+# to run code on the maintainer's machine, so it says nothing about trust. The
+# runner's job-started hook (scripts/ci/setup-self-hosted-runner.sh) also
+# refuses every event other than workflow_dispatch and push, and every
+# workflow other than the two QNX lanes and v1-candidate.yml, and a pull
+# request cannot change that hook. Running them nightly needs the maintainer
+# to widen both on purpose; loosening only this side would still be refused.
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  js-thread-tsan:
+    name: ThreadSanitizer
+    uses: ./.github/workflows/js-thread-tsan.yml
+
+  host-renderer:
+    name: Host renderer
+    uses: ./.github/workflows/host-renderer.yml
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      # The same gate as sdk58-validation.yml: pnpm audit --audit-level
+      # moderate with the verified braces backport (scripts/audit-dependencies.mjs).
+      # New advisories land in the registry without a commit, so a nightly run
+      # finds them before the next pull request does.
+      - name: Security audit
+        run: pnpm audit:dependencies
+
+  report-failure:
+    name: Open or update the nightly failure issue
+    needs: [js-thread-tsan, host-renderer, dependency-audit]
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          title='Nightly failure'
+          failed="$(jq -r 'to_entries[] | select(.value.result != "success") | "- \(.key): \(.value.result)"' <<< "$NEEDS")"
+          body="$(printf 'The nightly run on %s failed.\n\n%s\n\nRun: %s\n' "$SHA" "$failed" "$RUN_URL")"
+          # Read the whole list before taking the first match: piping into
+          # head would end gh early and pipefail would fail the step.
+          matches="$(gh api --method GET "repos/$REPO/issues" -f state=open -f per_page=100 --paginate \
+            --jq ".[] | select(.pull_request == null and .title == \"$title\") | .number")"
+          number="${matches%%$'\n'*}"
+          if [ -n "$number" ]; then
+            gh api --method POST "repos/$REPO/issues/$number/comments" -f body="$body" > /dev/null
+            echo "Commented on issue #$number"
+          else
+            number="$(gh api --method POST "repos/$REPO/issues" -f title="$title" -f body="$body" --jq .number)"
+            echo "Opened issue #$number"
+          fi

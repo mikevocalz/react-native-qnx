@@ -1,0 +1,101 @@
+name: Restore the ccache compiler cache
+description: >-
+  Installs ccache, makes it CMake's C and C++ compiler launcher through the
+  environment and restores the newest cache that a run on main saved for the
+  same build family. Call it after apt-get update and before the first CMake
+  configure. Pair it with ./.github/actions/ccache-save after the last compile.
+inputs:
+  family:
+    description: >-
+      Build family. Jobs that configure the same preset with the same compiler
+      flags share one family so they reuse each other's objects, for example
+      host-renderer-base.
+    required: true
+  max-size:
+    description: ccache size limit (CCACHE_MAXSIZE).
+    required: false
+    default: 2G
+  absolute-paths:
+    description: >-
+      'true' leaves CCACHE_BASEDIR unset so compiler output keeps absolute
+      paths. Source-based coverage needs that: its mappings must point at the
+      checkout. Otherwise CCACHE_BASEDIR is the workspace and ccache rewrites
+      paths under it to relative ones so objects match across checkouts.
+    required: false
+    default: 'false'
+outputs:
+  key:
+    description: The key this run saves under, if it saves.
+    value: ${{ steps.key.outputs.key }}
+  cache-hit:
+    description: 'true when a cache with the exact key was restored.'
+    value: ${{ steps.restore.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - name: Install ccache
+      shell: bash
+      run: |
+        set -euo pipefail
+        if ! command -v ccache > /dev/null; then
+          sudo apt-get install -y --no-install-recommends ccache \
+            || { sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -y --no-install-recommends ccache; }
+        fi
+        ccache --version | head -n 1
+
+    - name: Make ccache the CMake compiler launcher
+      id: key
+      shell: bash
+      env:
+        FAMILY: ${{ inputs.family }}
+        MAX_SIZE: ${{ inputs.max-size }}
+        ABSOLUTE_PATHS: ${{ inputs.absolute-paths }}
+      # Every value written below is a fixed path or an input checked against
+      # a narrow pattern first, so nothing can add a line to GITHUB_ENV.
+      run: | # zizmor: ignore[github-env]
+        set -euo pipefail
+        [[ "$FAMILY" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "::error::family must match [a-z0-9-]+"; exit 1; }
+        [[ "$MAX_SIZE" =~ ^[0-9]+[KMGT]?$ ]] || { echo "::error::max-size must look like 2G"; exit 1; }
+        dir="$GITHUB_WORKSPACE/build/.ccache"
+        mkdir -p "$dir"
+        # CMake reads CMAKE_<LANG>_COMPILER_LAUNCHER from the environment on a
+        # build directory's first configure (CMake 3.17 and later), so every
+        # configure in this job, presets included, goes through ccache.
+        {
+          echo "CCACHE_DIR=$dir"
+          echo "CCACHE_COMPILERCHECK=content"
+          echo "CCACHE_MAXSIZE=$MAX_SIZE"
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+        } >> "$GITHUB_ENV"
+        if [ "$ABSOLUTE_PATHS" != true ]; then
+          echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+        fi
+        # The fetched dependency pins and compile flags live in these files.
+        # A change to any of them starts a new key; restore-keys still seed it
+        # from the newest earlier cache of the same family.
+        inputs_hash="$(git ls-files -z -- pnpm-lock.yaml CMakeLists.txt CMakePresets.json cmake \
+          | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)"
+        prefix="ccache-v1-${RUNNER_OS}-${ImageOS:-image}-${FAMILY}-"
+        echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+        echo "key=${prefix}${inputs_hash}" >> "$GITHUB_OUTPUT"
+        echo "RNQNX_CCACHE_KEY=${prefix}${inputs_hash}" >> "$GITHUB_ENV"
+
+    - name: Restore the cache
+      id: restore
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: build/.ccache
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+
+    - name: Reset the statistics for this run
+      shell: bash
+      env:
+        EXACT_HIT: ${{ steps.restore.outputs.cache-hit }}
+      run: | # zizmor: ignore[github-env] writes only the literal true or false.
+        set -euo pipefail
+        hit=false
+        if [ "${EXACT_HIT:-}" = true ]; then hit=true; fi
+        echo "RNQNX_CCACHE_EXACT_HIT=$hit" >> "$GITHUB_ENV"
+        ccache --zero-stats > /dev/null

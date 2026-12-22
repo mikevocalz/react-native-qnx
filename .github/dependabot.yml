@@ -1,0 +1,43 @@
+# Keeps GitHub Actions and npm dependencies current. The repository pins exact
+# versions and regenerates the lockfile with each upgrade (AGENTS.md), so each
+# update is a pull request that CI checks before anyone merges it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    versioning-strategy: increase
+    open-pull-requests-limit: 10
+    ignore:
+      # Patched in pnpm-workspace.yaml (patchedDependencies). The patch is
+      # keyed to the exact version, so these move by hand with the patch.
+      - dependency-name: react-native
+      - dependency-name: nitro-core
+      - dependency-name: expo-modules-autolinking
+      - dependency-name: braces
+    groups:
+      expo-sdk:
+        patterns: ['expo', 'expo-*', '@expo/*', 'babel-preset-expo']
+      react:
+        patterns: ['react', 'react-dom', 'react-test-renderer', '@types/react']
+      metro:
+        patterns: ['metro', 'metro-*', '@react-native/*']
+      nitro:
+        patterns: ['nitrogen', 'react-native-nitro-modules']
+      babel:
+        patterns: ['@babel/*']
+      tooling:
+        patterns: ['prettier', 'typescript', '@typescript/*', '@types/node']
