@@ -74,7 +74,7 @@
     "@babel/plugin-transform-modules-commonjs": "7.29.17",
     "@babel/plugin-transform-react-jsx": "7.29.17",
     "@changesets/cli": "3.2.0",
-    "@legendapp/list": "3.9.3",
+    "@legendapp/list": "3.9.4",
     "@legendapp/motion": "2.5.3",
     "@react-native/metro-config": "0.88.1",
     "@types/node": "26.6.11",
