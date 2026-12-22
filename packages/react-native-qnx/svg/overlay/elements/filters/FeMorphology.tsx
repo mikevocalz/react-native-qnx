@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeMorphology from '../../../fabric/FeMorphologyNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
@@ -22,10 +22,10 @@ export default class FeMorphology extends FilterPrimitive<FeMorphologyProps> {
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeMorphology
-        ref={(ref) => this.refMethod(ref as (FeMorphology & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeMorphology & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractMorphology(this.props)}

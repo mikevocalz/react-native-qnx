@@ -1,34 +1,8 @@
 // Adaptive layout page (shown under More).
 const React = require('react');
-const {
-  View,
-  Text,
-  Image,
-  Pressable,
-  ScrollView,
-  FlatList,
-  SectionList,
-  TextInput,
-  Switch,
-  ActivityIndicator,
-  Modal,
-} = require('react-native');
+const { View, ScrollView } = require('react-native');
 const ui = require('../ui');
-const {
-  h,
-  INK,
-  MUTED,
-  ACCENT,
-  PANEL,
-  BACKGROUND,
-  GAP,
-  gridColumns,
-  useConformance,
-  Label,
-  Heading,
-  ActionButton,
-  useViewport,
-} = ui;
+const { h, INK, ACCENT, PANEL, useConformance, Label, Heading, useViewport } = ui;
 
 function AdaptivePage() {
   const { width } = useViewport();

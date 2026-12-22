@@ -88,7 +88,8 @@ function ModalCard({ title, children, onClose }) {
 function NestedModalApp() {
   const [outer, setOuter] = React.useState(false);
   const [inner, setInner] = React.useState(false);
-  const [presses, setPresses] = React.useState(0);
+  // Nothing increments this yet: the label shows 0 on every run.
+  const [presses] = React.useState(0);
   React.useEffect(() => {
     log('app mounted');
   }, []);

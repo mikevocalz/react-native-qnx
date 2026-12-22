@@ -17,7 +17,6 @@ import React from 'react';
 import {
   AppRegistry,
   Button,
-  FlatList,
   ImageBackground,
   KeyboardAvoidingView,
   Pressable,

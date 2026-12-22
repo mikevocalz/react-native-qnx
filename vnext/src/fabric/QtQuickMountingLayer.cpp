@@ -8,85 +8,18 @@
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
 #include "react-native-qnx/fabric/QtViewAccessibility.h"
 #endif
+#include "react-native-qnx/fabric/QtTextFont.h"
+
 #include <QColor>
-#include <QCoreApplication>
-#include <QDir>
-#include <QFile>
 #include <QFont>
-#include <QFontDatabase>
 #include <QHash>
-#include <QStandardPaths>
-#include <QStringList>
+#include <QMetaObject>
+#include <QMetaProperty>
 #include <QUrl>
 
 #include <algorithm>
 #include <QList>
 #include <QQuickItem>
-
-namespace {
-
-// Directories searched for bundled/native font files, in addition to system
-// font locations. Qt QNX deployments usually ship assets under the executable.
-QStringList defaultFontSearchPaths() {
-  QStringList paths;
-  paths << QCoreApplication::applicationDirPath() + QStringLiteral("/assets/fonts");
-  paths << QCoreApplication::applicationDirPath() + QStringLiteral("/fonts");
-  for (const auto& path : QStandardPaths::standardLocations(
-           QStandardPaths::FontsLocation)) {
-    paths << path;
-  }
-  return paths;
-}
-
-// Try to load a font file whose name matches the requested family. Returns the
-// actual font-family name reported by Qt, or the requested family if no file
-// could be loaded. Loading is attempted once per family per process and the
-// result is cached.
-QString resolveFontFamily(const QString& requested) {
-  if (requested.isEmpty()) {
-    return requested;
-  }
-
-  static QHash<QString, QString> resolved;
-  if (resolved.contains(requested)) {
-    return resolved.value(requested);
-  }
-
-  const QStringList exts = {
-      QStringLiteral(".ttf"),
-      QStringLiteral(".otf"),
-      QStringLiteral(".ttc"),
-  };
-
-  for (const auto& dir : defaultFontSearchPaths()) {
-    if (!QDir(dir).exists()) {
-      continue;
-    }
-    for (const auto& ext : exts) {
-      const QString fileName = requested + ext;
-      const QString lowerFileName = requested.toLower() + ext;
-      for (const auto& name : {fileName, lowerFileName}) {
-        const QString path = dir + QLatin1Char('/') + name;
-        if (QFile::exists(path)) {
-          const int id = QFontDatabase::addApplicationFont(path);
-          if (id >= 0) {
-            const QStringList families =
-                QFontDatabase::applicationFontFamilies(id);
-            if (!families.isEmpty()) {
-              resolved.insert(requested, families.first());
-              return families.first();
-            }
-          }
-        }
-      }
-    }
-  }
-
-  resolved.insert(requested, requested);
-  return requested;
-}
-
-} // namespace
 
 namespace rnqnx::fabric {
 
@@ -739,17 +672,33 @@ MountError QtQuickMountingLayer::updateText(
     item->setProperty("text", style.text);
   }
 
-  if (style.fontSize > 0.0F || !style.fontFamily.isEmpty()) {
-    // `font` is a grouped property holding a QFont value, so it is read,
-    // modified, and written back rather than set through a dotted name.
-    QFont font = item->property("font").value<QFont>();
-    if (style.fontSize > 0.0F) {
-      font.setPixelSize(static_cast<int>(style.fontSize));
+  // `font` is a grouped property holding a QFont value. It is built by
+  // makeQFont, the function the text layout manager measures with, so the
+  // item paints the font that was measured, weight, slant, spacing and
+  // decoration included. Rich text starts from Qt's default font, as each
+  // fragment is measured from it, and every span carries its own font CSS.
+  item->setProperty(
+      "font", makeQFont(style.mixedStyles ? TextFont{} : style.font));
+
+  // Alignment and line height are paragraph properties of Qt Quick's Text and
+  // apply to plain and rich text alike.
+  if (style.horizontalAlignment != 0) {
+    item->setProperty("horizontalAlignment", style.horizontalAlignment);
+  } else {
+    // Back to the implicit alignment, which follows the text direction, rather
+    // than pinning it to the left.
+    const QMetaObject* meta = item->metaObject();
+    const int index = meta->indexOfProperty("horizontalAlignment");
+    if (index >= 0 && meta->property(index).isResettable()) {
+      meta->property(index).reset(item);
     }
-    if (!style.fontFamily.isEmpty()) {
-      font.setFamily(resolveFontFamily(style.fontFamily));
-    }
-    item->setProperty("font", font);
+  }
+  if (style.lineHeight > 0.0F) {
+    item->setProperty("lineHeightMode", 1);  // Text.FixedHeight
+    item->setProperty("lineHeight", static_cast<qreal>(style.lineHeight));
+  } else {
+    item->setProperty("lineHeightMode", 0);  // Text.ProportionalHeight
+    item->setProperty("lineHeight", 1.0);
   }
   if (style.hasColor) {
     item->setProperty("color", QColor::fromRgba(style.color));

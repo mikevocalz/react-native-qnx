@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import Shape from 'react-native-svg/src/elements/Shape';
 import RNSVGFilter from 'react-native-svg/src/fabric/FilterNativeComponent';
 import type { NumberProp, Units } from 'react-native-svg/src/lib/extract/types';
@@ -48,11 +48,9 @@ export default class Filter extends Shape<FilterProps> {
     primitiveUnits: 'userSpaceOnUse',
   };
 
-  render() {
+  override render() {
     const { id, x, y, width, height, filterUnits, primitiveUnits } = this.props;
-    const { colorInterpolationFilters } = extractColorInterpolation(
-      this.props as Parameters<typeof extractColorInterpolation>[0]
-    );
+    const { colorInterpolationFilters } = extractColorInterpolation(this.props);
 
     const filterProps = {
       name: id,
@@ -65,7 +63,7 @@ export default class Filter extends Shape<FilterProps> {
     };
     return (
       <RNSVGFilter
-        ref={(ref) => this.refMethod(ref as (Filter & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (Filter & HostInstance) | null)}
         {...filterProps}
       >
         {inheritColorInterpolation(this.props.children, colorInterpolationFilters)}

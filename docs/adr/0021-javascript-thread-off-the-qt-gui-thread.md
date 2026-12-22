@@ -10,6 +10,15 @@ render; not the Pi 400, not the release board). The VM run is in
 gates stay `pending`. Time box: one working session. Owner decision 3 applies
 if the device run cannot be made.
 
+Update, 2026-12-21: the JS-thread test host `qt_react_host_js_thread_qnx_test`
+ran on the Pi 400 on 2026-11-24 (all 10 tests passed, chrome operable while
+JavaScript was blocked;
+[receipt](../evidence/pi400-v1-gates-2026-11-24/README.md)), and the
+`window-chrome` and `device-parity` gates are `passed` in
+[v1-readiness.json](../releases/v1-readiness.json). The flag stays default
+off and the playground binary does not run in this mode, so this record stays
+Proposed.
+
 ## Context
 
 `QtReactHost` runs Hermes, the React Native `RuntimeScheduler`, the Fabric

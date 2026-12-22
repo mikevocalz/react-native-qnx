@@ -23,7 +23,8 @@ async function resolveEvidenceDir(argument) {
       /** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT'
     ) {
       throw new Error(
-        'No artifacts/pi directory exists. Run pnpm pi:install on the QNX target first.'
+        'No artifacts/pi directory exists. Run pnpm pi:install on the QNX target first.',
+        { cause: error }
       );
     }
     throw error;

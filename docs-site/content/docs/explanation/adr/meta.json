@@ -19,6 +19,8 @@
     "0018-runner-hosting-and-sdp-boundary",
     "0019-nitro-package-metadata",
     "0020-worklets-reanimated-gesture-handler-bootstrap",
-    "0021-javascript-thread-off-the-qt-gui-thread"
+    "0021-javascript-thread-off-the-qt-gui-thread",
+    "0027-thread-roles-and-scheduling-priorities",
+    "0028-device-access-safety"
   ]
 }

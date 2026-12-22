@@ -1,6 +1,6 @@
 import type { CodegenTypes, HostComponent, ViewProps } from 'react-native';
 import { codegenNativeCommands, codegenNativeComponent } from 'react-native';
-import * as React from 'react';
+import type * as React from 'react';
 
 type VideoLoadEvent = Readonly<{
   duration: CodegenTypes.Double;

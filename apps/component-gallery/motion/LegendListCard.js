@@ -42,7 +42,7 @@ function LegendListCard() {
   const [stats, setStats] = React.useState({ offset: 0, layouts: 0, viewable: '-' });
 
   const renderItem = React.useCallback(
-    ({ item, index }) =>
+    ({ item }) =>
       h(
         View,
         {

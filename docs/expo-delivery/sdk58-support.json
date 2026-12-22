@@ -6540,7 +6540,8 @@
         "tests/js/text-input-state.test.mjs",
         "tests/js/worklets-frame-probe.test.mjs",
         "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js",
-        "tests/types/adaptive.ts"
+        "tests/types/adaptive.ts",
+        "tests/types/public-api.ts"
       ]
     },
     {
@@ -6700,7 +6701,8 @@
         "tests/js/shell-quote-security.test.mjs",
         "tests/js/worklets-frame-probe.test.mjs",
         "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js",
-        "tests/types/adaptive.ts"
+        "tests/types/adaptive.ts",
+        "tests/types/public-api.ts"
       ]
     },
     {

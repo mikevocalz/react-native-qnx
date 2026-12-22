@@ -22,7 +22,7 @@ export const RUNNER_MANIFEST_SCHEMA = 'rnqnx-runner-manifest/v1';
 // The prerelease this checkout's runners are published under (ADR-0018). The
 // manifest lists one archive per target; `runner fetch` checks each archive's
 // size and SHA-256 against it. --manifest or RNQNX_RUNNER_MANIFEST replace it.
-export const RUNNER_RELEASE_TAG = 'runners-0.1.0-rc.1';
+export const RUNNER_RELEASE_TAG = 'runners-0.1.0-rc.2';
 export const DEFAULT_RUNNER_MANIFEST = `https://github.com/mikevocalz/react-native-qnx/releases/download/${RUNNER_RELEASE_TAG}/rnqnx-runner-manifest.json`;
 export const DEFAULT_BOARD_RUNNER_DIR = '/data/home/qnxuser/rnqnx-runners';
 export const RUNNER_TARGETS = Object.freeze([

@@ -1,8 +1,8 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeImage from '../../../fabric/FeImageNativeComponent';
-import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
+import { extractFilter } from '../../lib/extract/extractFilter';
 import { extractImage } from '../../../extract/filterExtras';
 
 export interface FeImageProps {
@@ -22,10 +22,10 @@ export default class FeImage extends FilterPrimitive<FeImageProps> {
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeImage
-        ref={(ref) => this.refMethod(ref as (FeImage & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeImage & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractImage(this.props)}
       />

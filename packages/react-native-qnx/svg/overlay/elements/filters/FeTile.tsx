@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeTile from '../../../fabric/FeTileNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
@@ -18,10 +18,10 @@ export default class FeTile extends FilterPrimitive<FeTileProps> {
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeTile
-        ref={(ref) => this.refMethod(ref as (FeTile & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeTile & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
       />

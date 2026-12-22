@@ -17,7 +17,7 @@ React Native QNX v1.0.0 was released on 2026-12-17 ([release notes](https://gith
 
 I read the 12 package versions with `node -e "require('./packages/<dir>/package.json')"` in each package directory. All 12 printed `0.1.0` and license `MIT`.
 
-[CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) says to publish no package and create no release tag until the real-device acceptance gate for the claim has passed. It also says the `@rn-qnx` scope stays provisional until the owner names the publishable npm organization. Independent release-please releases start once real package manifests, owners and that organization exist. Until then, a `0.1.0` in a manifest does not mean a published or supported release.
+[CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) says to publish no package and create no release tag until the real-device acceptance gate for the claim has passed. It also says the `@rn-qnx` scope stays provisional until the owner names the publishable npm organization. No per-package changelogs, automated versioning or npm publishing are set up yet; the release tooling that exists is the root changelog, owner-created platform tags and the runner prerelease workflow. Until npm publishing exists, a `0.1.0` in a manifest does not mean a published or supported release.
 
 [CHANGELOG.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CHANGELOG.md) has an "Unreleased" section for changes after the `v1.0.0` tag, above "1.0.0 - 2026-12-17". Its header says package-specific changelogs begin when package manifests and independent release units exist. The [changelog page](/docs/reference/changelog) lists merged pull requests generated from git history.
 

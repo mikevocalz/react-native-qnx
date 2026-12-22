@@ -289,8 +289,9 @@ rendered-window proof remain pending.
 
 `@rn-qnx` is provisional. Do not publish until the owner supplies the real npm
 organization, package ownership, provenance/authentication policy, and
-CODEOWNERS identities. Independent release-please units and per-package
-changelogs begin only after real package manifests exist.
+CODEOWNERS identities. Per-package changelogs, automated versioning and npm
+publishing are not set up; [CONTRIBUTING.md](../CONTRIBUTING.md#releases) lists
+the release tooling that exists today.
 
 ## Release evidence
 
