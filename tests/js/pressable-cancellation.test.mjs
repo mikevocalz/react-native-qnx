@@ -7,45 +7,30 @@ import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const rnRoot = path.dirname(require.resolve('react-native/package.json'));
+// React Native 0.88.2 ships the null-target cancellation upstream: the Fabric
+// renderer calls dispatchNativeEvent even when the event's target unmounted,
+// and dispatchNativeEvent runs the responder step, then returns before DOM
+// dispatch. 0.88.1 needed patches/react-native@0.88.1.patch, an opt-in
+// guard for topTouchCancel; the pinned files below are the upstream ones.
 const identities = {
   'Libraries/Renderer/implementations/ReactFabric-dev.js':
-    '427afb9b40adb194b0a43064d78b24359c417e1f523cc783d36fe0a0acfa4080',
+    '18d6fc81760465cebec525cd52e75b159641ccf345f0e38f56d34c054414828c',
   'Libraries/Renderer/implementations/ReactFabric-prod.js':
-    '8ca1cd03b74d388f1e4400524a1879fe7054da8ff88ae9aef5ac342f07401b36',
+    'acea16f570697b8a1c271b3e523b008938989f4925c4b0d13b2b468001b82fea',
   'src/private/renderer/events/dispatchNativeEvent.js':
-    '30512f6ea8ff0f8c9becfdcc916b2d5e10e8f82e620a761b2c90e0c0c18d5ac4',
+    '1b473db1db1a2e9e1fb932c1ff252c4d25377427762c836a41bab3f7eb3c76ba',
 };
 for (const [file, expected] of Object.entries(identities)) {
   const source = readFileSync(path.join(rnRoot, file), 'utf8');
   assert.equal(createHash('sha256').update(source).digest('hex'), expected, file);
   if (!file.includes('ReactFabric-')) continue;
-  const guards = source.match(
-    /\(null != eventTarget \|\|\s*\(globalThis\.__RNQNX_INPUT_LIFECYCLE__ === true &&\s*"topTouchCancel" === topLevelType\)\)/g
+  // The call is no longer behind `null != eventTarget &&`.
+  assert.match(
+    source,
+    /if \(_enableNativeEventTargetEventDispatching\)\s*reactPrivateInterface\.dispatchNativeEvent\(\s*eventTarget,/,
+    `${file}: dispatches with a null target`
   );
-  assert.equal(guards?.length, 1, `${file}: unique exact opt-in guard`);
-  const guard = guards?.[0];
-  assert.ok(guard);
-  for (const enabled of [undefined, false, 1, true]) {
-    for (const type of ['topTouchStart', 'topTouchEnd', 'topTouchCancel', 'topLayout']) {
-      assert.equal(
-        vm.runInNewContext(guard, {
-          eventTarget: null,
-          topLevelType: type,
-          globalThis: { __RNQNX_INPUT_LIFECYCLE__: enabled },
-        }),
-        enabled === true && type === 'topTouchCancel',
-        `${file}: ${String(enabled)} ${type}`
-      );
-    }
-    assert.equal(
-      vm.runInNewContext(guard, {
-        eventTarget: {},
-        topLevelType: 'topTouchStart',
-        globalThis: { __RNQNX_INPUT_LIFECYCLE__: enabled },
-      }),
-      true
-    );
-  }
+  assert.doesNotMatch(source, /__RNQNX_INPUT_LIFECYCLE__/, `${file}: no QNX patch left`);
 }
 
 // Execute the installed dispatcher body after stripping Flow/modules. Responder
@@ -101,5 +86,5 @@ assert.match(
   /#if defined\(RNQNX_ENABLE_INPUT_LIFECYCLE\) && RNQNX_ENABLE_INPUT_LIFECYCLE[\s\S]*?setProperty\(\*runtime, "__RNQNX_INPUT_LIFECYCLE__", true\);\s*#endif/
 );
 console.log(
-  'Pressable cancellation: exact installed dev/prod guards, OFF parity and null-target error propagation passed'
+  'Pressable cancellation: upstream null-target dispatch in dev/prod and null-target error propagation passed'
 );

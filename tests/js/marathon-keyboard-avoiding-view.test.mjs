@@ -23,10 +23,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const presetRequire = createRequire(require.resolve('babel-preset-expo'));
 const babel = presetRequire('@babel/core');
-// React Native 0.88's Flow (`keyof`, `component`) needs the Hermes parser, as
-// React Native's own Babel preset uses.
+// React Native 0.88's Flow (`keyof`, `component`) needs a Flow-aware parser;
+// babel-preset-expo 58.0.31 uses flow-parser's Babel plugin for it.
 const plugins = [
-  [presetRequire.resolve('babel-plugin-syntax-hermes-parser'), { parseLangTypes: 'flow' }],
+  [presetRequire.resolve('flow-parser/babel-plugin'), { parseLangTypes: 'flow' }],
   presetRequire.resolve('@babel/plugin-transform-flow-strip-types'),
   [presetRequire.resolve('@babel/plugin-transform-react-jsx'), { runtime: 'classic' }],
   presetRequire.resolve('@babel/plugin-transform-modules-commonjs'),
