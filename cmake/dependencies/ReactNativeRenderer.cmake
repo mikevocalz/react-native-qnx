@@ -240,6 +240,9 @@ target_compile_options(react_codegen_rncore PRIVATE -w)
 # <Text> to nothing. Android and Apple each substitute a real implementation, so
 # this target is assembled here with ours in place of the generic .cpp. React
 # Native's header and its other sources are used unchanged.
+# The QFont a fragment is measured with comes from rnqnx_text_font, the same
+# library the mounting layer paints with (cmake/RnqnxReactQt.cmake).
+rnqnx_add_text_font_target()
 set(RNQNX_TEXTLAYOUT_DIR "${REACT_COMMON_DIR}/react/renderer/textlayoutmanager")
 file(GLOB RNQNX_TEXTLAYOUT_SRC CONFIGURE_DEPENDS "${RNQNX_TEXTLAYOUT_DIR}/*.cpp")
 add_library(react_renderer_textlayoutmanager OBJECT
@@ -258,6 +261,7 @@ target_link_libraries(react_renderer_textlayoutmanager
   react_utils
   rnqnx_folly
   Qt6::Gui
+  rnqnx_text_font
 )
 target_compile_options(react_renderer_textlayoutmanager PRIVATE -w)
 

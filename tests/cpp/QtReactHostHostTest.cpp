@@ -14,6 +14,7 @@
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
+#include "react-native-qnx/fabric/TextAttributesFont.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 #include "react-native-qnx/views/image/ImageLoadedNotifier.h"
@@ -826,6 +827,123 @@ void javaScriptBuildsTheTreeThroughFabricUIManager() {
   EXPECT_NEAR(filling->height(), 480.0);
   EXPECT_NEAR(fixed->width(), 120.0);
   EXPECT_NEAR(fixed->height(), 60.0);
+}
+
+/// A Text is measured by this platform's TextLayoutManager and painted by a
+/// Qt Quick Text item. Both must use the same font, or Yoga's box and the
+/// painted glyphs disagree: a bold Text measured bold and painted regular is
+/// wider than its own glyphs. Driven through nativeFabricUIManager, as React's
+/// renderer does, so the real Paragraph descriptor, layout manager, adapter and
+/// mounting layer all take part. Host evidence only.
+void textAttributesMeasureAndPaintAgree() {
+  Fixture fixture;
+  fixture.host().installComponentProvider();
+  fixture.host().startEmptySurface(kSurfaceId, 640.0F, 480.0F);
+
+  // The container does not stretch its children, so each Paragraph's width is
+  // its measured width rather than the surface's.
+  const std::string script = R"JS({
+    const fabric = globalThis.nativeFabricUIManager;
+    const surfaceId = )JS" + std::to_string(kSurfaceId) + R"JS(;
+    const node = (tag, name, props) =>
+      fabric.createNode(tag, name, surfaceId, props, {});
+    const column = node(601, 'View',
+      { alignItems: 'flex-start', collapsable: false });
+
+    const styled = node(602, 'RCTText', {
+      fontSize: 24, fontWeight: 'bold', fontStyle: 'italic',
+      letterSpacing: 2, textDecorationLine: 'underline line-through' });
+    fabric.appendChild(styled,
+      node(603, 'RCTRawText', { text: 'Bold paint matches measure' }));
+
+    const tall = node(604, 'RCTText',
+      { fontSize: 16, lineHeight: 40, textAlign: 'center' });
+    fabric.appendChild(tall, node(605, 'RCTRawText', { text: 'Tall' }));
+
+    const mixed = node(606, 'RCTText', { fontSize: 18 });
+    fabric.appendChild(mixed, node(607, 'RCTRawText', { text: 'plain ' }));
+    const quoted = node(608, 'RCTVirtualText',
+      { fontSize: 18, fontFamily: 'Fancy "Quoted" Sans' });
+    fabric.appendChild(quoted, node(609, 'RCTRawText', { text: 'quoted' }));
+    fabric.appendChild(mixed, quoted);
+
+    fabric.appendChild(column, styled);
+    fabric.appendChild(column, tall);
+    fabric.appendChild(column, mixed);
+    const childSet = fabric.createChildSet();
+    fabric.appendChildToSet(childSet, column);
+    fabric.completeRoot(surfaceId, childSet);
+  })JS";
+  if (!fixture.host().evaluate(script, "text-attributes.js")) {
+    fail("text script evaluated", __FILE__, __LINE__,
+         fixture.host().lastError().toStdString());
+  }
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+
+  // A single-style Text is painted with its weight, slant, letter spacing and
+  // decoration, not only its size and family.
+  QQuickItem* styled = fixture.layer().itemForTag(602);
+  EXPECT(styled != nullptr);
+  EXPECT(styled->property("textFormat").toInt() == 0);  // Text.PlainText
+  const QFont painted = styled->property("font").value<QFont>();
+  EXPECT(painted.pixelSize() == 24);
+  EXPECT(painted.weight() == QFont::Bold);
+  EXPECT(painted.italic());
+  EXPECT(painted.letterSpacingType() == QFont::AbsoluteSpacing);
+  EXPECT_NEAR(painted.letterSpacing(), 2.0);
+  EXPECT(painted.underline());
+  EXPECT(painted.strikeOut());
+
+  // The font the layout manager measures with is the one built here from the
+  // same TextAttributes, and the painted font equals it.
+  facebook::react::TextAttributes attributes;
+  attributes.fontSize = 24;
+  attributes.fontWeight = facebook::react::FontWeight::Bold;
+  attributes.fontStyle = facebook::react::FontStyle::Italic;
+  attributes.letterSpacing = 2;
+  attributes.textDecorationLineType =
+      facebook::react::TextDecorationLineType::UnderlineStrikethrough;
+  const QFont measured = rnqnx::fabric::makeQFont(
+      rnqnx::fabric::textFontFromAttributes(attributes));
+  EXPECT(painted.family() == measured.family());
+  EXPECT(painted.weight() == measured.weight());
+  EXPECT(painted.italic() == measured.italic());
+  EXPECT(painted.pixelSize() == measured.pixelSize());
+  EXPECT(painted == measured);
+
+  // And the outcome: Yoga's width, from the measurement, is the width the item
+  // lays its own glyphs out at. The allowance covers Yoga rounding a measured
+  // width up to the pixel grid and Qt Quick's Text laying out with design
+  // metrics (qquicktext.cpp, setUseDesignMetrics) where QTextLayout in the
+  // layout manager uses hinted advances. Regular glyphs in a box measured for
+  // bold ones miss by roughly a tenth of the width, well outside it.
+  const double widthGap = std::abs(styled->width() - styled->implicitWidth());
+  const double allowance = std::max(2.0, 0.03 * styled->width());
+  if (widthGap > allowance) {
+    fail("measured width matches painted width", __FILE__, __LINE__,
+         std::to_string(styled->width()) + " vs " +
+             std::to_string(styled->implicitWidth()));
+  }
+
+  // lineHeight is measured and painted as a fixed line height; textAlign
+  // reaches the item.
+  QQuickItem* tall = fixture.layer().itemForTag(604);
+  EXPECT(tall != nullptr);
+  EXPECT(tall->property("lineHeightMode").toInt() == 1);  // Text.FixedHeight
+  EXPECT_NEAR(tall->property("lineHeight").toDouble(), 40.0);
+  EXPECT(tall->property("horizontalAlignment").toInt() == 4);  // AlignHCenter
+  EXPECT_NEAR(tall->height(), 40.0);
+  EXPECT_NEAR(tall->implicitHeight(), 40.0);
+
+  // A mixed-style Text keeps a font family with quotes inside its CSS string
+  // and inside the HTML attribute that holds it.
+  QQuickItem* mixed = fixture.layer().itemForTag(606);
+  EXPECT(mixed != nullptr);
+  EXPECT(mixed->property("textFormat").toInt() == 1);  // Text.RichText
+  const QString markup = mixed->property("text").toString();
+  EXPECT(markup.contains(QStringLiteral(
+      "font-family:&quot;Fancy \\&quot;Quoted\\&quot; Sans&quot;")));
+  EXPECT(markup.contains(QStringLiteral("font-size:18px")));
 }
 
 // Drive the existing Fabric event binding without a Metro bundle. These tests
@@ -3053,6 +3171,8 @@ int main(int argc, char** argv) {
        componentPredicateAnswersForRegisteredNames},
       {"javaScriptBuildsTheTreeThroughFabricUIManager",
        javaScriptBuildsTheTreeThroughFabricUIManager},
+      {"textAttributesMeasureAndPaintAgree",
+       textAttributesMeasureAndPaintAgree},
       {"hostInstallsBridgelessGlobals", hostInstallsBridgelessGlobals},
       {"platformConstantsReportCurrentReactNativeVersion",
        platformConstantsReportCurrentReactNativeVersion},

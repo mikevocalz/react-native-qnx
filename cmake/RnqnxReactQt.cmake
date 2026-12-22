@@ -60,10 +60,33 @@ endif()
 option(RNQNX_ENABLE_RIVE "Enable the Rive Qt Quick Fabric component" OFF)
 set(RNQNX_RIVE_ASSETS "" CACHE STRING "Absolute paths to bundled .riv files")
 
+# One QFont for a text fragment, shared by the text layout manager that
+# measures a paragraph (cmake/dependencies/ReactNativeRenderer.cmake) and the
+# mounting layer that paints it, so the two cannot drift apart. Qt-only: no
+# React Native headers, so the views library keeps building without them.
+function(rnqnx_add_text_font_target)
+  if(TARGET rnqnx_text_font)
+    return()
+  endif()
+  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui)
+  add_library(rnqnx_text_font STATIC
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtTextFont.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtTextFont.h"
+  )
+  target_include_directories(rnqnx_text_font PUBLIC
+    "${RNQNX_REACT_QT_ROOT}/vnext/include"
+  )
+  target_link_libraries(rnqnx_text_font PUBLIC Qt6::Core Qt6::Gui)
+  target_compile_definitions(rnqnx_text_font PRIVATE QT_NO_KEYWORDS)
+  rnqnx_enable_strict_warnings(rnqnx_text_font)
+endfunction()
+
 function(rnqnx_add_qt_views_target)
   if(TARGET rnqnx_views_qt)
     return()
   endif()
+
+  rnqnx_add_text_font_target()
 
   add_library(rnqnx_views_qt STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/QtQuickItemFactory.cpp"
@@ -113,7 +136,7 @@ function(rnqnx_add_qt_views_target)
   target_include_directories(rnqnx_views_qt PUBLIC
     "${RNQNX_REACT_QT_ROOT}/vnext/include"
   )
-  target_link_libraries(rnqnx_views_qt PUBLIC Qt6::Quick Qt6::Qml Qt6::Gui)
+  target_link_libraries(rnqnx_views_qt PUBLIC Qt6::Quick Qt6::Qml Qt6::Gui rnqnx_text_font)
   target_compile_definitions(rnqnx_views_qt PUBLIC
     RNQNX_ENABLE_QT_SVG=$<BOOL:${RNQNX_ENABLE_QT_SVG}>
     RNQNX_ENABLE_QT_VIDEO=$<BOOL:${RNQNX_ENABLE_QT_VIDEO}>)
