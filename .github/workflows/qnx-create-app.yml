@@ -14,6 +14,12 @@ on:
       - 'scripts/deploy-bundle.sh'
       - 'scripts/ci-host-path-receipt.sh'
       - 'tests/js/qnx-templates.test.mjs'
+      - 'tests/js/expo-commands.test.mjs'
+      - 'packages/create-app/**'
+      - 'packages/expo-qnx/**'
+      - 'packages/expo-qnx-autolinking/**'
+      - 'scripts/pack-cli.mjs'
+      - 'scripts/release-pack.mjs'
       - '.github/workflows/qnx-create-app.yml'
   workflow_dispatch:
   workflow_call:
@@ -88,6 +94,30 @@ jobs:
           test -s build/marathon/icons/icon-512.png
           node -e 'const d=require("./build/marathon/native-app.json"); if (d.labelFit.status !== "measured" || d.shortName !== "Created") process.exit(1)'
           sha256sum build/qnx/app.bundle.js build/marathon/app.bundle.js
+      - name: Expo-style commands in a created router app (real Metro and identity tool)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/rnqnx-created-router"
+          node packages/react-native-qnx-cli/src/bin.mjs create "$app" --name 'Router Notes' --app-id org.example.routernotes
+          cd "$app"
+          pnpm install
+          node -e 'const p=require("./package.json"); for (const s of ["start","qnx","prebuild:qnx"]) if (!p.scripts[s]) process.exit(1)'
+          pnpm run prebuild:qnx
+          test -s build/qnx/app.bundle.js
+          test -s build/qnx/native-app.json
+          test -s build/qnx/icons/icon-512.png
+          test -s build/qnx/expo-modules/manifest.json
+          node -e 'const d=require("./build/qnx/native-app.json"); if (d.labelFit.status !== "measured" || d.displayName !== "Router Notes") process.exit(1)'
+          # A second prebuild with the same config changes no generated file.
+          find build/qnx -type f -exec stat -c '%n %i %Y %s' {} + | sort > before.txt
+          pnpm run prebuild:qnx
+          find build/qnx -type f -exec stat -c '%n %i %Y %s' {} + | sort > after.txt
+          diff before.txt after.txt
+          # Without a board, run stops with exit 3 and names what it needs.
+          set +e; node "$GITHUB_WORKSPACE/packages/react-native-qnx-cli/src/bin.mjs" run qnx --project .; code=$?; set -e
+          test "$code" -eq 3
       - name: Bundle apps/expo-router-example and prepare it twice with the real identity tool
         env:
           QT_QPA_PLATFORM: offscreen

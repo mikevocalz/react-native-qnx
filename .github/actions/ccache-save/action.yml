@@ -1,0 +1,22 @@
+name: Save the ccache compiler cache
+description: >-
+  Prints this run's ccache statistics and, on main only, saves the cache that
+  ./.github/actions/ccache-restore set up. Pull request runs never write a
+  cache, so a pull request cannot change the objects main restores. Call it
+  right after the job's last compile step.
+runs:
+  using: composite
+  steps:
+    - name: ccache statistics
+      shell: bash
+      run: ccache --show-stats --verbose
+
+    - name: Save the cache (main only)
+      if: >-
+        github.event_name != 'pull_request'
+        && github.ref == 'refs/heads/main'
+        && env.RNQNX_CCACHE_EXACT_HIT != 'true'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: build/.ccache
+        key: ${{ env.RNQNX_CCACHE_KEY }}

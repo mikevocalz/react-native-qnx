@@ -4,13 +4,9 @@ on:
   push:
     branches:
       - main
-      - ci/sdk58-validation
   pull_request:
     branches:
       - main
-      - feat/qnx-integrated-dx-candidate
-      - feat/qnx-phases-1-7-integration
-      - feat/qnx-consumer-native-app-identity
   workflow_dispatch:
   workflow_call:
 
@@ -21,14 +17,18 @@ permissions:
 # so a push to main does not cancel the candidate's copy of these jobs.
 concurrency:
   group: sdk58-validation-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded pull request runs only; every push to main runs to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Use Node 26
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
@@ -74,9 +74,21 @@ jobs:
           test -s build/component-conformance.bundle.js
           sha256sum build/component-conformance.bundle.js
 
+      - name: Run JavaScript tests with coverage
+        run: pnpm test:js -- --coverage --junit=build/test-results/js-junit.xml
+
+      - name: Preserve JavaScript test results and coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: js-tests-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            build/test-results/js-junit.xml
+            coverage/js/lcov.info
+          if-no-files-found: warn
+
       - name: Validate repository structure and codegen state
         run: |
-          pnpm test:js
           pnpm build:packages
           pnpm validate:architecture
           pnpm codegen:check

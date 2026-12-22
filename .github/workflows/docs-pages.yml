@@ -12,10 +12,9 @@ on:
       - '.github/workflows/docs-pages.yml'
   workflow_dispatch:
 
+# Each job asks for what it needs; only deploy gets the OIDC token.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -35,7 +34,9 @@ jobs:
       actions: read
       contents: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      # The archive script commits and pushes to docs-snapshots with the
+      # checkout's credentials.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0 # zizmor: ignore[artipacked]
       - name: Preserve reviewed exports in the docs-snapshots branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,12 +46,17 @@ jobs:
     needs: archive
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
+      # actions/configure-pages reads the Pages configuration.
+      pages: write
     defaults:
       run:
         working-directory: docs-site
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           # generate-data.mjs reads `git log` for each evidence file.
           fetch-depth: 0
 
@@ -90,6 +96,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

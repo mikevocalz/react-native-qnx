@@ -34,9 +34,9 @@ graph. The same table appears in the README and the
 | metro                  | `0.88.1`                          |
 | reactNativeMetroConfig | `0.88.1`                          |
 | babelPresetExpo        | `58.0.28`                         |
-| nitroCore              | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
-| nitroModules           | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
-| nitrogen               | `1.0.0-nightly.141.gd8c0fd3b1c0d` |
+| nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
+| nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
+| nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
 | typescript             | `7.0.2`                           |
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |

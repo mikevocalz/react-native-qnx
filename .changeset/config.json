@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [
+    [
+      "@rn-qnx/react-native-qnx",
+      "@rn-qnx/metro-config-qnx",
+      "@rn-qnx/expo-qnx-config-plugins",
+      "@rn-qnx/expo-router-qnx",
+      "@rn-qnx/react-native-qnx-cli",
+      "@rn-qnx/create-app"
+    ]
+  ],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  },
+  "ignore": [
+    "@rn-qnx/component-gallery",
+    "@rn-qnx/expo-router-example",
+    "@rn-qnx/rn-playground"
+  ]
+}

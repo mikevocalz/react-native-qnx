@@ -29,7 +29,7 @@ overrides:
   'terser@5': 5.51.3
   'ws@7': 7.5.14
   'ws@8': 8.23.0
-  'node-forge': 1.4.4
+  'node-forge': 1.4.5
   # Exact pin: patches/expo-modules-autolinking@58.1.0.patch must apply, and pnpm
   # rejects a patch whose version is not installed.
   'expo-modules-autolinking': 58.1.0
@@ -38,7 +38,7 @@ overrides:
 # backport below is the sole separately documented exception.
 
 patchedDependencies:
-  nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d: patches/nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d.patch
+  nitro-core@1.0.0-nightly.145.g8bde43445887: patches/nitro-core@1.0.0-nightly.145.g8bde43445887.patch
   braces@3.0.3: patches/braces@3.0.3.patch
   expo-modules-autolinking@58.1.0: patches/expo-modules-autolinking@58.1.0.patch
   react-native@0.88.1: patches/react-native@0.88.1.patch
