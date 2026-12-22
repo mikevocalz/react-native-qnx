@@ -134,6 +134,11 @@ const hookReact = {
     if (!previous || deps.some((item, i) => !Object.is(item, previous[i]))) effects.push(effect);
     dependencies[index] = deps;
   },
+  // Effects here run right after the render that queued them, so the render's
+  // own callback is what React's effect event would call.
+  useEffectEvent(/** @type {(...args: any[]) => any} */ callback) {
+    return callback;
+  },
 };
 vm.runInNewContext(await readFile(path.join(directory, 'AdaptiveShell.js'), 'utf8'), {
   module: shellModule,

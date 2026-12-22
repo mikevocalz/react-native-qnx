@@ -1,0 +1,61 @@
+name: Bug report
+description: Something on QNX, the QNX VM, a host runner or Marathon behaves wrongly.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report security problems privately instead; see [SECURITY.md](https://github.com/mikevocalz/react-native-qnx/blob/main/SECURITY.md).
+        Do not attach QNX SDP files, licensed Qt material, credentials or device addresses.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where it happens
+      description: Pick every place you saw it. A host result does not show a device result.
+      multiple: true
+      options:
+        - QNX device (name the board below)
+        - QNX VM
+        - Linux host
+        - macOS host
+        - Marathon
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or release
+      placeholder: v1.0.0, or a commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: React Native, Qt and QNX SDP. Add the board or VM image, Node and pnpm when they matter.
+      value: |
+        React Native:
+        Qt:
+        QNX SDP:
+        Board or VM:
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, and the smallest app or script that shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Console output, slog2 lines or a crash trace. Remove anything private.
+      render: text

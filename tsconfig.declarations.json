@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  // Declaration files of packages that keep no tsconfig.json of their own.
+  // A package that adds one should move its files there.
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/expo-modules-core-qnx/index.d.ts",
+    "packages/expo-qnx-autolinking/src/index.d.ts",
+    "packages/expo-qnx-config-plugins/index.d.ts"
+  ]
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NativeMethods } from 'react-native';
+import type { HostInstance } from 'react-native';
 import FilterPrimitive from 'react-native-svg/src/elements/filters/FilterPrimitive';
 import RNSVGFeConvolveMatrix from '../../../fabric/FeConvolveMatrixNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
@@ -29,10 +29,10 @@ export default class FeConvolveMatrix extends FilterPrimitive<FeConvolveMatrixPr
     ...this.defaultPrimitiveProps,
   };
 
-  render() {
+  override render() {
     return (
       <RNSVGFeConvolveMatrix
-        ref={(ref) => this.refMethod(ref as (FeConvolveMatrix & NativeMethods) | null)}
+        ref={(ref) => this.refMethod(ref as (FeConvolveMatrix & HostInstance) | null)}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractConvolveMatrix(this.props)}

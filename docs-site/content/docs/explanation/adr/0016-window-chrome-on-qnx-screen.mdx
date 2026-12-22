@@ -9,6 +9,8 @@ Record: [`docs/adr/0016-window-chrome-on-qnx-screen.md`](https://github.com/mike
 
 The record states: "Proposed, 2026-11-12. Host tests exist. The chrome ran on the Pi 400 on 2026-11-12 (close only); the revised minimize, maximize and windowed start (items 3, 8, 9) await their device run. The v1 `window-chrome` gate stays `pending`."
 
+Update, 2026-12-21: the record now adds that the v1 `window-chrome` gate is `passed` in [`v1-readiness.json`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/releases/v1-readiness.json), on the [2026-11-24 Pi 400 receipts](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/evidence/pi400-v1-gates-2026-11-24/README.md), which include both layouts and minimize and restore.
+
 This ADR is Proposed, not Accepted. The code it describes exists and is built behind an opt-in switch. The rest of this page separates what host tests and device logs show from what the record still lists as open.
 
 ## Context

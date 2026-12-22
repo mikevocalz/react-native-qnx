@@ -3,7 +3,7 @@ title: 'ADR-0008: Version pinning and source contracts'
 description: How the project pins Expo, React Native, Nitro and tooling to exact versions and checks upstream source shape before trusting a QNX patch.
 ---
 
-Record: [`docs/adr/0008-version-pinning.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0008-version-pinning.md), dated 2026-07-19 in the index, with a version snapshot taken on 2026-10-01.
+Record: [`docs/adr/0008-version-pinning.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0008-version-pinning.md), dated 2026-07-19 in the index, with the current line recorded on 2026-12-21 and the 2026-10-01 snapshot kept as history.
 
 ## Status
 
@@ -19,11 +19,13 @@ The record separates four kinds of identity: exact direct workspace pins, exact 
 
 Track the newest requested Expo SDK line, use the React and React Native versions that Expo tests for that SDK, and keep the remaining direct npm tooling on current published versions when they install coherently. Every direct dependency is pinned exactly.
 
-The record's 2026-10-01 snapshot lists Expo 58.0.0 (SDK 58), React Native 0.88.0-rc.3, React 19.3.0, Metro 0.87.1, Nitro Modules and Nitrogen 0.37.1, TypeScript 7.0.2, Node.js 26 or later and pnpm 12.8.1. It picks SDK 58 even though npm still labeled SDK 57 as `latest` that day, because SDK 58 is the product target and its manifest tests React 19.3.0 with React Native 0.88.0-rc.3.
+The record's current line (2026-12-21) is Expo 58.1.1 (SDK 58), React Native 0.88.1, React 19.3.0, Metro 0.88.1 for Expo's bundler (React Native's own Metro config resolves `metro-config` 0.87.1), Nitro core, modules and Nitrogen `1.0.0-nightly.145.g8bde43445887`, TypeScript 7.0.2, Node.js 26 or later, pnpm 12.26.0, `hermes-compiler` 260318099.0.5 with Hermes tag `hermes-v260318099.0.5`, and Qt 6.12 (runtime and receipts on 6.12.0; 6.12.1 published but not rebuilt).
+
+Its history section keeps the 2026-10-01 snapshot: Expo 58.0.0 (SDK 58), React Native 0.88.0-rc.3, React 19.3.0, Metro 0.87.1, Nitro Modules and Nitrogen 0.37.1, TypeScript 7.0.2, Node.js 26 or later and pnpm 12.8.1. SDK 58 was picked then even though npm still labeled SDK 57 as `latest` that day, because SDK 58 is the product target and its manifest tests React 19.3.0 with React Native 0.88.0-rc.3.
 
 Two further rules carry the weight. React Native's installed `sdks/.hermesv1version` is the source of truth for the bundled Hermes identity. A Hermes QNX patch written against an older line is historical evidence only until it is rebased and revalidated. Yoga is recorded only as the snapshot bundled with the selected React Native, with no invented standalone version.
 
-An executable source contract backs the decision. `scripts/validate-dependencies.mjs` checks that every direct dependency is an exact installed pin, that Expo's tested React and React Native versions match the workspace, that the React Native peer range accepts the React version, that Nitro Modules and Nitrogen share one release line, that Metro resolves to 0.87.x, that the Hermes source tag matches the compiler identity, and that selected Fabric, Yoga, Expo Modules, Nitro and Metro source symbols still exist. These checks detect upstream drift. They do not claim QNX support, which waits for the QNX build and runtime gates.
+An executable source contract backs the decision. `scripts/validate-dependencies.mjs` checks that every direct dependency is an exact installed pin, that Expo's tested React and React Native versions match the workspace, that the React Native peer range accepts the React version, that Nitro Modules and Nitrogen share one release line, that React Native's Metro config and Expo's Metro each match the range their publisher declares, that the Hermes source tag matches the compiler identity, and that selected Fabric, Yoga, Expo Modules, Nitro and Metro source symbols still exist. These checks detect upstream drift. They do not claim QNX support, which waits for the QNX build and runtime gates.
 
 The record's update procedure has eight steps: check the Expo SDK baseline, query registry releases, select exact pins and regenerate `pnpm-lock.yaml`, run `pnpm validate:dependencies`, run TypeScript, JavaScript, package and host-native validation, update the ADR and compatibility matrix, rebase QNX patches whose source identity changed, and run QNX cross-compilation and physical-target validation before declaring the new line compatible.
 
@@ -38,19 +40,19 @@ The record's update procedure has eight steps: check the Expo SDK baseline, quer
 ## Alternatives rejected
 
 - Floating semver ranges, because native seams drift between installs.
-- npm `latest` everywhere, because Expo SDK 58 needs a React Native 0.88 release candidate while some support packages still show 0.87.x as stable.
+- npm `latest` everywhere, because Expo's SDK contract can lag or lead npm dist-tags; on 2026-10-01 SDK 58 needed a React Native 0.88 release candidate while some support packages still showed 0.87.x as stable.
 - Staying on SDK 57 because it was npm `latest`, because SDK 58 is the chosen baseline.
 - Reusing the React Native 0.86 Hermes QNX patch unchanged, because the bundled Hermes identity changed.
 
 ## What the source tree shows
 
-The record is a dated snapshot, and the tree has moved past it. In the current `package.json`, Expo is `58.1.1`, React Native is `0.88.1`, React is `19.3.0`, Metro is `0.88.1`, TypeScript is `7.0.2`, `react-native-nitro-modules` and `nitrogen` are `1.0.0-nightly.145.g8bde43445887`, and `packageManager` is `pnpm@12.26.0`. `cmake/dependencies/Hermes.cmake` expects tag `hermes-v260318099.0.5`, where the record names `260318099.0.2`. The pinning rule held, since the pins were updated in place, while the version numbers in the record did not follow. `docs/getting-started/compatibility-matrix.md` is the place the record says carries the current resolved graph.
+The record's current line matches the tree on 2026-12-21: `package.json` pins Expo `58.1.1`, React Native `0.88.1`, React `19.3.0`, Metro `0.88.1`, TypeScript `7.0.2`, `react-native-nitro-modules` and `nitrogen` `1.0.0-nightly.145.g8bde43445887`, and `packageManager` is `pnpm@12.26.0`. `cmake/dependencies/Hermes.cmake` expects tag `hermes-v260318099.0.5`. `docs/getting-started/compatibility-matrix.md` is the place the record says carries the current resolved graph.
 
 The enforcement is also in CMake: `Hermes.cmake` stops the configure step if React Native's Hermes tag differs from the audited one, and `cmake/RnqnxWorklets.cmake` rejects a `react-native-worklets` outside 0.13.x. Related files are `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `scripts/regenerate-sdk58-lockfile.sh`, `scripts/expo-sdk58-support.mjs`, `docs/handoff/HERMES_QNX.md`, `docs/handoff/QNX_VALIDATION_QUEUE.md` and `docs/dependencies/SDK58_STABLE_UPGRADE.md`. CI runs `.github/workflows/sdk58-validation.yml`.
 
 ## Evidence
 
-Host evidence covers the validator. Device evidence is separate and records the versions it ran: `docs/evidence/pi400-nitro-qt-2026-11-07.md` lists RN 0.88.1, React 19.3, Hermes 260318099.0.5 and Nitro nightly 105, which differs from today's nightly 136 pin. That gap is the case the last update-procedure step exists for.
+Host evidence covers the validator. Device evidence is separate and records the versions it ran: `docs/evidence/pi400-nitro-qt-2026-11-07.md` lists RN 0.88.1, React 19.3, Hermes 260318099.0.5 and Nitro nightly 105, which differs from today's nightly 145 pin. That gap is the case the last update-procedure step exists for.
 
 ## What would reverse this
 

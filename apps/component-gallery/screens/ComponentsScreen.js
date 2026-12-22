@@ -2,12 +2,8 @@
 const React = require('react');
 const {
   View,
-  Text,
   Image,
-  Pressable,
   ScrollView,
-  FlatList,
-  SectionList,
   TextInput,
   Switch,
   ActivityIndicator,
@@ -21,7 +17,6 @@ const ui = require('../ui');
 const {
   h,
   INK,
-  MUTED,
   ACCENT,
   PANEL,
   BACKGROUND,

@@ -1,34 +1,9 @@
 // Limits page (shown under More).
 const React = require('react');
-const {
-  View,
-  Text,
-  Image,
-  Pressable,
-  ScrollView,
-  FlatList,
-  SectionList,
-  TextInput,
-  Switch,
-  ActivityIndicator,
-  Modal,
-} = require('react-native');
+const { View, ScrollView } = require('react-native');
 const { SCENARIOS } = require('../fixtures.js');
 const ui = require('../ui');
-const {
-  h,
-  INK,
-  MUTED,
-  ACCENT,
-  PANEL,
-  BACKGROUND,
-  GAP,
-  gridColumns,
-  useConformance,
-  Label,
-  Heading,
-  ActionButton,
-} = ui;
+const { h, INK, PANEL, Label, Heading } = ui;
 
 function LimitationsPage() {
   return h(

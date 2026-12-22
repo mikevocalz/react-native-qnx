@@ -55,7 +55,8 @@ export async function planRelease(options) {
     manifest = validateRunnerManifest(JSON.parse(await readFile(manifestFile, 'utf8')));
   } catch (error) {
     throw new Error(
-      `${manifestFile} is not a usable runner manifest (${error instanceof Error ? error.message : error}).`
+      `${manifestFile} is not a usable runner manifest (${error instanceof Error ? error.message : error}).`,
+      { cause: error }
     );
   }
   if (!manifest.runners.length) throw new Error('The manifest lists no runner.');

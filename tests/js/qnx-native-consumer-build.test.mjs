@@ -42,7 +42,11 @@ const linuxHost = process.platform === 'linux';
 const skipped = [];
 /** @param {() => Promise<void>} fn @param {string} label */
 async function caseNamed(fn, label) {
-  await fn();
+  try {
+    await fn();
+  } catch (error) {
+    throw new Error(`${label} failed`, { cause: error });
+  }
   count++;
 }
 /**

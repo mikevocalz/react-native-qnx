@@ -150,7 +150,9 @@ print('RNQNX_PLAYGROUND_SCREENSHOT '+destination+' 2x1')
       if (childPid) {
         try {
           process.kill(childPid, 'SIGKILL');
-        } catch {}
+        } catch {
+          // Already exited.
+        }
       }
     }
   }

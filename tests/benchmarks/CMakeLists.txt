@@ -22,7 +22,8 @@ add_executable(rnqnx_mounting_benchmark
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/image/ImageDecode.cpp"
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/image/ImageDiskCache.cpp"
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/image/QtImageFetcher.cpp"
-  "${RNQNX_REPO_ROOT}/vnext/src/views/qt/image/ImageFetchQueue.cpp")
+  "${RNQNX_REPO_ROOT}/vnext/src/views/qt/image/ImageFetchQueue.cpp"
+  "${RNQNX_REPO_ROOT}/vnext/src/fabric/QtTextFont.cpp")
 target_include_directories(rnqnx_mounting_benchmark PRIVATE
   "${RNQNX_REPO_ROOT}/vnext/include")
 target_compile_definitions(rnqnx_mounting_benchmark PRIVATE QT_NO_KEYWORDS)

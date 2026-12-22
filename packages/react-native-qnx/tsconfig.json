@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The svg/ files import react-native-svg 15.16.2's src/ modules, which Metro
+    // resolves. Check them against that release's published declarations: its
+    // sources are not written for this repository's stricter flags.
+    "paths": {
+      "react-native-svg/src/*": ["../../node_modules/react-native-svg/lib/typescript/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  // svg/overlay has its own tsconfig.json.
+  "exclude": ["node_modules", "svg/overlay"]
+}
