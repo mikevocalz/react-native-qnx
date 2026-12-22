@@ -30,6 +30,10 @@ overrides:
   'ws@7': 7.5.14
   'ws@8': 8.23.0
   'node-forge': 1.4.5
+  # GHSA-rwwr-mcmf-whxp: plist below 5.0.1 recurses without a limit in its
+  # binary parser. xcode -> simple-plist still asks for ^3, and simple-plist's
+  # require('plist') loads the ESM 5.x line through Node's require(esm).
+  'simple-plist>plist': 5.2.2
   # Exact pin: patches/expo-modules-autolinking@58.1.0.patch must apply, and pnpm
   # rejects a patch whose version is not installed.
   'expo-modules-autolinking': 58.1.0
