@@ -1,7 +1,7 @@
 # Worklets on QNX
 
 Stage 2 of the [v2 plan](v2/README.md). The workspace pins
-`react-native-worklets` 0.14.1. Its compatibility table includes React Native
+`react-native-worklets` 0.14.2. Its compatibility table includes React Native
 0.87 through 0.89. The UI Worklet Runtime runs on a dedicated thread of the Qt
 host. The upstream C++ is compiled from the installed npm package; nothing from
 it is vendored. The bootstrap exception is recorded in

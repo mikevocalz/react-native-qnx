@@ -81,10 +81,7 @@ assert.throws(() => exported.default?.(null, 'topTouchCancel', payload), pending
 assert.equal(rethrows, 2, 'the null-target early return must execute finally');
 
 const host = readFileSync('vnext/src/runtime/QtReactHost.cpp', 'utf8');
-assert.match(
-  host,
-  /#if defined\(RNQNX_ENABLE_INPUT_LIFECYCLE\) && RNQNX_ENABLE_INPUT_LIFECYCLE[\s\S]*?setProperty\(\*runtime, "__RNQNX_INPUT_LIFECYCLE__", true\);\s*#endif/
-);
+assert.doesNotMatch(host, /__RNQNX_INPUT_LIFECYCLE__/, 'the upstream fix needs no host global');
 console.log(
   'Pressable cancellation: upstream null-target dispatch in dev/prod and null-target error propagation passed'
 );

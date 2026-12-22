@@ -31,5 +31,5 @@ for (const file of [
   }
 }
 const expo = await read('packages/expo-modules-core-qnx/package.json');
-assert.equal(expo.peerDependencies['expo-modules-core'], '58.2.1');
+assert.equal(expo.peerDependencies['expo-modules-core'], '58.2.3');
 console.log('sdk58-stable-manifest-pins.test.mjs passed');

@@ -66,7 +66,7 @@ process.stdout.write(JSON.stringify({
     ref("react-native-worklets", wk),
   ],
 }));
-' 3.5.1 4.8.1 5.11.1 4.31.0 0.14.1 > "$stage.builtins"
+' 3.5.1 4.8.1 5.11.1 4.31.0 0.14.2 > "$stage.builtins"
 compiler=$(node -p "require('path').dirname(require('module').createRequire(require.resolve('react-native/package.json')).resolve('hermes-compiler/package.json'))")
 case "$(uname -s)" in
   Darwin) hermesc=$compiler/hermesc/osx-bin/hermesc ;;
