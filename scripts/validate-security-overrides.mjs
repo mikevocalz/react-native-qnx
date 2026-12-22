@@ -15,6 +15,7 @@ const expected = {
   'ws@8': '8.23.0',
   glob: '14.0.3',
   'node-forge': '1.4.5',
+  'simple-plist>plist': '5.2.2',
 };
 for (const [name, version] of Object.entries(expected)) {
   assert.ok(
