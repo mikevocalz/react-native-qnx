@@ -4,13 +4,9 @@ on:
   push:
     branches:
       - main
-      - ci/sdk58-validation
   pull_request:
     branches:
       - main
-      - feat/qnx-integrated-dx-candidate
-      - feat/qnx-phases-1-7-integration
-      - feat/qnx-consumer-native-app-identity
   workflow_dispatch:
   workflow_call:
 
