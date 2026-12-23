@@ -1,0 +1,7 @@
+# Advisories the Dependencies job in security.yml lets through, each with a
+# reason and an end date. Add one only where no fixed version can be used.
+
+[[IgnoredVulns]]
+id = "GHSA-4x5r-pxfx-6jf8"
+ignoreUntil = 2027-03-31
+reason = "Low severity. @babel/core 7.29.0 is pinned in vnext/probes/gpu/consumer, a build-time probe whose recorded device results name that lockfile. Move it to 7.29.6 with the next probe run."
