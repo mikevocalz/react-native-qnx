@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates the C++ Fabric descriptors, props, events, states and shadow nodes
 // for a third-party library's codegen specs with the React Native codegen the
-// repository already pins (0.88.1). Output goes to a build directory; nothing
+// repository already pins (0.88.2). Output goes to a build directory; nothing
 // generated from an installed package is committed.
 //
 //   node scripts/fabric-codegen.mjs <libraryName> <outputDir> <spec.ts>...
@@ -21,7 +21,7 @@ const require = createRequire(path.join(process.cwd(), 'package.json'));
 const rnRequire = createRequire(require.resolve('react-native/package.json'));
 const codegenRoot = path.dirname(rnRequire.resolve('@react-native/codegen/package.json'));
 const version = JSON.parse(fs.readFileSync(path.join(codegenRoot, 'package.json'), 'utf8')).version;
-if (version !== '0.88.1') throw new Error(`Re-audit Fabric generation for codegen ${version}`);
+if (version !== '0.88.2') throw new Error(`Re-audit Fabric generation for codegen ${version}`);
 const { TypeScriptParser } = require(path.join(codegenRoot, 'lib/parsers/typescript/parser.js'));
 const { generate } = require(path.join(codegenRoot, 'lib/generators/RNCodegen.js'));
 

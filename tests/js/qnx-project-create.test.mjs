@@ -50,7 +50,7 @@ try {
   const qnxManifest = JSON.parse(await readFile(path.join(qnx, 'package.json'), 'utf8'));
   assert.equal(qnxManifest.private, true);
   assert.equal((await lstat(path.join(qnx, 'build', 'qnx'))).isDirectory(), true);
-  assert.equal(qnxManifest.dependencies.expo, '58.1.1');
+  assert.equal(qnxManifest.dependencies.expo, '58.1.4');
   assert.equal(qnxManifest.dependencies['nitro-core'], '1.0.0-nightly.145.g8bde43445887');
   assert.ok(qnxManifest.dependencies['@rn-qnx/react-native-qnx'].startsWith('file:vendor/'));
   assert.equal(qnxManifest.dependencies['@rn-qnx/react-native-marathon'], undefined);
@@ -84,10 +84,10 @@ try {
     assert.equal(createHash('sha256').update(data).digest('hex'), artifact.sha256);
   }
   // The qnx-only project is the expo-router drawer and tabs starter.
-  assert.equal(qnxManifest.dependencies['expo-router'], '58.0.34');
+  assert.equal(qnxManifest.dependencies['expo-router'], '58.1.1');
   assert.equal(qnxManifest.dependencies['react-native-screens'], '4.31.0');
   assert.equal(qnxManifest.dependencies['react-native-reanimated'], '4.8.1');
-  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.14.1');
+  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.14.2');
   assert.equal(qnxManifest.dependencies['react-native-gesture-handler'], '3.5.1');
   const layout = await readFile(path.join(qnx, 'app', '_layout.js'), 'utf8');
   assert.match(layout, /expo-router\/drawer/);
@@ -133,7 +133,6 @@ try {
   }
   const workspaceYaml = await readFile(path.join(qnx, 'pnpm-workspace.yaml'), 'utf8');
   for (const patch of [
-    'react-native@0.88.1.patch',
     'expo-modules-autolinking@58.1.0.patch',
     'nitro-core@1.0.0-nightly.145.g8bde43445887.patch',
   ]) {

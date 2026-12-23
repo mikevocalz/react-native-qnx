@@ -9,7 +9,7 @@
  * Deliberately minimal. It renders React Native's own native image component
  * and resolves `source`, `defaultSource`, and `loadingIndicatorSource` through
  * React Native's `resolveAssetSource` before normalising the list the native
- * side expects. Static loader methods preserve React Native 0.88.1's
+ * side expects. Static loader methods preserve React Native 0.88.2's
  * Promise/callback contract and call the existing QNX ImageLoader module.
  * QNX prefetch uses the backend's bounded memory cache, not a disk cache.
  * Remaining component limits are recorded in `docs/component-support.md`.

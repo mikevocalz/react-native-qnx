@@ -67,7 +67,7 @@ try {
   }
   const stateFile = path.join(temporary, '.project-state.json');
   const state = await readFile(stateFile, 'utf8');
-  await writeFile(stateFile, state.replace('0.88.1', '0.88.0-rc.3'));
+  await writeFile(stateFile, state.replace('0.88.2', '0.88.0-rc.3'));
   await assert.rejects(syncDocs(temporary), /project-state.json is stale/);
   await syncDocs(temporary, true);
   assert.equal(await readFile(stateFile, 'utf8'), state);

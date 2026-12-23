@@ -10,7 +10,7 @@ const require = createRequire(path.join(root, 'package.json'));
 const rnRequire = createRequire(require.resolve('react-native/package.json'));
 const codegenRoot = path.dirname(rnRequire.resolve('@react-native/codegen/package.json'));
 const version = JSON.parse(fs.readFileSync(path.join(codegenRoot, 'package.json'), 'utf8')).version;
-if (version !== '0.88.1') throw new Error(`Re-audit Qt SVG generation for codegen ${version}`);
+if (version !== '0.88.2') throw new Error(`Re-audit Qt SVG generation for codegen ${version}`);
 const { TypeScriptParser } = require(path.join(codegenRoot, 'lib/parsers/typescript/parser.js'));
 const { generate } = require(path.join(codegenRoot, 'lib/generators/RNCodegen.js'));
 const mode = process.argv[2];

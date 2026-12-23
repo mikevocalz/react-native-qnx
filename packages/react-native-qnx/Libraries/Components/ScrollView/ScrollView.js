@@ -1,5 +1,5 @@
 /**
- * QNX copy of React Native 0.88.1's Libraries/Components/ScrollView/ScrollView.js.
+ * QNX copy of React Native 0.88.2's Libraries/Components/ScrollView/ScrollView.js.
  *
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  * Licensed under the MIT license found in the LICENSE file in the root directory

@@ -20,11 +20,11 @@
   ],
   "peerDependencies": {
     "react": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-svg": "15.16.2"
   },
   "dependencies": {
-    "@babel/runtime": "7.29.17",
+    "@babel/runtime": "7.29.20",
     "zustand": "5.1.0"
   },
   "peerDependenciesMeta": {

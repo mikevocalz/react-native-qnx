@@ -1,11 +1,11 @@
 ---
 title: expo-router
-description: How expo-router 58.0.34 Tabs and Drawer run on QNX through a Metro resolver and Qt adapters.
+description: How expo-router 58.1.1 Tabs and Drawer run on QNX through a Metro resolver and Qt adapters.
 ---
 
 ## Install
 
-`@rn-qnx/expo-router-qnx` (version `0.1.0`, unpublished) runs expo-router `58.0.34` with its own `Tabs` and `Drawer`, unchanged in the app. Its peer pins in `package.json` are `react` 19.3.0, `react-native` 0.88.1, `react-native-drawer-layout` 4.2.14, `react-native-safe-area-context` 5.11.1, `react-native-screens` 4.31.0 and `zustand` 5.1.0. The component gallery depends on `expo-router` 58.0.34 and the package.
+`@rn-qnx/expo-router-qnx` (version `0.1.0`, unpublished) runs expo-router `58.1.1` with its own `Tabs` and `Drawer`, unchanged in the app. Its peer pins in `package.json` are `react` 19.3.0, `react-native` 0.88.2, `react-native-drawer-layout` 4.2.14, `react-native-safe-area-context` 5.11.1, `react-native-screens` 4.31.0 and `zustand` 5.1.0. The component gallery depends on `expo-router` 58.1.1 and the package.
 
 expo-router 58 bundles its own react-navigation, which reaches for packages whose native halves QNX lacks. The Metro resolver in `src/resolver.js` replaces them for the `qnx` platform only (per the package README):
 
