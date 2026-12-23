@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 project(RouterNotesProbe LANGUAGES CXX)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Quick Test)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Quick Test)
 set(CMAKE_AUTOMOC ON)
 add_library(router_notes MODULE RouterNotes.cpp)
 target_compile_features(router_notes PRIVATE cxx_std_17)

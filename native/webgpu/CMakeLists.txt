@@ -60,7 +60,7 @@ endif()
 # graph, with QtGraphicsSurface observing the window. Needs a Qt 6 with Quick.
 option(RNQNX_WEBGPU_QT_COMPOSE "Build the Qt Quick composition test" OFF)
 if(RNQNX_WEBGPU_QT_COMPOSE)
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Quick)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Quick)
   set(RNQNX_ENABLE_QT_GRAPHICS ON)
   add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../qt/graphics" qt-graphics)
   set(CMAKE_AUTOMOC ON)

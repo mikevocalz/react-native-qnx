@@ -68,7 +68,7 @@ function(rnqnx_add_text_font_target)
   if(TARGET rnqnx_text_font)
     return()
   endif()
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui)
   add_library(rnqnx_text_font STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtTextFont.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtTextFont.h"
@@ -108,7 +108,7 @@ function(rnqnx_add_qt_views_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/image/ImageEffects.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtQuickMountingLayer.cpp"
   )
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Network)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Network)
   target_link_libraries(rnqnx_views_qt PUBLIC Qt6::Network)
   target_compile_definitions(rnqnx_views_qt PUBLIC RNQNX_ENABLE_RIVE=$<BOOL:${RNQNX_ENABLE_RIVE}>)
   if(RNQNX_ENABLE_RIVE)
@@ -200,7 +200,7 @@ function(rnqnx_add_fabric_adapter_target)
 
   rnqnx_add_qt_views_target()
 
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Network)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Network)
 
   add_library(rnqnx_fabric_adapter STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/ShadowViewMutationAdapter.cpp"
@@ -392,7 +392,7 @@ function(rnqnx_add_react_host_target)
 
   rnqnx_add_fabric_adapter_target()
 
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Network)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Network)
 
   add_library(rnqnx_react_host STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtReactHost.cpp"

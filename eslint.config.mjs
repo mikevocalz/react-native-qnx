@@ -184,6 +184,14 @@ export default defineConfig([
     // An engine smoke test: `if (1 + 1 !== 2)` is the check, not a mistake.
     rules: { 'no-constant-condition': 'off' },
   },
+  // The GPU probe runs under React Native (GpuProbe.native.js) or, on the Linux
+  // host, under Node with the `webgpu` package's globals installed on globalThis
+  // (host.mjs). Both see the browser WebGPU and animation-frame globals.
+  {
+    name: 'rnqnx/gpu-probe',
+    files: ['vnext/probes/gpu/*.{js,mjs}'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
   {
     name: 'rnqnx/template-placeholders',
     files: ['template/**/*.{js,jsx,ts,tsx}'],

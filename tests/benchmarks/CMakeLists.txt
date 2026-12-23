@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.31.9)
 project(RnqnxMountingBenchmark LANGUAGES CXX)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Quick Qml Gui Network)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Quick Qml Gui Network)
 get_filename_component(RNQNX_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 set(RNQNX_MOUNTING_SOURCE
   "${RNQNX_REPO_ROOT}/vnext/src/fabric/QtQuickMountingLayer.cpp"

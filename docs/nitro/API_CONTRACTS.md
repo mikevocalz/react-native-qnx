@@ -467,7 +467,7 @@ The library is `rnqnx_native_testing` in `native/testing`: static, built only un
 
 | Platform                      | Promise                                                                                                                                                     |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host (macOS, Linux, Qt 6.11+) | Built and run by the `native-testing` CTest lane under `QT_QPA_PLATFORM=offscreen`.                                                                         |
+| Host (macOS, Linux, Qt 6.12+) | Built and run by the `native-testing` CTest lane under `QT_QPA_PLATFORM=offscreen`.                                                                         |
 | QNX VM, Pi 400, release board | Not built. The library is not linked into any QNX target in this slice. Device smoke paths wait on app-emitted log lines through `scripts/lib/wait-log.sh`. |
 
 The accessibility tree (`QAccessible`) is not queried. The `objectName` tree covers every node the smoke paths need, and the offscreen platform does not install an accessibility bridge, so an accessibility query would not run in the host lane.

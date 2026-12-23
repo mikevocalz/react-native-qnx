@@ -27,7 +27,7 @@ board evidence.
 - [ ] pnpm 12.26.0: `pnpm --version`. If it prints another version, follow
       [the pnpm install note](../../README.md#quick-start-host-preview).
 - [ ] CMake and Ninja: `cmake --version`, `ninja --version`
-- [ ] Qt 6.11.1 or newer for the host renderer ([toolchain guide](../toolchain.md))
+- [ ] Qt 6.12.0 or newer for the host renderer ([toolchain guide](../toolchain.md))
 - [ ] `ssh` and `scp`, plus `openssl` for the bundle hash
 - [ ] Several GB of free disk under the checkout; the first Hermes build compiles Hermes, folly and Boost
 

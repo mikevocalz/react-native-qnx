@@ -202,11 +202,11 @@ behind synchronous accessors.
 
 ## Run the native checks
 
-Use a Qt 6.11.1 or newer development SDK containing Core, Gui and Quick:
+Use a Qt 6.12.0 or newer development SDK containing Core, Gui and Quick:
 
 ```sh
 cmake -S tests/native/qt-motion -B build/qt-motion -G Ninja \
-  -DCMAKE_PREFIX_PATH=/path/to/qt/6.11.1/gcc_64 \
+  -DCMAKE_PREFIX_PATH=/path/to/qt/6.12.1/gcc_64 \
   -DCMAKE_BUILD_TYPE=Debug -DRNQNX_ENABLE_QT_MOTION=ON \
   -DRNQNX_MOTION_SANITIZERS=ON
 cmake --build build/qt-motion

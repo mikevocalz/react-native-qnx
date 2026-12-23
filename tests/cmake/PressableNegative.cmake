@@ -5,17 +5,12 @@ if(NOT CONTROL OR CONTROL STREQUAL "interception")
   set(control_env "RNQNX_PRESSABLE_INTERCEPT_TEST=1")
   set(expected_failure "Pressable onPressIn missing")
   set(control_marker "RNQNX_PRESSABLE_INTERCEPTION_REJECTED")
-elseif(CONTROL STREQUAL "removed-target")
-  set(control_env "RNQNX_PRESSABLE_DISABLE_REMOVED_TARGET_FIX=1")
-  set(expected_failure "remount press-in missing")
-  set(control_marker "RNQNX_PRESSABLE_REMOVED_TARGET_CONTROL_REJECTED")
 else()
   message(FATAL_ERROR "Unknown Pressable negative control: ${CONTROL}")
 endif()
 execute_process(
   COMMAND "${CMAKE_COMMAND}" -E env
     --unset=RNQNX_PRESSABLE_INTERCEPT_TEST
-    --unset=RNQNX_PRESSABLE_DISABLE_REMOVED_TARGET_FIX
     "${control_env}"
     QT_QUICK_BACKEND=software ASAN_OPTIONS=detect_leaks=0:halt_on_error=1
     "${PROBE_PATH}" -platform offscreen

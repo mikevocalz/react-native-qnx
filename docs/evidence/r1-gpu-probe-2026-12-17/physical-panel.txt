@@ -1,0 +1,35 @@
+Rabbit R1 | QNX ARM64 | 2026-12-17
+Source: direct operator observation and transcription of the LCD photograph.
+Image SHA-256 96877859c36a6e6e2268c72dce59c75604e436439d6f1105279a35824327ceed
+The operator supplied the photo privately. No QNX log was exported.
+The owner confirmed both rendered captures (blue ball and green square).
+The bootloader text partly covered two lines. The operator confirmed 30/30.
+
+QNX graphics diagnostics                       No match
+Vulkan loader and physical devices
+VK lib=libvulkan.so.1 dlopen ok (loader)
+VK instance_version=1.4.321
+VK vkCreateInstance result=-9 enabled=0
+Vulkan query exit 1
+EGL and GLES
+EGL initialize FAILED err=0x3008
+EGL query exit 1
+Expected a bundled .riv filename
+Missing artboard
+Missing scene
+Unknown or mistyped input: missing
+[trigger error partially obscured]
+changed frames: 30/30
+Rive exit 0
+RNQNX_RIVE_READY State Machine 1
+QNX_UI_WORKLET 42
+QNX_REANIMATED_FINISHED 120
+Worklets shutdown OK
+framesRequested=16 framesDelivered=16
+[logging initialization warning truncated on panel]
+Fabric exit 0
+End graphics diagnostics
+
+"No match" refers only to the first display handoff implementation. The separate
+graphics failures are VK_ERROR_INCOMPATIBLE_DRIVER and EGL_BAD_DISPLAY.
+The Rive asset, artboard, scene, input and trigger cases deliberately test errors.

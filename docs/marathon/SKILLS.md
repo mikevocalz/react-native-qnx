@@ -80,7 +80,7 @@ implementation, test output and any incomplete device evidence.
 
 ## Platform-specific research (not pretending these are installed agent skills)
 
-Authoritative materials must also be read before the associated slice: Qt 6.11.1+ Qt Quick QML and QtWayland docs; React Native 0.88 renderer and Hermes bundled tags; `patrickjquinn/Marathon-Shell` app runner, manifest schema, Wayland, security and lifecycle source; `mrousavy/nitro` Nitro 1.0 prerelease docs and exact dist-tag; `expo/expo` Modules API 2.0 beta release notes/code; npm dist-tags and peer ranges. Call these **source audits**, never a skill.
+Authoritative materials must also be read before the associated slice: Qt 6.12.0+ Qt Quick QML and QtWayland docs; React Native 0.88 renderer and Hermes bundled tags; `patrickjquinn/Marathon-Shell` app runner, manifest schema, Wayland, security and lifecycle source; `mrousavy/nitro` Nitro 1.0 prerelease docs and exact dist-tag; `expo/expo` Modules API 2.0 beta release notes/code; npm dist-tags and peer ranges. Call these **source audits**, never a skill.
 
 Install selected skills using repository-scoped commands, for example:
 

@@ -99,14 +99,14 @@
     "sdp": "8.0.5",
     "qstiVersion": "0.5.0",
     "qstiBuild": 50,
-    "qtMinimum": "6.11.1",
+    "qtMinimum": "6.12.0",
     "qnxRuntimeDeviceStatus": "pending",
     "qnxScreenHistoricalProof": "QNX 8.0.2 VM, not SDP 8.0.5 target proof"
   },
   "caveats": [
     "Hardware BSP/QSTI and individual package release numbers are separate products; compare each package ID, not just numeric version.",
     "Raspberry Pi 400 is not named as an officially validated QSTI target in the cited QNX docs; use the experimental Pi400 bring-up PR for extra evidence.",
-    "Qt 6.12 LTS may be evaluated in a separate ABI/build lane; do not raise minimum from 6.11.1 without QNX source and Marathon device proof.",
+    "The host Qt minimum was raised from 6.11.1 to 6.12.0 by owner decision in December 2026: the QNX runtime is built from public Qt 6.12.0 source and CI hosts install Qt 6.12.1. No Marathon device run exists at 6.12; the 2026-11-20 Alpine VM run used Qt 6.11.1.",
     "Only QNX Software Center for the account can confirm all entitled/latest platform components; this manifest covers publicly verified release notes."
   ]
 }

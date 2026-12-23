@@ -9,7 +9,7 @@ if(NOT RNQNX_ENABLE_QT_VIDEO)
   return()
 endif()
 
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Qml Quick Multimedia Test)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Qml Quick Multimedia Test)
 if(NOT TARGET rnqnx_qt_video)
   add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../../native/qt/video" "${CMAKE_CURRENT_BINARY_DIR}/video")
 endif()

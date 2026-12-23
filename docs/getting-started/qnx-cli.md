@@ -56,7 +56,7 @@ tabs). Host only: no template has run on a QNX target through this path.
 
 ## Render your bundle on the host
 
-Install host Qt ≥6.11.1 and the prerequisites in [the toolchain guide](../toolchain.md).
+Install host Qt ≥6.12.0 and the prerequisites in [the toolchain guide](../toolchain.md).
 The existing host renderer builds Hermes from source:
 
 ```bash
@@ -65,7 +65,7 @@ cmake --build build/playground --target rnqnx_playground_host
 ./build/playground/bin/rnqnx_playground_host --bundle build/dashboard.bundle.js
 ```
 
-The `rnqnx_playground_host` target is only defined when CMake finds Qt 6.11.1 or
+The `rnqnx_playground_host` target is only defined when CMake finds Qt 6.12.0 or
 newer (`CMakeLists.txt`, the `RNQNX_REQUIRE_FULL_HOST_RENDERER` branch); without
 Qt the configure step still succeeds and the build fails on an unknown target.
 Add `-DRNQNX_REQUIRE_FULL_HOST_RENDERER=ON` to fail at configure time instead.

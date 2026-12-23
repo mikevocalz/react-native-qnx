@@ -32,7 +32,7 @@ Authoritative release URLs and package IDs/internal versions are machine-readabl
 
 - RPi5 BSP is explicitly labeled **experimental software** by QNX. Do not use as certified or production hardened.
 - The official QNX SDP 8.0.5 Screen release notes describe image codec and virtual display improvements. Update only tested compatible Screen, base/board support, graphics driver and Qt QPA versions together.
-- Host Qt requires 6.11.1+. The Pi 400 evaluation now uses pinned Qt 6.12.0 with a cross-build and scoped Hello World pixel receipt; physical input and production distribution remain unverified. Preserve that target pin and revalidate changes. Marathon's Qt line is separate.
+- Host Qt requires 6.12.0+ (raised from 6.11.1 in December 2026, matching the Qt 6.12.0 QNX runtime and the Qt 6.12.1 CI hosts). The Pi 400 evaluation now uses pinned Qt 6.12.0 with a cross-build and scoped Hello World pixel receipt; physical input and production distribution remain unverified. Preserve that target pin and revalidate changes. Marathon's Qt line is separate.
 - Pi400 is a separate non-QSTI validated hardware experiment (PR #32). No assumption that a Pi4 image supports the built-in keyboard/Screen hardware configuration.
 - OpenSSH 10.4p1 requires `sshd-auth` to be included in `mkqnximage` and older BSP images; follow QNX official instructions. Do not change SSH when the device cannot be recovered.
 

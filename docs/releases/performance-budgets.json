@@ -29,7 +29,7 @@
   "lanes": {
     "host": {
       "label": "host",
-      "description": "GitHub-hosted ubuntu-24.04, Qt 6.11.1 offscreen platform, software scene graph backend, Release-equivalent playground. Enforced in CI by host-renderer.yml. Says nothing about QNX.",
+      "description": "GitHub-hosted ubuntu-24.04, Qt 6.12.1 offscreen platform, software scene graph backend, Release-equivalent playground. Enforced in CI by performance-budgets.yml. The recorded baselines were measured on Qt 6.11.1 (see each source). Says nothing about QNX.",
       "enforced": true
     },
     "qnx-vm": {

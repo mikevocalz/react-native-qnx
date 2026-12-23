@@ -10,7 +10,7 @@ item bumped or held with a reason. Checked against npm and download.qt.io on
 | Dependency                                       | Pinned at baseline      | Latest checked                            | Action   | Reason                                                                                                                                                                                     |
 | ------------------------------------------------ | ----------------------- | ----------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Qt (device)                                      | 6.12.0 evaluation       | 6.12.0                                    | Rebuild  | Gate `distribution`: build 6.12.0 from the public source archive; check for 6.12.1 before the release candidate                                                                            |
-| Qt (host floor)                                  | 6.11.1                  | 6.11.3 / 6.12.0                           | Decide   | Owner decision: align host tests to 6.12.0, or raise the floor to 6.11.3 and record the mismatch                                                                                           |
+| Qt (host floor)                                  | 6.11.1                  | 6.11.3 / 6.12.0                           | Raised   | Owner decision, December 2026: the floor is 6.12.0 in every `find_package(Qt6 ...)` and in `scripts/doctor.sh`; CI hosts install 6.12.1 and the QNX runtime is public Qt 6.12.0            |
 | react-native                                     | 0.88.1                  | 0.88.1 (0.89.0-rc.1 on `next`)            | Hold     | v1 is the 0.88 line                                                                                                                                                                        |
 | react                                            | 19.3.0                  | 19.3.1                                    | Hold     | react-native 0.88.1 ships ReactFabric built from React 19.3.0, and React requires package and renderer versions to match ([#118](https://github.com/mikevocalz/react-native-qnx/pull/118)) |
 | expo                                             | 58.0.22                 | 58.0.24                                   | Bump     | Lands with expo-modules-core 58.1.0, babel-preset-expo ~58.0.25 and expo-modules-autolinking ~58.1.0 ([#118](https://github.com/mikevocalz/react-native-qnx/pull/118))                     |
@@ -64,5 +64,5 @@ hosted: [dependencies-2026-11-21](../evidence/dependencies-2026-11-21/README.md)
 - Checked 2026-11-21: react-native `next` is `0.89.0-rc.2`, hermes-compiler `latest-v1` is
   `260318099.0.8`. Both stay held.
 
-Not closed here: the Qt host floor `Decide` row (owner), the Qt device `Rebuild` row (`distribution`
-gate) and the QNX SDP `Re-check` row.
+Not closed here: the Qt device `Rebuild` row (`distribution` gate) and the QNX SDP `Re-check` row.
+The Qt host floor row was closed in December 2026, when the owner raised the floor to 6.12.0.

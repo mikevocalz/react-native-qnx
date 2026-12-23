@@ -3,7 +3,7 @@ packages:
   - 'packages/*'
 
 minimumReleaseAgeExclude:
-  - '@legendapp/list@3.9.3'
+  - '@legendapp/list@3.10.0'
   - react-native-drawer-layout@4.2.14
 
 overrides:
@@ -34,6 +34,12 @@ overrides:
   # binary parser. xcode -> simple-plist still asks for ^3, and simple-plist's
   # require('plist') loads the ESM 5.x line through Node's require(esm).
   'simple-plist>plist': 5.2.2
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr and four moderate domutils
+  # advisories affect every domutils 3.x release. css-select 5 (asked for by
+  # react-native-svg 15.16.2) needs domutils 3, and domutils 4 drops the isTag
+  # helper css-select 5's default adapter calls. css-select 7 takes domutils 4
+  # and keeps the adapter interface react-native-svg passes in.
+  'react-native-svg>css-select': 7.0.0
   # Exact pin: patches/expo-modules-autolinking@58.1.0.patch must apply, and pnpm
   # rejects a patch whose version is not installed.
   'expo-modules-autolinking': 58.1.0
@@ -45,4 +51,3 @@ patchedDependencies:
   nitro-core@1.0.0-nightly.145.g8bde43445887: patches/nitro-core@1.0.0-nightly.145.g8bde43445887.patch
   braces@3.0.3: patches/braces@3.0.3.patch
   expo-modules-autolinking@58.1.0: patches/expo-modules-autolinking@58.1.0.patch
-  react-native@0.88.1: patches/react-native@0.88.1.patch

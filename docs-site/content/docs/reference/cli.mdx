@@ -246,7 +246,7 @@ build, deploy, publish, or qualify any native executable.
 | `--component-name <n>` | string  | `main`  | Registered root component name.                                                             |
 | `--dry-run`            | boolean | off     | Print `{ action: 'dry-run', destination, identity, platforms }` and write nothing.          |
 
-The command also accepts one more boolean option for a second target. It is not documented here. It runs `npm pack --ignore-scripts` for `@rn-qnx/react-native-qnx`, `@rn-qnx/metro-config-qnx` and `@rn-qnx/expo-router-qnx` into `vendor/`, then writes `package.json`, `app.json`, `assets/icon.png`, `pnpm-workspace.yaml`, `patches/`, the router starter from `template/qnx-router`, `babel.config.js`, `metro.config.js`, `.gitignore`, `platform-packages.json` and `build/qnx/`. Pinned versions are in `consumer-contract.mjs`: react 19.3.0, react-native 0.88.1, expo 58.1.1, metro 0.88.1. It supports Linux and macOS only, needs `npm` on PATH, and removes the new directory if a step fails. It installs nothing. Exit codes: 0, or 1 on error (`Specify --project with a new directory.`, `Destination exists; existing applications cannot be overwritten.`).
+The command also accepts one more boolean option for a second target. It is not documented here. It runs `npm pack --ignore-scripts` for `@rn-qnx/react-native-qnx`, `@rn-qnx/metro-config-qnx` and `@rn-qnx/expo-router-qnx` into `vendor/`, then writes `package.json`, `app.json`, `assets/icon.png`, `pnpm-workspace.yaml`, `patches/`, the router starter from `template/qnx-router`, `babel.config.js`, `metro.config.js`, `.gitignore`, `platform-packages.json` and `build/qnx/`. Pinned versions are in `consumer-contract.mjs`: react 19.3.0, react-native 0.88.2, expo 58.1.4, metro 0.88.2. It supports Linux and macOS only, needs `npm` on PATH, and removes the new directory if a step fails. It installs nothing. Exit codes: 0, or 1 on error (`Specify --project with a new directory.`, `Destination exists; existing applications cannot be overwritten.`).
 
 ```bash
 pnpm qnx project create --project ../notes --app-id org.example.notes --name Notes
@@ -315,7 +315,7 @@ one line.
 Every run generates the icon set with rnqnx_identity_tool, a Qt host program
 from native/app-identity: --identity-tool, else RNQNX_IDENTITY_TOOL, else the
 tool under build/identity-tool in this checkout, which is built with CMake
-and Qt 6.11.1+ the first time it is missing. On a host where it cannot be
+and Qt 6.12.0+ the first time it is missing. On a host where it cannot be
 built (anything but Linux and macOS) prepare-native fails; there is no
 option to continue without an icon set.
 Writes build/<platform>/icons/ and build/<platform>/native-app.json for the
@@ -622,7 +622,7 @@ Version flags default to the versions this checkout pins. Host runners use
 | `--target <target>`      | string | none                                                           | `fetch` only. One of `qnx-aarch64-pi400`, `macos-arm64`, `macos-x86_64`, `linux-x86_64`, `linux-aarch64`.      |
 | `--cache <dir>`          | string | `$XDG_CACHE_HOME/rnqnx/runners`, else `~/.cache/rnqnx/runners` | Download cache.                                                                                                |
 | `--react-native-qnx <v>` | string | version in `packages/react-native-qnx/package.json` (`0.1.0`)  | Version to select.                                                                                             |
-| `--react-native <v>`     | string | `react-native` in root `devDependencies` (`0.88.1`)            | Version to select.                                                                                             |
+| `--react-native <v>`     | string | `react-native` in root `devDependencies` (`0.88.2`)            | Version to select.                                                                                             |
 | `--hermes <v>`           | string | none                                                           | Required in practice, see below.                                                                               |
 | `--qt <v>`               | string | none                                                           | Required in practice, see below.                                                                               |
 | `--sdp <v>` or `none`    | string | none                                                           | Required for `qnx-` targets. `none` for host runners.                                                          |

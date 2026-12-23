@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 include(CTest)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Qml Quick)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Qml Quick)
 set(root "${CMAKE_CURRENT_LIST_DIR}/../../..")
 add_executable(rnqnx_text_input_bridge_test BridgeTest.cpp
   "${root}/vnext/src/fabric/QtTextInputBridge.cpp"

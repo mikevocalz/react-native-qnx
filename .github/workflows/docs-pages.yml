@@ -36,7 +36,7 @@ jobs:
     steps:
       # The archive script commits and pushes to docs-snapshots with the
       # checkout's credentials.
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0 # zizmor: ignore[artipacked]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0 # zizmor: ignore[artipacked]
       - name: Preserve reviewed exports in the docs-snapshots branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,14 +54,14 @@ jobs:
       run:
         working-directory: docs-site
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # generate-data.mjs reads `git log` for each evidence file.
           fetch-depth: 0
 
       - name: Use Node 26
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
           package-manager-cache: false

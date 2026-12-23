@@ -222,7 +222,7 @@ check_cmd ninja "1.11" "install Ninja 1.11 or newer with ${BOOTSTRAP}"
 
 # Qt host tools: needed by the host renderer and as QT_HOST_PATH for the QNX
 # React Native runtime. The rnqnx_playground Screen probe does not use Qt.
-QT_MINIMUM="6.11.1"
+QT_MINIMUM="6.12.0"
 QT_TOOL=""
 for candidate in qtpaths6 qtpaths qmake6 qmake; do
   if command -v "${candidate}" >/dev/null 2>&1; then

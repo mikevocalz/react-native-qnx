@@ -44,6 +44,15 @@ when package manifests and independent release units are created.
   `autoCorrect` to Qt as input method hints, and `returnKeyType` as a
   single-line field's enter key type.
 
+### Changed
+
+- The host Qt floor is now Qt 6.12.0, up from 6.11.1. Every
+  `find_package(Qt6 ...)` in the root, `cmake/`, `native/` and `tests/` CMake
+  projects asks for 6.12.0, and `scripts/doctor.sh` warns below it. This
+  matches the Qt 6.12.1 that CI installs and the public Qt 6.12.0 QNX runtime.
+  A host with Qt 6.11.x must upgrade before it configures the Qt targets.
+  The Alpine VM run of the Wayland shell host used Qt 6.11.1 and has not been repeated at 6.12.
+
 ### Fixed
 
 - `Modal` `onShow` now fires once when the modal enters the window, and
@@ -91,10 +100,6 @@ platform "qnx"`). `patches/expo-modules-autolinking@58.1.0.patch` registers `qnx
   repeats the clean-project check.
 
 ### Changed
-
-- `rnqnx runner` reads the `runners-0.1.0-rc.2` prerelease by default. Its
-  Pi 400, macOS and Linux runners are built on Nitro nightly 145, so apps
-  created from `main` pass the runner's Nitro ABI check again.
 
 - prepare-native always generates the app icon set and `--skip-identity-tool`
   is gone. A `native-app.json` prepared earlier with that option

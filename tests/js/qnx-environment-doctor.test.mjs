@@ -216,9 +216,12 @@ try {
   r = await run({ qt: null });
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /WARNING: Qt host tools \(qtpaths\/qmake\) not found/);
-  assert.match(r.out, /Fix: install Qt 6\.11\.1 or newer host tools/);
+  assert.match(r.out, /Fix: install Qt 6\.12\.0 or newer host tools/);
   r = await run({ qt: '6.8.3' });
-  assert.match(r.out, /WARNING: Qt 6\.8\.3 host tools are older than 6\.11\.1\./);
+  assert.match(r.out, /WARNING: Qt 6\.8\.3 host tools are older than 6\.12\.0\./);
+  // The floor is 6.12.0: the former 6.11.1 floor now warns.
+  r = await run({ qt: '6.11.1' });
+  assert.match(r.out, /WARNING: Qt 6\.11\.1 host tools are older than 6\.12\.0\./);
   checks += 1;
 
   // Half-configured target.

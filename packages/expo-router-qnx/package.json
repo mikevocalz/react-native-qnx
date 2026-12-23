@@ -18,9 +18,9 @@
     "@rn-qnx/metro-config-qnx": "workspace:*"
   },
   "peerDependencies": {
-    "expo-router": "58.0.34",
+    "expo-router": "58.1.1",
     "react": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-drawer-layout": "4.2.14",
     "react-native-safe-area-context": "5.11.1",
     "react-native-screens": "4.31.0",

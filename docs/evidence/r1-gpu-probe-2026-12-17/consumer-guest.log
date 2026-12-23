@@ -1,0 +1,27 @@
+QNX 8 ARM64 under QEMU, R1 software display profile
+Hermes playground with Reanimated and Worklets. GPU bindings disabled.
+Selected serial lines in run order. Both runs are negative controls.
+
+Before installer check
+snapshot.hbc 6115425 bytes sha256 a9369305f63ee62e610a083b6fdc95bc995cb0386b556465bd6be4c51a4e9435
+live.hbc 6115590 bytes sha256 b52e7eb20de9245696b2ccf970d09af9925b524ff1264382d15af3911aa84e1b
+QNX snapshot consumer
+TypeError: Cannot read property 'useGpu' of undefined
+RNQNX_PLAYGROUND_RENDER_FAILED Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'RNSkiaModule' could not be found. Verify that a module by this name is registered in the native binary.
+Snapshot exit 1
+QNX sequence consumer
+TypeError: Cannot read property 'useGpu' of undefined
+RNQNX_PLAYGROUND_RENDER_FAILED Invariant Violation: TurboModuleRegistry.getEnforcing(...): 'RNSkiaModule' could not be found. Verify that a module by this name is registered in the native binary.
+Sequence exit 1
+End graphics diagnostics
+
+After installer check
+snapshot.hbc 6116414 bytes sha256 eebdf698ecf657148726e4e549694cecdf0e018583cc4d18e46157e8bd3f97ce
+live.hbc 6116413 bytes sha256 4b9ba553d18cd74b43b0595b6649cf0116f7fcc7cdd9dc82e9546d1b33795051
+QNX snapshot consumer
+RNQNX_PLAYGROUND_RENDER_FAILED RNQNX_GPU_UNAVAILABLE missing RNSkiaModule, WebGPUModule. Rebuild with RNQNX_ENABLE_GPU_BINDINGS=ON.
+Snapshot exit 1
+QNX sequence consumer
+RNQNX_PLAYGROUND_RENDER_FAILED RNQNX_GPU_UNAVAILABLE missing RNSkiaModule, WebGPUModule. Rebuild with RNQNX_ENABLE_GPU_BINDINGS=ON.
+Sequence exit 1
+End graphics diagnostics

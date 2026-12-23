@@ -1,0 +1,18 @@
+QNX graphics diagnostics
+Vulkan loader and physical devices
+VK lib=libvulkan.so.1 dlopen ok (loader)
+VK instance_version=1.4.321
+VK instance_ext VK_EXT_debug_report v10
+VK instance_ext VK_EXT_debug_utils v2
+VK instance_ext VK_KHR_portability_enumeration v1
+VK instance_ext VK_LUNARG_direct_driver_loading v1
+VK vkCreateInstance result=-9 enabled=0
+Vulkan query exit 1
+VK lib=/proc/boot/not-installed.so dlopen FAILED: Library cannot be found
+Absent ICD exit 1
+WND initialize FAILED err=0x3008
+Window exit 1
+Invalid mode exit 2
+EGL and GLES
+EGL initialize FAILED err=0x3008
+EGL query exit 1

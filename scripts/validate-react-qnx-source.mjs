@@ -25,7 +25,7 @@ const probe = await read('vnext/probes/react-qnx/main.cpp');
 
 for (const token of [
   'option(RNQNX_BUILD_REACT_QNX',
-  'find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Qml Quick)',
+  'find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Qml Quick)',
   'rnqnx_add_qt_views_target()',
   'rnqnx_add_fabric_adapter_target()',
   'rnqnx_add_react_host_target()',

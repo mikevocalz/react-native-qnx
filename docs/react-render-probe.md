@@ -37,8 +37,8 @@ separate pending gates. No target output is checked in or fabricated.
 
 ## Host run
 
-Use Node/pnpm from `package.json`, CMake ≥3.31.9, and Qt 6.11.1 (Core, Gui, Qml,
-Quick) with its development prerequisites. Hermes and RN dependencies are the
+Use Node/pnpm from `package.json`, CMake ≥3.31.9, and Qt 6.12.0 or newer (Core, Gui, Qml,
+Quick; CI uses 6.12.1) with its development prerequisites. Hermes and RN dependencies are the
 repository's existing pinned source builds.
 
 ```sh
@@ -46,7 +46,7 @@ pnpm install --frozen-lockfile
 cmake -S . -B build/react-probe -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
   -DRNQNX_BUILD_HERMES=ON -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON \
-  -DCMAKE_PREFIX_PATH=/path/to/Qt/6.11.1/gcc_64
+  -DCMAKE_PREFIX_PATH=/path/to/Qt/6.12.1/gcc_64
 cmake --build build/react-probe --target rnqnx_react_render_host_probe
 ctest --test-dir build/react-probe --output-on-failure \
   -R '^rnqnx_react_render_host_probe'

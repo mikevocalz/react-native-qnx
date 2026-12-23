@@ -18,7 +18,7 @@ assert.equal(manifest.qsti.build, 50);
 assert.equal(manifest.bsp.rpi4.build, 670);
 assert.equal(manifest.bsp.rpi5.build, 568);
 assert.match(cmake, /RNQNX_BUILD_REACT_QNX/);
-assert.match(cmake, /find_package\(Qt6 6\.11\.1 REQUIRED COMPONENTS Core Gui Qml Quick\)/);
+assert.match(cmake, /find_package\(Qt6 6\.12\.0 REQUIRED COMPONENTS Core Gui Qml Quick\)/);
 assert.match(readme, /QNX SDP 8\.0\.5/);
 assert.match(readme, /QSTI 0\.5\.0/);
 assert.match(pi, /screen|Screen/);

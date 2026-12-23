@@ -18,7 +18,7 @@ function(rnqnx_configure_dev_support)
   if(NOT RNQNX_ENABLE_DEV_SUPPORT OR TARGET rnqnx_dev_support)
     return()
   endif()
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Network Qml Quick WebSockets)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Network Qml Quick WebSockets)
   add_library(rnqnx_dev_support STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxDevSupport.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/runtime/QnxDevSupport.h")

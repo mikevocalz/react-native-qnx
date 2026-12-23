@@ -1,6 +1,6 @@
 # Expo development runner for Apple silicon
 
-Download the verified `macos-arm64-expo-runner-<commit>` artifact from the macOS Expo host workflow. The development binary uses ad hoc signing. Its manifest identifies the external Qt desktop version and Hermes bytecode version. Install Qt 6.11.1 for macOS with Qt WebSockets and put its bin directory on PATH. In the terminal where you launch the runner, point it to your installation.
+Download the verified `macos-arm64-expo-runner-<commit>` artifact from the macOS Expo host workflow. The development binary uses ad hoc signing. Its manifest identifies the external Qt desktop version and Hermes bytecode version. Install Qt 6.12.1 for macOS (the version the runner workflow builds against; Qt 6.12.0 is the floor) with Qt WebSockets and put its bin directory on PATH. In the terminal where you launch the runner, point it to your installation.
 
 ```sh
 export DYLD_FRAMEWORK_PATH="$(qtpaths --query QT_INSTALL_LIBS)"

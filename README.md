@@ -9,7 +9,7 @@
 [![SDK 58 validation](https://github.com/mikevocalz/react-native-qnx/actions/workflows/sdk58-validation.yml/badge.svg)](https://github.com/mikevocalz/react-native-qnx/actions/workflows/sdk58-validation.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![QNX SDP 8.0.5](https://img.shields.io/badge/QNX%20SDP-8.0.5-black)
-![React Native 0.88.1](https://img.shields.io/badge/React%20Native-0.88.1-61dafb)
+![React Native 0.88.2](https://img.shields.io/badge/React%20Native-0.88.2-61dafb)
 [![Release: v1.0.0](https://img.shields.io/badge/release-v1.0.0-2ea44f)](https://github.com/mikevocalz/react-native-qnx/releases/tag/v1.0.0)
 
 ![The component gallery app in a QNX window on a Raspberry Pi 400 desktop, with a sidebar of Components, Advanced, Documents, Controls and More tabs](docs/evidence/pr149-pi400-run2-2026-11-19/gallery-first-screen.png)
@@ -42,7 +42,7 @@ This path runs on a Mac or Linux machine and needs no QNX SDP and no board. It b
 renderer, so the first CMake configure downloads and compiles Hermes, folly and Boost, which takes a
 while. It proves your JavaScript bundles and renders. It does not prove anything about QNX.
 
-You need Node 26 or newer, pnpm 12.26.0, CMake, Ninja and Qt 6.11.1 or newer
+You need Node 26 or newer, pnpm 12.26.0, CMake, Ninja and Qt 6.12.0 or newer
 ([toolchain notes](docs/toolchain.md)).
 
 ```bash
@@ -139,7 +139,7 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 ## Requirements
 
 - Host for JavaScript work: macOS or Linux, Node 26 or newer, pnpm 12.26.0.
-- Host renderer: Qt 6.12.1 LTS for development and CI (minimum compatible Qt 6.11.1), CMake and Ninja. On Ubuntu, full-renderer builds with Qt 6.12.1 Multimedia also need the VA-API libraries (`libva2` and `libva-drm2`). The quick start commands were run on macOS with Qt 6.12.0, CMake 4.4.5 and Ninja 1.13.2 ([receipt](docs/evidence/quickstart-host-2026-11-19.md)).
+- Host renderer: Qt 6.12.1 LTS for development and CI (minimum Qt 6.12.0, the `find_package(Qt6 6.12.0 ...)` floor in `CMakeLists.txt`), CMake and Ninja. On Ubuntu, full-renderer builds with Qt 6.12.1 Multimedia also need the VA-API libraries (`libva2` and `libva-drm2`). The quick start commands were run on macOS with Qt 6.12.0, CMake 4.4.5 and Ninja 1.13.2 ([receipt](docs/evidence/quickstart-host-2026-11-19.md)).
 - QNX cross-builds: an x86-64 Linux host (Ubuntu 24.04 is the canonical one) with a licensed QNX SDP
   8.0.5, because SDP 8.0 ships Linux and Windows host tools only. `pnpm qnx doctor` reports gaps.
 - Target: a Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 image, or a stock Pi 4 or Pi 5 on QSTI
@@ -217,12 +217,12 @@ Read the [architecture decisions](docs/adr/index.md) and the
 
 | Component              | Pinned / resolved version         |
 | ---------------------- | --------------------------------- |
-| reactNative            | `0.88.1`                          |
+| reactNative            | `0.88.2`                          |
 | react                  | `19.3.0`                          |
-| expo                   | `58.1.1`                          |
-| metro                  | `0.88.1`                          |
-| reactNativeMetroConfig | `0.88.1`                          |
-| babelPresetExpo        | `58.0.28`                         |
+| expo                   | `58.1.4`                          |
+| metro                  | `0.88.2`                          |
+| reactNativeMetroConfig | `0.88.2`                          |
+| babelPresetExpo        | `58.0.31`                         |
 | nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
 | nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
 | nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
@@ -230,9 +230,9 @@ Read the [architecture decisions](docs/adr/index.md) and the
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |
 | packageManager         | `pnpm@12.26.0`                    |
-| expoModulesCore        | `58.2.1`                          |
-| expoMetro              | `58.1.0`                          |
-| expoMetroConfig        | `58.0.25`                         |
+| expoModulesCore        | `58.2.3`                          |
+| expoMetro              | `58.1.1`                          |
+| expoMetroConfig        | `58.0.28`                         |
 | hermesCompiler         | `260318099.0.5`                   |
 | hermesSource           | `hermes-v260318099.0.5`           |
 

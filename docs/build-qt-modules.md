@@ -19,13 +19,13 @@ change must also record the resulting size and cross-build time on the target.
    before the PR is accepted. Cells marked **TBD** are blockers for the
    corresponding module.
 
-## Host build module list (Qt 6.11.1)
+## Host build module list (Qt 6.12.0 floor)
 
 `CMakeLists.txt` declares:
 
 ```cmake
 set(RNQNX_QT_HOST_MODULES Core Gui Qml Quick)
-find_package(Qt6 6.11.1 COMPONENTS ${RNQNX_QT_HOST_MODULES} QUIET)
+find_package(Qt6 6.12.0 COMPONENTS ${RNQNX_QT_HOST_MODULES} QUIET)
 ```
 
 The view target links `Qt6::Quick`, `Qt6::Qml`, and `Qt6::Gui` explicitly. These
@@ -115,7 +115,7 @@ relying on transitive include/link behavior. No Qt WebSockets or HttpServer
 module is needed for the image implementation or its local HTTP fixture.
 
 The isolated host test finds Core, Gui, Network, Qml and Quick at the same
-6.11.1 source line. The QNX binary-size and cross-build-time delta remain TBD.
+6.12.0 floor. The QNX binary-size and cross-build-time delta remain TBD.
 This is a draft implementation, not acceptance of Network on the QNX target;
 those measurements and licensed SDP/runtime verification still block target
 acceptance under the rule above.
@@ -123,7 +123,7 @@ acceptance under the rule above.
 ## Opt-in WebSocket backend
 
 `RNQNX_ENABLE_WEBSOCKETS=ON` requires `Core`, `Network`, and `WebSockets` (Qt
-6.11.1 or later). It defaults to **OFF**. This does not change
+6.12.0 or later). It defaults to **OFF**. This does not change
 `RNQNX_QT_HOST_MODULES`, the baseline renderer dependencies, or the accepted QNX
 subset.
 
