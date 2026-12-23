@@ -68,7 +68,7 @@ function(rnqnx_add_text_font_target)
   if(TARGET rnqnx_text_font)
     return()
   endif()
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui)
   add_library(rnqnx_text_font STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtTextFont.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtTextFont.h"
