@@ -5,7 +5,7 @@ description: How react-native-worklets 0.14.x runs its UI runtime on a Qt thread
 
 ## Install
 
-The root `package.json` pins `react-native-worklets` at `0.14.1`. The doc `docs/worklets-qnx.md` says the supported line is 0.14.x, with React Native 0.87 to 0.89. The upstream C++ is compiled from the installed npm package and nothing from it is vendored. The bootstrap exception is ADR-0020.
+The root `package.json` pins `react-native-worklets` at `0.14.2`. The doc `docs/worklets-qnx.md` says the supported line is 0.14.x, with React Native 0.87 to 0.89. The upstream C++ is compiled from the installed npm package and nothing from it is vendored. The bootstrap exception is ADR-0020.
 
 Platform sources are in `vnext/src/worklets`: `QnxWorkletsModule`, `QtFrameBridge`, `QtUiThread`, `QtUIScheduler.h`, `QtTaskQueueCallInvoker.h`, `QtWorkletsPlatform` and `QnxWorkletsPlatformLogger`.
 

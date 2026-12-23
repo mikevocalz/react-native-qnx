@@ -1,6 +1,6 @@
 # @rn-qnx/expo-router-qnx
 
-Runs [expo-router](https://docs.expo.dev/router/introduction/) 58.0.34 on React
+Runs [expo-router](https://docs.expo.dev/router/introduction/) 58.1.1 on React
 Native QNX with its own `Tabs` and `Drawer`, unchanged in the app:
 
 ```js
@@ -61,7 +61,7 @@ export default function App() {
 }
 ```
 
-The provider preserves Expo Router 58.0.34's Head provider through the public
+The provider preserves Expo Router 58.1.1's Head provider through the public
 `expo-router/head` export. Its version-specific layout-refresh import stays
 inside the platform adapter; application source uses public exports. The helper loads lazily so importing
 other adapter functions in Node tooling does not initialize Router app globals.

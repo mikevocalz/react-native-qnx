@@ -3,7 +3,7 @@ packages:
   - 'packages/*'
 
 minimumReleaseAgeExclude:
-  - '@legendapp/list@3.9.3'
+  - '@legendapp/list@3.10.0'
   - react-native-drawer-layout@4.2.14
 
 overrides:
@@ -45,4 +45,3 @@ patchedDependencies:
   nitro-core@1.0.0-nightly.145.g8bde43445887: patches/nitro-core@1.0.0-nightly.145.g8bde43445887.patch
   braces@3.0.3: patches/braces@3.0.3.patch
   expo-modules-autolinking@58.1.0: patches/expo-modules-autolinking@58.1.0.patch
-  react-native@0.88.1: patches/react-native@0.88.1.patch

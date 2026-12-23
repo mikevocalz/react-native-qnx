@@ -16,7 +16,7 @@
     "app.plugin.js"
   ],
   "peerDependencies": {
-    "expo": "58.1.1"
+    "expo": "58.1.4"
   },
   "publishConfig": {
     "access": "public",

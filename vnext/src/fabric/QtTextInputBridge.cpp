@@ -195,7 +195,7 @@ bool QtTextInputBridge::applyJS(int eventCount, const std::optional<QString>& te
     changed = true;
   }
   const auto size = field_->property("text").toString().size();
-  // Match RN 0.88.1: apply matching-token text first, then skip a selection
+  // Match RN 0.88.2: apply matching-token text first, then skip a selection
   // whose positions cannot be resolved. The paired -1 sentinel also skips it.
   if (selectionStart >= 0 && selectionEnd >= selectionStart && selectionEnd <= size) {
     changed = true;
