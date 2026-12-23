@@ -48,20 +48,21 @@ it; fix it in a pull request of its own.
 
 ## Team
 
-[@mikevocalz](https://github.com/mikevocalz) owns the repository and decides
-exceptions. The roles below come from the [workstream roster](../platform-modernization/ROSTER.md)
-and are **unassigned**. Name a DRI and a reviewer in each pull request; the
-reviewer must not be its author.
+[@mikevocalz](https://github.com/mikevocalz) owns the repository, decides
+exceptions and is DRI for every role below until someone else takes one. The
+roles come from the [workstream roster](../platform-modernization/ROSTER.md).
+**No independent reviewer is named yet.** The last column says what kind of
+person to ask; name one in each pull request, and never its author.
 
-| Role                                | Owns                                                                        | Threats    | Reviewed by                        |
-| ----------------------------------- | --------------------------------------------------------------------------- | ---------- | ---------------------------------- |
-| QNX systems engineer                | security policy, abilities, `native/platform/qnx`, `tools/qnx-winmgr`       | Q1         | IPC/security reviewer              |
-| QNX release/toolchain engineer      | `cmake/toolchains/`, `scripts/validate-qnx-805-cross.sh`, `scripts/webgpu/` | Q2, Q3     | QNX regression owner               |
-| Native memory/media engineer        | `vnext/src/views/qt/image/`, `native/qt/svg/`                               | Q2, Q6     | C++ concurrency reviewer           |
-| API architect                       | network and file policy, `QtWebSocketTransport.cpp`, `QtImageFetcher.cpp`   | Q4, Q6     | Security + native systems reviewer |
-| Metro/Expo developer tools engineer | `packages/react-native-qnx-cli/`, `QnxDevSupport.cpp`                       | Q5, Q7     | Release lead                       |
-| Release/dependency engineer         | `.github/`, lockfiles, runner publishing                                    | Q7, Q8, Q9 | Security/QA engineer               |
-| Marathon integration engineer       | `native/platform/linux-host`, permissions and packaging                     | Q10        | Shell security reviewer            |
+| Role                                | DRI         | Owns                                                                        | Threats    | Reviewed by                        |
+| ----------------------------------- | ----------- | --------------------------------------------------------------------------- | ---------- | ---------------------------------- |
+| QNX systems engineer                | @mikevocalz | security policy, abilities, `native/platform/qnx`, `tools/qnx-winmgr`       | Q1         | IPC/security reviewer              |
+| QNX release/toolchain engineer      | @mikevocalz | `cmake/toolchains/`, `scripts/validate-qnx-805-cross.sh`, `scripts/webgpu/` | Q2, Q3     | QNX regression owner               |
+| Native memory/media engineer        | @mikevocalz | `vnext/src/views/qt/image/`, `native/qt/svg/`                               | Q2, Q6     | C++ concurrency reviewer           |
+| API architect                       | @mikevocalz | network and file policy, `QtWebSocketTransport.cpp`, `QtImageFetcher.cpp`   | Q4, Q6     | Security + native systems reviewer |
+| Metro/Expo developer tools engineer | @mikevocalz | `packages/react-native-qnx-cli/`, `QnxDevSupport.cpp`                       | Q5, Q7     | Release lead                       |
+| Release/dependency engineer         | @mikevocalz | `.github/`, lockfiles, runner publishing                                    | Q7, Q8, Q9 | Security/QA engineer               |
+| Marathon integration engineer       | @mikevocalz | `native/platform/linux-host`, permissions and packaging                     | Q10        | Shell security reviewer            |
 
 ### Reference roster
 
