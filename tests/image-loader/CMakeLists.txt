@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(rnqnx_image_loader_tests LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Network Qml Quick)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Network Qml Quick)
 add_executable(qnx_image_cache_test
   QtImageCacheTest.cpp
   ../../vnext/src/runtime/QtImageCache.cpp

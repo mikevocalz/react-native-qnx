@@ -42,7 +42,7 @@ This path runs on a Mac or Linux machine and needs no QNX SDP and no board. It b
 renderer, so the first CMake configure downloads and compiles Hermes, folly and Boost, which takes a
 while. It proves your JavaScript bundles and renders. It does not prove anything about QNX.
 
-You need Node 26 or newer, pnpm 12.26.0, CMake, Ninja and Qt 6.11.1 or newer
+You need Node 26 or newer, pnpm 12.26.0, CMake, Ninja and Qt 6.12.0 or newer
 ([toolchain notes](docs/toolchain.md)).
 
 ```bash
@@ -139,7 +139,7 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 ## Requirements
 
 - Host for JavaScript work: macOS or Linux, Node 26 or newer, pnpm 12.26.0.
-- Host renderer: Qt 6.12.1 LTS for development and CI (minimum compatible Qt 6.11.1), CMake and Ninja. On Ubuntu, full-renderer builds with Qt 6.12.1 Multimedia also need the VA-API libraries (`libva2` and `libva-drm2`). The quick start commands were run on macOS with Qt 6.12.0, CMake 4.4.5 and Ninja 1.13.2 ([receipt](docs/evidence/quickstart-host-2026-11-19.md)).
+- Host renderer: Qt 6.12.1 LTS for development and CI (minimum Qt 6.12.0, the `find_package(Qt6 6.12.0 ...)` floor in `CMakeLists.txt`), CMake and Ninja. On Ubuntu, full-renderer builds with Qt 6.12.1 Multimedia also need the VA-API libraries (`libva2` and `libva-drm2`). The quick start commands were run on macOS with Qt 6.12.0, CMake 4.4.5 and Ninja 1.13.2 ([receipt](docs/evidence/quickstart-host-2026-11-19.md)).
 - QNX cross-builds: an x86-64 Linux host (Ubuntu 24.04 is the canonical one) with a licensed QNX SDP
   8.0.5, because SDP 8.0 ships Linux and Windows host tools only. `pnpm qnx doctor` reports gaps.
 - Target: a Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 image, or a stock Pi 4 or Pi 5 on QSTI

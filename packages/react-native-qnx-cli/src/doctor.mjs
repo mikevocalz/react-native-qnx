@@ -222,7 +222,7 @@ function identityToolCheck(tool) {
   return {
     id: 'identity-tool',
     status: 'not-checked',
-    message: `rnqnx_identity_tool is not built yet. prepare-native builds it in ${identityToolBuildDirectory()} with CMake and Qt 6.11.1 or later before generating the icon set; doctor runs no compiler.`,
+    message: `rnqnx_identity_tool is not built yet. prepare-native builds it in ${identityToolBuildDirectory()} with CMake and Qt 6.12.0 or later before generating the icon set; doctor runs no compiler.`,
   };
 }
 

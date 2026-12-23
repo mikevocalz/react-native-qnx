@@ -46,7 +46,7 @@ rendering check on 2026-11-07.
 
 The repository's [ADR-0001](../adr/0001-qt-quick-backend.md) requires a documented
 licensing determination before acquiring, building, or deploying Qt for QNX.
-The current native graph requires Qt 6.11.1 or newer, including Core, Gui, Qml,
+The current native graph requires Qt 6.12.0 or newer, including Core, Gui, Qml,
 Quick, and Network. Do not replace it with an older package or a different
 renderer to skip that gate.
 

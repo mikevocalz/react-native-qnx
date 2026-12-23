@@ -2,7 +2,7 @@
 
 Use the `linux-x86_64-expo-runner-<commit>` artifact of a successful **Linux Expo host development runner** workflow. The ZIP contains the executable archive, the runner manifest and descriptor, plus the screenshot and logs from an external app loaded over Metro on a fresh Ubuntu host.
 
-The runner requires x86-64 Ubuntu 24.04 or a compatible Linux environment, the official Qt 6.11.1 desktop distribution with Qt Quick and Qt WebSockets, and its normal system library dependencies. Activate that Qt installation so its libraries and platform plugins are discoverable. The runner includes Hermes and JSI beside the executable. Its built-in module inventory is in `rnqnx-runtime.json`; apps requiring additional native packages need a custom build.
+The runner requires x86-64 Ubuntu 24.04 or a compatible Linux environment, the official Qt 6.12.1 desktop distribution (the version the runner workflow builds against; Qt 6.12.0 is the floor) with Qt Quick and Qt WebSockets, and its normal system library dependencies. Activate that Qt installation so its libraries and platform plugins are discoverable. The runner includes Hermes and JSI beside the executable. Its built-in module inventory is in `rnqnx-runtime.json`; apps requiring additional native packages need a custom build.
 
 From the unzipped artifact, verify and extract the runner in a new directory:
 

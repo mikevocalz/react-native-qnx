@@ -215,7 +215,7 @@ Run the native loader fixture with the selected Qt installation:
 
 ```sh
 cmake -S tests/image-loader -B build/image-loader -G Ninja \
-  -DCMAKE_PREFIX_PATH=/path/to/Qt/6.11.1/gcc_64
+  -DCMAKE_PREFIX_PATH=/path/to/Qt/6.12.1/gcc_64
 cmake --build build/image-loader
 ctest --test-dir build/image-loader --output-on-failure
 ```
@@ -229,7 +229,7 @@ leaves the owner loop responsive, that another loader's memory clear prevents
 late cache publication, and that destroying the loader releases pending owner
 callbacks. It resolves and reads a prefetched entry through the real Qt Quick
 provider. CI runs this test with exact Qt
-6.11.1 and uploads its CTest evidence.
+6.12.1 and uploads its CTest evidence.
 
 The expo-image functions and the view run on real Hermes in two more host tests,
 `rnqnx_expo_image_module_host_test` (JavaScript calls the module: prefetch, cache

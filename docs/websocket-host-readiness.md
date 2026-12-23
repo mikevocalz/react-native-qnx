@@ -39,13 +39,13 @@ The host test rejects an ephemeral, self-signed local TLS endpoint; trusted remo
 
 ## Reproduce host checks
 
-Use Qt **6.11.1**, including `Core`, `Network`, and `WebSockets`, the repository's
+Use Qt **6.12.0** or newer (CI installs 6.12.1), including `Core`, `Network`, and `WebSockets`, the repository's
 Node/pnpm versions, CMake 3.31.9 or later, a C++20 compiler, and OpenSSL's CLI and
 Qt TLS backend. Install the exact pnpm lockfile before enabling JSI tests.
 
 ```sh
 cmake -S . -B build/websocket -G Ninja \
-  -DCMAKE_PREFIX_PATH=/path/to/Qt/6.11.1/gcc_64 \
+  -DCMAKE_PREFIX_PATH=/path/to/Qt/6.12.1/gcc_64 \
   -DCMAKE_BUILD_TYPE=Release \
   -DRNQNX_ENABLE_WEBSOCKETS=ON \
   -DRNQNX_FETCH_REACT_NATIVE_DEPS=OFF \
@@ -86,7 +86,7 @@ This is a host experiment and does not modify the accepted QNX module subset.
 Before a later PR may enable QNX, it must satisfy
 [Qt module build discipline](build-qt-modules.md):
 
-- Confirm the licensed SDP and the same Qt 6.11.1 source tag on the target.
+- Confirm the licensed SDP and the same Qt 6.12.0 source tag on the target.
 - Review Network and Tier 2 WebSockets licensing/justification against ADR-0011.
 - Record before/after target binary-size and cross-build-time deltas, including
   transitive TLS and deployment dependencies. The current values are **TBD**.

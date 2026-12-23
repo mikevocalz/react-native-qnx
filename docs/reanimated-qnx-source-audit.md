@@ -94,7 +94,7 @@ may help implementation, but their existence does not establish RNGH parity.
 
 ## Try the opt-in input lifecycle fixes
 
-Use Linux with the repository's pinned Node/pnpm dependencies, Qt 6.11.1,
+Use Linux with the repository's pinned Node/pnpm dependencies, Qt 6.12.1,
 Clang, Ninja and CMake 3.31.10, as installed by
 [the full host workflow](../.github/workflows/host-renderer.yml). The full
 renderer build also needs its Hermes and React Native dependencies. This option

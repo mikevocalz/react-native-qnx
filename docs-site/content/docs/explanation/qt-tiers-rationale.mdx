@@ -24,7 +24,7 @@ Tier 3  excluded           conflicts with Yoga, no QNX backend, or deprecated up
 
 ## What each tier means
 
-**Tier 0** is the minimum for the renderer. The host build declares `set(RNQNX_QT_HOST_MODULES Core Gui Qml Quick)` in `CMakeLists.txt`, and the view target links `Qt6::Quick`, `Qt6::Qml` and `Qt6::Gui`. Those four support `QtQuickItemFactory`, `QnxImageProvider` and `QtQuickMountingLayer` (see [architecture](/docs/explanation/architecture)). Qt Network joined Tier 0 for the image loader: `cmake/RnqnxReactQt.cmake` runs `find_package(Qt6 6.11.1 REQUIRED COMPONENTS Network)` and links `Qt6::Network` directly. The build document says this is declared on purpose instead of relying on transitive linking. ADR-0011 also lists Qt Shader Tools as Tier 0 for build-time shader processing.
+**Tier 0** is the minimum for the renderer. The host build declares `set(RNQNX_QT_HOST_MODULES Core Gui Qml Quick)` in `CMakeLists.txt`, and the view target links `Qt6::Quick`, `Qt6::Qml` and `Qt6::Gui`. Those four support `QtQuickItemFactory`, `QnxImageProvider` and `QtQuickMountingLayer` (see [architecture](/docs/explanation/architecture)). Qt Network joined Tier 0 for the image loader: `cmake/RnqnxReactQt.cmake` runs `find_package(Qt6 6.12.0 REQUIRED COMPONENTS Network)` and links `Qt6::Network` directly. The build document says this is declared on purpose instead of relying on transitive linking. ADR-0011 also lists Qt Shader Tools as Tier 0 for build-time shader processing.
 
 **Tier 1** holds modules that back a specific component or API: Quick Controls 2 and its Basic style, Quick Effects, SVG, Multimedia, Quick Dialogs 2, Image Formats and SQL. All are LGPLv3 or GPLv2. The rule is "adopt only when the feature lands", one module per change.
 

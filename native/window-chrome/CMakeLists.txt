@@ -9,7 +9,7 @@ if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
   message(FATAL_ERROR "The isolated window chrome test lane runs on Linux or macOS hosts")
 endif()
 set(CMAKE_AUTOMOC ON)
-find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui GuiPrivate Qml Quick Test)
+find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui GuiPrivate Qml Quick Test)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/RnqnxWindowChrome.cmake")
 
 if(RNQNX_WINDOW_CHROME_SANITIZERS)

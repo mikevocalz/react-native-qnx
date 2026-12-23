@@ -364,7 +364,7 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 
 ### Renderer-ON hosted job times out on SVG corpus shards
 
-- **Symptom:** The `Qt 6.11 / RN 0.88 / Hermes` renderer-ON lane fails with a 300-second CTest timeout on two SVG corpus shards, while renderer-OFF passes.
+- **Symptom:** The `Host renderer (input lifecycle ON)` lane (named `Qt 6.11 / RN 0.88 / Hermes` until 2026-12-17) fails with a 300-second CTest timeout on two SVG corpus shards, while renderer-OFF passes.
 - **Cause:** Not established. A later head passed all nine hosted workflows at the original limits, and the successful run does not identify the earlier cause. A mount profile cut Complex-1 from 244.5 to 181.2 seconds, but that does not explain the failure.
 - **Fix:** Keep the failed log. Do not infer the cause from the passing run, and do not raise the timeouts to hide it. Review the exact-head results.
 - **Evidence:** `docs/handoff/BLOCKERS.md` (PR 161 notes), `docs/handoff/CURRENT_STATE.md` (PR 161 sections).

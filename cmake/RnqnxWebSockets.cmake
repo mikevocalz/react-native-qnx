@@ -7,7 +7,7 @@ if(RNQNX_ENABLE_WEBSOCKETS)
   # QNX: Qt WebSockets cross-built from the public Qt 6.12.0 source
   # (scripts/qt-public/build-websockets-qnx.sh); size and build time are in
   # docs/build-qt-modules.md.
-  find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Network WebSockets)
+  find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Network WebSockets)
   add_library(rnqnx_websocket_transport STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtWebSocketTransport.cpp")
   target_include_directories(rnqnx_websocket_transport PUBLIC

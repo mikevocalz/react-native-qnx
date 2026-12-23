@@ -9,7 +9,7 @@ A host test runs on your computer. It needs no board and no SDP. The repository 
 
 - An installed checkout: `pnpm install --frozen-lockfile` (Node 26.13.0, pnpm 12.26.0).
 - If you start Node programs that call `pnpm`, a pnpm that works under `spawnSync`. See [Set up the toolchain](/docs/how-to/set-up-toolchain) for the `install.js` step.
-- For C++ tests: CMake, Ninja, clang and Qt 6.11.1 or newer, as for the host renderer.
+- For C++ tests: CMake, Ninja, clang and Qt 6.12.0 or newer, as for the host renderer.
 
 ## 1. Write a JavaScript test
 
@@ -60,7 +60,7 @@ set_tests_properties(rnqnx_gesture_core_test PROPERTIES
                      PASS_REGULAR_EXPRESSION "RNQNX_GESTURE_CORE_OK")
 ```
 
-Add your source file under `tests/cpp/`, an executable target with `rnqnx_enable_strict_warnings(<target>)`, and the two calls above. Tests that need Qt are only defined when CMake finds Qt 6.11.1 or newer. Existing tests include the Hermes runtime, the Qt Quick mounting layer, Fabric mutation conversion, shadow-tree mounting and the QNX Screen wrapper against a test-only implementation of the documented Screen C API.
+Add your source file under `tests/cpp/`, an executable target with `rnqnx_enable_strict_warnings(<target>)`, and the two calls above. Tests that need Qt are only defined when CMake finds Qt 6.12.0 or newer. Existing tests include the Hermes runtime, the Qt Quick mounting layer, Fabric mutation conversion, shadow-tree mounting and the QNX Screen wrapper against a test-only implementation of the documented Screen C API.
 
 Run them:
 
@@ -70,7 +70,7 @@ pnpm test:cpp:host
 
 The script picks the `macos-host-tests` or `linux-host-tests` preset, runs `cmake --fresh --preset <preset>`, builds, then runs `ctest --preset <preset>`. The preset turns on `BUILD_TESTING` and `RNQNX_ENABLE_HOST_SANITIZERS`. The first configure downloads pinned native dependencies and Hermes source, so it needs network and several gigabytes of disk.
 
-Not run in this docs pass: `pnpm test:cpp:host`. A full run was not attempted because disk was near its limit. For the stricter Linux lane, the repository's [host renderer validation](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/testing-host-renderer.md) requires Qt 6.11.1, clang with the system libstdc++ ABI, CMake 3.31.9 or newer, ICU headers and a nine-test inventory, and is run with `node scripts/validate-host-renderer.mjs`.
+Not run in this docs pass: `pnpm test:cpp:host`. A full run was not attempted because disk was near its limit. For the stricter Linux lane, the repository's [host renderer validation](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/testing-host-renderer.md) requires Qt 6.12.0 or newer, clang with the system libstdc++ ABI, CMake 3.31.9 or newer, ICU headers and a nine-test inventory, and is run with `node scripts/validate-host-renderer.mjs`.
 
 ## What a host test proves
 
@@ -87,7 +87,7 @@ Host tests compile the Screen wrapper against a fake Screen, and they validate o
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `ERR_INVALID_ARG_TYPE` at `braces-security.test.mjs`                          | Node cannot start pnpm. Run `node <prefix>/node_modules/pnpm/install.js` once.                                             |
 | `QNX consumer needs a QNX toolchain` at `qnx-consumer-native-config.test.mjs` | The test configures the QNX consumer on a host without a QNX toolchain. It fails on macOS here. Run your own file instead. |
-| Qt tests are missing                                                          | CMake did not find Qt 6.11.1 or newer, so the Qt targets are not defined.                                                  |
+| Qt tests are missing                                                          | CMake did not find Qt 6.12.0 or newer, so the Qt targets are not defined.                                                  |
 
 ## Reference
 

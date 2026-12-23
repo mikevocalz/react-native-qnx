@@ -82,7 +82,7 @@ Where the record and the tree differ:
 
 What host tests and CI cover:
 
-- `.github/workflows/window-chrome.yml` builds `native/window-chrome` with Qt 6.11.1 on Ubuntu, with sanitizers off and on, and runs `ctest`. It triggers on changes under `native/window-chrome/`, `cmake/RnqnxWindowChrome.cmake` and `cmake/WindowChromeQml.h.in`.
+- `.github/workflows/window-chrome.yml` builds `native/window-chrome` with Qt 6.12.1 on Ubuntu, with sanitizers off and on, and runs `ctest`. It triggers on changes under `native/window-chrome/`, `cmake/RnqnxWindowChrome.cmake` and `cmake/WindowChromeQml.h.in`.
 - `docs/evidence/window-chrome-host-2026-11-12/` holds five 2x frames (`macos-default-2x.png`, `macos-hidden-2x.png`, `qnx-macos-2x.png`, `qnx-windows-2x.png`, `windows-default-2x.png`). `docs/getting-started/window-chrome.md` states they come from the offscreen QPA with Qt 6.12.0 on a macOS host, not QNX output, and that the `qnx-*` frames use the QNX capability table on the host.
 - `tests/js/window-chrome-descriptor.test.mjs` checks the descriptor against the shared fixtures.
 

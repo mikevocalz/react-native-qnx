@@ -250,7 +250,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
         "RNQNX_BUILD_REACT_QNX requires RNQNX_FETCH_REACT_NATIVE_DEPS=ON")
     endif()
 
-    find_package(Qt6 6.11.1 REQUIRED COMPONENTS Core Gui Qml Quick)
+    find_package(Qt6 6.12.0 REQUIRED COMPONENTS Core Gui Qml Quick)
     message(STATUS
       "Qt ${Qt6_VERSION} found; building full React/Fabric/Qt Quick QNX targets")
 
@@ -369,12 +369,12 @@ else()
     # The host component list is the source of truth; see docs/build-qt-modules.md.
     set(RNQNX_QT_HOST_MODULES Core Gui Qml Quick)
     if(RNQNX_REQUIRE_FULL_HOST_RENDERER)
-      find_package(Qt6 6.11.1 REQUIRED COMPONENTS ${RNQNX_QT_HOST_MODULES})
+      find_package(Qt6 6.12.0 REQUIRED COMPONENTS ${RNQNX_QT_HOST_MODULES})
     else()
-      find_package(Qt6 6.11.1 COMPONENTS ${RNQNX_QT_HOST_MODULES} QUIET)
+      find_package(Qt6 6.12.0 COMPONENTS ${RNQNX_QT_HOST_MODULES} QUIET)
     endif()
     if(Qt6_FOUND)
-      message(STATUS "Qt ${Qt6_VERSION} found; building Qt Quick host targets (minimum 6.11.1)")
+      message(STATUS "Qt ${Qt6_VERSION} found; building Qt Quick host targets (minimum 6.12.0)")
 
       rnqnx_add_qt_views_target()
 
@@ -703,7 +703,7 @@ else()
         PASS_REGULAR_EXPRESSION "RNQNX_QTQUICK_HOST_OK items=1000"
       )
     else()
-      message(STATUS "Qt6 >= 6.11.1 not found; skipping Qt Quick host targets")
+      message(STATUS "Qt6 >= 6.12.0 not found; skipping Qt Quick host targets")
     endif()
   endif()
 
@@ -723,7 +723,7 @@ if(RNQNX_BUILD_MARATHON_HOST)
   if(NOT TARGET rnqnx_react_host)
     message(FATAL_ERROR
       "Marathon host requires the existing Qt/Hermes/Fabric renderer target; "
-      "install the documented Qt host modules (>=6.11.1)")
+      "install the documented Qt host modules (>=6.12.0)")
   endif()
   if(RNQNX_MARATHON_HOST_NITRO AND NOT RNQNX_ENABLE_NITRO_QT_DISPATCHER)
     message(FATAL_ERROR

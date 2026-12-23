@@ -13,6 +13,11 @@ Both have since run on the Pi 400: see
 [2026-11-19 gallery runs](evidence/pr149-pi400-run2-2026-11-19/README.md)
 (public-source Qt 6.12.0, 1024x768).
 
+The host Qt floor is Qt 6.12.0: every `find_package(Qt6 ...)` in the CMake
+graph asks for 6.12.0, and `scripts/doctor.sh` warns below it. CI installs
+Qt 6.12.1, and the QNX runtime is built from public Qt 6.12.0 sources
+([packaging](packaging.md)). Qt 6.11.x is no longer supported.
+
 ## Historical baseline (2026-08-14, superseded)
 
 The following baseline described the workspace before the licensed SDP and Pi

@@ -37,7 +37,7 @@ The view, mounting and module layers can reach a working state before the Window
 
 ## What the source tree shows
 
-Rule 4 is in `CMakeLists.txt`. The Qt host modules (`Core Gui Qml Quick`) are found with `find_package(Qt6 6.11.1 COMPONENTS ... QUIET)` unless `RNQNX_REQUIRE_FULL_HOST_RENDERER` is set, and a comment cites ADR-0010 and the optionality. Other targets, such as the React-on-Qt build, require Qt6 6.11.1 outright, so the optional path covers the base host renderer only.
+Rule 4 is in `CMakeLists.txt`. The Qt host modules (`Core Gui Qml Quick`) are found with `find_package(Qt6 6.12.0 COMPONENTS ... QUIET)` unless `RNQNX_REQUIRE_FULL_HOST_RENDERER` is set, and a comment cites ADR-0010 and the optionality. Other targets, such as the React-on-Qt build, require Qt6 6.12.0 outright, so the optional path covers the base host renderer only.
 
 Rule 2 names `native/platform/macos-host`. That directory currently holds only a `.gitkeep`, so the isolation seam exists as a reserved location and no macOS-only code lives behind it yet. `native/platform/linux-host` contains `nitro/` and a README, and `native/platform/qnx` holds `application`, `forge`, `screen` and `tools`.
 
@@ -49,4 +49,4 @@ The record's own measurement, 1,000 `Rectangle`-backed items on Qt 6.11.1, is qu
 
 ## What would reverse this
 
-The record names no trigger. Its alternatives section says the Linux container option is "worth revisiting when the SDP host exists," and its Notes require re-auditing every host-used Qt symbol against the pinned Qt LTS once that tag is selected. The Qt 6.12.0 source is now the pin ([ADR-0001](/docs/explanation/adr/0001-qt-quick-backend)), and the tree still sets a 6.11.1 minimum for the host. `docs/cited-seams.md` repeats the requirement to re-audit against the pinned LTS tag. Whether that re-audit is complete was not verified for this page.
+The record names no trigger. Its alternatives section says the Linux container option is "worth revisiting when the SDP host exists," and its Notes require re-auditing every host-used Qt symbol against the pinned Qt LTS once that tag is selected. The Qt 6.12.0 source is now the pin ([ADR-0001](/docs/explanation/adr/0001-qt-quick-backend)), and the tree now sets a matching 6.12.0 minimum for the host. `docs/cited-seams.md` repeats the requirement to re-audit against the pinned LTS tag. Whether that re-audit is complete was not verified for this page.

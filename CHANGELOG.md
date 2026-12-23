@@ -44,6 +44,15 @@ when package manifests and independent release units are created.
   `autoCorrect` to Qt as input method hints, and `returnKeyType` as a
   single-line field's enter key type.
 
+### Changed
+
+- The host Qt floor is now Qt 6.12.0, up from 6.11.1. Every
+  `find_package(Qt6 ...)` in the root, `cmake/`, `native/` and `tests/` CMake
+  projects asks for 6.12.0, and `scripts/doctor.sh` warns below it. This
+  matches the Qt 6.12.1 that CI installs and the public Qt 6.12.0 QNX runtime.
+  A host with Qt 6.11.x must upgrade before it configures the Qt targets.
+  The Alpine VM run of the Wayland shell host used Qt 6.11.1 and has not been repeated at 6.12.
+
 ### Fixed
 
 - `Modal` `onShow` now fires once when the modal enters the window, and

@@ -1,7 +1,7 @@
 # Render an inline SVG document
 
 `QtSvgDocument` is an experimental Fabric component backed by Qt SVG. Build the
-host with `RNQNX_ENABLE_QT_SVG=ON` and install Qt 6.11.1's SVG module. Import the
+host with `RNQNX_ENABLE_QT_SVG=ON` and install the SVG module of Qt 6.12.0 or newer. Import the
 component from `@rn-qnx/react-native-qnx/qt`.
 
 ```tsx
