@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/rnqnx-skia">
+    <file alias="sample">QtSkiaContext.h</file>
+  </qresource>
+</RCC>

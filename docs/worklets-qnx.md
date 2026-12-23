@@ -147,7 +147,7 @@ Not measured: frame pacing against the display, behavior while JS is busy.
 
 ## Drawer idle and wake
 
-Worklets 0.14.1 schedules a native frame when a callback or finalizer needs one.
+Worklets 0.14.2 schedules a native frame when a callback or finalizer needs one.
 Reanimated 4.8.1 requests mapper passes when inputs change. QNX uses these
 published implementations directly. Its native scheduler preserves the
 Worklets FIFO and defers jobs queued during inline execution to a later Qt
