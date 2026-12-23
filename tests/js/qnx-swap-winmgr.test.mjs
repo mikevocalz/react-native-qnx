@@ -3,7 +3,7 @@
 // idempotence, --check, --undo and the automatic rollback.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -182,9 +182,13 @@ try {
     for (const row of rows) {
       try {
         process.kill(Number(row.split(' ')[0]), 'SIGTERM');
-      } catch {}
+      } catch {
+        // Already exited.
+      }
     }
-  } catch {}
+  } catch {
+    // No process table: the test started nothing.
+  }
   await new Promise((r) => setTimeout(r, 200));
   await rm(dir, { recursive: true, force: true });
 }

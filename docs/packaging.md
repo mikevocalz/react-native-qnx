@@ -289,8 +289,9 @@ rendered-window proof remain pending.
 
 `@rn-qnx` is provisional. Do not publish until the owner supplies the real npm
 organization, package ownership, provenance/authentication policy, and
-CODEOWNERS identities. Independent release-please units and per-package
-changelogs begin only after real package manifests exist.
+CODEOWNERS identities. Per-package changelogs, automated versioning and npm
+publishing are not set up; [CONTRIBUTING.md](../CONTRIBUTING.md#releases) lists
+the release tooling that exists today.
 
 ## Release evidence
 
@@ -342,7 +343,7 @@ The three modes, what each needs, and how to choose between them are in
       "kind": "development",
       "versions": {
         "reactNativeQnx": "0.1.0",
-        "reactNative": "0.88.1",
+        "reactNative": "0.88.2",
         "hermes": "<version>",
         "qt": "6.12.0",
         "sdp": "8.0.5"
@@ -411,7 +412,7 @@ identity fields). `rnqnx runner pack` writes both from the same values.
   "target": "macos-arm64",
   "versions": {
     "reactNativeQnx": "0.1.0",
-    "reactNative": "0.88.1",
+    "reactNative": "0.88.2",
     "hermes": "hermes-v260318099.0.5",
     "qt": "6.12.0",
     "sdp": null

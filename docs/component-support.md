@@ -246,6 +246,8 @@ Marathon/Wayland remain unverified.
 | -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | String content             | ✅     | Fragments flattened onto a Qt Quick `Text` item.                                                                                                       |
 | `fontSize`, `color`        | ✅     | Applied per fragment.                                                                                                                                  |
+| Font attributes            | ✅     | Host-tested only. `fontWeight`, italic `fontStyle`, `letterSpacing` and `textDecorationLine` are measured and painted with one QFont (`QtTextFont.h`). |
+| `textAlign`, `lineHeight`  | ✅     | Host-tested only. Taken from the first fragment for the whole item. `end` maps to the right edge; `baseWritingDirection` is not read.                  |
 | Mixed styling in one block | ✅     | Carried as Qt rich text, because Qt Quick's `Text` applies one font and colour to the whole item.                                                      |
 | Wrapping                   | ✅     | Measured with `QTextLayout` against the available width; the item is set to wrap so paint matches layout.                                              |
 | `numberOfLines`            | ✅     | Limits measured lines and sets Qt Quick `maximumLineCount`; `elide` is applied when the line limit is active.                                          |

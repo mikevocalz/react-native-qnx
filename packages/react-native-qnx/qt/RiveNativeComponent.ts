@@ -1,4 +1,4 @@
-import type { CodegenTypes, HostComponent, ViewProps } from 'react-native';
+import type { CodegenTypes, ViewProps } from 'react-native';
 import { codegenNativeComponent } from 'react-native';
 
 type RiveError = Readonly<{ message: string }>;
@@ -17,4 +17,4 @@ interface NativeProps extends ViewProps {
   onRiveReady?: CodegenTypes.DirectEventHandler<RiveReady>;
 }
 
-export default codegenNativeComponent<NativeProps>('QnxRiveView') as HostComponent<NativeProps>;
+export default codegenNativeComponent<NativeProps>('QnxRiveView');

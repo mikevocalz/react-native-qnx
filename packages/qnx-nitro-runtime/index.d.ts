@@ -7,7 +7,13 @@
  * and lifecycle controls are not implemented.
  */
 export interface QnxPlatformInfo {
-  /** OS identity produced by the native QNX runtime. */
+  /**
+   * OS identity produced by the native QNX runtime. The portable spec
+   * (specs/PlatformInfo.nitro.ts) declares `string` because MarathonOS shares
+   * it; the QNX class always returns `'qnx'` (cpp/QnxPlatformInfo.cpp), so this
+   * QNX-only binding narrows it. tests/types/public-api.ts pins the narrowing
+   * to the spec.
+   */
   readonly platform: 'qnx';
   /** CPU architecture reported by the native runtime. */
   readonly architecture: string;
@@ -126,7 +132,7 @@ export type Unsubscribe = () => void;
 
 export interface CloseOptions {
   /** Skip the guards. Overrides a guarded close that is pending. */
-  force?: boolean;
+  force?: boolean | undefined;
 }
 
 export type WindowsErrorCode =

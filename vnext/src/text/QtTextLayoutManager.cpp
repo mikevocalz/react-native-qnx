@@ -13,6 +13,9 @@
 
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
 
+#include "react-native-qnx/fabric/QtTextFont.h"
+#include "react-native-qnx/fabric/TextAttributesFont.h"
+
 #include <QFont>
 #include <QFontMetricsF>
 #include <QList>
@@ -27,33 +30,6 @@
 #include <string>
 
 namespace facebook::react {
-namespace {
-
-/// Builds a QFont from a text fragment's attributes. Only the properties Qt can
-/// honour without a font database of its own are read; anything else is left at
-/// Qt's default rather than approximated.
-QFont fontForFragment(const TextAttributes& attributes) {
-  QFont font;
-  if (!attributes.fontFamily.empty()) {
-    font.setFamily(QString::fromStdString(attributes.fontFamily));
-  }
-  if (!std::isnan(attributes.fontSize) && attributes.fontSize > 0) {
-    font.setPixelSize(static_cast<int>(attributes.fontSize));
-  }
-  if (attributes.fontWeight.has_value()) {
-    // React Native's weights are the CSS 100..900 scale; Qt's QFont::Weight is
-    // the same scale in Qt 6, so this is a direct mapping rather than a guess.
-    font.setWeight(static_cast<QFont::Weight>(
-        static_cast<int>(*attributes.fontWeight)));
-  }
-  if (attributes.fontStyle.has_value() &&
-      *attributes.fontStyle == FontStyle::Italic) {
-    font.setItalic(true);
-  }
-  return font;
-}
-
-}  // namespace
 
 TextLayoutManager::TextLayoutManager(
     const std::shared_ptr<const ContextContainer>& contextContainer)
@@ -72,6 +48,10 @@ TextMeasurement TextLayoutManager::measure(
   QString text;
   QList<QTextLayout::FormatRange> formats;
   TextMeasurement::Attachments attachments;
+  // Qt Quick's Text has one line height for the whole item, which the adapter
+  // takes from the first text fragment; the measurement does the same.
+  float lineHeight = 0.0F;
+  bool firstTextFragment = true;
 
   for (const auto& fragment : attributedString.getFragments()) {
     if (fragment.isAttachment()) {
@@ -85,11 +65,20 @@ TextMeasurement TextLayoutManager::measure(
       continue;
     }
 
+    if (firstTextFragment) {
+      firstTextFragment = false;
+      lineHeight = rnqnx::fabric::fixedLineHeight(fragment.textAttributes);
+    }
+
     const QString piece = QString::fromStdString(fragment.string);
     QTextLayout::FormatRange range;
     range.start = static_cast<int>(text.length());
     range.length = static_cast<int>(piece.length());
-    range.format.setFont(fontForFragment(fragment.textAttributes));
+    // The same QFont the mounting layer paints this fragment with
+    // (QtQuickMountingLayer::updateText and the rich-text CSS both come from
+    // rnqnx::fabric::TextFont).
+    range.format.setFont(rnqnx::fabric::makeQFont(
+        rnqnx::fabric::textFontFromAttributes(fragment.textAttributes)));
     formats.append(range);
     text += piece;
   }
@@ -132,7 +121,9 @@ TextMeasurement TextLayoutManager::measure(
     }
     line.setLineWidth(availableWidth);
     line.setPosition(QPointF(0, height));
-    height += line.height();
+    // A fixed line height replaces the natural one, as Qt Quick's Text does in
+    // Text.FixedHeight mode (QQuickTextPrivate::setLineGeometry).
+    height += lineHeight > 0.0F ? static_cast<qreal>(lineHeight) : line.height();
     width = std::max(width, line.naturalTextWidth());
     ++lines;
   }

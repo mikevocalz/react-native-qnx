@@ -20,7 +20,7 @@
     "window.d.ts"
   ],
   "peerDependencies": {
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-nitro-modules": "1.0.0-nightly.145.g8bde43445887",
     "nitro-core": "1.0.0-nightly.145.g8bde43445887"
   },

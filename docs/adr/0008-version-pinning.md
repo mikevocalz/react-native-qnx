@@ -34,7 +34,58 @@ dependency exactly.
 The current Nitro v1 source pin for core, modules and Nitrogen is
 `1.0.0-nightly.145.g8bde43445887`. Existing device receipts describe older builds.
 
-As of 2026-10-01 the direct development line is:
+### Current line (2026-12-21)
+
+Read from `package.json`, `pnpm-workspace.yaml` and `pnpm-lock.yaml` at this
+date. The v1.0.0 release (2026-12-17) is on this line except Nitro, which moved
+from nightly 141 to 145 afterwards.
+
+- Expo 58.1.1 / SDK 58 (`babel-preset-expo` 58.0.28)
+- React Native 0.88.1 and `@react-native/metro-config` 0.88.1
+- React 19.3.0
+- Metro 0.88.1 for Expo's bundler; React Native's own Metro config package
+  resolves `metro-config` 0.87.1
+- Nitro core, `react-native-nitro-modules` and Nitrogen
+  `1.0.0-nightly.145.g8bde43445887`
+- TypeScript 7.0.2, with `@typescript/typescript6` 6.0.2 for the compiler API
+  used by the platform codegen scripts
+- `@types/react` 19.3.3, `@types/node` 26.6.11
+- Prettier 3.10.2
+- Node.js 26 or later (`engines.node` `>=26.0.0`)
+- pnpm 12.26.0 (`packageManager`)
+- Qt 6.12. The public-source QNX runtime and the device receipts use Qt
+  6.12.0. Qt 6.12.1 is published, but no QNX runtime has been rebuilt with it
+  ([compatibility matrix](../getting-started/compatibility-matrix.md)).
+
+The lockfile resolves:
+
+- `expo-modules-core` 58.2.1
+- `@expo/metro` 58.1.0
+- `@expo/metro-config` 58.0.25
+- `expo-modules-autolinking` 58.1.0, pinned by override so
+  `patches/expo-modules-autolinking@58.1.0.patch` applies
+- `hermes-compiler` 260318099.0.5, the exact version React Native 0.88.1 pins
+- bundled Hermes source tag `hermes-v260318099.0.5`
+
+Patched dependencies are listed under `patchedDependencies` in
+`pnpm-workspace.yaml`: Nitro core, React Native 0.88.1, expo-modules-autolinking
+and the braces backport ([braces](../security/braces.md)).
+
+Security overrides remain scoped to their consumer and require a source
+call-site check (`pnpm validate:dependencies`). The former `xcode>uuid`
+override is gone: `xcode` 4 no longer depends on `uuid`, and the validator
+asserts that.
+
+React Native's installed `sdks/.hermesv1version` is the source of truth for
+the bundled Hermes identity. The QNX Hermes transforms are audited against
+`260318099.0.5`; the RN 0.86 line `250829098.0.16` patch is historical.
+
+Yoga is recorded only as the source snapshot bundled with the selected React
+Native package. The project does not invent a standalone Yoga version.
+
+### History: the 2026-10-01 line
+
+Kept as recorded then:
 
 - Expo 58.0.0 / SDK 58
 - React Native 0.88.0-rc.3
@@ -51,32 +102,12 @@ As of 2026-10-01 the direct development line is:
 - Node.js 26+
 - pnpm 12.8.1
 
-Expo 58.0.0 is intentionally selected even though npm still labels SDK 57 as
-`latest` and SDK 58 as `next` on 2026-10-01. SDK 58 is the product target,
-and its published Expo manifest tests React 19.3.0 with React Native
-0.88.0-rc.3.
-
-The regenerated lockfile currently resolves:
-
-- `expo-modules-core` 58.0.9
-- `@expo/metro` 58.0.0-rc.0
-- `@expo/metro-config` 58.0.6
-- `hermes-compiler` 260318099.0.4
-- bundled Hermes source tag `hermes-v260318099.0.2`
-
-Security overrides remain scoped to their consumer and require a source
-call-site check. The current `xcode>uuid` override resolves uuid 11.1.1; the
-validator confirms that installed `xcode/lib/pbxProject.js` still calls
-`uuid.v4()` and that the overridden CommonJS package exports that function.
-
-React Native's installed `sdks/.hermesv1version` is the source of truth for
-the bundled Hermes identity. The previous QNX Hermes work was performed against
-the RN 0.86 Hermes line `250829098.0.16`. Its patch is historical evidence
-only until rebased and revalidated against the SDK-58/RN-0.88 Hermes source line
-`260318099.0.2` (with `hermes-compiler` 260318099.0.4).
-
-Yoga is recorded only as the source snapshot bundled with the selected React
-Native package. The project does not invent a standalone Yoga version.
+Expo 58.0.0 was selected even though npm still labelled SDK 57 as `latest` and
+SDK 58 as `next` on 2026-10-01; its manifest then tested React 19.3.0 with React
+Native 0.88.0-rc.3. The lockfile resolved `expo-modules-core` 58.0.9,
+`@expo/metro` 58.0.0-rc.0, `@expo/metro-config` 58.0.6, `hermes-compiler`
+260318099.0.4 and Hermes source tag `hermes-v260318099.0.2`, and an
+`xcode>uuid` override resolved uuid 11.1.1.
 
 ## Executable source contract
 
@@ -87,7 +118,9 @@ Native package. The project does not invent a standalone Yoga version.
 - the selected React Native peer range accepts React 19.3.0;
 - Nitro Modules and Nitrogen remain on one compatible release line;
 - Expo's resolved core/Metro packages remain on SDK 58;
-- the RN Metro config resolves the selected Metro 0.87.x line;
+- React Native's Metro config and Expo's Metro each match the range their
+  publisher declares (RN 0.88 loads Metro 0.87 config; Expo 58.1 bundles
+  with Metro 0.88);
 - React Native's Hermes source tag matches its installed compiler identity;
 - selected Fabric, Yoga, Expo Modules, Nitro, and Metro source symbols still
   exist.
@@ -124,11 +157,11 @@ separate QNX build/runtime gates.
 - **Floating semver ranges:** rejected because native seams can drift between
   installs.
 - **npm `latest` for every package without compatibility checks:** rejected
-  because Expo SDK 58 currently requires a React Native 0.88 release-candidate
-  line while some React Native support packages still expose 0.87.x as their
-  stable dist-tag.
-- **Keep SDK 57 because it is still npm `latest`:** rejected because SDK 58 is
-  the selected product baseline.
+  because Expo's SDK contract can lag or lead npm dist-tags. On 2026-10-01 SDK
+  58 required a React Native 0.88 release candidate while some support
+  packages still tagged 0.87.x as stable.
+- **Keep SDK 57 while it was npm `latest`:** rejected because SDK 58 is the
+  selected product baseline.
 - **Reuse the RN 0.86 Hermes QNX patch unchanged:** rejected because the bundled
   Hermes source identity changed.
 

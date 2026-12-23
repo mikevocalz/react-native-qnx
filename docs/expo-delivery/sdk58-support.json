@@ -1,7 +1,7 @@
 {
   "schema": "rnqnx-expo-sdk-support/v1",
   "sdk": 58,
-  "expoVersion": "58.1.1",
+  "expoVersion": "58.1.4",
   "generatedBy": "scripts/expo-sdk58-support.mjs --write",
   "evidenceScope": "Status: published package contents via jsDelivr. tests: repository tests that load the package, from a scan of tests/. No status is a device run.",
   "counts": {
@@ -12,6 +12,7 @@
     "partial": 4,
     "platform": 1
   },
+  "tested": 14,
   "packages": [
     {
       "name": "@expo/dom-webview",
@@ -63,8 +64,8 @@
     },
     {
       "name": "@expo/metro-runtime",
-      "range": "~58.0.18",
-      "resolved": "58.0.18",
+      "range": "~58.0.19",
+      "resolved": "58.0.19",
       "status": "js-only",
       "reason": "No native code published; bundles as JavaScript.",
       "evidence": {
@@ -75,8 +76,8 @@
     },
     {
       "name": "@expo/ui",
-      "range": "~58.1.0",
-      "resolved": "58.1.0",
+      "range": "~58.2.0",
+      "resolved": "58.2.0",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -85,6 +86,7 @@
           "/android/src/main/AndroidManifest.xml",
           "/android/src/main/java/expo/modules/ui/AlertDialogView.kt",
           "/android/src/main/java/expo/modules/ui/AnimatedVisibilityView.kt",
+          "/android/src/main/java/expo/modules/ui/BackHandlerView.kt",
           "/android/src/main/java/expo/modules/ui/BadgedBoxView.kt",
           "/android/src/main/java/expo/modules/ui/BadgeView.kt",
           "/android/src/main/java/expo/modules/ui/BasicAlertDialogView.kt",
@@ -423,8 +425,8 @@
           "/android/src/main/java/com/reactcommunity/rndatetimepicker/RNTimePickerDialogFragment.java",
           "/android/src/main/java/com/reactcommunity/rndatetimepicker/RNTimePickerDisplay.java",
           "/android/src/main/java/com/reactcommunity/rndatetimepicker/TimePickerModule.java",
-          "/android/src/main/res/values/styles.xml",
           "/android/src/main/res/values-night/styles.xml",
+          "/android/src/main/res/values/styles.xml",
           "/android/src/paper/java/com/reactcommunity/rndatetimepicker/NativeModuleDatePickerSpec.java",
           "/android/src/paper/java/com/reactcommunity/rndatetimepicker/NativeModuleMaterialDatePickerSpec.java",
           "/android/src/paper/java/com/reactcommunity/rndatetimepicker/NativeModuleMaterialTimePickerSpec.java",
@@ -1589,9 +1591,9 @@
           "/android/.project",
           "/android/.settings/org.eclipse.buildship.core.prefs",
           "/android/build.gradle",
+          "/android/detekt/detekt-baseline.xml",
           "/android/detekt/detekt.gradle",
           "/android/detekt/detekt.yml",
-          "/android/detekt/detekt-baseline.xml",
           "/android/gradle.properties",
           "/android/gradle/wrapper/gradle-wrapper.jar",
           "/android/gradle/wrapper/gradle-wrapper.properties",
@@ -1850,8 +1852,8 @@
     },
     {
       "name": "expo-app-intents",
-      "range": "~0.5.20",
-      "resolved": "0.5.20",
+      "range": "~0.5.23",
+      "resolved": "0.5.23",
       "status": "unsupported",
       "reason": "Native code for apple only; no qnx implementation.",
       "evidence": {
@@ -1900,8 +1902,8 @@
     },
     {
       "name": "expo-app-metrics",
-      "range": "~58.1.0",
-      "resolved": "58.1.0",
+      "range": "~58.1.2",
+      "resolved": "58.1.2",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -2235,8 +2237,8 @@
     },
     {
       "name": "expo-background-fetch",
-      "range": "~58.0.14",
-      "resolved": "58.0.14",
+      "range": "~58.0.15",
+      "resolved": "58.0.15",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -2261,8 +2263,8 @@
     },
     {
       "name": "expo-background-task",
-      "range": "~58.0.14",
-      "resolved": "58.0.14",
+      "range": "~58.0.15",
+      "resolved": "58.0.15",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -2321,8 +2323,8 @@
     },
     {
       "name": "expo-blur",
-      "range": "~58.0.6",
-      "resolved": "58.0.6",
+      "range": "~58.0.7",
+      "resolved": "58.0.7",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -2592,8 +2594,8 @@
     },
     {
       "name": "expo-camera",
-      "range": "~58.0.14",
-      "resolved": "58.0.14",
+      "range": "~58.0.15",
+      "resolved": "58.0.15",
       "status": "unsupported",
       "reason": "Native code for apple, android, web only; no qnx implementation.",
       "evidence": {
@@ -3075,8 +3077,8 @@
     },
     {
       "name": "expo-dev-client",
-      "range": "~58.0.22",
-      "resolved": "58.0.22",
+      "range": "~58.0.23",
+      "resolved": "58.0.23",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -3171,8 +3173,8 @@
     },
     {
       "name": "expo-file-system",
-      "range": "~58.0.16",
-      "resolved": "58.0.16",
+      "range": "~58.0.18",
+      "resolved": "58.0.18",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -3632,9 +3634,9 @@
           "/android/src/main/java/expo/modules/imagepicker/ImagePickerResponse.kt",
           "/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt",
           "/android/src/main/java/expo/modules/imagepicker/MediaHandler.kt",
+          "/android/src/main/res/values-night/colors.xml",
           "/android/src/main/res/values/attrs.xml",
           "/android/src/main/res/values/colors.xml",
-          "/android/src/main/res/values-night/colors.xml",
           "/android/src/main/res/xml/image_picker_provider_paths.xml",
           "/expo-module.config.json",
           "/ios/ExpoImagePicker.podspec",
@@ -4079,8 +4081,8 @@
     },
     {
       "name": "expo-media-library",
-      "range": "~58.0.14",
-      "resolved": "58.0.14",
+      "range": "~58.0.15",
+      "resolved": "58.0.15",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -4285,8 +4287,8 @@
     },
     {
       "name": "expo-modules-core",
-      "range": "~58.2.1",
-      "resolved": "58.2.1",
+      "range": "~58.2.3",
+      "resolved": "58.2.3",
       "status": "partial",
       "reason": "Upstream native core is iOS/Android; packages/expo-modules-core-qnx supplies the QNX JSI host contract, covered by host tests only.",
       "evidence": {
@@ -4897,6 +4899,7 @@
           "/ios/Core/Views/SwiftUI/Convertibles+SwiftUI.swift",
           "/ios/Core/Views/SwiftUI/ExpoSwiftUI.swift",
           "/ios/Core/Views/SwiftUI/ExpoSystemColors.swift",
+          "/ios/Core/Views/SwiftUI/ScrollViewTouchCanceller.swift",
           "/ios/Core/Views/SwiftUI/SwiftUIHostingView.swift",
           "/ios/Core/Views/SwiftUI/SwiftUILayoutMetrics.swift",
           "/ios/Core/Views/SwiftUI/SwiftUIShadowNodeProxy.swift",
@@ -5104,8 +5107,8 @@
     },
     {
       "name": "expo-notifications",
-      "range": "~58.1.11",
-      "resolved": "58.1.11",
+      "range": "~58.1.12",
+      "resolved": "58.1.12",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5232,8 +5235,8 @@
     },
     {
       "name": "expo-observe",
-      "range": "~58.1.0",
-      "resolved": "58.1.0",
+      "range": "~58.1.2",
+      "resolved": "58.1.2",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5331,8 +5334,8 @@
     },
     {
       "name": "expo-router",
-      "range": "~58.0.34",
-      "resolved": "58.0.34",
+      "range": "~58.1.1",
+      "resolved": "58.1.1",
       "status": "partial",
       "reason": "Upstream native code is iOS/Android/web; packages/expo-router-qnx provides Tabs and Drawer. No stack navigator is provided.",
       "evidence": {
@@ -5442,8 +5445,8 @@
     },
     {
       "name": "expo-secure-store",
-      "range": "~58.0.3",
-      "resolved": "58.0.3",
+      "range": "~58.0.4",
+      "resolved": "58.0.4",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5514,8 +5517,8 @@
     },
     {
       "name": "expo-server",
-      "range": "~58.1.1",
-      "resolved": "58.1.1",
+      "range": "~58.1.2",
+      "resolved": "58.1.2",
       "status": "host-tooling",
       "reason": "Server API for Expo Router API routes; runs on the server or development host, not in a QNX app bundle.",
       "evidence": {
@@ -5646,8 +5649,8 @@
     },
     {
       "name": "expo-sqlite",
-      "range": "~58.0.18",
-      "resolved": "58.0.18",
+      "range": "~58.0.19",
+      "resolved": "58.0.19",
       "status": "unsupported",
       "reason": "Native code for apple, android, devtools only; no qnx implementation.",
       "evidence": {
@@ -5720,8 +5723,8 @@
     },
     {
       "name": "expo-status-bar",
-      "range": "~58.0.5",
-      "resolved": "58.0.5",
+      "range": "~58.0.6",
+      "resolved": "58.0.6",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5814,8 +5817,8 @@
     },
     {
       "name": "expo-task-manager",
-      "range": "~58.0.15",
-      "resolved": "58.0.15",
+      "range": "~58.0.16",
+      "resolved": "58.0.16",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -5882,8 +5885,8 @@
     },
     {
       "name": "expo-updates",
-      "range": "~58.0.23",
-      "resolved": "58.0.23",
+      "range": "~58.0.24",
+      "resolved": "58.0.24",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -6071,13 +6074,13 @@
           "/ios/EXUpdates/CodeSigning/CodeSigningError.swift",
           "/ios/EXUpdates/CodeSigning/SignatureHeaderInfo.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration.swift",
+          "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration10To11.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration4To5.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration5To6.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration6To7.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration7To8.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration8To9.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration9To10.swift",
-          "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigration10To11.swift",
           "/ios/EXUpdates/Database/Migrations/UpdatesDatabaseMigrationRegistry.swift",
           "/ios/EXUpdates/Database/UpdatesBuildData.swift",
           "/ios/EXUpdates/Database/UpdatesDatabase.swift",
@@ -6225,12 +6228,12 @@
           "/android/src/main/java/expo/modules/video/VideoModule.kt",
           "/android/src/main/java/expo/modules/video/VideoThumbnail.kt",
           "/android/src/main/java/expo/modules/video/VideoView.kt",
-          "/android/src/main/res/drawable/seek_backwards_5s.xml",
           "/android/src/main/res/drawable/seek_backwards_10s.xml",
           "/android/src/main/res/drawable/seek_backwards_15s.xml",
-          "/android/src/main/res/drawable/seek_forwards_5s.xml",
+          "/android/src/main/res/drawable/seek_backwards_5s.xml",
           "/android/src/main/res/drawable/seek_forwards_10s.xml",
           "/android/src/main/res/drawable/seek_forwards_15s.xml",
+          "/android/src/main/res/drawable/seek_forwards_5s.xml",
           "/android/src/main/res/layout/fullscreen_player_activity.xml",
           "/android/src/main/res/layout/surface_player_view.xml",
           "/android/src/main/res/layout/texture_player_view.xml",
@@ -6369,8 +6372,8 @@
     },
     {
       "name": "expo-widgets",
-      "range": "~58.0.31",
-      "resolved": "58.0.31",
+      "range": "~58.0.34",
+      "resolved": "58.0.34",
       "status": "unsupported",
       "reason": "Native code for apple, android only; no qnx implementation.",
       "evidence": {
@@ -6446,8 +6449,8 @@
     },
     {
       "name": "jest-expo",
-      "range": "~58.0.16",
-      "resolved": "58.0.16",
+      "range": "~58.0.17",
+      "resolved": "58.0.17",
       "status": "host-tooling",
       "reason": "Test preset; runs on the development host.",
       "evidence": {
@@ -6459,7 +6462,7 @@
     {
       "name": "lottie-react-native",
       "range": "~7.5.0",
-      "resolved": "7.5.1",
+      "resolved": "7.5.2",
       "status": "unsupported",
       "reason": "Native code for ios/android only; no qnx implementation.",
       "evidence": {
@@ -6540,7 +6543,8 @@
         "tests/js/text-input-state.test.mjs",
         "tests/js/worklets-frame-probe.test.mjs",
         "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js",
-        "tests/types/adaptive.ts"
+        "tests/types/adaptive.ts",
+        "tests/types/public-api.ts"
       ]
     },
     {
@@ -6557,8 +6561,8 @@
     },
     {
       "name": "react-native",
-      "range": "0.88.1",
-      "resolved": "0.88.1",
+      "range": "0.88.2",
+      "resolved": "0.88.2",
       "status": "platform",
       "reason": "Provided on QNX by @rn-qnx/react-native-qnx out of tree.",
       "evidence": {
@@ -6577,13 +6581,13 @@
           "/Libraries/Text/React-RCTText.podspec",
           "/Libraries/TypeSafety/RCTTypeSafety.podspec",
           "/Libraries/Vibration/React-RCTVibration.podspec",
+          "/React-Core-prebuilt.podspec",
+          "/React-Core.podspec",
           "/React.podspec",
           "/React/CoreModules/React-CoreModules.podspec",
           "/React/React-RCTFabric.podspec",
           "/React/React-RCTFBReactNativeSpec.podspec",
           "/React/Runtime/React-RCTRuntime.podspec",
-          "/React-Core.podspec",
-          "/React-Core-prebuilt.podspec",
           "/ReactApple/Libraries/RCTFoundation/RCTDeprecation/RCTDeprecation.podspec",
           "/ReactApple/RCTAnimatedModuleProvider/React-RCTAnimatedModuleProvider.podspec",
           "/ReactApple/RCTSwiftUI/RCTSwiftUI.podspec",
@@ -6602,6 +6606,10 @@
           "/ReactCommon/jsitooling/React-jsitooling.podspec",
           "/ReactCommon/logger/React-logger.podspec",
           "/ReactCommon/oscompat/React-oscompat.podspec",
+          "/ReactCommon/React-Fabric.podspec",
+          "/ReactCommon/React-FabricComponents.podspec",
+          "/ReactCommon/React-FabricImage.podspec",
+          "/ReactCommon/React-Mapbuffer.podspec",
           "/ReactCommon/react/bridging/React-bridging.podspec",
           "/ReactCommon/react/cxxstableapi/React-cxxstableapi.podspec",
           "/ReactCommon/react/debug/React-debug.podspec",
@@ -6632,10 +6640,6 @@
           "/ReactCommon/react/runtime/React-RuntimeHermes.podspec",
           "/ReactCommon/react/timing/React-timing.podspec",
           "/ReactCommon/react/utils/React-utils.podspec",
-          "/ReactCommon/React-Fabric.podspec",
-          "/ReactCommon/React-FabricComponents.podspec",
-          "/ReactCommon/React-FabricImage.podspec",
-          "/ReactCommon/React-Mapbuffer.podspec",
           "/ReactCommon/ReactCommon.podspec",
           "/ReactCommon/reactperflogger/React-perflogger.podspec",
           "/ReactCommon/runtimeexecutor/React-runtimeexecutor.podspec",
@@ -6700,7 +6704,8 @@
         "tests/js/shell-quote-security.test.mjs",
         "tests/js/worklets-frame-probe.test.mjs",
         "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js",
-        "tests/types/adaptive.ts"
+        "tests/types/adaptive.ts",
+        "tests/types/public-api.ts"
       ]
     },
     {
@@ -6713,10 +6718,10 @@
         "files": [
           "/android/app/build/generated/source/codegen/java/com/facebook/fbreact/specs/NativeRNBootSplashSpec.java",
           "/android/app/build/generated/source/codegen/jni/CMakeLists.txt",
-          "/android/app/build/generated/source/codegen/jni/react/renderer/components/RNBootSplashSpec/RNBootSplashSpecJSI.h",
           "/android/app/build/generated/source/codegen/jni/react/renderer/components/RNBootSplashSpec/RNBootSplashSpecJSI-generated.cpp",
-          "/android/app/build/generated/source/codegen/jni/RNBootSplashSpec.h",
+          "/android/app/build/generated/source/codegen/jni/react/renderer/components/RNBootSplashSpec/RNBootSplashSpecJSI.h",
           "/android/app/build/generated/source/codegen/jni/RNBootSplashSpec-generated.cpp",
+          "/android/app/build/generated/source/codegen/jni/RNBootSplashSpec.h",
           "/android/build.gradle",
           "/android/src/main/AndroidManifest.xml",
           "/android/src/main/AndroidManifestNew.xml",
@@ -6726,21 +6731,21 @@
           "/android/src/main/java/com/zoontek/rnbootsplash/RNBootSplashPackage.kt",
           "/android/src/main/java/com/zoontek/rnbootsplash/RNBootSplashQueue.kt",
           "/android/src/main/res/anim/bootsplash_fade_out.xml",
+          "/android/src/main/res/drawable-v23/compat_splash_screen.xml",
+          "/android/src/main/res/drawable-v23/compat_splash_screen_oneui_4.xml",
           "/android/src/main/res/drawable/compat_splash_screen.xml",
           "/android/src/main/res/drawable/compat_splash_screen_oneui_4.xml",
           "/android/src/main/res/drawable/transparent_pixel.png",
-          "/android/src/main/res/drawable-v23/compat_splash_screen.xml",
-          "/android/src/main/res/drawable-v23/compat_splash_screen_oneui_4.xml",
-          "/android/src/main/res/values/attrs.xml",
-          "/android/src/main/res/values/colors.xml",
-          "/android/src/main/res/values/public.xml",
-          "/android/src/main/res/values/styles.xml",
           "/android/src/main/res/values-night/styles.xml",
           "/android/src/main/res/values-v23/styles.xml",
           "/android/src/main/res/values-v27/styles.xml",
           "/android/src/main/res/values-v29/styles.xml",
           "/android/src/main/res/values-v30/styles.xml",
           "/android/src/main/res/values-v31/styles.xml",
+          "/android/src/main/res/values/attrs.xml",
+          "/android/src/main/res/values/colors.xml",
+          "/android/src/main/res/values/public.xml",
+          "/android/src/main/res/values/styles.xml",
           "/android/src/newarch/com/zoontek/rnbootsplash/RNBootSplashModule.kt",
           "/android/src/oldarch/com/zoontek/rnbootsplash/RNBootSplashModule.kt",
           "/ios/RNBootSplash.h",
@@ -6963,13 +6968,13 @@
           "/android/src/main/java/com/reactnativekeyboardcontroller/views/overlay/RootViewCompat.kt",
           "/android/src/main/jni/CMakeLists.txt",
           "/android/src/main/jni/RNKC.h",
-          "/android/src/main/res/values/attrs.xml",
-          "/android/src/main/res/values/colors.xml",
           "/android/src/main/res/values-v29/colors.xml",
           "/android/src/main/res/values-v30/colors.xml",
           "/android/src/main/res/values-v33/colors.xml",
           "/android/src/main/res/values-v34/colors.xml",
           "/android/src/main/res/values-v35/colors.xml",
+          "/android/src/main/res/values/attrs.xml",
+          "/android/src/main/res/values/colors.xml",
           "/android/src/paper/java/com/reactnativekeyboardcontroller/ClippingScrollViewDecoratorViewManager.kt",
           "/android/src/paper/java/com/reactnativekeyboardcontroller/KeyboardBackgroundViewManager.kt",
           "/android/src/paper/java/com/reactnativekeyboardcontroller/KeyboardControllerModule.kt",
@@ -7041,8 +7046,8 @@
           "/ios/interactive/KeyboardOffsetProvider.swift",
           "/ios/KeyboardBackdropController.swift",
           "/ios/KeyboardController-Bridging-Header.h",
-          "/ios/KeyboardControllerModule.mm",
           "/ios/KeyboardControllerModule-Header.h",
+          "/ios/KeyboardControllerModule.mm",
           "/ios/KeyboardControllerModuleImpl.swift",
           "/ios/objc/NSObject+SafeKVC.h",
           "/ios/objc/NSObject+SafeKVC.m",
@@ -7210,8 +7215,8 @@
           "/android/src/main/jni/react/renderer/components/RNMapsSpecs/ShadowNodes.h",
           "/android/src/main/jni/react/renderer/components/RNMapsSpecs/States.cpp",
           "/android/src/main/jni/react/renderer/components/RNMapsSpecs/States.h",
-          "/android/src/main/jni/RNMapsSpecs.h",
           "/android/src/main/jni/RNMapsSpecs-generated.cpp",
+          "/android/src/main/jni/RNMapsSpecs.h",
           "/android/src/main/RCTAppDependencyProvider.h",
           "/android/src/main/RCTAppDependencyProvider.mm",
           "/android/src/main/RCTModulesConformingToProtocolsProvider.h",
@@ -7391,8 +7396,8 @@
           "/ios/generated/RNMapsSpecs/Props.cpp",
           "/ios/generated/RNMapsSpecs/Props.h",
           "/ios/generated/RNMapsSpecs/RCTComponentViewHelpers.h",
-          "/ios/generated/RNMapsSpecs/RNMapsSpecs.h",
           "/ios/generated/RNMapsSpecs/RNMapsSpecs-generated.mm",
+          "/ios/generated/RNMapsSpecs/RNMapsSpecs.h",
           "/ios/generated/RNMapsSpecs/ShadowNodes.cpp",
           "/ios/generated/RNMapsSpecs/ShadowNodes.h",
           "/ios/generated/RNMapsSpecs/States.cpp",
@@ -7652,8 +7657,8 @@
     },
     {
       "name": "react-native-screens",
-      "range": "~4.30.1",
-      "resolved": "4.30.1",
+      "range": "~4.31.0",
+      "resolved": "4.31.0",
       "status": "unsupported",
       "reason": "Native code for ios/android only; no qnx implementation.",
       "evidence": {
@@ -7676,6 +7681,7 @@
           "/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingView.kt",
           "/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt",
           "/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewPointerEvents.kt",
+          "/android/src/main/java/com/swmansion/rnscreens/bottomsheet/ScrollStopsAtTopBottomSheetBehavior.kt",
           "/android/src/main/java/com/swmansion/rnscreens/bottomsheet/SheetAnimationCoordinator.kt",
           "/android/src/main/java/com/swmansion/rnscreens/bottomsheet/SheetDelegate.kt",
           "/android/src/main/java/com/swmansion/rnscreens/bottomsheet/SheetDetents.kt",
@@ -7857,6 +7863,7 @@
           "/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/screen/TabsScreenIconTinting.kt",
           "/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/screen/TabsScreenViewManager.kt",
           "/android/src/main/java/com/swmansion/rnscreens/InsetsObserverProxy.kt",
+          "/android/src/main/java/com/swmansion/rnscreens/InsetsObserverView.kt",
           "/android/src/main/java/com/swmansion/rnscreens/ModalScreenViewManager.kt",
           "/android/src/main/java/com/swmansion/rnscreens/PointerEventsBoxNoneImpl.kt",
           "/android/src/main/java/com/swmansion/rnscreens/RNScreensPackage.kt",
@@ -8018,8 +8025,6 @@
           "/ios/bridging/RNSReactBaseView.h",
           "/ios/bridging/RNSReactBaseView.mm",
           "/ios/conversion/always_false.h",
-          "/ios/conversion/RNSConversions.h",
-          "/ios/conversion/RNSConversions.mm",
           "/ios/conversion/RNSConversions-Fabric.mm",
           "/ios/conversion/RNSConversions-ScrollViewMarker.h",
           "/ios/conversion/RNSConversions-ScrollViewMarker.mm",
@@ -8027,6 +8032,8 @@
           "/ios/conversion/RNSConversions-Stack.h",
           "/ios/conversion/RNSConversions-Stack.mm",
           "/ios/conversion/RNSConversions-Tabs.mm",
+          "/ios/conversion/RNSConversions.h",
+          "/ios/conversion/RNSConversions.mm",
           "/ios/events/RNSHeaderHeightChangeEvent.h",
           "/ios/events/RNSHeaderHeightChangeEvent.mm",
           "/ios/events/RNSScreenViewEvent.h",
@@ -8186,8 +8193,8 @@
           "/ios/RNSBarButtonItem.mm",
           "/ios/RNSConvert.h",
           "/ios/RNSConvert.mm",
-          "/ios/RNScreens.xcodeproj/project.pbxproj",
           "/ios/RNScreens-Bridging-Header.h",
+          "/ios/RNScreens.xcodeproj/project.pbxproj",
           "/ios/RNSEnums.h",
           "/ios/RNSFullWindowOverlay.h",
           "/ios/RNSFullWindowOverlay.mm",
@@ -8770,8 +8777,8 @@
     },
     {
       "name": "react-native-worklets",
-      "range": "0.13.0",
-      "resolved": "0.13.0",
+      "range": "0.13.3",
+      "resolved": "0.13.3",
       "status": "unsupported",
       "reason": "Native code for ios/android only; no qnx implementation.",
       "evidence": {
@@ -8901,6 +8908,5 @@
       },
       "tests": []
     }
-  ],
-  "tested": 14
+  ]
 }

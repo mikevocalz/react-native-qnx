@@ -6,6 +6,12 @@ Accepted, 2026-11-12. The owner delegated this decision. No runner has been
 built or published yet. QNX's redistribution terms for SDP files have not been
 checked; this ADR avoids needing them.
 
+Update, 2026-12-21: runners have since been built and published as the
+GitHub prerelease `runners-0.1.0-rc.1` on 2026-12-16 (Pi 400, macOS and Linux
+runners, attested by the runner release workflow); see
+[the Expo v1 receipt](../evidence/expo-v1-2026-12-16/README.md). Nothing is on
+npm.
+
 ## Context
 
 `rnqnx runner fetch` downloads a prebuilt development runner listed in an

@@ -6,6 +6,10 @@ Accepted, 2026-11-21. Host tests only. The entry has not been installed on, or
 read by, a Marathon device, so item 4e of the `app-identity` gate is met on the
 host and stays pending on a device, and the gate stays `pending`.
 
+Update, 2026-12-21: [v1-readiness.json](../releases/v1-readiness.json) now
+records the `app-identity` gate as `passed`. No Marathon device has installed or
+read this entry yet.
+
 ## Context
 
 The `app-identity` gate asks that the app's icon reach the launcher tile, title

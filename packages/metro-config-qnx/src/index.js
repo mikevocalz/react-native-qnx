@@ -37,7 +37,6 @@ const QNX_PLATFORM = 'qnx';
  *
  * @param {string} overridesRoot Absolute path to the platform package's
  *   `Libraries` directory.
- * @param {(context: unknown, moduleName: string, platform: string | null) => unknown} [fallback]
  * @returns {(context: any, moduleName: string, platform: string | null) => any}
  */
 function createQnxResolveRequest(overridesRoot) {

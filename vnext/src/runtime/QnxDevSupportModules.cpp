@@ -12,7 +12,7 @@ namespace react = facebook::react;
 /// Shared base: holds the delegate and gives the static method thunks a way
 /// back to it. Method tables follow the specs in
 /// react-native/src/private/specs_DEPRECATED/modules/Native{DevSettings,
-/// DevLoadingView,LogBox,RedBox}.js for React Native 0.88.1.
+/// DevLoadingView,LogBox,RedBox}.js for React Native 0.88.2.
 class DevModule : public react::TurboModule {
  public:
   DevModule(

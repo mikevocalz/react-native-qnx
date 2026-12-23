@@ -96,7 +96,7 @@ apps/dashboard/
   babel.config.js    presets: ['babel-preset-expo']
   index.js           registers the component named RNQnxPlayground
   metro.config.js    getQnxMetroConfig plus the pnpm module paths
-  package.json       react 19.3.0, react-native 0.88.1
+  package.json       react 19.3.0, react-native 0.88.2
   README.md
 ```
 
@@ -109,7 +109,7 @@ pnpm qnx bundle-qnx --app dashboard --out build/dashboard.bundle.js
 ls -l build/dashboard.bundle.js
 ```
 
-Expected: Metro v0.88.1 output ending in `Done writing bundle output`, and a nonempty bundle. The November run produced 482,873 bytes using Metro v0.87.1. The last two lines carry the result. The rest is Metro's banner and progress bar. A Watchman recrawl warning can appear above them. It is harmless.
+Expected: Metro v0.88.2 output ending in `Done writing bundle output`, and a nonempty bundle. The November run produced 482,873 bytes using Metro v0.87.1. The last two lines carry the result. The rest is Metro's banner and progress bar. A Watchman recrawl warning can appear above them. It is harmless.
 
 The output path must be inside the checkout's `build/` directory. A path elsewhere fails with `Bundle output must be inside this checkout’s build/ directory.`
 

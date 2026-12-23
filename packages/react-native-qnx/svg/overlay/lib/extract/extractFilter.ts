@@ -26,7 +26,8 @@ import { extractColorInterpolation, presentation } from '../../../extract/filter
 // below replace the package's while everything else passes through.
 export * from 'react-native-svg/src/lib/extract/extractFilter';
 
-const name = (value: unknown) => (value === undefined || value === null ? '' : String(value));
+const name = (value: string | number | null | undefined) =>
+  value === undefined || value === null ? '' : String(value);
 
 export const extractFilter = (
   props: Parameters<typeof upstreamExtractFilter>[0] & {

@@ -1,5 +1,5 @@
 /**
- * QNX copy of React Native 0.88.1's Libraries/Components/ScrollView/ScrollView.js.
+ * QNX copy of React Native 0.88.2's Libraries/Components/ScrollView/ScrollView.js.
  *
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  * Licensed under the MIT license found in the LICENSE file in the root directory
@@ -42,7 +42,6 @@ import dismissKeyboard from 'react-native/Libraries/Utilities/dismissKeyboard';
 import Platform from 'react-native/Libraries/Utilities/Platform';
 import Keyboard from 'react-native/Libraries/Components/Keyboard/Keyboard';
 import TextInputState from 'react-native/Libraries/Components/TextInput/TextInputState';
-import View from 'react-native/Libraries/Components/View/View';
 import processDecelerationRate from 'react-native/Libraries/Components/ScrollView/processDecelerationRate';
 import Commands from 'react-native/Libraries/Components/ScrollView/ScrollViewCommands';
 import ScrollViewContext, {

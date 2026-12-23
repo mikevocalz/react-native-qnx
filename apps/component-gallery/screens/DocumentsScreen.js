@@ -1,35 +1,10 @@
 // Documents tab: 1,000 synthetic rows in a FlatList.
 const React = require('react');
-const {
-  View,
-  Text,
-  Image,
-  Pressable,
-  ScrollView,
-  FlatList,
-  SectionList,
-  TextInput,
-  Switch,
-  ActivityIndicator,
-  Modal,
-} = require('react-native');
+const { View, Pressable, FlatList } = require('react-native');
 const { createDocumentRows } = require('../fixtures.js');
 const ROWS = createDocumentRows();
 const ui = require('../ui');
-const {
-  h,
-  INK,
-  MUTED,
-  ACCENT,
-  PANEL,
-  BACKGROUND,
-  GAP,
-  gridColumns,
-  useConformance,
-  Label,
-  Heading,
-  ActionButton,
-} = ui;
+const { h, INK, ACCENT, PANEL, useConformance, Label, Heading } = ui;
 
 function ListPage() {
   const selected = useConformance((state) => state.row);

@@ -15,7 +15,7 @@ import net from 'node:net';
 
 /** @param {string} spec @returns {{kind: 'shelly' | 'kasa', host: string}} */
 export function parsePlug(spec) {
-  const match = /^(shelly|kasa):([A-Za-z0-9.\-]+(?::\d{1,5})?)$/.exec(spec);
+  const match = /^(shelly|kasa):([A-Za-z0-9.-]+(?::\d{1,5})?)$/.exec(spec);
   if (!match) throw new Error(`--plug must be shelly:<ip> or kasa:<ip>, not "${spec}".`);
   return { kind: /** @type {'shelly' | 'kasa'} */ (match[1]), host: match[2] };
 }
