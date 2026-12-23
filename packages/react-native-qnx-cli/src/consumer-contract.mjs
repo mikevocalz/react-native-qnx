@@ -9,14 +9,14 @@ export const CONSUMER_CONTRACT = Object.freeze({
   cliVersion: '0.1.0',
   packages: Object.freeze({
     react: '19.3.0',
-    'react-native': '0.88.1',
-    expo: '58.1.1',
+    'react-native': '0.88.2',
+    expo: '58.1.4',
     // Match the runner's existing Nitro ABI and carry its reviewed release
     // receiver-safety patch into standalone native consumers.
     'nitro-core': '1.0.0-nightly.145.g8bde43445887',
-    metro: '0.88.1',
-    'babel-preset-expo': '58.0.28',
-    '@react-native/metro-config': '0.88.1',
+    metro: '0.88.2',
+    'babel-preset-expo': '58.0.31',
+    '@react-native/metro-config': '0.88.2',
     '@rn-qnx/react-native-qnx': '0.1.0',
     '@rn-qnx/metro-config-qnx': '0.1.0',
     // Native configuration (window chrome, short name, icon) comes from this
@@ -26,10 +26,10 @@ export const CONSUMER_CONTRACT = Object.freeze({
   // The drawer and tabs starter (qnx-only projects) adds these.
   routerPackages: Object.freeze({
     '@rn-qnx/expo-router-qnx': '0.1.0',
-    'expo-router': '58.0.34',
+    'expo-router': '58.1.1',
     'expo-linking': '58.0.17',
-    '@expo/metro-runtime': '58.0.18',
-    'expo-status-bar': '58.0.5',
+    '@expo/metro-runtime': '58.0.19',
+    'expo-status-bar': '58.0.6',
     'react-native-safe-area-context': '5.11.1',
     'react-native-screens': '4.31.0',
     'react-native-drawer-layout': '4.2.14',

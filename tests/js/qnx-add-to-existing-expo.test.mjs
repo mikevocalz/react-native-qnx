@@ -92,7 +92,7 @@ try {
       expo: '58.0.22',
       'expo-router': '58.0.0',
       react: '19.3.0',
-      'react-native': '0.88.1',
+      'react-native': '0.88.2',
     },
   };
   await writeFile(path.join(app, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
@@ -182,12 +182,12 @@ try {
   await mkdir(otherRn);
   await writeFile(
     path.join(otherRn, 'package.json'),
-    JSON.stringify({ name: 'other', dependencies: { expo: '58.1.1', 'react-native': '0.88.2' } })
+    JSON.stringify({ name: 'other', dependencies: { expo: '58.1.4', 'react-native': '0.88.1' } })
   );
   await writeFile(path.join(otherRn, 'app.json'), JSON.stringify({ expo: { name: 'Other' } }));
   await assert.rejects(
     () => addQnx({ project: otherRn, appId: 'org.example.other' }),
-    /react-native 0\.88\.2; React Native QNX supports react-native 0\.88\.1 exactly[\s\S]*npm install --save-exact react-native@0\.88\.1/
+    /react-native 0\.88\.1; React Native QNX supports react-native 0\.88\.2 exactly[\s\S]*npm install --save-exact react-native@0\.88\.2/
   );
   ok((await readdir(otherRn)).sort().join() === 'app.json,package.json', 'refusal writes nothing');
   await assert.rejects(() => addQnx({ project: app, appId: 'not-reverse-dns' }));
@@ -278,7 +278,7 @@ try {
   await mkdir(fresh);
   await writeFile(
     path.join(fresh, 'package.json'),
-    '{\n\t"name": "fresh",\n\t"main": "index.js",\n\t"dependencies": {\n\t\t"expo": "58.1.1",\n\t\t"react-native": "0.88.1"\n\t}\n}\n'
+    '{\n\t"name": "fresh",\n\t"main": "index.js",\n\t"dependencies": {\n\t\t"expo": "58.1.1",\n\t\t"react-native": "0.88.2"\n\t}\n}\n'
   );
   await writeFile(
     path.join(fresh, 'app.json'),
@@ -311,7 +311,7 @@ try {
   await mkdir(dynamic);
   await writeFile(
     path.join(dynamic, 'package.json'),
-    JSON.stringify({ name: 'dyn', dependencies: { expo: '58.0.22', 'react-native': '0.88.1' } })
+    JSON.stringify({ name: 'dyn', dependencies: { expo: '58.0.22', 'react-native': '0.88.2' } })
   );
   const configSource =
     "module.exports = ({ config }) => ({ ...config, name: 'Dyn', slug: 'dyn' });\n";
@@ -331,7 +331,7 @@ try {
   await mkdir(dynamicListed);
   await writeFile(
     path.join(dynamicListed, 'package.json'),
-    JSON.stringify({ name: 'dyn2', dependencies: { expo: '58.1.1', 'react-native': '0.88.1' } })
+    JSON.stringify({ name: 'dyn2', dependencies: { expo: '58.1.1', 'react-native': '0.88.2' } })
   );
   await writeFile(
     path.join(dynamicListed, 'app.config.js'),

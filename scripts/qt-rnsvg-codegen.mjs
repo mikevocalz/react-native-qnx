@@ -38,7 +38,7 @@ const prettier = require('prettier');
 const rnRequire = createRequire(require.resolve('react-native/package.json'));
 const codegenRoot = path.dirname(rnRequire.resolve('@react-native/codegen/package.json'));
 const version = JSON.parse(fs.readFileSync(path.join(codegenRoot, 'package.json'), 'utf8')).version;
-if (version !== '0.88.1')
+if (version !== '0.88.2')
   throw new Error(`Re-audit react-native-svg generation for codegen ${version}`);
 const svgRoot = path.dirname(require.resolve('react-native-svg/package.json'));
 const svgVersion = JSON.parse(fs.readFileSync(path.join(svgRoot, 'package.json'), 'utf8')).version;

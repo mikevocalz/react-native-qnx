@@ -24,10 +24,34 @@ updates:
     ignore:
       # Patched in pnpm-workspace.yaml (patchedDependencies). The patch is
       # keyed to the exact version, so these move by hand with the patch.
-      - dependency-name: react-native
       - dependency-name: nitro-core
       - dependency-name: expo-modules-autolinking
       - dependency-name: braces
+      # Expo SDK N tests one React Native minor and one exact React
+      # (`expo` devDependencies), and scripts/validate-dependencies.mjs
+      # enforces both. A newer SDK can be the highest version on npm while
+      # still tagged `next` (SDK 59 in Dec 2026), so SDK and React Native
+      # line changes move by hand, together, once the SDK is on `latest`.
+      - dependency-name: expo
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@expo/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: babel-preset-expo
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-native
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@react-native/*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # React must equal the renderer React Native bundles and the React the
+      # Expo SDK tests, so it moves with a React Native release.
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-test-renderer
+      # @react-native/babel-preset requires @babel/core ^7.
+      - dependency-name: '@babel/*'
+        update-types: ['version-update:semver-major']
     groups:
       expo-sdk:
         patterns: ['expo', 'expo-*', '@expo/*', 'babel-preset-expo']

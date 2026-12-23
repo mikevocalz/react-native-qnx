@@ -20,7 +20,7 @@ All three default to OFF. Each reads its package version and fails the
 configure step outside the supported range. The Fabric codegen the libraries'
 headers need is generated into the build directory by
 `scripts/fabric-codegen.mjs`, using the repository's pinned React Native
-codegen (0.88.1).
+codegen (0.88.2).
 
 ## Linked Linux host validation, November 17
 

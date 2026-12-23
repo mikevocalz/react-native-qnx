@@ -170,7 +170,7 @@ const api = Object.freeze({
     return require('react-native/Libraries/Components/Touchable/TouchableWithoutFeedback').default;
   },
   // Each of the next five is the default export of the upstream
-  // react-native@0.88.1 module of the same name, except ImageBackground, which
+  // react-native@0.88.2 module of the same name, except ImageBackground, which
   // has a QNX override at the same path. They sit at the end of the object so
   // the line numbers cited for the earlier exports stay valid.
   get VirtualizedList() {
