@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+# Standalone checks for the opt-in native runtime trace (RNQNX_ENABLE_FRAME_TRACE):
+# recorder bounds and threading, the native and Chrome Trace Event JSON
+# exports (both parsed as JSON by CMake) and the file export. C++20 and
+# threads only: no Qt, Hermes or React Native build is involved.
+name: Native runtime trace
+on:
+  pull_request:
+    paths:
+      - 'vnext/src/runtime/RuntimeTrace*.cpp'
+      - 'vnext/include/react-native-qnx/runtime/RuntimeTrace*.h'
+      - 'tests/native/runtime-trace/**'
+      - 'cmake/RnqnxRuntimeTrace.cmake'
+      - '.github/workflows/runtime-trace.yml'
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: g++, sanitizer: address }
+          - { compiler: clang++, sanitizer: address }
+          - { compiler: clang++, sanitizer: thread }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: CMake
+        run: |
+          python3 -m pip install --user --break-system-packages cmake==3.31.10
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build and run the trace tests
+        run: |
+          set -euo pipefail
+          # ASan/UBSan come from the project's own switch; TSan replaces it.
+          if [ "${{ matrix.sanitizer }}" = thread ]; then
+            extra=(-DRNQNX_ENABLE_HOST_SANITIZERS=OFF -DCMAKE_CXX_FLAGS=-fsanitize=thread
+                   -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=thread)
+          else
+            extra=(-DRNQNX_ENABLE_HOST_SANITIZERS=ON)
+          fi
+          cmake -S tests/native/runtime-trace -B build/trace -DRNQNX_ENABLE_FRAME_TRACE=ON \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} "${extra[@]}"
+          cmake --build build/trace --parallel 2
+          ctest --test-dir build/trace --output-on-failure -V
