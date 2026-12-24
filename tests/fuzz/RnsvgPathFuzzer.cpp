@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // libFuzzer target: SVG path data for react-native-svg <Path d> (native/qt/rnsvg).
 // `d` is an app- or server-supplied string that reaches the parser unchecked.
 // Besides memory and UB faults, the target checks that recording marker

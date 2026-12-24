@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 include_guard(GLOBAL)
 
 # libFuzzer targets for native code that parses app-, network- or

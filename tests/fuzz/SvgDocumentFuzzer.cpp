@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // libFuzzer target: the allow-list validator that stands between an SVG
 // document from JavaScript or the network and Qt SVG (native/qt/svg). The
 // validator is the security boundary for <QtSvg source>, so it must reject

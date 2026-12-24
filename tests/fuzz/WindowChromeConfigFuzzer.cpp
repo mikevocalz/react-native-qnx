@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // libFuzzer target: the window chrome configuration and QPA spec parsing
 // (native/window-chrome/WindowChromeModel.cpp). The `window` object comes
 // from the app's native-app.json and the spec from QT_QPA_PLATFORM or argv;

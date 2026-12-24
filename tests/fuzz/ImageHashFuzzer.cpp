@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // libFuzzer target: the BlurHash and ThumbHash placeholder decoders
 // (vnext/src/views/qt/image). Hashes arrive from app code, from
 // `blurhash:/` and `thumbhash:/` URIs and from server JSON, so every byte

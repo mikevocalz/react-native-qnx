@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // libFuzzer target: the native runner preflight (vnext/src/runtime/
 // RuntimePreflight.cpp). It reads rnqnx-app.json, which ships inside the app
 // bundle, and the bundle's Hermes bytecode header before any JavaScript
