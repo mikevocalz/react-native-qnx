@@ -7,6 +7,17 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
+  executable and shared library under a directory. The public-source Qt
+  scripts now run it with `--require-fortify` on every file they produce for
+  the Pi: the staged Qt runtime (`audit-and-stage.sh`), the app and the Hermes
+  libraries (`build-app-qnx.sh`) and `libQt6WebSockets`
+  (`build-websockets-qnx.sh`). `--allow-runpath` accepts the DT_RUNPATH
+  `/data/qt612-public/lib` these builds write and nothing else.
+  `--stack-protector-build` accepts qchecksec's "Canary unknown" for a file
+  only when every compile command that builds it, read from ninja, has
+  `-fstack-protector-strong`; five small QML plugins need it.
+
 - Opt-in Qt input controls for standalone QNX and Linux preview hosts, all off
   by default: an in-app Qt Quick keyboard (`RNQNX_ENABLE_CUTE_KEYBOARD`, from a
   hash-pinned CuteKeyboard archive), a Qt Quick file picker and local file

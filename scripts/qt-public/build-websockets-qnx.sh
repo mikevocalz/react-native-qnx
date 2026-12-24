@@ -31,3 +31,5 @@ case " $flags " in
 esac
 cmake --build . --parallel "${JOBS:-3}" --target WebSockets
 ls -l lib/libQt6WebSockets.so.6.12.0
+bash "$QT_PUBLIC_SCRIPTS/../check-qnx-binary-hardening.sh" --require-fortify \
+  --allow-runpath /data/qt612-public/lib lib/libQt6WebSockets.so.6.12.0
