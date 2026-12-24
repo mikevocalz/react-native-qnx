@@ -35,7 +35,7 @@ mkdir -p "${EVIDENCE_DIR}"
 [[ -d "${QNX_HOST}" ]] || fail "QNX_HOST does not exist: ${QNX_HOST}"
 [[ -d "${QNX_TARGET}" ]] || fail "QNX_TARGET does not exist: ${QNX_TARGET}"
 
-for cmd in cmake ninja qcc q++; do
+for cmd in cmake ninja qcc q++ qchecksec; do
   command -v "${cmd}" >/dev/null 2>&1 || fail "${cmd} is not available on PATH."
 done
 
@@ -105,6 +105,8 @@ for config in "${CONFIGS[@]}"; do
     "${readelf_cmd}" -h "${path}" >"${EVIDENCE_DIR}/${preset}-${binary}-elf.txt"
     grep -Eq 'Machine:[[:space:]]+AArch64' "${EVIDENCE_DIR}/${preset}-${binary}-elf.txt" ||
       fail "${binary} is not an AArch64 ELF."
+
+    bash "${SCRIPT_DIR}/check-qnx-binary-hardening.sh" "${path}" | tee "${EVIDENCE_DIR}/${preset}-${binary}-qchecksec.txt"
 
     if command -v ntoaarch64-objdump >/dev/null 2>&1; then
       ntoaarch64-objdump -p "${path}" >"${EVIDENCE_DIR}/${preset}-${binary}-dynamic.txt" || true
