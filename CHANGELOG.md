@@ -55,6 +55,13 @@ when package manifests and independent release units are created.
 
 ### Fixed
 
+- `scripts/qt-public/build-websockets-qnx.sh` links `libQt6WebSockets` with
+  the install DT_RUNPATH `/data/qt612-public/lib`, as the QtSvg and image
+  format builds already did. Before, it carried
+  `$QT_PUBLIC_BUILD/qnx-build/qtbase/lib:`, a build-host path and an empty
+  entry, which the loader reads as the current directory. The Pi 400 runner
+  archive carries this library, so runners packed from an earlier build should
+  be repacked.
 - The public-source Qt 6.12.0 build for QNX AArch64 compiles
   `qtbase/src/corelib/global/qsimd.cpp` with FORTIFY. Upstream undefines
   `_FORTIFY_SOURCE` in that file for x86, which left an unchecked `printf`
