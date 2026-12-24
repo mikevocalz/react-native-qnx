@@ -249,7 +249,7 @@ Whether `RNQNX_DISABLE_CRASH_HANDLER` is set to `1`.
 
 ### `rnqnx::runtime::noteJavaScriptError`
 
-Kind: function · Namespace: `rnqnx::runtime` · Source: [vnext/include/react-native-qnx/runtime/CrashReporting.h#L36](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/runtime/CrashReporting.h#L36)
+Kind: function · Namespace: `rnqnx::runtime` · Source: [vnext/include/react-native-qnx/runtime/CrashReporting.h#L37](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/runtime/CrashReporting.h#L37)
 
 ```cpp
 void noteJavaScriptError(std::string_view message) noexcept
@@ -259,12 +259,13 @@ Doc comment:
 
 ```text
 Remembers the newest JavaScript error message, cut to one line of at most
-512 bytes, for the terminate report. Any thread.
+512 bytes with control bytes blanked, for the terminate report. Any thread.
+A note that loses a race with another writer or the reader is dropped.
 ```
 
 ### `rnqnx::runtime::terminateReport`
 
-Kind: function · Namespace: `rnqnx::runtime` · Source: [vnext/include/react-native-qnx/runtime/CrashReporting.h#L39](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/runtime/CrashReporting.h#L39)
+Kind: function · Namespace: `rnqnx::runtime` · Source: [vnext/include/react-native-qnx/runtime/CrashReporting.h#L40](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/runtime/CrashReporting.h#L40)
 
 ```cpp
 std::string terminateReport(std::exception_ptr exception)

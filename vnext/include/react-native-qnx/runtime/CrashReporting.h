@@ -32,7 +32,8 @@ bool installCrashReporting() noexcept;
 bool crashReportingDisabled() noexcept;
 
 /// Remembers the newest JavaScript error message, cut to one line of at most
-/// 512 bytes, for the terminate report. Any thread.
+/// 512 bytes with control bytes blanked, for the terminate report. Any thread.
+/// A note that loses a race with another writer or the reader is dropped.
 void noteJavaScriptError(std::string_view message) noexcept;
 
 /// The line the terminate handler writes for `exception`, which may be null.

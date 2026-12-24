@@ -296,6 +296,19 @@ void taskQueueDrainYieldsToTheEventLoop() {
   EXPECT(order.size() == static_cast<size_t>(kTasks));
 }
 
+/// A task that throws out of the executor is logged by the wakeup's event
+/// handler, and the tasks behind it still run. Before, the queue kept its
+/// "wakeup pending" mark with no wakeup queued, so it never ran again.
+void taskQueueKeepsRunningAfterATaskThrows() {
+  bool ranAfter = false;
+  auto queue = std::make_shared<QtRuntimeTaskQueue>(
+      [](QtRuntimeTaskQueue::Task task) { task(); }, [] {}, [] {});
+  queue->post([] { throw std::runtime_error("task-boom"); });
+  queue->post([&ranAfter] { ranAfter = true; });
+  EXPECT(pumpEventsUntil([&] { return ranAfter; }));
+  queue->close();
+}
+
 std::string throwingJob(const std::string& tag) {
   return "HermesInternal.enqueueJob(() => { throw new Error('" + tag + "'); });";
 }
@@ -624,6 +637,7 @@ int main(int argc, char** argv) {
       {"animationFramesFollowTheWindowsFrames", animationFramesFollowTheWindowsFrames},
       {"animationFramesReachTheJavaScriptThread", animationFramesReachTheJavaScriptThread},
       {"taskQueueDrainYieldsToTheEventLoop", taskQueueDrainYieldsToTheEventLoop},
+      {"taskQueueKeepsRunningAfterATaskThrows", taskQueueKeepsRunningAfterATaskThrows},
       {"javaScriptErrorsKeepOnlyTheNewest", javaScriptErrorsKeepOnlyTheNewest},
       {"javaScriptErrorsAtTheCapAreNotRecordedTwice", javaScriptErrorsAtTheCapAreNotRecordedTwice},
       {"queuedWorkThatThrowsIsReported", queuedWorkThatThrowsIsReported},

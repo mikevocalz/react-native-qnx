@@ -123,7 +123,20 @@ void QtRuntimeTaskQueue::drain(std::optional<std::chrono::steady_clock::duration
       task = std::move(pending_.front());
       pending_.pop_front();
     }
-    execute_(std::move(task));
+    try {
+      execute_(std::move(task));
+    } catch (...) {
+      // QueuedCallTarget logs the exception and keeps the loop running, so
+      // the rest of the queue still needs a wakeup. wakePending_ is still
+      // true here; without this, later posts would see it and never wake.
+      std::lock_guard lock(mutex_);
+      if (pending_.empty()) {
+        wakePending_ = false;
+      } else {
+        postWakeup();
+      }
+      throw;
+    }
     ranOne = true;
   }
 }

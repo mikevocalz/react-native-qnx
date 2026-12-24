@@ -28,6 +28,14 @@ std::atomic_flag notedLock;  // Clear: C++20 value-initializes atomic_flag.
 char notedMessage[kMaxNotedMessage + 1] = {};
 std::size_t notedLength = 0;
 
+/// Takes notedLock within a bounded number of attempts; false if it stays held.
+bool tryLockNoted() noexcept {
+  for (int attempt = 0; attempt < 1000; ++attempt) {
+    if (!notedLock.test_and_set(std::memory_order_acquire)) return true;
+  }
+  return false;
+}
+
 constexpr int kFatalSignals[] = {SIGSEGV, SIGABRT, SIGBUS};
 constexpr std::size_t kFatalSignalCount = sizeof(kFatalSignals) / sizeof(kFatalSignals[0]);
 struct sigaction previousActions[kFatalSignalCount];
@@ -149,12 +157,15 @@ bool installCrashReporting() noexcept {
 }
 
 void noteJavaScriptError(std::string_view message) noexcept {
-  while (notedLock.test_and_set(std::memory_order_acquire)) {
-  }
+  // Bounded like the reader: a spinner at a higher fixed priority than the
+  // holder (QNX schedules FIFO/RR by priority) must not spin forever. The
+  // note is a crash hint, so dropping one under contention is acceptable.
+  if (!tryLockNoted()) return;
   const std::size_t length = message.size() < kMaxNotedMessage ? message.size() : kMaxNotedMessage;
   for (std::size_t i = 0; i < length; ++i) {
-    const char c = message[i];
-    notedMessage[i] = (c == '\n' || c == '\r') ? ' ' : c;
+    const auto c = static_cast<unsigned char>(message[i]);
+    // One line on the console: no line breaks or terminal control bytes.
+    notedMessage[i] = (c < 0x20 || c == 0x7f) ? ' ' : static_cast<char>(c);
   }
   notedMessage[length] = '\0';
   notedLength = length;
@@ -175,19 +186,19 @@ std::string terminateReport(std::exception_ptr exception) {
       report += "uncaught non-standard exception";
     }
   }
-  std::string javaScriptError;
-  // Bounded: if the writer is the thread that is terminating, or never lets
-  // go, the report goes out without the JavaScript error.
-  for (int attempt = 0; attempt < 1000; ++attempt) {
-    if (!notedLock.test_and_set(std::memory_order_acquire)) {
-      javaScriptError.assign(notedMessage, notedLength);
-      notedLock.clear(std::memory_order_release);
-      break;
-    }
+  // Copied into a stack buffer under the lock so nothing that can throw runs
+  // while it is held. If the writer is the thread that is terminating, or
+  // never lets go, the report goes out without the JavaScript error.
+  char javaScriptError[kMaxNotedMessage + 1];
+  std::size_t javaScriptErrorLength = 0;
+  if (tryLockNoted()) {
+    std::memcpy(javaScriptError, notedMessage, notedLength);
+    javaScriptErrorLength = notedLength;
+    notedLock.clear(std::memory_order_release);
   }
-  if (!javaScriptError.empty()) {
+  if (javaScriptErrorLength != 0) {
     report += "; last JavaScript error: ";
-    report += javaScriptError;
+    report.append(javaScriptError, javaScriptErrorLength);
   }
   report += '\n';
   return report;
