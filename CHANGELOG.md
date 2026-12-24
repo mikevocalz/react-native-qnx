@@ -55,6 +55,11 @@ when package manifests and independent release units are created.
 
 ### Fixed
 
+- The public-source Qt 6.12.0 build for QNX AArch64 compiles
+  `qtbase/src/corelib/global/qsimd.cpp` with FORTIFY. Upstream undefines
+  `_FORTIFY_SOURCE` in that file for x86, which left an unchecked `printf`
+  import in `libQt6Core`; `qtbase-qnx-qsimd-fortify.patch` keeps the undef off
+  AArch64 only. The Qt runtime needs a rebuild to pick it up.
 - QNX AArch64 Release builds made with `vnext/cmake/qnx-aarch64le.toolchain.cmake`
   (the `qnx-aarch64-release` preset) and with
   `scripts/qt-public/build-app-qnx.sh` now compile every target with

@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 
-PATCHES = ['qtbase-qnx-offscreen-surface.patch', 'qtbase-qnx-resize-swap.patch']
+PATCHES = ['qtbase-qnx-offscreen-surface.patch', 'qtbase-qnx-resize-swap.patch', 'qtbase-qnx-qsimd-fortify.patch']
 SOFTWARE = 'qtbase-qnx-software-grab.patch'
 STAGES = ['extract', 'cve-patches', 'qnx-patches', 'host-tools', 'qnx-core', 'qtsvg', 'qtimageformats']
 HEADER = ['stage', 'start_utc', 'end_utc', 'wall_s', 'exit', 'work_dir_kib_after', 'free_kib_after']
