@@ -113,11 +113,19 @@ async function main() {
       throw new Error(`${rel} is not a file`);
     }
   }
+  // A scaffold keeps its directory with a .gitkeep or a README.md that explains it.
   for (const rel of trackedScaffolds) {
-    const marker = path.join(root, rel, '.gitkeep');
-    const s = await stat(marker);
-    if (!s.isFile()) {
-      throw new Error(`${path.relative(root, marker)} is not a file`);
+    const markers = ['.gitkeep', 'README.md'].map((name) => path.join(root, rel, name));
+    const found = await Promise.all(
+      markers.map((marker) =>
+        stat(marker).then(
+          (s) => s.isFile(),
+          () => false
+        )
+      )
+    );
+    if (!found.includes(true)) {
+      throw new Error(`${rel} has neither a .gitkeep nor a README.md`);
     }
   }
   console.log('validate:architecture passed.');

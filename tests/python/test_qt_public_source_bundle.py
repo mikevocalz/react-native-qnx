@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[2]
 PATCHES = [
     "qtbase-qnx-offscreen-surface.patch",
     "qtbase-qnx-resize-swap.patch",
+    "qtbase-qnx-qsimd-fortify.patch",
     "qtbase-qnx-software-grab.patch",
 ]
 DIFFS = [
@@ -105,7 +106,7 @@ class SourceBundleMetadataTest(unittest.TestCase):
     def test_default_and_opt_in_manifest_match_selected_recipe(self):
         for selection in (None, "0", "1"):
             with self.subTest(selection=selection):
-                selected = PATCHES if selection == "1" else PATCHES[:2]
+                selected = PATCHES if selection == "1" else PATCHES[:3]
                 self.stamp.write_text("\n".join(selected) + "\n")
                 result, output = self.run_bundle(selection, "out-" + str(selection))
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -114,7 +115,7 @@ class SourceBundleMetadataTest(unittest.TestCase):
                 self.assertEqual(manifest["rnQnxPatches"], {
                     "softwareGrab": selection == "1",
                     "appliedByScript": selected,
-                    "notAppliedByScript": [] if selection == "1" else PATCHES[2:],
+                    "notAppliedByScript": [] if selection == "1" else PATCHES[3:],
                 })
                 self.assertEqual(manifest["qt"]["sha256"], self.archive_hash)
                 self.assertTrue(manifest["qt"]["includedInBundle"])
@@ -137,7 +138,7 @@ class SourceBundleMetadataTest(unittest.TestCase):
     def test_mismatched_stamp_refuses_both_variants_before_output(self):
         for selection in ("0", "1"):
             with self.subTest(selection=selection):
-                other = PATCHES if selection == "0" else PATCHES[:2]
+                other = PATCHES if selection == "0" else PATCHES[:3]
                 self.stamp.write_text("\n".join(other) + "\n")
                 before = self.stamp.read_bytes()
                 result, output = self.run_bundle(selection, "mismatch-" + selection)

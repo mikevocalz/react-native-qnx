@@ -320,6 +320,18 @@ Rebuilding the plugin recompiles every source in `platforms/qnx`, because
 the patch adds a member to `QQnxWindow`; mixing old and new objects breaks
 the class layout.
 
+## FORTIFY in qsimd.cpp
+
+[`patches/qtbase-qnx-qsimd-fortify.patch`](patches/qtbase-qnx-qsimd-fortify.patch)
+applies after the resize patch. Upstream `qtbase/src/corelib/global/qsimd.cpp`
+starts with `#undef _FORTIFY_SOURCE`, because on x86 its functions with
+`target()` attributes cannot inline the `always_inline` stdio wrappers. The
+undef also applied on QNX AArch64, so the unchecked `printf` it prints the CPU
+features with was the one plain `printf` import in `libQt6Core.so.6.12.0`, and
+`check-qnx-binary-hardening.sh --require-fortify` failed on it. The patch keeps
+the undef everywhere but AArch64. With qcc 12.2 for `aarch64le` the file
+compiles at `-O2 -D_FORTIFY_SOURCE=2` and imports `__printf_chk`.
+
 ## On the board
 
 ### Optional no-GPU capture plugin
