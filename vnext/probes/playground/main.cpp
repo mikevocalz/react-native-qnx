@@ -729,13 +729,14 @@ int main(int argc, char** argv) {
   }
 #endif
 
+  // Set when a later `--replace` launch asked this instance to quit. The dev
+  // reload loop reads it, so it exists even when window chrome is off.
+  [[maybe_unused]] bool quitByLaunch = false;
 #if RNQNX_ENABLE_WINDOW_CHROME
   // One window per app: launching it again (from a launcher tile or its run
   // script) brings back the running copy, including after minimize, instead
   // of starting a second one. Screenshot runs are one-shot and skip this.
   std::unique_ptr<rnqnx::window::SingleInstance> singleInstance;
-  // Set when a later `--replace` launch asked this instance to quit.
-  bool quitByLaunch = false;
   // An app with no identity of its own (the playground) keys on a stable
   // default id, so --restore-only and --stop-running still find it. Its
   // one-shot timing runs stay outside, as screenshot runs do.
