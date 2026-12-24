@@ -9,6 +9,7 @@
     "cross-build-windows",
     "deploy-over-ssh",
     "debugging",
+    "devtools",
     "screenshot-device",
     "rnqnx-inject",
     "nitro-modules",
