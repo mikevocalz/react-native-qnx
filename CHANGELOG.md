@@ -55,6 +55,13 @@ when package manifests and independent release units are created.
 
 ### Fixed
 
+- `scripts/qt-public/build-websockets-qnx.sh` links `libQt6WebSockets` with
+  the install DT_RUNPATH `/data/qt612-public/lib`, as the QtSvg and image
+  format builds already did. Before, it carried
+  `$QT_PUBLIC_BUILD/qnx-build/qtbase/lib:`, a build-host path and an empty
+  entry, which the loader reads as the current directory. The Pi 400 runner
+  archive carries this library, so runners packed from an earlier build should
+  be repacked.
 - QNX AArch64 Release builds made with `vnext/cmake/qnx-aarch64le.toolchain.cmake`
   (the `qnx-aarch64-release` preset) and with
   `scripts/qt-public/build-app-qnx.sh` now compile every target with
