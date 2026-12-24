@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // QNX SDP version assertion (cmake/RnqnxQnxSdp.cmake) through both real QNX
 // toolchain files. A fixture SDP supplies nto_version.h and a qcc that only
 // prints a `qcc -V` target list in the format recorded in

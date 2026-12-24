@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # QNX SDP version assertion shared by the QNX toolchain files
 # (vnext/cmake/qnx-aarch64le.toolchain.cmake and cmake/toolchains/qnx-8.0.cmake).
 #
