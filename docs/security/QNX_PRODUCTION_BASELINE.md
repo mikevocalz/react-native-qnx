@@ -22,9 +22,41 @@ a claim that the current Marathon image implements every control.
       it from `Qt6::Platform`, and `qnx-8.0.cmake` adds it for Release,
       RelWithDebInfo and MinSizeRel (`-DRNQNX_QNX_FORTIFY_SOURCE=OFF` turns it
       off). Debug builds do not get it, because QNX's headers ignore it at `-O0`.
-- [ ] FORTIFY for objects compiled by `qnx-8.0-clang.cmake` (the Dawn clang
-      lane). QNX's `*_chk.h` headers need `__builtin_va_arg_pack`, which clang
-      does not implement, so that toolchain leaves it off.
+- [x] No FORTIFY in the clang compile lane (`qnx-8.0-clang.cmake`, used by
+      `scripts/webgpu/build-dawn-clang.sh`), enforced: the toolchain adds
+      `-U_FORTIFY_SOURCE` after every target definition and stops at configure
+      time if a flags variable defines `_FORTIFY_SOURCE`. Shipped Dawn builds use
+      `scripts/webgpu/build-dawn.sh`, which compiles with qcc and gets FORTIFY.
+      SDP 8.0.5's fortified headers cannot be used with clang 23:
+  1.  `sys/compiler_gnu.h` maps `__bvap` and `__bvap_len` to
+      `__builtin_va_arg_pack()` and `__builtin_va_arg_pack_len()`. Clang has
+      never implemented them
+      ([llvm/llvm-project#7591](https://github.com/llvm/llvm-project/issues/7591),
+      open since 2010; the 2019 patches
+      [D57635](https://reviews.llvm.org/D57635) were abandoned).
+      `fcntl_chk.h`, `stdio_chk.h`, `wchar_chk.h`, `syslog_chk.h`,
+      `mqueue_chk.h`, `semaphore_chk.h`, `sys/ioctl_chk.h` and
+      `sys/neutrino_chk.h` use them and do not compile.
+  2.  A header-level fix was tried and rejected. A `sys/compiler_gnu.h` wrapper
+      that undefines `__bvap` when `!__has_builtin(__builtin_va_arg_pack)` and
+      skips `wchar_chk.h` and `sys/neutrino_chk.h` (they use `__bvap` outside
+      their `#ifdef __bvap` guard) compiles, and the output is wrong in two
+      ways. In C, where the wrappers are `__gnu_inline__`, clang 23 drops every
+      wrapper that calls its function through an asm label (`read`, `fgets`,
+      `readlink` and the rest) without a diagnostic; only the `__builtin_*`
+      string wrappers such as `memcpy` keep their check. In C++,
+      `__ALWAYS_INLINE` has no `__gnu_inline__` (it is added only under
+      `__GNUC_STDC_INLINE__`), so each wrapper is an inline definition of
+      `strcpy` or `read` whose body calls the same symbol, and clang 23 at
+      `-O2` compiles `char b[16]; strcpy(d, s); return read(fd, b, sizeof b);`
+      into an unconditional `__fortify_fail_overflow_dst()` call. Forcing
+      `__gnu_inline__` in C++ gives the C result. Both are partial FORTIFY
+      that looks complete, or a program that aborts.
+  3.  The SDP has no clang path in these headers: no `__has_builtin`,
+      `pass_object_size` or `diagnose_if` use in any `*_chk.h`,
+      `fortify.h` or `sys/compiler_gnu.h`. A correct clang FORTIFY needs
+      either `__builtin_va_arg_pack` in clang (#7591) or QNX headers written
+      for clang, in the way Bionic uses `pass_object_size` overloads.
 - [x] `scripts/check-qnx-binary-hardening.sh` runs qchecksec and fails on
       anything short of full RELRO, a stack canary (or none needed), PIE (or
       DSO), NX, and no RPATH or RUNPATH. `scripts/validate-qnx-805-cross.sh`
