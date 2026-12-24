@@ -12,17 +12,17 @@ a claim that the current Marathon image implements every control.
 
 - [x] Explicit stack-protector and FORTIFY compiler flags in both QNX toolchains.
 - [x] QNX qchecksec gate wired into the SDP cross-build for the two current
-  validation executables (G0 probe and playground), checking RELRO, stack
-  canary, PIE, NX, RPATH/RUNPATH and FORTIFY.
+      validation executables (G0 probe and playground), checking RELRO, stack
+      canary, PIE, NX, RPATH/RUNPATH and FORTIFY.
 - [ ] Extend the gate to every shipped executable and shared library in the
-  final release image; the current validation script does not yet enumerate
-  every transitive/native artifact.
+      final release image; the current validation script does not yet enumerate
+      every transitive/native artifact.
 - [ ] Run the gate with the licensed QNX SDP 8.0.5 toolchain on AArch64 and
-  x86_64; retain the complete reports as build evidence.
+      x86_64; retain the complete reports as build evidence.
 - [ ] Verify Dawn, Tint, Hermes, Qt and all bundled native modules individually.
 - [ ] Evaluate PAC/BTI only after checking compiler, SoC and ABI support.
 - [ ] Fuzz image decode, SVG validation and shader ingestion with bounded
-  inputs; run host fuzzers under ASan/UBSan and preserve crashing corpus cases.
+      inputs; run host fuzzers under ASan/UBSan and preserve crashing corpus cases.
 - [ ] Apply CPU, memory, file-descriptor and connection limits to app processes.
 
 ## QNX image and device controls
@@ -31,41 +31,41 @@ These controls must be implemented and tested by the QNX/Marathon image
 integrator, not simulated in this library:
 
 - [ ] Hardware-rooted secure boot with documented chain of trust and key
-  custody; fail closed when a boot stage fails verification.
+      custody; fail closed when a boot stage fails verification.
 - [ ] Anti-rollback protection for bootloader, OS image and application updates.
 - [ ] Signed update manifests and payloads, staged installation, recovery and
-  key-rotation/revocation procedures.
+      key-rotation/revocation procedures.
 - [ ] QNX security policy for every production service and app runner, generated
-  from observed behavior and reduced to least privilege. Include negative tests
-  proving forbidden abilities and device access are refused.
+      from observed behavior and reduced to least privilege. Include negative tests
+      proving forbidden abilities and device access are refused.
 - [ ] POSIX ownership, modes and ACLs for executables, configuration, logs,
-  sockets, device nodes and user data. No world-writable privileged paths.
+      sockets, device nodes and user data. No world-writable privileged paths.
 - [ ] Pathtrust and QNX Trusted Disk for immutable trusted code/filesystems
-  where the selected QNX image and storage design support them.
+      where the selected QNX image and storage design support them.
 - [ ] Encryption for sensitive persistent data, with keys protected outside
-  the application bundle and a documented recovery/rotation story.
+      the application bundle and a documented recovery/rotation story.
 - [ ] Unique device identity, protected private keys, trusted entropy, TLS
-  certificate validation and credential rotation.
+      certificate validation and credential rotation.
 - [ ] Resource-manager and driver isolation; expose only required IPC endpoints.
 - [ ] Security logging, time integrity, audit retention, crash-dump access
-  controls and a coordinated vulnerability response process.
+      controls and a coordinated vulnerability response process.
 
 ## Network, files and developer tooling
 
 - [ ] Production policy that rejects cleartext HTTP and WebSocket traffic unless
-  a narrowly scoped, documented exception is approved.
+      a narrowly scoped, documented exception is approved.
 - [ ] Optional host/origin allow-lists for app networking; validate redirects
-  and never forward credentials across origins.
+      and never forward credentials across origins.
 - [ ] Restrict file-backed image/document access to app-owned directories or
-  explicit user-granted URIs; canonicalize paths before checking boundaries.
+      explicit user-granted URIs; canonicalize paths before checking boundaries.
 - [ ] Metro/dev-support binds to localhost by default; remote access requires an
-  explicit flag and authenticated, encrypted transport.
+      explicit flag and authenticated, encrypted transport.
 - [ ] Runner downloads verify an independently trusted signature/attestation,
-  not only a hash published beside the artifact.
+      not only a hash published beside the artifact.
 - [ ] Self-hosted SDP jobs use a dedicated least-privilege account, ephemeral
-  workspaces and no untrusted pull-request execution.
+      workspaces and no untrusted pull-request execution.
 - [ ] Generate and publish an SBOM covering npm, Hermes, Qt, Dawn/Tint and
-  native source fetched by CMake; monitor advisories for all of them.
+      native source fetched by CMake; monitor advisories for all of them.
 
 ## Evidence required before calling Marathon production-hardened
 

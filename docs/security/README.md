@@ -7,7 +7,7 @@
 | see what the app process may touch          | [ADR-0028](../adr/0028-device-access-safety.md)                        |
 | check how runners are hosted and attested   | [ADR-0018](../adr/0018-runner-hosting-and-sdp-boundary.md)             |
 | see which hardening work is open            | [hardening coverage](../v1/hardening-coverage.md)                      |
-| see the QNX production acceptance baseline  | [QNX production baseline](QNX_PRODUCTION_BASELINE.md)                 |
+| see the QNX production acceptance baseline  | [QNX production baseline](QNX_PRODUCTION_BASELINE.md)                  |
 | look up a past dependency fix               | [November 2026](NOVEMBER_2026_NPM_REMEDIATION.md), [braces](braces.md) |
 
 ## Release rule
