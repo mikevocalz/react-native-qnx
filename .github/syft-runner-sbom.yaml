@@ -1,0 +1,17 @@
+# Syft configuration for runner archive SBOMs (.github/workflows/runner-release.yml).
+# https://oss.anchore.com/docs/guides/sbom/
+#
+# A runner archive is an installed tree (binaries, shared libraries, a
+# JavaScript bundle), so the installed-package catalogers ("image") apply, not
+# the lockfile catalogers used for source directories. Syft unpacks the
+# .tar.gz. Every file is listed with its SHA-256, because most runner content
+# (QNX ELF binaries, Qt and Hermes libraries) carries no package metadata that
+# a cataloger can name.
+check-for-app-update: false
+default-catalogers:
+  - image
+file:
+  metadata:
+    selection: all
+    digests:
+      - sha256
