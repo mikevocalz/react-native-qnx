@@ -48,31 +48,38 @@ third-party native modules.
 
 ## What to do next
 
-Each is its own pull request. A device result has to come from a named board.
+Each remaining item is a separate implementation or target-integration task. A
+device result must identify the board and firmware that produced it.
 
-1. **Q1:** run the playground under a policy from `secpolgenerate`, keep only
-   the abilities it needs, and add one refused operation as a test. ADR-0028
-   already plans this; production policy and POSIX ACLs remain board-image work.
-2. **Q2:** add libFuzzer targets for image decoding and SVG validators, run
-   nightly on the Linux host, and add bounded Dawn/Tint shader fuzz inputs.
-3. **Q4-Q6:** add production-enforced cleartext denial, host allow-lists, app-root
-   file access and localhost-only Metro defaults with explicit remote opt-in.
-4. **Q7-Q9:** verify runner attestations, generate an SBOM including Hermes,
-   Qt and Dawn, and isolate the self-hosted SDP runner under a dedicated account.
-5. **Board image:** prove hardware-rooted secure boot, anti-rollback, signed
-   updates, QNX security policies, pathtrust/QNX Trusted Disk where supported,
-   least-privilege POSIX permissions/ACLs, encrypted sensitive storage, key
-   rotation and protected device identity on each named target.
-6. **Q3 follow-through:** run the new qchecksec gate with the licensed SDP,
-   verify Dawn/Tint and both architectures, then evaluate PAC/BTI flags only
-   where the selected SoC, compiler and ABI support them.
-3. **Q2:** libFuzzer targets for `decodeImage` and the SVG validators, run
-   nightly on the Linux host.
-4. **Q7:** have `runner fetch` verify the attestation, and say so when it cannot.
-5. **Q5:** make `project start` listen on localhost unless `--host` is given.
-6. **Q4, Q6:** decide in an ADR whether release builds refuse cleartext and
-   limit file paths to the app's own directories.
-7. **Q9:** an SBOM for each runner that includes Hermes, Qt and Dawn.
+1. **Q1 — process isolation:** generate a QNX security policy for the playground
+   with `secpolgenerate`, reduce it to the abilities actually used, and add a
+   negative test proving a forbidden operation is denied. Production policy
+   and POSIX ACLs remain board-image responsibilities.
+2. **Q2 — parser resilience:** add libFuzzer targets for image decoding and SVG
+   validation, plus bounded Dawn/Tint shader-input fuzzing. Run host fuzzers
+   under ASan/UBSan and preserve crashing corpus cases.
+3. **Q4/Q5 — network and development:** add production cleartext denial and
+   optional host allow-lists; make Metro bind to localhost by default, with
+   explicit authenticated/encrypted remote-development opt-in.
+4. **Q6 — file boundaries:** constrain file-backed assets to app-owned roots or
+   explicit user-granted URIs, canonicalize paths, and test traversal/symlink
+   escapes and denied access.
+5. **Q7/Q9 — supply chain:** verify runner attestations during fetch, generate
+   an SBOM covering npm plus CMake-fetched Hermes, Qt, Dawn and Tint sources,
+   and monitor advisories for every shipped component.
+6. **Q8 — build isolation:** move the licensed SDP build to a dedicated
+   least-privilege account with ephemeral workspaces; do not run untrusted PR
+   code on the licensed runner.
+7. **Q3 — binary proof:** run the new `qchecksec` gate with licensed SDP 8.0.5
+   for all release executables and shared libraries on each supported ABI;
+   verify Dawn/Tint linkage and evaluate PAC/BTI only where the SoC, compiler
+   and ABI support them.
+8. **Board image:** prove hardware-rooted secure boot, anti-rollback, signed
+   updates, Pathtrust/QNX Trusted Disk where supported, encrypted sensitive
+   storage, device identity, key rotation and recovery on each named target.
+
+Do not close a gap because a document or host build exists. Close it only with
+a reproducible test or signed evidence receipt from the named target.
 
 ## When to update this
 
