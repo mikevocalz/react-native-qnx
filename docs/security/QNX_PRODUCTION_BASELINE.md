@@ -77,12 +77,25 @@ a claim that the current Marathon image implements every control.
 - [x] `tests/scripts/qnx-binary-hardening.test.sh` runs in the Pi tooling
       quality workflow and proves the checker fails on each missing control and
       on qchecksec output it cannot parse.
-- [ ] Extend the gate to every shipped executable and shared library in the
-      final release image; the current validation script does not yet enumerate
-      every transitive/native artifact.
+- [x] The gate runs on every ELF file each build produces for the Pi:
+      `audit-and-stage.sh` checks every file in the staged Qt runtime
+      (`--tree`), `build-app-qnx.sh` checks the app and the Hermes libraries,
+      and `build-websockets-qnx.sh` checks `libQt6WebSockets`, all with
+      `--require-fortify`. Only the DT_RUNPATH `/data/qt612-public/lib` that
+      these builds write on purpose is accepted (`--allow-runpath`). The five
+      QML plugins that contain no function the stack protector instruments get
+      "Canary unknown" from qchecksec; for them the checker reads the ninja
+      compile commands that build each one (`--stack-protector-build`) and
+      requires `-fstack-protector-strong` on every one.
+- [ ] Run the same gate on the files of the final Marathon image, which this
+      repository does not build.
 - [ ] Run the gate with the licensed QNX SDP 8.0.5 toolchain on AArch64 and
       x86_64; retain the complete reports as build evidence.
-- [ ] Verify Dawn, Tint, Hermes, Qt and all bundled native modules individually.
+- [x] Dawn (qcc lane, `rnqnx_webgpu_test`), Hermes (`libhermesvmlean.so`,
+      `libhermesvm.so`) and every Qt library and plugin checked one by one on
+      2026-12-24 with SDP 8.0.5; all pass with `--require-fortify`. The
+      bundled native modules are static code inside `rnqnx_playground_qnx`,
+      which is checked as one executable.
 - [ ] Evaluate PAC/BTI only after checking compiler, SoC and ABI support.
 - [ ] Fuzz image decode, SVG validation and shader ingestion with bounded
       inputs; run host fuzzers under ASan/UBSan and preserve crashing corpus cases.
