@@ -34,7 +34,7 @@ Ordered by what to fix first: how easily it is reached, then how much it gives.
 | --- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Q1  | A bug in the app is used to take over more of the board                     | The app runs as an ordinary user, asks for no `procmgr` ability and opens no device node itself ([ADR-0028](../adr/0028-device-access-safety.md))                                                                                         | No QNX security policy exists for the runner, and no test shows an operation being refused (row E2 of [hardening coverage](../v1/hardening-coverage.md))                                                                                                          |
 | Q2  | A crafted image, SVG or shader corrupts memory                              | Images stop at 16 MiB encoded and 16 M pixels, SVGs at 512 elements and 32 levels. The SVG renderer's host tests run under ASan and UBSan                                                                                                 | No fuzz target. Dawn and Tint, which compile shaders, are built by the clang toolchain in Q3                                                                                                                                                                      |
-| Q3  | A memory bug is easier to exploit because a binary lacks standard hardening | `qcc` and `q++` turn on stack canaries, position-independent code and full RELRO [by default](https://qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/compiler_defences.html), and no build file here turns them off | [`qnx-8.0-clang.cmake`](../../cmake/toolchains/qnx-8.0-clang.cmake) calls clang directly, so `qcc`'s defaults do not apply, and it passes no stack-protector flag. The cross-build check reads only the ELF header, so nothing confirms hardening in either build |
+| Q3  | A memory bug is easier to exploit because a binary lacks standard hardening | `qcc`/`q++` defaults are supplemented with explicit stack-protector and FORTIFY flags; the QNX cross-build now gates each executable through `qchecksec` | This PR adds explicit `-fstack-protector-strong` and `-D_FORTIFY_SOURCE=2` to both QNX toolchains and checks RELRO, canary, PIE, NX, RPATH, RUNPATH and FORTIFY using QNX's `qchecksec`. The SDP-backed run is still required to prove the compiler/linker output. |
 | Q4  | Someone on the network changes what the app loads                           | TLS certificates are verified; an image redirect from HTTPS to HTTP is refused, and headers are dropped when a redirect changes host (`QtImageFetcher.cpp`, `QtWebSocketTransport.cpp`)                                                   | An app can use `http://` and `ws://` to any host. There is no allow-list and no switch to forbid cleartext                                                                                                                                                        |
 | Q5  | Someone on the developer's network feeds code to a development build        | The development client is off by default and a release build contains none of it (`RNQNX_ENABLE_DEV_SUPPORT`)                                                                                                                             | It runs whatever its Metro address returns, over plain HTTP. `project start` listens on every interface, so the network can also read the app's source                                                                                                            |
 | Q6  | The app is steered into showing a file it should not                        | The path must decode as an image and be under 16 MiB                                                                                                                                                                                      | `Image` accepts any absolute path the process user can read. An app that puts outside text into `source.uri` passes that on                                                                                                                                       |
@@ -50,15 +50,22 @@ third-party native modules.
 
 Each is its own pull request. A device result has to come from a named board.
 
-1. **Q3:** run QNX's own
-   [`qchecksec`](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/q/qchecksec.html)
-   in `scripts/validate-qnx-805-cross.sh` and fail without NX, PIE, full RELRO
-   or a canary. Add `-fstack-protector-strong` to the clang toolchain and check
-   that Dawn still links and runs. Then measure
-   `-mbranch-protection=pac-ret+leaf`, which QNX recommends and does not enable.
-2. **Q1:** run the playground under a policy from `secpolgenerate`, keep only
+1. **Q1:** run the playground under a policy from `secpolgenerate`, keep only
    the abilities it needs, and add one refused operation as a test. ADR-0028
-   already plans this.
+   already plans this; production policy and POSIX ACLs remain board-image work.
+2. **Q2:** add libFuzzer targets for image decoding and SVG validators, run
+   nightly on the Linux host, and add bounded Dawn/Tint shader fuzz inputs.
+3. **Q4-Q6:** add production-enforced cleartext denial, host allow-lists, app-root
+   file access and localhost-only Metro defaults with explicit remote opt-in.
+4. **Q7-Q9:** verify runner attestations, generate an SBOM including Hermes,
+   Qt and Dawn, and isolate the self-hosted SDP runner under a dedicated account.
+5. **Board image:** prove hardware-rooted secure boot, anti-rollback, signed
+   updates, QNX security policies, pathtrust/QNX Trusted Disk where supported,
+   least-privilege POSIX permissions/ACLs, encrypted sensitive storage, key
+   rotation and protected device identity on each named target.
+6. **Q3 follow-through:** run the new qchecksec gate with the licensed SDP,
+   verify Dawn/Tint and both architectures, then evaluate PAC/BTI flags only
+   where the selected SoC, compiler and ABI support them.
 3. **Q2:** libFuzzer targets for `decodeImage` and the SVG validators, run
    nightly on the Linux host.
 4. **Q7:** have `runner fetch` verify the attestation, and say so when it cannot.
