@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #include "react-native-qnx/fabric/QtAccessibilityRoles.h"
 
 #include <QHash>

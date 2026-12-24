@@ -236,6 +236,11 @@ MountError QtQuickMountingLayer::insert(
     slotItem->stackBefore(children.at(index));
   }
 
+#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+  // Fabric applies props before it inserts, so a subtree that moves under (or
+  // out from under) an ancestor hiding its descendants is updated here.
+  refreshAccessibilityExposure(*child->item);
+#endif
   lastError_.clear();
   return MountError::None;
 }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Native Qt semantic-tree checks for every mounted host kind, the full React
 // Native role table and the accessibility events. Queries real QAccessible
 // interfaces; no OS accessibility consumer (screen reader) is exercised.
@@ -73,6 +74,7 @@ class Fixture {
     return item;
   }
   QAccessibleInterface* tree() { return QAccessible::queryAccessibleInterface(parent_); }
+  QQuickItem* root() { return parent_; }
 
  private:
   QQmlEngine engine_;
@@ -254,12 +256,61 @@ void adjustable() {
           "collapsed");
 }
 
+void hiding() {
+  Fixture fixture;
+  QString error;
+  auto* group = fixture.make("import QtQuick\nItem {}");
+  ViewStyle groupStyle;
+  groupStyle.accessible = true;
+  groupStyle.accessibilityLabel = QStringLiteral("Backdrop");
+  require(applyViewAccessibility(*group, groupStyle, error), "group semantics failed");
+  auto* label = fixture.make("import QtQuick\nText {}");
+  label->setParentItem(group);
+  label->setProperty("accessibilityText", QStringLiteral("Behind the dialog"));
+  require(applyAccessibility(*label, AccessibilityHost::Text, ViewStyle{}, error), "label semantics failed");
+  require(fixture.tree()->childCount() == 1 && QAccessible::queryAccessibleInterface(group)->childCount() == 1,
+          "label under group missing");
+  // importantForAccessibility "no": the group leaves, its child is promoted.
+  groupStyle.accessibilityHidden = true;
+  require(applyViewAccessibility(*group, groupStyle, error) && fixture.tree()->childCount() == 1 &&
+          fixture.tree()->child(0)->object() == label, "node-only hiding");
+  // accessibilityElementsHidden / "no-hide-descendants": the subtree leaves.
+  groupStyle.accessibilityHidesDescendants = true;
+  require(applyViewAccessibility(*group, groupStyle, error) && fixture.tree()->childCount() == 0 &&
+          !exposedAccessibilityNode(*label), "descendants of a hiding View stayed exposed");
+  // A node applied while detached (Fabric applies props before it inserts)
+  // takes the hiding when it is inserted.
+  auto* late = fixture.make("import QtQuick\nText {}");
+  late->setParentItem(nullptr);
+  late->setProperty("accessibilityText", QStringLiteral("Late"));
+  require(applyAccessibility(*late, AccessibilityHost::Text, ViewStyle{}, error) && exposedAccessibilityNode(*late) == late,
+          "detached node not exposed");
+  late->setParentItem(group);
+  refreshAccessibilityExposure(*late);
+  require(fixture.tree()->childCount() == 0 && !exposedAccessibilityNode(*late), "inserted node escaped hiding");
+  // Lifting the hiding brings the group and both children back.
+  groupStyle.accessibilityHidden = false;
+  groupStyle.accessibilityHidesDescendants = false;
+  require(applyViewAccessibility(*group, groupStyle, error) && fixture.tree()->childCount() == 1 &&
+          QAccessible::queryAccessibleInterface(group)->childCount() == 2, "hiding was not lifted");
+  // Moving a node out of a hiding subtree exposes it again.
+  groupStyle.accessibilityHidesDescendants = true;
+  require(applyViewAccessibility(*group, groupStyle, error) && !exposedAccessibilityNode(*late), "re-hide failed");
+  late->setParentItem(fixture.root());
+  refreshAccessibilityExposure(*late);
+  require(exposedAccessibilityNode(*late) == late && fixture.tree()->childCount() == 1 &&
+          fixture.tree()->child(0)->object() == late, "moved node stayed hidden");
+}
+
 void events() {
   Fixture fixture;
   const auto previous = QAccessible::installUpdateHandler(recordEvent);
   struct Restore {
     QAccessible::UpdateHandler handler;
-    ~Restore() { QAccessible::installUpdateHandler(handler); }
+    ~Restore() {
+      QAccessible::installUpdateHandler(handler);
+      QAccessible::setActive(false);
+    }
   } restore{previous};
   auto* item = fixture.make("import QtQuick\nItem {}");
   ViewStyle style;
@@ -267,6 +318,18 @@ void events() {
   style.accessibilityLabel = QStringLiteral("Settings");
   QString error;
   require(applyViewAccessibility(*item, style, error), "event target semantics failed");
+  // No assistive technology client (always the case on QNX): events and
+  // announcements are accepted and nothing is built or posted.
+  QAccessible::setActive(false);
+  recorded().clear();
+  require(sendAccessibilityEvent(*item, QStringLiteral("focus"), error) &&
+          sendAccessibilityEvent(*item, QStringLiteral("windowStateChange"), error) && recorded().empty(),
+          "event posted with no assistive technology attached");
+  announceForAccessibility(*item, QStringLiteral("Saved"), true);
+  require(recorded().empty(), "announcement posted with no assistive technology attached");
+  require(!sendAccessibilityEvent(*item, QStringLiteral("click"), error) && !error.isEmpty(),
+          "Android-only event accepted while inactive");
+  QAccessible::setActive(true);
   recorded().clear();
   require(sendAccessibilityEvent(*item, QStringLiteral("focus"), error) && recorded().size() == 1 &&
           recorded()[0].type == QAccessible::Focus && recorded()[0].object == item, "focus event");
@@ -289,6 +352,19 @@ void events() {
   status->setProperty("accessibilityText", QStringLiteral("Loaded"));
   require(applyAccessibility(*status, AccessibilityHost::Text, live, error) && recorded().size() == 1 &&
           recorded()[0].message == QStringLiteral("Loaded") && !recorded()[0].assertive, "live region change");
+  // Focus on a TextInput goes to its visible editor, the node in the tree.
+  recorded().clear();
+  auto* field = fixture.make(QByteArray(rnqnx::views::textInputQml()));
+  auto* editor = field->findChild<QQuickItem*>(QStringLiteral("qnx-text-input"));
+  require(editor && applyAccessibility(*field, AccessibilityHost::TextInput, ViewStyle{}, error), "field semantics failed");
+  require(sendAccessibilityEvent(*field, QStringLiteral("focus"), error) && recorded().size() == 1 &&
+          recorded()[0].object == editor, "TextInput focus did not target the editor");
+  // A hidden node is out of the tree: its events and live changes post nothing.
+  recorded().clear();
+  style.accessibilityHidden = true;
+  require(applyViewAccessibility(*item, style, error), "hide failed");
+  require(sendAccessibilityEvent(*item, QStringLiteral("focus"), error) && recorded().empty(),
+          "focus posted for a hidden node");
 }
 }  // namespace
 
@@ -301,8 +377,9 @@ int main(int argc, char** argv) {
     image();
     switchControl();
     adjustable();
+    hiding();
     events();
-    std::cout << "RNQNX_ACCESSIBILITY_SEMANTICS_OK roles text text-input image switch value events\n";
+    std::cout << "RNQNX_ACCESSIBILITY_SEMANTICS_OK roles text text-input image switch value hiding events\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "RNQNX_ACCESSIBILITY_SEMANTICS_FAIL " << error.what() << '\n';

@@ -123,8 +123,12 @@ struct ViewStyle {
   std::optional<int> accessibilityValueMax;
   std::optional<int> accessibilityValueNow;
   /// accessibilityElementsHidden, or importantForAccessibility "no" or
-  /// "no-hide-descendants". Hides this node only.
+  /// "no-hide-descendants": this node is out of the tree.
   bool accessibilityHidden{false};
+  /// accessibilityElementsHidden or importantForAccessibility
+  /// "no-hide-descendants": every descendant is out of the tree too, as on
+  /// iOS and Android. importantForAccessibility "no" hides the node only.
+  bool accessibilityHidesDescendants{false};
   LiveRegion accessibilityLiveRegion{LiveRegion::None};
 #endif
   /// False for partial updates (the native-driver animation path), which carry

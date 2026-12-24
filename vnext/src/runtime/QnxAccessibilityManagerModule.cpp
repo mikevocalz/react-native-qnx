@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #include "react-native-qnx/runtime/QnxAccessibilityManagerModule.h"
 
 #include "react-native-qnx/fabric/QtAccessibilityEvents.h"

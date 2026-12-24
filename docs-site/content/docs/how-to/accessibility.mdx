@@ -22,21 +22,22 @@ It needs a Qt built with accessibility (`QT_FEATURE_accessibility`) and the full
 
 ## What maps to what
 
-| React Native                                                                                                                | Qt                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`accessibilityRole`](https://reactnative.dev/docs/accessibility#accessibilityrole), all 39 values                          | A `QAccessible::Role`, for example `adjustable` to `Slider`, `header` to `Heading`, `tablist` to `PageTabList`.      |
-| [`role`](https://reactnative.dev/docs/accessibility#role), all 63 values                                                    | A `QAccessible::Role`. `role` wins over `accessibilityRole`, as on iOS and Android. `none` and `presentation` defer. |
-| `accessibilityLabel` (and `alt` on Image)                                                                                   | `Accessible.name`. A Text without a label uses its plain content; a TextInput without one uses its placeholder.      |
-| `accessibilityHint`                                                                                                         | `Accessible.description`.                                                                                            |
-| `accessibilityState` `selected`, `checked` (including `mixed`)                                                              | `Accessible.selected`, `checkable`, `checked`, `checkStateMixed`.                                                    |
-| `accessibilityState` `expanded`                                                                                             | `expandable` and `expanded`: for `Button` on every Qt release, for every role from Qt 6.12.                          |
-| `accessibilityValue` `min`, `max`, `now`                                                                                    | Qt's value interface for `Slider`, `SpinBox`, `ScrollBar`, `ProgressBar` and `Dial` roles.                           |
-| `accessibilityElementsHidden`, `importantForAccessibility` `no` or `no-hide-descendants`                                    | `Accessible.ignored` on that node.                                                                                   |
-| `accessibilityLiveRegion` `polite` or `assertive`                                                                           | A `QAccessibleAnnouncementEvent` when the node's name changes after the first render.                                |
-| [`AccessibilityInfo.announceForAccessibility`](https://reactnative.dev/docs/accessibilityinfo#announceforaccessibility)     | A `QAccessibleAnnouncementEvent` on the focused window. `priority: 'high'` is assertive; everything else is polite.  |
-| [`AccessibilityInfo.sendAccessibilityEvent`](https://reactnative.dev/docs/accessibilityinfo#sendaccessibilityevent) `focus` | `QAccessible::Focus` on the node.                                                                                    |
-| `sendAccessibilityEvent` `windowStateChange`                                                                                | An announcement of the node's name.                                                                                  |
-| `AccessibilityInfo.isScreenReaderEnabled` and `screenReaderChanged`                                                         | `QAccessible::isActive()`, which is true while an assistive technology client is attached.                           |
+| React Native                                                                                                                | Qt                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`accessibilityRole`](https://reactnative.dev/docs/accessibility#accessibilityrole), all 39 values                          | A `QAccessible::Role`, for example `adjustable` to `Slider`, `header` to `Heading`, `tablist` to `PageTabList`.                                                                  |
+| [`role`](https://reactnative.dev/docs/accessibility#role), all 63 values                                                    | A `QAccessible::Role`. `role` wins over `accessibilityRole`, as on iOS and Android. `none` and `presentation` defer.                                                             |
+| `accessibilityLabel` (and `alt` on Image)                                                                                   | `Accessible.name`. A Text without a label uses its plain content; a TextInput without one uses its placeholder.                                                                  |
+| `accessibilityHint`                                                                                                         | `Accessible.description`.                                                                                                                                                        |
+| `accessibilityState` `selected`, `checked` (including `mixed`)                                                              | `Accessible.selected`, `checkable`, `checked`, `checkStateMixed`.                                                                                                                |
+| `accessibilityState` `expanded`                                                                                             | `Accessible.expandable` and `Accessible.expanded` (Qt 6.12 attached properties), for every role.                                                                                 |
+| `accessibilityValue` `min`, `max`, `now`                                                                                    | Qt's value interface for `Slider`, `SpinBox`, `ScrollBar`, `ProgressBar` and `Dial` roles.                                                                                       |
+| `importantForAccessibility` `no`                                                                                            | `Accessible.ignored` on that node. Its children stay in the tree, as on Android.                                                                                                 |
+| `accessibilityElementsHidden`, `importantForAccessibility` `no-hide-descendants`                                            | `Accessible.ignored` on that node and on every node below it, including ones mounted later.                                                                                      |
+| `accessibilityLiveRegion` `polite` or `assertive`                                                                           | A `QAccessibleAnnouncementEvent` when the node's name changes after the first render, while a reader is attached.                                                                |
+| [`AccessibilityInfo.announceForAccessibility`](https://reactnative.dev/docs/accessibilityinfo#announceforaccessibility)     | A `QAccessibleAnnouncementEvent` on the focused window. `priority: 'high'` is assertive; everything else is polite. Nothing while no reader is attached, which on QNX is always. |
+| [`AccessibilityInfo.sendAccessibilityEvent`](https://reactnative.dev/docs/accessibilityinfo#sendaccessibilityevent) `focus` | `QAccessible::Focus` on the node in the tree (a TextInput's editor). Nothing for a hidden node or with no reader.                                                                |
+| `sendAccessibilityEvent` `windowStateChange`                                                                                | An announcement of the node's name.                                                                                                                                              |
+| `AccessibilityInfo.isScreenReaderEnabled` and `screenReaderChanged`                                                         | `QAccessible::isActive()`, true while an assistive technology client is attached. Always `false` on QNX.                                                                         |
 
 Per component:
 
@@ -50,8 +51,10 @@ Per component:
 
 - `accessibilityState.disabled` and `busy` on other components. React Native treats them as metadata. Qt Quick reads `disabled` from item enablement, which would also block input, and has no public setter for `busy`.
 - `accessibilityValue.text`. Qt reports a text value only for editable text.
-- Hiding descendants. `no-hide-descendants` hides the node itself; its children stay in the tree.
 - `click` and `viewHoverEnter` events. They are Android-only and have no Qt event; like iOS with `click`, they do nothing.
+- Grouping. On iOS an `accessible` View folds its children into one element. Qt lists them as the node's children, and a View without a label has no name of its own.
+- `accessibilityViewIsModal` (`aria-modal`). Hide the content behind a dialog with `importantForAccessibility="no-hide-descendants"` instead.
+- Live regions on a View announce changes of its own label only, not of the text inside it.
 - Bold text, grayscale, invert colors, reduce motion and reduce transparency queries. Neither Qt nor QNX reports them; they answer `false`.
 - Accessibility actions other than one registered `activate` on a View.
 

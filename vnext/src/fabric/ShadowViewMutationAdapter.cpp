@@ -385,10 +385,12 @@ ViewStyle toViewStyle(const ShadowView& view) {
   style.accessibilityValueMin = viewProps->accessibilityValue.min;
   style.accessibilityValueMax = viewProps->accessibilityValue.max;
   style.accessibilityValueNow = viewProps->accessibilityValue.now;
-  style.accessibilityHidden =
+  style.accessibilityHidesDescendants =
       viewProps->accessibilityElementsHidden ||
-      viewProps->importantForAccessibility == facebook::react::ImportantForAccessibility::No ||
       viewProps->importantForAccessibility == facebook::react::ImportantForAccessibility::NoHideDescendants;
+  style.accessibilityHidden =
+      style.accessibilityHidesDescendants ||
+      viewProps->importantForAccessibility == facebook::react::ImportantForAccessibility::No;
   switch (viewProps->accessibilityLiveRegion) {
     case facebook::react::AccessibilityLiveRegion::Polite: style.accessibilityLiveRegion = LiveRegion::Polite; break;
     case facebook::react::AccessibilityLiveRegion::Assertive: style.accessibilityLiveRegion = LiveRegion::Assertive; break;

@@ -9,8 +9,9 @@
 #include <QQmlProperty>
 #include <QQuickItem>
 #include <QThread>
-#include <QtGlobal>
 #include <optional>
+#include <utility>
+#include <vector>
 
 namespace rnqnx::fabric {
 namespace {
@@ -46,7 +47,58 @@ class AttachedWriter {
   QPointer<QQmlContext> context_;
 };
 
+// Dynamic properties the bridge keeps on items. kExposed sits on the node whose
+// Accessible.ignored the bridge owns (the item, or a TextInput's visible
+// editor) and records what that node's own props ask for. kUnderHidden records
+// the ancestor hiding last applied to an item, so an insert walks a subtree
+// only when that changes. kHidesDescendants sits on a host item whose props
+// hide every descendant.
+constexpr const char* kExposed = "rnqnxAccessibleExposed";
+constexpr const char* kUnderHidden = "rnqnxAccessibleUnderHiddenAncestor";
+constexpr const char* kHidesDescendants = "rnqnxAccessibleHidesDescendants";
+
+bool hidesDescendants(const QQuickItem& item) {
+  return item.property(kHidesDescendants).toBool();
+}
+
+bool hiddenByAncestor(const QQuickItem& item) {
+  for (const QQuickItem* parent = item.parentItem(); parent != nullptr; parent = parent->parentItem()) {
+    if (hidesDescendants(*parent)) return true;
+  }
+  return false;
+}
+
+// Qt's Accessible.ignored leaves an item's children in the tree (they are
+// promoted to its parent, QAccessibleQuickItem::childItems), so hiding a
+// subtree writes every node the bridge owns below it.
+void applyAncestorHiding(QQuickItem& node, bool underHidden) {
+  const QVariant previous = node.property(kUnderHidden);
+  const QVariant exposed = node.property(kExposed);
+  if (!previous.isValid() && !exposed.isValid()) return;
+  if (previous.isValid() && previous.toBool() == underHidden) return;
+  node.setProperty(kUnderHidden, underHidden);
+  if (exposed.isValid()) {
+    AttachedWriter writer(node);
+    if (writer.valid()) writer.write("Accessible.ignored", !exposed.toBool() || underHidden);
+  }
+}
+
+// Iterative, so a deep tree cannot exhaust the stack.
+void refreshDescendants(QQuickItem& root, bool hidden) {
+  std::vector<std::pair<QQuickItem*, bool>> pending{{&root, hidden}};
+  while (!pending.empty()) {
+    const auto [parent, parentHidden] = pending.back();
+    pending.pop_back();
+    const auto children = parent->childItems();
+    for (QQuickItem* child : children) {
+      applyAncestorHiding(*child, parentHidden);
+      pending.emplace_back(child, parentHidden || hidesDescendants(*child));
+    }
+  }
+}
+
 bool hideNode(QQuickItem& node) {
+  node.setProperty(kExposed, false);
   AttachedWriter writer(node);
   return writer.valid() && writer.write("Accessible.ignored", true);
 }
@@ -59,6 +111,7 @@ bool writeNode(QQuickItem& node, const NodeSemantics& semantics, bool supported,
     error = QStringLiteral("Accessibility requires a QML context");
     return false;
   }
+  node.setProperty(kExposed, false);
   if (!writer.write("Accessible.ignored", true)) {
     error = QStringLiteral("Qt Accessible attached properties unavailable");
     return false;
@@ -77,15 +130,13 @@ bool writeNode(QQuickItem& node, const NodeSemantics& semantics, bool supported,
     ok &= writer.write("Accessible.multiLine", on && semantics.multiLine);
     ok &= writer.write("Accessible.searchEdit", on && semantics.searchEdit);
   } else {
-    // QAccessibleQuickItem::state reads these for Button on every Qt release;
-    // Qt 6.12 adds the attached form for every role.
+    // Qt 6.12's attached expandable/expanded (qquickaccessibleattached_p.h
+    // STATE_PROPERTY) report the state for every role. The older Button-only
+    // `expandable`/`expanded` item properties are not used: Qt's toggle action
+    // would flip them without telling React.
     const bool expandable = on && semantics.expanded.has_value();
-    node.setProperty("expandable", expandable ? QVariant(true) : QVariant());
-    node.setProperty("expanded", expandable ? QVariant(*semantics.expanded) : QVariant());
-#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
     ok &= writer.write("Accessible.expandable", expandable);
     ok &= writer.write("Accessible.expanded", expandable && *semantics.expanded);
-#endif
   }
   if (!ok) {
     error = QStringLiteral("Qt Accessible metadata update failed");
@@ -95,10 +146,13 @@ bool writeNode(QQuickItem& node, const NodeSemantics& semantics, bool supported,
     error = QStringLiteral("Unsupported accessibility View role");
     return false;
   }
-  if (!writer.write("Accessible.ignored", !on)) {
+  const bool underHidden = hiddenByAncestor(node);
+  node.setProperty(kUnderHidden, underHidden);
+  if (!writer.write("Accessible.ignored", !on || underHidden)) {
     error = QStringLiteral("Qt Accessible exposure update failed");
     return false;
   }
+  node.setProperty(kExposed, on);
   return true;
 }
 
@@ -124,7 +178,8 @@ void writeRangeValue(QQuickItem& item, bool range, const ViewStyle& style) {
 // accessibilityLiveRegion. The first application only records the name.
 void announceLiveChange(QQuickItem& item, const NodeSemantics& semantics, const ViewStyle& style) {
   static constexpr const char* kLastName = "rnqnxLiveRegionName";
-  if (!semantics.expose || style.accessibilityLiveRegion == LiveRegion::None) {
+  if (!semantics.expose || item.property(kUnderHidden).toBool() ||
+      style.accessibilityLiveRegion == LiveRegion::None) {
     item.setProperty(kLastName, QVariant());
     return;
   }
@@ -178,20 +233,13 @@ bool applyTextInput(QQuickItem& field, const ViewStyle& style, const NodeSemanti
   announceLiveChange(*active, editor, style);
   return true;
 }
-}  // namespace
 
-bool applyAccessibility(QQuickItem& item, AccessibilityHost host, const ViewStyle& style, QString& error) {
-  error.clear();
-  if (QThread::currentThread() != item.thread()) {
-    error = QStringLiteral("Accessibility requires the item's Qt owner");
-    return false;
-  }
-  if (!qmlContext(&item)) {
-    error = QStringLiteral("Accessibility requires a QML context");
-    return false;
-  }
+// The node's own semantics; the caller handles descendant hiding.
+bool applyNode(QQuickItem& item, AccessibilityHost host, const ViewStyle& style, QString& error) {
   const auto role = accessibilityRoleFor(style.role, style.accessibilityRole, host);
-  const bool requested = !style.accessibilityHidden && (style.accessible || !followsAccessible(host));
+  // Hiding the descendants always hides the node itself too.
+  const bool hidden = style.accessibilityHidden || style.accessibilityHidesDescendants;
+  const bool requested = !hidden && (style.accessible || !followsAccessible(host));
   const bool supported = !requested || role.has_value();
 
   NodeSemantics semantics;
@@ -227,7 +275,53 @@ bool applyAccessibility(QQuickItem& item, AccessibilityHost host, const ViewStyl
   return true;
 }
 
+}  // namespace
+
+bool applyAccessibility(QQuickItem& item, AccessibilityHost host, const ViewStyle& style, QString& error) {
+  error.clear();
+  if (QThread::currentThread() != item.thread()) {
+    error = QStringLiteral("Accessibility requires the item's Qt owner");
+    return false;
+  }
+  if (!qmlContext(&item)) {
+    error = QStringLiteral("Accessibility requires a QML context");
+    return false;
+  }
+  const bool hidDescendants = hidesDescendants(item);
+  item.setProperty(kHidesDescendants, style.accessibilityHidesDescendants ? QVariant(true) : QVariant());
+  const bool ok = applyNode(item, host, style, error);
+  if (hidDescendants != style.accessibilityHidesDescendants) {
+    refreshDescendants(item, style.accessibilityHidesDescendants || hiddenByAncestor(item));
+  }
+  return ok;
+}
+
 bool applyViewAccessibility(QQuickItem& item, const ViewStyle& style, QString& error) {
   return applyAccessibility(item, AccessibilityHost::View, style, error);
+}
+
+void refreshAccessibilityExposure(QQuickItem& item) {
+  if (QThread::currentThread() != item.thread()) return;
+  const bool underHidden = hiddenByAncestor(item);
+  if (item.property(kUnderHidden).toBool() == underHidden) return;
+  item.setProperty(kUnderHidden, underHidden);
+  if (const QVariant exposed = item.property(kExposed); exposed.isValid()) {
+    AttachedWriter writer(item);
+    if (writer.valid()) writer.write("Accessible.ignored", !exposed.toBool() || underHidden);
+  }
+  refreshDescendants(item, underHidden || hidesDescendants(item));
+}
+
+QQuickItem* exposedAccessibilityNode(QQuickItem& item) {
+  const auto exposed = [](const QQuickItem& node) {
+    return node.property(kExposed).toBool() && !node.property(kUnderHidden).toBool();
+  };
+  if (exposed(item)) return &item;
+  // A TextInput's semantics live on its visible editor (applyTextInput).
+  for (const auto& name : {QStringLiteral("qnx-text-input"), QStringLiteral("qnx-text-edit")}) {
+    auto* editor = item.findChild<QQuickItem*>(name, Qt::FindDirectChildrenOnly);
+    if (editor != nullptr && exposed(*editor)) return editor;
+  }
+  return nullptr;
 }
 }  // namespace rnqnx::fabric

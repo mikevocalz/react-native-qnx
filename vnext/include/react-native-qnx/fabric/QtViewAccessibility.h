@@ -12,8 +12,10 @@ struct ViewStyle;
 //
 // Exposure: View, Image and ScrollView follow `accessible`, as on iOS. Text,
 // TextInput, Switch and ActivityIndicator are native controls and stay exposed
-// unless hidden (accessibilityElementsHidden or importantForAccessibility
-// "no"/"no-hide-descendants"); hiding applies to the node itself.
+// unless hidden. importantForAccessibility "no" hides the node itself;
+// accessibilityElementsHidden and "no-hide-descendants" also hide every node
+// the bridge wrote below it (Qt's Accessible.ignored alone would promote the
+// children to the parent).
 //
 // Disabled and busy are metadata-only in React Native. Qt Quick derives
 // `disabled` from item enablement and has no public `busy` setter, so RN
@@ -23,4 +25,13 @@ bool applyAccessibility(QQuickItem& item, AccessibilityHost host, const ViewStyl
 
 // Generic View only; kept for existing callers.
 bool applyViewAccessibility(QQuickItem& item, const ViewStyle& style, QString& error);
+
+// Re-reads ancestor hiding for `item` and its subtree after it is inserted
+// under a new parent; Fabric applies props before it inserts. Walks the subtree
+// only when the ancestor state changed. Must run on the item's Qt thread.
+void refreshAccessibilityExposure(QQuickItem& item);
+
+// The node that carries `item`'s semantics (the item, or a TextInput's visible
+// editor) when it is in the tree; nullptr when hidden or never applied.
+QQuickItem* exposedAccessibilityNode(QQuickItem& item);
 }  // namespace rnqnx::fabric
