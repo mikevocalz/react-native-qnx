@@ -65,7 +65,7 @@ The repository does not commit or redistribute QNX SDP tools, sysroots, headers,
 
 - Forge is not a built-in platform component, a default dependency, a bundled sample requirement or a prerequisite for platform build, boot, tests or release.
 - No premium components, engines, assets, binaries or entitlement code are vendored into platform distributions.
-- Exception, by owner decision on December 24, 2026: the Marathon Photos app and the Marathon system images that contain it ship the pinned Nitro Forge Rust crates the app calls, on by default on every target, with nitro-forge's MIT notice. Forge stays a dependency of the app, never of the React Native QNX runtime.
+- Exception, by owner decision on December 24, 2026: a first-party Photos app, and the system images that contain it, ship the pinned Nitro Forge Rust crates the app calls, on by default on every target, with nitro-forge's MIT notice. Forge stays a dependency of the app, never of the React Native QNX runtime.
 - Core CI uses non-premium fixtures. Commercial integration tests are opt-in and separately authorized.
 - Removing Forge must leave the platform usable.
 - The default-OFF external-checkout adapter is a compatibility experiment, not permission to redistribute Forge.
