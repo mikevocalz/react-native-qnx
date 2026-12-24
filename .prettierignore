@@ -10,6 +10,9 @@ vnext/generated/
 # Editor and local tool state.
 .*/
 
+# Fuzzer seed inputs: exact bytes fed to the parsers, some deliberately malformed.
+tests/fuzz/corpus/
+
 # Third-party license text, kept byte-identical to its upstream source.
 native/app-identity/fonts/
 tests/fixtures/rnsvg/manifest.json

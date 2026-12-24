@@ -39,7 +39,9 @@ test ! -e "$build/CMakeCache.txt" || { echo "refusing to reuse $build" >&2; exit
 # reports false maybe-uninitialized and similar diagnostics in them (first seen
 # 2026-11-22 in ResizeObserverManager.cpp). Keep -Werror for everything else and
 # demote these, the list the 2026-11-19 PR 149 -O2 build used.
-cxx_release="-O2 -DNDEBUG -Wno-error=maybe-uninitialized -Wno-error=array-bounds"
+# -D_FORTIFY_SOURCE=2 is here because these flags replace the toolchain's
+# Release flags, and Qt6::Platform reaches only the targets that link Qt.
+cxx_release="-O2 -DNDEBUG -D_FORTIFY_SOURCE=2 -Wno-error=maybe-uninitialized -Wno-error=array-bounds"
 cxx_release+=" -Wno-error=stringop-overflow -Wno-error=restrict -Wno-error=free-nonheap-object"
 cxx_release+=" -Wno-error=dangling-pointer -Wno-error=use-after-free -Wno-error=null-dereference"
 cxx_release+=" -Wno-error=stringop-overread -Wno-error=uninitialized"
@@ -52,7 +54,7 @@ cmake -S "$APP_SRC" -B "$build" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$QT_PUBLIC_SCRIPTS/qnx-app-qt-public.toolchain.cmake" \
   -DRNQNX_APP_TOOLCHAIN_PATH:FILEPATH="$app_toolchain" \
   -DCMAKE_BUILD_TYPE=Release \
-  "-DCMAKE_CXX_FLAGS_RELEASE=$cxx_release" "-DCMAKE_C_FLAGS_RELEASE=-O2 -DNDEBUG" \
+  "-DCMAKE_CXX_FLAGS_RELEASE=$cxx_release" "-DCMAKE_C_FLAGS_RELEASE=-O2 -DNDEBUG -D_FORTIFY_SOURCE=2" \
   -DBUILD_TESTING=OFF -DRNQNX_ENABLE_HOST_SANITIZERS=OFF -DRNQNX_WARNINGS_AS_ERRORS=OFF \
   -DRNQNX_BUILD_REACT_QNX=ON -DRNQNX_BUILD_HERMES_QNX=ON \
   -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "${deps[@]}" \

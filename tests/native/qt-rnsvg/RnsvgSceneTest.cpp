@@ -78,6 +78,14 @@ class RnsvgSceneTest final : public QObject {
     parseSvgPath(QStringLiteral("M0 0 C0 10 10 20 20 20"), nullptr, &v);
     QCOMPARE(v[0].outDirection, QPointF(0, 1));
     QCOMPARE(v[1].inDirection, QPointF(1, 0));
+    // A command after `z` without a moveto opens a new subpath at the closed
+    // one's start; its last vertex still ends a subpath
+    // (tests/fuzz/corpus/RnsvgPath/regression-segment-after-close.txt).
+    parseSvgPath(QStringLiteral("M10 10 z h20"), nullptr, &v);
+    QCOMPARE(int(v.size()), 2);
+    QCOMPARE(v[1].point, QPointF(30, 10));
+    QVERIFY(v[1].subpathEnd);
+    QVERIFY(!v[1].closesSubpath);
   }
 
   void clipRuleEvenOddOnTheReferencingElement() {

@@ -1,3 +1,25 @@
 # Shell scripts must use LF line endings so they run consistently on POSIX
 # shells (Git Bash, WSL, Linux/macOS CI) regardless of host autocrlf settings.
 *.sh text eol=lf
+
+# Evidence receipts (docs/evidence/README.md). Attributes only change how Git and
+# GitHub display these files; stored bytes and the SHA-256 values receipts pin
+# are unchanged. Binary captures never get a text diff.
+docs/evidence/**/*.png -diff
+docs/evidence/**/*.jpg -diff
+docs/evidence/**/*.jpeg -diff
+docs/evidence/**/*.webp -diff
+docs/evidence/**/*.gif -diff
+docs/evidence/**/*.bmp -diff
+docs/evidence/**/*.tif -diff
+docs/evidence/**/*.tiff -diff
+docs/evidence/**/*.ppm -diff
+docs/evidence/**/*.hbc -diff
+docs/evidence/**/*.gz -diff
+docs/evidence/**/*.zip -diff
+# Captured tool output: collapsed in pull request diffs and left out of
+# GitHub's language statistics.
+docs/evidence/**/*.log linguist-generated
+docs/evidence/**/*.out linguist-generated
+docs/evidence/**/*.err linguist-generated
+docs/evidence/**/*.bundle.js linguist-generated -diff

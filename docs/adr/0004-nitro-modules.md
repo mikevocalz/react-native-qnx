@@ -38,3 +38,7 @@ React Native's generated `…CxxSpec` classes, because `TurboModuleRegistry` rea
 a global that Nitro's registry does not populate and those call sites are inside
 React Native's source. Everything an application calls is a Nitro HybridObject.
 See `docs/handoff/DECISIONS.md`.
+
+Nitrogen has no QNX target, so the "Nitrogen-generated code" above comes, for
+now, from the repository's own constrained generator; see
+[ADR-0029](0029-platform-codegen-without-nitrogen.md).

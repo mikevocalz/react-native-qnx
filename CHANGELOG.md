@@ -55,6 +55,14 @@ when package manifests and independent release units are created.
 
 ### Fixed
 
+- QNX AArch64 Release builds made with `vnext/cmake/qnx-aarch64le.toolchain.cmake`
+  (the `qnx-aarch64-release` preset) and with
+  `scripts/qt-public/build-app-qnx.sh` now compile every target with
+  `-D_FORTIFY_SOURCE=2`. Before, only targets that link Qt got it, through
+  `Qt6::Platform`. `rnqnx_g0_cxx20_probe` and `rnqnx_playground` link no Qt,
+  and imported `printf` and `fprintf` instead of `__printf_chk` and
+  `__fprintf_chk` (cross-build with SDP 8.0.5, 2026-12-24; no device run).
+
 - `Modal` `onShow` now fires once when the modal enters the window, and
   `onDismiss` fires after the commit that hides it. Before, neither callback ran
   on QNX.
