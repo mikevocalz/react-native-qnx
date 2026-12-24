@@ -68,7 +68,7 @@ elseif(QNX_TARGET_ARCH STREQUAL "x86_64")
   set(RNQNX_QNX_TOOL_PREFIX "x86_64-pc-nto-qnx8.0.0")
 endif()
 
-set(QNX_TARGET_CFLAGS  "-V${QNX_COMPILER_VARIANT} -D_QNX_SOURCE")
+set(QNX_TARGET_CFLAGS  "-V${QNX_COMPILER_VARIANT} -D_QNX_SOURCE -fstack-protector-strong -D_FORTIFY_SOURCE=2")
 set(QNX_TARGET_LDFLAGS "-V${QNX_COMPILER_VARIANT}")
 
 # Hermes' bundled llvh expects <machine/endian.h>, which QNX does not ship in
