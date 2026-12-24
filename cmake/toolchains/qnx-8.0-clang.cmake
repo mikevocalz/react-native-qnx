@@ -39,12 +39,42 @@ set(_common "--target=aarch64-unknown-none-elf -fPIC -fuse-cxa-atexit -fgnuc-ver
 string(APPEND _common " --sysroot=${RNQNX_QNX_TARGET}")
 # qcc adds -fstack-protector-strong by itself; clang called directly does not.
 string(APPEND _common " -fstack-protector-strong")
-# No -D_FORTIFY_SOURCE here. sys/compiler_gnu.h maps __bvap and __bvap_len to
-# __builtin_va_arg_pack() and __builtin_va_arg_pack_len(), which only GCC
-# implements, and fcntl_chk.h, stdio_chk.h and other *_chk.h headers use them.
-# Clang 23 compiling C++ at -O2 against SDP 8.0.5 stops with "use of undeclared
-# identifier '__builtin_va_arg_pack_len'" in fcntl_chk.h. Objects built here are
-# linked by qcc, which supplies -pie, -z relro and -z now.
+# FORTIFY stays off in this lane, and -U_FORTIFY_SOURCE keeps it off when a
+# target definition such as Qt6::Platform's asks for it (flags come after the
+# definitions on the compile line). SDP 8.0.5's fortified headers are written
+# for GCC and are unsafe with clang 23, for two reasons:
+#
+# 1. sys/compiler_gnu.h maps __bvap and __bvap_len to __builtin_va_arg_pack()
+#    and __builtin_va_arg_pack_len(), which clang does not implement
+#    (https://github.com/llvm/llvm-project/issues/7591). fcntl_chk.h,
+#    stdio_chk.h, wchar_chk.h, syslog_chk.h, mqueue_chk.h, semaphore_chk.h,
+#    sys/ioctl_chk.h and sys/neutrino_chk.h fail to compile.
+# 2. Undefining __bvap when clang lacks the builtin, so those headers compile,
+#    gives wrong code. In C the wrappers are __gnu_inline__, and clang drops
+#    every one that calls its function through an asm label (read, fgets,
+#    readlink and the rest) without a diagnostic. In C++ __ALWAYS_INLINE has no
+#    __gnu_inline__ (it is added only under __GNUC_STDC_INLINE__), so each
+#    wrapper is an inline definition of read or strcpy whose body calls the same
+#    symbol, and clang 23 at -O2 turns
+#      int f(char *d, const char *s, int fd)
+#      { char b[16]; strcpy(d, s); return (int)read(fd, b, sizeof b); }
+#    into an unconditional call to __fortify_fail_overflow_dst.
+#
+# The SDP ships no clang variant of these headers (no __has_builtin,
+# pass_object_size or diagnose_if path). Dawn built with qcc
+# (scripts/webgpu/build-dawn.sh and qnx-8.0.cmake) gets FORTIFY. Objects built
+# here are linked by qcc, which supplies -pie, -z relro and -z now.
+string(APPEND _common " -U_FORTIFY_SOURCE")
+foreach(_flags_var CMAKE_C_FLAGS CMAKE_CXX_FLAGS
+    CMAKE_C_FLAGS_RELEASE CMAKE_CXX_FLAGS_RELEASE
+    CMAKE_C_FLAGS_MINSIZEREL CMAKE_CXX_FLAGS_MINSIZEREL
+    CMAKE_C_FLAGS_RELWITHDEBINFO CMAKE_CXX_FLAGS_RELWITHDEBINFO)
+  if("${${_flags_var}}" MATCHES "-D[ ]*_FORTIFY_SOURCE")
+    message(FATAL_ERROR
+      "${_flags_var} defines _FORTIFY_SOURCE. The QNX clang toolchain cannot use "
+      "SDP 8.0.5's fortified headers; see cmake/toolchains/qnx-8.0-clang.cmake.")
+  endif()
+endforeach()
 string(APPEND _common " -D__QNX__=800 -D__QNXNTO__ -D__LITTLEENDIAN__ -D__unix__ -D__unix")
 string(APPEND _common " -D_QNX_SOURCE -DQNX_LIBM_BUILTINS")
 # The SDP's libc++.so was built by gcc and does not export every member that
