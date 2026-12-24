@@ -7,6 +7,7 @@
 | see what the app process may touch          | [ADR-0028](../adr/0028-device-access-safety.md)                        |
 | check how runners are hosted and attested   | [ADR-0018](../adr/0018-runner-hosting-and-sdp-boundary.md)             |
 | see which hardening work is open            | [hardening coverage](../v1/hardening-coverage.md)                      |
+| see the QNX production acceptance baseline  | [QNX production baseline](QNX_PRODUCTION_BASELINE.md)                  |
 | look up a past dependency fix               | [November 2026](NOVEMBER_2026_NPM_REMEDIATION.md), [braces](braces.md) |
 
 ## Release rule
@@ -28,10 +29,12 @@
 | CodeQL            | [`codeql.yml`](../../.github/workflows/codeql.yml)                     | never: findings go to the Security tab, and someone has to read them    | QML, generated code, code that needs the QNX headers to parse |
 | Workflows         | [`workflow-lint.yml`](../../.github/workflows/workflow-lint.yml)       | an action is not pinned by commit or a token is wider than it needs     | what the scripts themselves do                                |
 | Memory errors     | [`host-renderer.yml`](../../.github/workflows/host-renderer.yml)       | a host test trips ASan or UBSan                                         | QNX itself, and inputs no test sends                          |
+| Binary hardening  | [`validate-qnx-805-cross.sh`](../../scripts/validate-qnx-805-cross.sh) | qchecksec reports a missing release hardening property                  | Requires licensed SDP host tools; not a board runtime test    |
 | Repository health | [`scorecard.yml`](../../.github/workflows/scorecard.yml)               | never: it reports a score                                               | the code                                                      |
 
-No check here runs on QNX, applies a security policy, looks at the hardening of
-a QNX binary or fuzzes a parser.
+The QNX cross-build lane runs the SDP's qchecksec utility against produced
+executables. It still does not run the application on a board, apply a production
+security policy or fuzz a parser.
 
 The two in `security.yml` by hand, at the versions it pins:
 
