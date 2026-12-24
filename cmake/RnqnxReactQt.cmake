@@ -396,7 +396,10 @@ function(rnqnx_add_react_host_target)
 
   add_library(rnqnx_react_host STATIC
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtReactHost.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/CrashReporting.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtRuntimeTaskQueue.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtFrameClock.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtMappedFileBuffer.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtJsThread.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QueuedCallTarget.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxExceptionsManager.cpp"

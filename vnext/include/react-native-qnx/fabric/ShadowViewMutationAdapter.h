@@ -57,6 +57,9 @@ class ShadowViewMutationAdapter {
 
   explicit ShadowViewMutationAdapter(QtQuickMountingLayer& layer);
   ~ShadowViewMutationAdapter();
+
+  /// The mounting layer's root item. The host follows its window's frames.
+  QQuickItem& rootItem() const noexcept { return layer_.rootItem(); }
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   ShadowViewMutationAdapter(const ShadowViewMutationAdapter&) = delete;
   ShadowViewMutationAdapter& operator=(const ShadowViewMutationAdapter&) = delete;

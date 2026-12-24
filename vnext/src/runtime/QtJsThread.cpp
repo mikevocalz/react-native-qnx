@@ -2,10 +2,12 @@
 
 #include "react-native-qnx/runtime/QueuedCallTarget.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QThread>
 
 #include <condition_variable>
+#include <cstdio>
 #include <exception>
 #include <mutex>
 #include <stdexcept>
@@ -49,15 +51,35 @@ QtJsThread::QtJsThread() : thread_(std::make_unique<QThread>()) {
 }
 
 QtJsThread::~QtJsThread() {
+  close();
+  // The worker has thread affinity to a stopped thread. Deleting it from here
+  // is allowed once the thread has finished.
+  worker_.reset();
+}
+
+void QtJsThread::close() {
   if (isCurrent()) {
-    // Destroying the thread from itself would join itself.
+    // Closing the thread from itself would join itself.
+    std::fprintf(stderr, "RNQNX_FATAL QtJsThread closed from its own thread\n");
     std::terminate();
   }
+  {
+    std::lock_guard lock(admission_);
+    if (closed_) return;
+    closed_ = true;
+  }
+  // From here no post or call reaches the queue. Work already queued runs
+  // until the loop sees the quit, then the rest is dropped below.
   thread_->quit();
   thread_->wait();
-  // The worker has thread affinity to a stopped thread. Deleting it from here
-  // is allowed once the thread has finished, and drops any posted events.
-  worker_.reset();
+  // Deleting the dropped events destroys their closures, which wakes every
+  // call() still waiting on one of them with "stopped before it ran".
+  QCoreApplication::removePostedEvents(worker_.get());
+}
+
+bool QtJsThread::isClosed() const {
+  std::lock_guard lock(admission_);
+  return closed_;
 }
 
 bool QtJsThread::isCurrent() const noexcept {
@@ -69,7 +91,10 @@ QObject* QtJsThread::context() const noexcept {
 }
 
 void QtJsThread::post(std::function<void()> work) {
-  if (!thread_->isRunning()) {
+  // Posting under admission_ is what makes close() a clean cut: QueuedCallTarget
+  // only allocates an event and enqueues it; no work runs under the lock.
+  std::lock_guard lock(admission_);
+  if (closed_) {
     throw std::runtime_error("The JavaScript thread is not running");
   }
   worker_->postCall([work = std::move(work)]() {
@@ -85,37 +110,70 @@ void QtJsThread::post(std::function<void()> work) {
   });
 }
 
+namespace {
+/// What a waiting call() and its queued closure share. The closure may outlive
+/// the caller's wait only by being dropped, never by running late.
+struct CallState {
+  std::mutex mutex;
+  std::condition_variable settled;
+  bool done{false};
+  bool ran{false};
+  std::exception_ptr failure;
+};
+
+/// Destroyed with the last copy of the queued closure. If the closure never
+/// ran (the thread stopped first), this is what wakes the caller.
+struct CallSettler {
+  explicit CallSettler(std::shared_ptr<CallState> callState) : state(std::move(callState)) {}
+  CallSettler(const CallSettler&) = delete;
+  CallSettler& operator=(const CallSettler&) = delete;
+  ~CallSettler() {
+    std::lock_guard lock(state->mutex);
+    if (state->done) return;
+    state->done = true;
+    state->settled.notify_one();
+  }
+  std::shared_ptr<CallState> state;
+};
+}  // namespace
+
 void QtJsThread::call(const std::function<void()>& work) {
   if (isCurrent()) {
     work();
     return;
   }
-  if (!thread_->isRunning()) {
-    throw std::runtime_error("The JavaScript thread is not running");
-  }
-  // The caller's stack stays alive until `finished`, so capturing by reference
-  // is sound. The mutex and condition variable carry the ordering edge back to
-  // the caller; no Qt blocking connection is involved.
-  std::exception_ptr failure;
-  std::mutex mutex;
-  std::condition_variable finishedSignal;
-  bool finished = false;
-  worker_->postCall([&] {
-    try {
-      work();
-    } catch (...) {
-      failure = std::current_exception();
-    }
-    std::lock_guard lock(mutex);
-    finished = true;
-    finishedSignal.notify_one();
-  });
+  // `work` stays alive until this returns, and the closure runs it only
+  // before `done` is set, so it may capture it by reference. The mutex and
+  // condition variable carry the ordering edge back to the caller; no Qt
+  // blocking connection is involved.
+  const auto state = std::make_shared<CallState>();
   {
-    std::unique_lock lock(mutex);
-    finishedSignal.wait(lock, [&] { return finished; });
+    std::lock_guard lock(admission_);
+    if (closed_) {
+      throw std::runtime_error("The JavaScript thread is not running");
+    }
+    auto settler = std::make_shared<CallSettler>(state);
+    worker_->postCall([&work, state, settler = std::move(settler)] {
+      std::exception_ptr failure;
+      try {
+        work();
+      } catch (...) {
+        failure = std::current_exception();
+      }
+      std::lock_guard stateLock(state->mutex);
+      state->failure = std::move(failure);
+      state->ran = true;
+      state->done = true;
+      state->settled.notify_one();
+    });
   }
-  if (failure) {
-    std::rethrow_exception(failure);
+  std::unique_lock lock(state->mutex);
+  state->settled.wait(lock, [&] { return state->done; });
+  if (!state->ran) {
+    throw std::runtime_error("The JavaScript thread stopped before the call ran");
+  }
+  if (state->failure) {
+    std::rethrow_exception(state->failure);
   }
 }
 

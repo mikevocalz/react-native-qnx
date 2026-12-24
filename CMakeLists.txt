@@ -192,7 +192,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
 
     add_executable(rnqnx_playground
       native/platform/qnx/application/main.cpp
+      vnext/src/runtime/CrashReporting.cpp
     )
+    target_include_directories(rnqnx_playground PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/vnext/include)
     target_link_libraries(rnqnx_playground PRIVATE qnx_platform)
     rnqnx_enable_strict_warnings(rnqnx_playground)
     set_target_properties(rnqnx_playground PROPERTIES
@@ -598,6 +601,8 @@ else()
             TIMEOUT 120
           )
 
+          include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxRuntimeRobustnessTests.cmake)
+          rnqnx_add_runtime_robustness_host_test()
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxExpoImageHostTests.cmake)
           rnqnx_add_expo_image_host_tests()
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxWorkletsHostTests.cmake)

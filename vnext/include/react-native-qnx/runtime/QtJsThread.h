@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <thread>
 
 class QThread;
@@ -26,8 +27,7 @@ class QtJsThread final {
  public:
   /// Starts the thread and returns once its event loop is running.
   QtJsThread();
-  /// Quits the loop and joins. Work still queued is dropped, so the owner
-  /// drains and tears down its runtime with `call` first.
+  /// Closes the thread (`close`), then frees it.
   ~QtJsThread();
 
   QtJsThread(const QtJsThread&) = delete;
@@ -35,14 +35,25 @@ class QtJsThread final {
 
   bool isCurrent() const noexcept;
 
-  /// Queues `work` and returns. Throws `std::runtime_error` when the thread is
-  /// no longer running.
+  /// Queues `work` and returns. Throws `std::runtime_error` once `close` has
+  /// begun.
   void post(std::function<void()> work);
 
   /// Runs `work` on the JS thread and waits. Runs inline when already on it.
   /// An exception thrown by `work` is rethrown here. Must not be called from
-  /// a thread the JS thread is itself waiting on.
+  /// a thread the JS thread is itself waiting on. Throws `std::runtime_error`
+  /// without waiting once `close` has begun, and also when the thread stops
+  /// before it reached `work` (the queued call was dropped), so a call racing
+  /// shutdown fails instead of waiting forever.
   void call(const std::function<void()>& work);
+
+  /// Stops admitting work, quits the loop, joins, and drops work still queued,
+  /// which fails any `call` waiting on it. Owner drains and tears down its
+  /// runtime with `call` first. Idempotent; never call from the JS thread.
+  void close();
+
+  /// True once `close` has begun. Any thread.
+  bool isClosed() const;
 
   /// The receiver for queued calls. Objects that must live on the JS thread
   /// (timers, the task queue's wakeup target) are created inside `call`.
@@ -53,6 +64,10 @@ class QtJsThread final {
   std::unique_ptr<QThread> thread_;
   std::unique_ptr<Worker> worker_;
   std::thread::id id_;
+  /// Guards `closed_` and admission: a post or call either reaches the queue
+  /// before close() starts, or sees `closed_`. Never held while work runs.
+  mutable std::mutex admission_;
+  bool closed_{false};
 };
 
 }  // namespace rnqnx::runtime
