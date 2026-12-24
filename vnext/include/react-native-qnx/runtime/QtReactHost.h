@@ -21,6 +21,9 @@
 #include <QObject>
 #include <QString>
 
+class QQuickWindow;
+
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <string>
@@ -241,7 +244,17 @@ class QtReactHost {
   /// Evaluates JavaScript on the runtime. Returns false and fills
   /// `lastError()` when the script throws. Must be called on the owning
   /// thread at an idle JS boundary; reentrant evaluation returns false.
+  /// Copies `source` once into a buffer; for a bundle on disk use the buffer
+  /// overload with `QtMappedFileBuffer`.
   bool evaluate(const std::string& source, const std::string& sourceUrl);
+
+  /// Evaluates a script held in `script`, JavaScript source or Hermes
+  /// bytecode, without copying it first (Hermes still copies source that is
+  /// not zero-terminated before compiling). Same contract as the string
+  /// overload; a null `script` returns false. The runtime may keep `script`
+  /// (Hermes runs bytecode in place), so it must stay valid for as long as
+  /// the runtime holds it, which a shared buffer guarantees.
+  bool evaluate(std::shared_ptr<const facebook::jsi::Buffer> script, std::string sourceUrl);
 
   /// True when `global.nativeFabricUIManager` is installed, which is what
   /// proves the UIManagerBinding reached the runtime.
@@ -327,9 +340,15 @@ class QtReactHost {
   /// VM); development builds only.
   void installGlobalEvalWithSourceUrl();
 
-  /// Errors JavaScript has reported through ExceptionsManager, oldest first.
-  /// In JS-thread mode this is a snapshot taken at the call; the reference
-  /// stays valid until the next call, and two threads must not call it at once.
+  /// How many reports `javaScriptErrors` keeps. Older ones are dropped.
+  static constexpr std::size_t kMaxRetainedJavaScriptErrors = 100;
+
+  /// Errors JavaScript has reported through ExceptionsManager or that escaped
+  /// a scheduler task, oldest first: the newest `kMaxRetainedJavaScriptErrors`
+  /// of them. Every report is also logged when it arrives (`[js fatal]`,
+  /// `[js error]`, `[js task error]`). In JS-thread mode this is a snapshot
+  /// taken at the call; the reference stays valid until the next call, and two
+  /// threads must not call it at once.
   const std::vector<JavaScriptError>& javaScriptErrors() const;
 
   /// Installs `globalThis.__RNQNX_PLATFORM_CONSTANTS`, which the platform
@@ -342,7 +361,20 @@ class QtReactHost {
   /// JavaScript engine, not a runtime: `setTimeout` and friends are the host's
   /// job, and React needs them. These are backed by `QTimer`, so they fire on
   /// the Qt event loop — which means they only fire when that loop is running.
+  ///
+  /// `requestAnimationFrame` is not a timer: its callbacks run at the next
+  /// display frame with that frame's DOMHighResTimeStamp (the
+  /// `performance.now()` time base), the same frames that step native Animated.
+  /// See `attachFrameWindow`.
   void installTimers();
+
+  /// GUI thread. Paces `requestAnimationFrame` and native Animated with
+  /// `window`'s frames (`QQuickWindow::afterAnimating`). The constructor
+  /// attaches the window that holds the adapter's root item, if it has one;
+  /// call this when the root item moves to another window. With no window, or
+  /// while the window is not exposed, frames come from a 16 ms timer instead
+  /// (see `QtFrameClock`). nullptr detaches.
+  void attachFrameWindow(QQuickWindow* window);
 
   /// Runs pending Qt events, so timers scheduled by JavaScript can fire in a
   /// context with no running event loop, such as a test.
@@ -412,6 +444,7 @@ class QtReactHost {
   void dispatchToJs(std::function<void()> work);
   void flushMounts();
   void setGuiOwnerPoster();
+  std::function<void(std::function<void()>)> guiPoster() const;
   void applyWindowSize(float width, float height, float scale, double screenWidth,
                        double screenHeight);
 

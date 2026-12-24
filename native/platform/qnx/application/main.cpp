@@ -6,6 +6,8 @@
 
 #include "screen/QnxScreenSurface.h"
 
+#include "react-native-qnx/runtime/CrashReporting.h"
+
 #include <chrono>
 #include <csignal>
 #include <screen/screen.h>
@@ -24,6 +26,8 @@ void signalHandler(int /*signal*/) {
 } // namespace
 
 int main(int argc, char* argv[]) {
+  // RNQNX_FATAL lines on stderr for a crash; RNQNX_DISABLE_CRASH_HANDLER=1 skips.
+  rnqnx::runtime::installCrashReporting();
   std::signal(SIGINT, signalHandler);
   std::signal(SIGTERM, signalHandler);
 

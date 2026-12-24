@@ -6,10 +6,12 @@
 
 #include <QObject>
 
+#include <chrono>
 #include <list>
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <thread>
 
 namespace rnqnx::runtime {
@@ -17,11 +19,22 @@ namespace rnqnx::runtime {
 /// Posts native completions to the host's owning Qt/JavaScript thread.
 /// The host closes admission and drains accepted work before destroying Hermes.
 /// Retained queues reject later posts without retaining the runtime.
+///
+/// One wakeup runs tasks for at most `kDrainBudget`, then queues another
+/// wakeup behind whatever else the owner's event loop has pending and returns.
+/// A producer that posts faster than JavaScript completes therefore delays
+/// input, paint and timers by one budget at most, instead of holding the loop
+/// until the list is empty. Order is preserved: the rest of the list runs
+/// first at the next wakeup. Each wakeup runs at least one task. `close()`
+/// is not budgeted; it drains everything.
 class QtRuntimeTaskQueue final
     : public std::enable_shared_from_this<QtRuntimeTaskQueue> {
  public:
   using Task = std::function<void()>;
   using Execute = std::function<void(Task)>;
+
+  /// About half a 60 Hz frame, leaving the other half to Qt.
+  static constexpr std::chrono::milliseconds kDrainBudget{8};
 
   QtRuntimeTaskQueue(Execute execute, Task enterJS, Task leaveJS);
 #if RNQNX_ENABLE_FRAME_TRACE
@@ -40,7 +53,10 @@ class QtRuntimeTaskQueue final
   void close();
 
  private:
-  void drain();
+  /// Runs pending tasks in order. With a budget, stops once it is spent and
+  /// re-posts the wakeup for the rest; without one, runs until empty.
+  void drain(std::optional<std::chrono::steady_clock::duration> budget);
+  void postWakeup();
   void requireOwner() const;
 
   const std::thread::id owner_{std::this_thread::get_id()};

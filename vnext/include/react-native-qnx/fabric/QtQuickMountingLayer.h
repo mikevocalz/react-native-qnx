@@ -244,6 +244,9 @@ class QtQuickMountingLayer {
   QtQuickMountingLayer(QtQuickMountingLayer&&) = delete;
   QtQuickMountingLayer& operator=(QtQuickMountingLayer&&) = delete;
 
+  /// The item mounted roots are parented to, as given to the constructor.
+  QQuickItem& rootItem() const noexcept { return rootItem_; }
+
   MountError create(Tag tag, const QString& componentName);
   MountError insert(Tag parentTag, Tag childTag, int index);
   MountError remove(Tag parentTag, Tag childTag, int index);

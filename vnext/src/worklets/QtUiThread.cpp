@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QThread>
 
+#include <condition_variable>
+#include <mutex>
 #include <stdexcept>
 #include <utility>
 
@@ -13,15 +15,30 @@ QtUiThread::QtUiThread(const QString& name)
     : thread_(std::make_unique<QThread>()), context_(std::make_unique<QObject>()) {
   thread_->setObjectName(name);
   context_->moveToThread(thread_.get());
-  // Record the id from inside the thread so isCurrent() never races start().
-  QObject::connect(thread_.get(), &QThread::started, context_.get(),
-                   [this]() { id_.store(std::this_thread::get_id()); },
-                   Qt::DirectConnection);
+  // Record the id from inside the thread so isCurrent() never races start(),
+  // and wake the constructor. It sleeps on the condition variable instead of
+  // spinning a core while the OS starts the thread.
+  std::mutex startMutex;
+  std::condition_variable startedSignal;
+  bool started = false;
+  const auto connection = QObject::connect(
+      thread_.get(), &QThread::started, context_.get(),
+      [&, this]() {
+        id_.store(std::this_thread::get_id());
+        std::lock_guard lock(startMutex);
+        started = true;
+        startedSignal.notify_one();
+      },
+      Qt::DirectConnection);
   thread_->start();
-  // Callers compare against id(); wait for the thread to publish it.
-  while (id_.load() == std::thread::id{}) {
-    std::this_thread::yield();
+  {
+    // Callers compare against id(); wait for the thread to publish it.
+    std::unique_lock lock(startMutex);
+    startedSignal.wait(lock, [&] { return started; });
   }
+  // The slot refers to this frame's locals; `started` fires once, but drop it
+  // anyway so nothing can reach them after the constructor returns.
+  QObject::disconnect(connection);
 }
 
 QtUiThread::~QtUiThread() {

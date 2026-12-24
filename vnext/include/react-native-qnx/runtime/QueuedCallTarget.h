@@ -18,7 +18,9 @@ namespace rnqnx::runtime {
 /// as a race on the callable. The annotations compile to nothing outside a
 /// ThreadSanitizer build.
 ///
-/// Destroying the target drops work it has not run yet.
+/// Destroying the target drops work it has not run yet. Work that throws is
+/// reported with `qWarning` and does not stop the event loop; work that needs
+/// its exception delivers it itself (see `QtJsThread::call`).
 class QueuedCallTarget : public QObject {
  public:
   using QObject::QObject;
