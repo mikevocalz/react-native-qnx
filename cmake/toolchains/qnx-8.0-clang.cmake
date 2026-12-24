@@ -37,6 +37,8 @@ set(CMAKE_RANLIB "${RNQNX_LLVM_BIN}/llvm-ranlib" CACHE FILEPATH "")
 set(_libcxx "${RNQNX_QNX_TARGET}/usr/include/c++/v1")
 set(_common "--target=aarch64-unknown-none-elf -fPIC -fuse-cxa-atexit -fgnuc-version=12.2.0")
 string(APPEND _common " --sysroot=${RNQNX_QNX_TARGET}")
+# Keep direct-clang builds aligned with the QNX wrapper compiler hardening.
+string(APPEND _common " -fstack-protector-strong -D_FORTIFY_SOURCE=2")
 string(APPEND _common " -D__QNX__=800 -D__QNXNTO__ -D__LITTLEENDIAN__ -D__unix__ -D__unix")
 string(APPEND _common " -D_QNX_SOURCE -DQNX_LIBM_BUILTINS")
 # The SDP's libc++.so was built by gcc and does not export every member that
