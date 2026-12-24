@@ -98,8 +98,12 @@ set(CMAKE_CXX_FLAGS_DEBUG "-g -U_FORTIFY_SOURCE" CACHE STRING "C++ flags for Deb
 # scripts/qt-public/build-app-qnx.sh and the 2026-11-19 PR 149 build used.
 set(RNQNX_QCC_O2_WARNING_DEMOTIONS
   "-Wno-error=maybe-uninitialized -Wno-error=array-bounds -Wno-error=stringop-overflow -Wno-error=restrict -Wno-error=free-nonheap-object -Wno-error=dangling-pointer -Wno-error=use-after-free -Wno-error=null-dereference -Wno-error=stringop-overread -Wno-error=uninitialized")
-set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG" CACHE STRING "C flags for Release")
-set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG ${RNQNX_QCC_O2_WARNING_DEMOTIONS}"
+# Release also gets -D_FORTIFY_SOURCE=2 itself. Before 2026-12-24 only targets
+# that link Qt got it, through Qt6::Platform, so the G0 probe and
+# rnqnx_playground were optimized without it and imported printf, not
+# __printf_chk. Qt's identical definition does not conflict with this one.
+set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG -D_FORTIFY_SOURCE=2" CACHE STRING "C flags for Release")
+set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG -D_FORTIFY_SOURCE=2 ${RNQNX_QCC_O2_WARNING_DEMOTIONS}"
   CACHE STRING "C++ flags for Release")
 
 set(CMAKE_FIND_ROOT_PATH "${RNQNX_QNX_TARGET}")
