@@ -51,14 +51,14 @@ seams are cited and its portability claims stay honest.
 - Write the Nitro spec first. Nitrogen has no QNX target, so the repository
   does not run it and `pnpm codegen:check` rejects a `nitro.json` under
   `packages/`. Add the spec to the list in `scripts/nitro-platform-codegen.mjs`
-  (`packages/qnx-nitro-runtime/specs/*.nitro.ts`), run
-  `pnpm nitro:platform:generate`, and commit the generated
+  (`packages/qnx-nitro-runtime/specs/*.nitro.ts`), run `pnpm codegen`, and
+  commit the generated
   `packages/qnx-nitro-runtime/cpp/generated/<Name>.binding.cpp` with the spec.
-  `pnpm nitro:platform:check` and `pnpm codegen:check` (which also checks the
-  window API bindings from `scripts/window-api-codegen.mjs`) fail when the
-  committed output differs. The generator accepts only the types listed in
-  [the Nitro API contracts](docs/nitro/API_CONTRACTS.md); do not hand-write a
-  binding.
+  `pnpm codegen:check` runs every committed generator (`scripts/codegen.mjs`)
+  and fails when any committed output differs. The generator accepts only the
+  types listed in [the Nitro API contracts](docs/nitro/API_CONTRACTS.md); do
+  not hand-write a binding. See
+  [ADR-0029](docs/adr/0029-platform-codegen-without-nitrogen.md).
 - Unsupported behavior is an explicit typed error, documented no-op, or honest
   support-table gap. Never return invented success data.
 - Do not commit QNX headers, libraries, images, license material, account data,
