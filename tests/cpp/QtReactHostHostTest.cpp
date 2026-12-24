@@ -372,6 +372,12 @@ void runtimeTraceFollowsOwnedHostBoundaries() {
   std::ostringstream exported;
   RuntimeTrace::writeJson(snapshot, exported);
   EXPECT(exported.str().find("private-source-url") == std::string::npos);
+  // The Chrome Trace Event export of the same session: each evaluate span is
+  // one complete event and nothing from the source reaches it either.
+  std::ostringstream chrome;
+  RuntimeTrace::writeChromeTrace(snapshot, chrome);
+  EXPECT(chrome.str().find("\"name\":\"host.evaluate\",\"cat\":\"rnqnx\",\"ph\":\"X\"") != std::string::npos);
+  EXPECT(chrome.str().find("private-source-url") == std::string::npos);
 }
 #endif
 
