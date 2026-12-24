@@ -34,11 +34,21 @@ void postToGui(std::function<void()> work) {
   QMetaObject::invokeMethod(application, std::move(work), Qt::QueuedConnection);
 }
 
+bool isFunction(jsi::Runtime& runtime, const jsi::Value& value) {
+  return value.isObject() && value.asObject(runtime).isFunction(runtime);
+}
+
 void requireCallbacks(jsi::Runtime& runtime, const jsi::Value* args, size_t count) {
-  if (count != 2 || !args[0].isObject() || !args[0].asObject(runtime).isFunction(runtime)) {
+  if (count != 2 || !isFunction(runtime, args[0]) || !isFunction(runtime, args[1])) {
     throw jsi::JSError(runtime, "AccessibilityManager: expected success and error callbacks");
   }
 }
+
+// Grayscale, invert colors and reduce motion: settings that Linux desktops
+// have (GNOME's reduced animations and color filters, for example) but that
+// Qt exposes no API for. Answering `false` could be wrong, so the query fails
+// with a typed error, as AccessibilityInfo rejects when the module is missing.
+constexpr const char* kUnsupportedCode = "E_UNSUPPORTED";
 }  // namespace
 
 struct QnxAccessibilityManagerModule::Impl {
@@ -97,17 +107,26 @@ QnxAccessibilityManagerModule::QnxAccessibilityManagerModule(std::shared_ptr<rea
     gui->observer = std::make_unique<Impl::Observer>();
     gui->observer->owner = weak;
     QAccessible::installActivationObserver(gui->observer.get());
-    live->screenReader.store(QAccessible::isActive(), std::memory_order_release);
+    // Through changed(), not a plain store: a query answered before this ran
+    // said false, so an active reader must also reach JS as a change event.
+    live->changed(QAccessible::isActive());
   });
-  for (const char* name : {"getCurrentBoldTextState", "getCurrentGrayscaleState", "getCurrentInvertColorsState",
-                           "getCurrentReduceMotionState", "getCurrentDarkerSystemColorsState",
+  // iOS-only settings with no counterpart on QNX or Linux desktops. React
+  // Native's own AccessibilityInfo answers `false` for these on Android, the
+  // other platform without them, and this module does the same.
+  for (const char* name : {"getCurrentBoldTextState", "getCurrentDarkerSystemColorsState",
                            "getCurrentPrefersCrossFadeTransitionsState", "getCurrentReduceTransparencyState"}) {
     methodMap_[name] = MethodMetadata{2, currentFalse};
   }
+  for (const char* name : {"getCurrentGrayscaleState", "getCurrentInvertColorsState", "getCurrentReduceMotionState"}) {
+    methodMap_[name] = MethodMetadata{2, unsupported};
+  }
   methodMap_["getCurrentVoiceOverState"] = MethodMetadata{2, currentScreenReader};
+  // Documented no-ops. Content size multipliers scale iOS Dynamic Type, which
+  // has no QNX or Qt source. setAccessibilityFocus is the legacy (deprecated)
+  // AccessibilityInfo.setAccessibilityFocus path; on Fabric the supported path
+  // is sendAccessibilityEvent(ref, 'focus'), which QtSchedulerDelegate handles.
   methodMap_["setAccessibilityContentSizeMultipliers"] = MethodMetadata{1, ignore};
-  // Fabric routes focus through sendAccessibilityEvent; this legacy entry has
-  // no tag-to-item lookup here.
   methodMap_["setAccessibilityFocus"] = MethodMetadata{1, ignore};
   methodMap_["announceForAccessibility"] = MethodMetadata{1, announce};
   methodMap_["announceForAccessibilityWithOptions"] = MethodMetadata{2, announce};
@@ -130,6 +149,20 @@ jsi::Value QnxAccessibilityManagerModule::currentFalse(jsi::Runtime& runtime, re
                                                        const jsi::Value* args, size_t count) {
   requireCallbacks(runtime, args, count);
   args[0].asObject(runtime).asFunction(runtime).call(runtime, false);
+  return jsi::Value::undefined();
+}
+
+jsi::Value QnxAccessibilityManagerModule::unsupported(jsi::Runtime& runtime, react::TurboModule&,
+                                                      const jsi::Value* args, size_t count) {
+  requireCallbacks(runtime, args, count);
+  auto error = runtime.global()
+                   .getPropertyAsFunction(runtime, "Error")
+                   .callAsConstructor(runtime, jsi::String::createFromAscii(
+                                                   runtime, "AccessibilityManager: this setting is not "
+                                                            "available on this platform (Qt has no source for it)"))
+                   .asObject(runtime);
+  error.setProperty(runtime, "code", jsi::String::createFromAscii(runtime, kUnsupportedCode));
+  args[1].asObject(runtime).asFunction(runtime).call(runtime, std::move(error));
   return jsi::Value::undefined();
 }
 

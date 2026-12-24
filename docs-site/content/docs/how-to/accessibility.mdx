@@ -55,7 +55,9 @@ Per component:
 - Grouping. On iOS an `accessible` View folds its children into one element. Qt lists them as the node's children, and a View without a label has no name of its own.
 - `accessibilityViewIsModal` (`aria-modal`). Hide the content behind a dialog with `importantForAccessibility="no-hide-descendants"` instead.
 - Live regions on a View announce changes of its own label only, not of the text inside it.
-- Bold text, grayscale, invert colors, reduce motion and reduce transparency queries. Neither Qt nor QNX reports them; they answer `false`.
+- `isGrayscaleEnabled`, `isInvertColorsEnabled` and `isReduceMotionEnabled`. Linux desktops have these settings but Qt has no API for them, so the promise rejects with an `Error` whose `code` is `E_UNSUPPORTED` rather than guessing `false`.
+- `isBoldTextEnabled`, `isDarkerSystemColorsEnabled`, `prefersCrossFadeTransitions` and `isReduceTransparencyEnabled` answer `false`. They are iOS settings; React Native answers `false` for them on Android too.
+- `setAccessibilityFocus` (deprecated) does nothing; use `sendAccessibilityEvent(ref, 'focus')`.
 - Accessibility actions other than one registered `activate` on a View.
 
 ## Check it on a host
