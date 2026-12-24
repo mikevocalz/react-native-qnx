@@ -1,0 +1,14 @@
+# gitleaks' own rules, less file hashes and commit IDs in docs. Evidence files
+# map names such as "public-api-probe.js" to a SHA-256, which reads as an API key.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "SHA-1 and SHA-256 hex in docs/"
+condition = "AND"
+paths = ['''^docs/''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{40}$''', '''^[0-9a-f]{64}$''']

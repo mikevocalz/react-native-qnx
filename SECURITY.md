@@ -20,3 +20,6 @@ Dependency changes must pass the frozen graph and source-contract checks.
 The [braces mitigation](docs/security/braces.md) records a local backport;
 registry findings remain visible. Qt/QNX license and entitlement material
 belongs outside the repository and public build artifacts.
+
+What the runtime defends against, what it does not, and who reviews security
+changes are in [docs/security](docs/security/README.md).
