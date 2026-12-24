@@ -51,6 +51,25 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # docs/evidence/README.md: new files over 1 MiB or in an uncompressed image
+      # format fail unless scripts/file-size-allowlist.json lists them. The
+      # checkout is the depth-1 merge commit; its first parent is the base it was
+      # merged onto, so diffing against that parent shows only this PR's files.
+      # Pushes have no base to compare with and skip the step.
+      - name: New files stay small and compressed
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          parents="$(git cat-file -p HEAD | awk '/^parent /{print $2}')"
+          if [ "$(printf '%s\n' "$parents" | wc -l)" -eq 2 ]; then
+            base="$(printf '%s\n' "$parents" | head -n 1)"
+          else
+            base="$PR_BASE_SHA"
+          fi
+          git fetch --no-tags --depth=1 origin "$base"
+          pnpm check:file-sizes --base "$base"
+
       - name: Validate manifests and dependency contracts
         run: |
           pnpm validate:manifests

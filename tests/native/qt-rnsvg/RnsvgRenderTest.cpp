@@ -42,6 +42,13 @@ class RnsvgRenderTest final : public QObject {
     p = parseSvgPath(QStringLiteral("M0 0 A1 1 0 0 1 100 0"), &ok);
     QVERIFY(ok);
     QVERIFY(qAbs(p.currentPosition().x() - 100) < 0.001);
+    // Radii 600 orders of magnitude apart overflow the center computation to
+    // NaN; the arc becomes a line to its end point instead of undefined
+    // behavior (tests/fuzz/corpus/RnsvgPath/regression-arc-overflow.txt).
+    p = parseSvgPath(QStringLiteral("M0 0 A1e300 1e-300 720 1 0 -5 3"), &ok);
+    QVERIFY(ok);
+    QCOMPARE(p.elementCount(), 2);
+    QCOMPARE(p.currentPosition(), QPointF(-5, 3));
   }
 
   void pathParserKeepsValidPrefixOnError() {
