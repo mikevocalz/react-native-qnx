@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
 
 // Single entry point for every committed code generator in the repository.
 //

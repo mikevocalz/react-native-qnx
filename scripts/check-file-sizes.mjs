@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
 
 // Repository weight guard. Fails when a change adds a file larger than the size
 // limit, adds an uncompressed raster image, or grows an existing file past the
