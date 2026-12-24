@@ -11,8 +11,12 @@ a claim that the current Marathon image implements every control.
 ## Runtime and binary controls
 
 - [x] Explicit stack-protector and FORTIFY compiler flags in both QNX toolchains.
-- [x] QNX qchecksec release gate for full RELRO, stack canary, PIE, NX,
-  no RPATH/RUNPATH and FORTIFY on produced executables.
+- [x] QNX qchecksec gate wired into the SDP cross-build for the two current
+  validation executables (G0 probe and playground), checking RELRO, stack
+  canary, PIE, NX, RPATH/RUNPATH and FORTIFY.
+- [ ] Extend the gate to every shipped executable and shared library in the
+  final release image; the current validation script does not yet enumerate
+  every transitive/native artifact.
 - [ ] Run the gate with the licensed QNX SDP 8.0.5 toolchain on AArch64 and
   x86_64; retain the complete reports as build evidence.
 - [ ] Verify Dawn, Tint, Hermes, Qt and all bundled native modules individually.
@@ -70,7 +74,8 @@ For each supported board, attach:
 1. Board/SoC model, firmware version, QNX SDP package provenance and image digest.
 2. Secure-boot and anti-rollback verification results.
 3. Effective QNX policy and POSIX/ACL audit, including denied-operation tests.
-4. qchecksec output for every shipped executable and shared library.
+4. qchecksec output for every shipped executable and shared library (not just
+   the current G0 probe and playground validation binaries).
 5. Fuzz, sanitizer, dependency, SBOM and vulnerability-scan reports.
 6. Update-signature, recovery and key-rotation test results.
 7. Network cleartext/redirect and filesystem-boundary negative tests.
