@@ -29,8 +29,19 @@ a claim that the current Marathon image implements every control.
       anything short of full RELRO, a stack canary (or none needed), PIE (or
       DSO), NX, and no RPATH or RUNPATH. `scripts/validate-qnx-805-cross.sh`
       runs it on the two current validation executables (G0 probe and
-      playground). FORTIFY is recorded, not enforced: qchecksec reports
-      "FORTIFY unknown" for qcc output whatever the compile flags were.
+      playground).
+- [x] FORTIFY is enforced for optimized builds from the dynamic imports,
+      because qchecksec reports "FORTIFY unknown" for all qcc output. At
+      `_FORTIFY_SOURCE=2` QNX's `stdio_chk.h` and `wchar_chk.h` replace every
+      `printf`, `fprintf`, `sprintf`, `vprintf`, `vfprintf`, `vsprintf`,
+      `dprintf`, `vdprintf`, `asprintf`, `vasprintf`, `gets` and wide `*printf`
+      call with its `__*_chk` form, and GCC 12 never folds those back into the
+      plain names (it folds some into `puts`, `putchar`, `fputs`, `fwrite` or
+      `strcpy`). `--require-fortify` fails a file that imports any of those
+      plain names; `validate-qnx-805-cross.sh` passes it for Release. The
+      checker prints the count of `__*_chk` imports, or that the file has no
+      call it can judge. `memcpy`, `strcpy` and similar wrappers are inlined
+      checks with no symbol of their own, so they cannot be seen this way.
 - [x] `tests/scripts/qnx-binary-hardening.test.sh` runs in the Pi tooling
       quality workflow and proves the checker fails on each missing control and
       on qchecksec output it cannot parse.
