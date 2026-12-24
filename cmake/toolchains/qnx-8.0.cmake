@@ -68,7 +68,23 @@ elseif(QNX_TARGET_ARCH STREQUAL "x86_64")
   set(RNQNX_QNX_TOOL_PREFIX "x86_64-pc-nto-qnx8.0.0")
 endif()
 
-set(QNX_TARGET_CFLAGS  "-V${QNX_COMPILER_VARIANT} -D_QNX_SOURCE -fstack-protector-strong -D_FORTIFY_SOURCE=2")
+# qcc and q++ already add -fstack-protector-strong, -fPIE, -pie, -z relro and
+# -z now (host/linux/x86_64/etc/qcc/gcc/12.2.0/gcc_ntoaarch64le.conf and
+# gcc_ntox86_64.conf in SDP 8.0.5). The stack
+# protector is named here as well because the wrapper drops its default when a
+# target passes -nostdlib or -ffreestanding.
+set(QNX_TARGET_CFLAGS  "-V${QNX_COMPILER_VARIANT} -D_QNX_SOURCE -fstack-protector-strong")
+
+# Optimized builds get -D_FORTIFY_SOURCE=2, as the app's Qt-linked targets
+# already do through Qt6::Platform. QNX's fortified string, stdio and fcntl
+# wrappers are inline header code, so no libc symbol changes. Debug builds do
+# not get it: without -O, sys/compiler_gnu.h warns "applying 0 instead", which
+# -Werror turns into an error.
+set(RNQNX_QNX_FORTIFY_SOURCE ON CACHE BOOL
+  "Compile optimized QNX builds with -D_FORTIFY_SOURCE=2")
+if(RNQNX_QNX_FORTIFY_SOURCE AND CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo|MinSizeRel)$")
+  string(APPEND QNX_TARGET_CFLAGS " -D_FORTIFY_SOURCE=2")
+endif()
 set(QNX_TARGET_LDFLAGS "-V${QNX_COMPILER_VARIANT}")
 
 # Hermes' bundled llvh expects <machine/endian.h>, which QNX does not ship in

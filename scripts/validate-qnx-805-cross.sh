@@ -106,7 +106,8 @@ for config in "${CONFIGS[@]}"; do
     grep -Eq 'Machine:[[:space:]]+AArch64' "${EVIDENCE_DIR}/${preset}-${binary}-elf.txt" ||
       fail "${binary} is not an AArch64 ELF."
 
-    bash "${SCRIPT_DIR}/check-qnx-binary-hardening.sh" "${path}" | tee "${EVIDENCE_DIR}/${preset}-${binary}-qchecksec.txt"
+    bash "${SCRIPT_DIR}/check-qnx-binary-hardening.sh" "${path}" 2>&1 |
+      tee "${EVIDENCE_DIR}/${preset}-${binary}-qchecksec.txt"
 
     if command -v ntoaarch64-objdump >/dev/null 2>&1; then
       ntoaarch64-objdump -p "${path}" >"${EVIDENCE_DIR}/${preset}-${binary}-dynamic.txt" || true
@@ -126,6 +127,10 @@ _NTO_VERSION proves the QNX 8 target ABI line but does not independently prove
 which QNX Software Center patch level is installed. The expected SDP label is
 recorded as operator provenance. Attach QNX Software Center/package evidence
 when promoting this run to an SDP 8.0.5 validation record.
+
+*-qchecksec.txt holds qchecksec's row for each executable. RELRO, stack
+canary, PIE, NX, RPATH and RUNPATH are enforced. FORTIFY is recorded only:
+qchecksec reports "FORTIFY unknown" for qcc output.
 
 This directory proves cross-compilation only. It does not prove physical QSTI
 runtime behavior.

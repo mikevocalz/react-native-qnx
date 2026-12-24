@@ -10,10 +10,30 @@ a claim that the current Marathon image implements every control.
 
 ## Runtime and binary controls
 
-- [x] Explicit stack-protector and FORTIFY compiler flags in both QNX toolchains.
-- [x] QNX qchecksec gate wired into the SDP cross-build for the two current
-      validation executables (G0 probe and playground), checking RELRO, stack
-      canary, PIE, NX, RPATH/RUNPATH and FORTIFY.
+- [x] PIE, full RELRO (`-z relro -z now`) and `-fstack-protector-strong` on
+      everything qcc and q++ link. These are the wrapper's defaults in SDP 8.0.5
+      (`host/linux/x86_64/etc/qcc/gcc/12.2.0/gcc_ntoaarch64le.conf` and
+      `gcc_ntox86_64.conf`). `cmake/toolchains/qnx-8.0.cmake`,
+      `cmake/toolchains/qnx-8.0-clang.cmake` and
+      `vnext/cmake/qnx-aarch64le.toolchain.cmake` also pass
+      `-fstack-protector-strong` themselves, because qcc drops that default for
+      `-nostdlib` and `-ffreestanding` targets.
+- [x] `-D_FORTIFY_SOURCE=2` in optimized qcc builds: Qt-linked app targets get
+      it from `Qt6::Platform`, and `qnx-8.0.cmake` adds it for Release,
+      RelWithDebInfo and MinSizeRel (`-DRNQNX_QNX_FORTIFY_SOURCE=OFF` turns it
+      off). Debug builds do not get it, because QNX's headers ignore it at `-O0`.
+- [ ] FORTIFY for objects compiled by `qnx-8.0-clang.cmake` (the Dawn clang
+      lane). QNX's `*_chk.h` headers need `__builtin_va_arg_pack`, which clang
+      does not implement, so that toolchain leaves it off.
+- [x] `scripts/check-qnx-binary-hardening.sh` runs qchecksec and fails on
+      anything short of full RELRO, a stack canary (or none needed), PIE (or
+      DSO), NX, and no RPATH or RUNPATH. `scripts/validate-qnx-805-cross.sh`
+      runs it on the two current validation executables (G0 probe and
+      playground). FORTIFY is recorded, not enforced: qchecksec reports
+      "FORTIFY unknown" for qcc output whatever the compile flags were.
+- [x] `tests/scripts/qnx-binary-hardening.test.sh` runs in the Pi tooling
+      quality workflow and proves the checker fails on each missing control and
+      on qchecksec output it cannot parse.
 - [ ] Extend the gate to every shipped executable and shared library in the
       final release image; the current validation script does not yet enumerate
       every transitive/native artifact.

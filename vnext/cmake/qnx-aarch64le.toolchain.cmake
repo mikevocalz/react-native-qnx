@@ -73,8 +73,11 @@ set(CMAKE_CXX_COMPILER_ARG1 "-V${RNQNX_QCC_TARGET} -D_QNX_SOURCE")
 # generic compiler-target property, so pass the variant through the flags.
 # Strict language modes otherwise select a smaller sched_param layout in the
 # QNX headers, changing pthread_attr_t's ABI relative to the target libc.
-set(CMAKE_C_FLAGS "-V${RNQNX_QCC_TARGET} -D_QNX_SOURCE" CACHE STRING "Initial C compile flags" FORCE)
-set(CMAKE_CXX_FLAGS "-V${RNQNX_QCC_TARGET} -D_QNX_SOURCE" CACHE STRING "Initial C++ compile flags" FORCE)
+# -fstack-protector-strong is qcc's default, with -fPIE, -pie, -z relro and
+# -z now. It is named so the app build does not depend on the wrapper keeping
+# that default; scripts/check-qnx-binary-hardening.sh checks the result.
+set(CMAKE_C_FLAGS "-V${RNQNX_QCC_TARGET} -D_QNX_SOURCE -fstack-protector-strong" CACHE STRING "Initial C compile flags" FORCE)
+set(CMAKE_CXX_FLAGS "-V${RNQNX_QCC_TARGET} -D_QNX_SOURCE -fstack-protector-strong" CACHE STRING "Initial C++ compile flags" FORCE)
 
 # Qt for QNX exports _FORTIFY_SOURCE=2 to every consumer (Qt6::Platform), even
 # unoptimized ones; Qt's Linux path adds it only to optimized builds. QNX's

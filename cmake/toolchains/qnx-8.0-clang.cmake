@@ -37,8 +37,14 @@ set(CMAKE_RANLIB "${RNQNX_LLVM_BIN}/llvm-ranlib" CACHE FILEPATH "")
 set(_libcxx "${RNQNX_QNX_TARGET}/usr/include/c++/v1")
 set(_common "--target=aarch64-unknown-none-elf -fPIC -fuse-cxa-atexit -fgnuc-version=12.2.0")
 string(APPEND _common " --sysroot=${RNQNX_QNX_TARGET}")
-# Keep direct-clang builds aligned with the QNX wrapper compiler hardening.
-string(APPEND _common " -fstack-protector-strong -D_FORTIFY_SOURCE=2")
+# qcc adds -fstack-protector-strong by itself; clang called directly does not.
+string(APPEND _common " -fstack-protector-strong")
+# No -D_FORTIFY_SOURCE here. sys/compiler_gnu.h maps __bvap and __bvap_len to
+# __builtin_va_arg_pack() and __builtin_va_arg_pack_len(), which only GCC
+# implements, and fcntl_chk.h, stdio_chk.h and other *_chk.h headers use them.
+# Clang 23 compiling C++ at -O2 against SDP 8.0.5 stops with "use of undeclared
+# identifier '__builtin_va_arg_pack_len'" in fcntl_chk.h. Objects built here are
+# linked by qcc, which supplies -pie, -z relro and -z now.
 string(APPEND _common " -D__QNX__=800 -D__QNXNTO__ -D__LITTLEENDIAN__ -D__unix__ -D__unix")
 string(APPEND _common " -D_QNX_SOURCE -DQNX_LIBM_BUILTINS")
 # The SDP's libc++.so was built by gcc and does not export every member that
