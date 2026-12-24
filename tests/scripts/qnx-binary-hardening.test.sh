@@ -23,6 +23,20 @@ printf '%s%s []\n' "$(cat "${file}")" "${file}"
 EOF
 chmod +x "${work}/bin/qchecksec"
 
+# Stand-in nm: prints <file>.imports, one undefined symbol per line, in nm -D
+# --undefined-only's format. A file without one imports nothing.
+cat >"${work}/bin/ntoaarch64-nm" <<'EOF'
+#!/usr/bin/env bash
+[[ "$1" == "-D" && "$2" == "--undefined-only" ]] || exit 2
+[[ -f "$3.imports" ]] || exit 0
+while IFS= read -r sym; do printf '                 U %s\n' "${sym}"; done <"$3.imports"
+EOF
+chmod +x "${work}/bin/ntoaarch64-nm"
+
+imports() { # imports <name> <symbol>...
+  printf '%s\n' "${@:2}" >"${work}/$1.imports"
+}
+
 row() { # row <name> <columns up to and including FORTIFY, with trailing spaces>
   printf '%s' "$2" >"${work}/$1"
 }
@@ -38,6 +52,17 @@ row no-pie 'Full RELRO      Canary found       No PIE          NX enabled    RPA
 row exec-stack 'Full RELRO      Canary found       PIE enabled     NX disabled   RPATH disabled  RUNPATH disabled  FORTIFY unknown     '
 row runpath 'Full RELRO      Canary found       PIE enabled     NX enabled    RPATH disabled  RUNPATH enabled   FORTIFY unknown     '
 row colon-format 'RELRO: Full RELRO '
+
+# Imports seen in qcc output on 2026-12-24: at -O2 -D_FORTIFY_SOURCE=2, printf
+# and snprintf calls become __printf_chk and __snprintf_chk (a printf with no
+# conversion becomes puts, and a snprintf with none stays snprintf). Without
+# FORTIFY the same file imports printf.
+row fortified 'Full RELRO Canary found PIE enabled NX enabled RPATH disabled RUNPATH disabled FORTIFY unknown '
+imports fortified __printf_chk __snprintf_chk __stack_chk_fail __stack_chk_guard puts snprintf strcpy
+row unfortified 'Full RELRO Canary found PIE enabled NX enabled RPATH disabled RUNPATH disabled FORTIFY unknown '
+imports unfortified __stack_chk_fail __stack_chk_guard printf memcpy
+row unfortified-wide 'Full RELRO Canary found DSO DSO RPATH disabled RUNPATH disabled FORTIFY unknown '
+imports unfortified-wide __fprintf_chk swprintf@VERSION
 
 check() {
   PATH="${work}/bin:${PATH}" bash "${checker}" "$@" >"${work}/out.txt" 2>&1
@@ -78,6 +103,29 @@ expect_fail no-pie "PIE is 'No PIE'"
 expect_fail exec-stack "NX is 'NX disabled'"
 expect_fail runpath 'has a DT_RUNPATH'
 
+# FORTIFY is reported without --require-fortify and enforced with it.
+expect_pass unfortified
+grep -Fq 'FORTIFY: not applied to every caller; imports printf' "${work}/out.txt"
+expect_pass fortified
+grep -Fq 'FORTIFY: level 2 (2 __*_chk imports, no unfortified ones)' "${work}/out.txt"
+expect_pass hardened
+grep -Fq 'FORTIFY: no call that this check can see' "${work}/out.txt"
+check --require-fortify "${work}/fortified" "${work}/hardened" || {
+  cat "${work}/out.txt"
+  echo "FAIL: fortified files should pass --require-fortify" >&2
+  exit 1
+}
+if check --require-fortify "${work}/unfortified"; then
+  echo "FAIL: --require-fortify should fail on a printf import" >&2
+  exit 1
+fi
+grep -Fq 'imports printf, so part of it was built without -D_FORTIFY_SOURCE=2' "${work}/out.txt"
+if check --require-fortify "${work}/unfortified-wide"; then
+  echo "FAIL: --require-fortify should fail on a versioned swprintf import" >&2
+  exit 1
+fi
+grep -Fq 'imports swprintf,' "${work}/out.txt"
+
 # One bad file fails the run even when a good one follows it.
 if check "${work}/no-pie" "${work}/hardened"; then
   echo "FAIL: a bad file followed by a good one should fail" >&2
@@ -86,6 +134,15 @@ fi
 
 # Output in any other shape fails instead of passing unread.
 QCHECKSEC_FORMAT=other expect_fail colon-format 'no row this script can parse'
+
+# No nm on PATH.
+mkdir -p "${work}/qchecksec-only"
+cp "${work}/bin/qchecksec" "${work}/qchecksec-only/"
+if PATH="${work}/qchecksec-only:/usr/bin:/bin" bash "${checker}" "${work}/hardened" >"${work}/out.txt" 2>&1; then
+  echo "FAIL: a missing nm should fail" >&2
+  exit 1
+fi
+grep -Fq 'No QNX nm found' "${work}/out.txt"
 
 # No qchecksec on PATH.
 if PATH="/usr/bin:/bin" bash "${checker}" "${work}/hardened" >"${work}/out.txt" 2>&1; then
