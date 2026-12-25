@@ -21,7 +21,7 @@ What it changes:
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `metro.qnx.config.js`   | New. `project bundle --platform qnx` uses it; `metro.config.js` stays Expo's config for iOS, Android and web.                           |
 | `vendor/`               | New. `@rn-qnx/react-native-qnx`, `@rn-qnx/metro-config-qnx` and `@rn-qnx/expo-qnx-config-plugins`, packed from the CLI with `npm pack`. |
-| `package.json`          | Adds `scripts.qnx` and `file:vendor/` links to those archives.                                                                          |
+| `package.json`          | Adds QNX scripts and `file:vendor/` links to those archives.                                                                            |
 | `app.json`              | Appends `["@rn-qnx/expo-qnx-config-plugins", {"appId", "componentName"}]` to `plugins`.                                                 |
 | `app.config.js` / `.ts` | Not edited. The command prints the plugin entry to add, because a dynamic config is your code.                                          |
 
@@ -41,18 +41,26 @@ dependencies are installed; its options are checked after install.
 
 Then install dependencies with your package manager.
 
-Limitation: the `file:` links and the `qnx` script use absolute paths to this
-platform checkout. Moving or deleting the checkout, or sharing the app with a
-teammate whose checkout lives elsewhere, breaks the install and the script
-until you rerun add-qnx (after removing the old entries) or edit the paths.
-They become normal package versions once the `@rn-qnx` packages are published.
+The package links are relative to the app. Scripts created from a source
+checkout use its absolute CLI path. Update that path if you move the checkout.
+Scripts created with a packed CLI expect `rnqnx` on PATH.
 
 ## Develop and run
 
-Expo CLI keeps owning Metro, logs and reload: `npx expo start`.
+From the app directory, use the same commands as a new QNX project.
 
-`node --run qnx` (or `pnpm qnx`) runs `rnqnx project run`, which walks
-config, bundle, native descriptor, native build, deploy and launch. It runs
+- `pnpm start` runs your existing command or `expo start` if none was defined.
+- `pnpm prebuild:qnx` generates the QNX bundle, descriptor and icons.
+- `pnpm qnx` runs `rnqnx run qnx` for development with a configured device
+  and a runner matching the app's React Native and Nitro versions.
+
+If an earlier setup added `project run --project .`, keep a copy of that
+script under a different name and remove the old `qnx` entry before rerunning
+`add-qnx`. Review any custom commands before changing them.
+
+## Inspect the native build separately
+
+`rnqnx project run --project .` still walks the config, bundle, native descriptor, native build, deploy and launch. It runs
 each step the host can do and stops with exit code 3 at the first one that
 needs something missing, naming the command or prerequisite:
 

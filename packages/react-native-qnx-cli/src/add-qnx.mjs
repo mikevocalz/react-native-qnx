@@ -1,15 +1,13 @@
 import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { CONSUMER_CONTRACT } from './consumer-contract.mjs';
-import { packPlatformPackages } from './create-project.mjs';
+import { appScripts, packPlatformPackages } from './create-project.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { validateAppIdentity } from './prepare-native.mjs';
 
 const PLUGIN = '@rn-qnx/expo-qnx-config-plugins';
-const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 const help = `React Native QNX - add the QNX target to an existing Expo app
   project add-qnx --project <directory> --app-id org.example.notes
@@ -18,7 +16,7 @@ const help = `React Native QNX - add the QNX target to an existing Expo app
 Adds, and never replaces:
   metro.qnx.config.js   QNX Metro config used by project bundle for qnx
   vendor/               the @rn-qnx platform packages, packed from this CLI
-  package.json          "qnx" script and file:vendor/ links to those archives
+  package.json          QNX scripts and file:vendor/ links to those archives
                         (run your package manager afterwards)
   app.json              the ${PLUGIN} plugin entry with appId and
                         componentName (app.config.js/ts: printed, not edited)
@@ -160,17 +158,11 @@ export async function addQnx(options) {
   // this CLI's own sources, so the app keeps working when the CLI is run
   // with npx from a cache directory. An identical archive is left in place.
   const packed = await vendorPlatformPackages(root, changes, writes, options.dryRun);
-  // 3. package.json: script and the links. "main" is never touched. In a
-  // checkout the script runs this checkout's CLI; from a packed CLI it runs
-  // rnqnx from PATH (npm install --global <the CLI archive>).
-  const inCheckout = await exists(path.join(checkout, '.git'));
-  const bin = path.join(checkout, 'packages/react-native-qnx-cli/src/bin.mjs');
+  // Share the vendor template commands without replacing an app's Metro script.
+  const scripts = appScripts(['qnx'], 'vendor');
+  if (Object.hasOwn(manifest.scripts ?? {}, 'start')) delete scripts['start'];
   const wanted = {
-    scripts: {
-      qnx: inCheckout
-        ? `node ${JSON.stringify(bin)} project run --project .`
-        : 'rnqnx project run --project .',
-    },
+    scripts,
     dependencies: Object.fromEntries(
       Object.entries(packed).map(([name, file]) => [name, `file:vendor/${file}`])
     ),
@@ -192,7 +184,7 @@ export async function addQnx(options) {
     changes.push({ file: 'package.json', action: 'unchanged' });
   else {
     writes.set(manifestPath, nextText);
-    changes.push({ file: 'package.json', action: 'updated', detail: 'scripts.qnx, @rn-qnx links' });
+    changes.push({ file: 'package.json', action: 'updated', detail: 'QNX scripts, @rn-qnx links' });
   }
 
   // 4. Plugin entry. Static app.json is edited; dynamic config is app code.
@@ -270,7 +262,7 @@ export async function addQnx(options) {
       'Install dependencies with your package manager.',
       ...(manualStep ? [manualStep] : []),
       'Develop with Expo CLI as usual: npx expo start.',
-      'Build and run on QNX: node --run qnx (pnpm qnx).',
+      'Start development on a configured QNX runner with pnpm qnx.',
     ],
   };
 }

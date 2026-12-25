@@ -83,7 +83,7 @@ try {
     version: '1.0.0',
     main: 'expo-router/entry',
     scripts: {
-      start: 'expo start',
+      start: 'expo start --lan',
       ios: 'expo run:ios',
       android: 'expo run:android',
       web: 'expo start --web',
@@ -135,7 +135,9 @@ try {
     nextManifest.scripts.ios === 'expo run:ios' && nextManifest.scripts.web === 'expo start --web',
     'existing scripts kept'
   );
-  ok(/project run --project \.$/.test(nextManifest.scripts.qnx), 'qnx script added');
+  ok(nextManifest.scripts.start === 'expo start --lan', 'custom start kept');
+  ok(/ run qnx$/.test(nextManifest.scripts.qnx), 'development script added');
+  ok(/ prebuild --platform qnx$/.test(nextManifest.scripts['prebuild:qnx']), 'prebuild added');
   ok(
     nextManifest.dependencies['@rn-qnx/metro-config-qnx'].startsWith('file:vendor/'),
     'metro config linked'
