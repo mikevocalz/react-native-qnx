@@ -104,14 +104,21 @@ class QnxDeviceInfo
   /// Reads the primary screen. GUI thread only.
   static ScreenMetrics readPrimaryScreen();
 
+  /// The host window's metrics: the size of the item React renders into, or
+  /// of its window while that item is unsized, and the window's device pixel
+  /// ratio. Empty when neither has a size yet. GUI thread only.
+  using WindowReader = std::function<std::optional<ScreenMetrics>()>;
+
   explicit QnxDeviceInfo(
       std::shared_ptr<facebook::react::CallInvoker> jsInvoker,
-      std::optional<ScreenMetrics> screen = std::nullopt);
+      std::optional<ScreenMetrics> screen = std::nullopt,
+      WindowReader window = {});
 
   facebook::jsi::Object getConstants(facebook::jsi::Runtime& runtime);
 
  private:
   std::optional<ScreenMetrics> screen_;
+  WindowReader window_;
 };
 
 }  // namespace rnqnx::runtime
