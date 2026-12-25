@@ -414,6 +414,31 @@ void turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection() {
   EXPECT(retained.expired());
 }
 
+/// Dimensions.get('window') at first render is the host window, not the
+/// screen: Legend List and ScrollView size their first pass from it. The
+/// offscreen screen is larger than this window, so a screen-sized answer fails.
+void deviceInfoReportsTheHostWindowAtStartup() {
+  QQmlEngine engine;
+  QQuickWindow window;
+  window.resize(333, 222);
+  QtQuickItemFactory factory(engine);
+  QtQuickMountingLayer layer(factory, *window.contentItem(), kSurfaceId);
+  ShadowViewMutationAdapter adapter(layer);
+  QtReactHost host(adapter);
+  host.installTurboModuleBinding();
+  EXPECT(host.evaluate(R"JS(
+    const d = nativeModuleProxy.DeviceInfo.getConstants().Dimensions;
+    const w = d.windowPhysicalPixels;
+    const s = d.screenPhysicalPixels;
+    globalThis.windowSize = (w.width / w.scale) + 'x' + (w.height / w.scale);
+    globalThis.screenWider = s.width / s.scale > 333;
+  )JS", "device-info-window.js"));
+  auto& runtime = host.runtime();
+  const auto size = runtime.global().getProperty(runtime, "windowSize").asString(runtime).utf8(runtime);
+  if (size != "333x222") fail("window metrics are the host window", __FILE__, __LINE__, size);
+  EXPECT(runtime.global().getProperty(runtime, "screenWider").getBool());
+}
+
 void retainedSourceCodeTracksSubsequentEvaluations() {
   Fixture fixture;
   fixture.host().installTurboModuleBinding();
@@ -3150,6 +3175,7 @@ int main(int argc, char** argv) {
       {"turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection",
        turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection},
       {"retainedSourceCodeTracksSubsequentEvaluations", retainedSourceCodeTracksSubsequentEvaluations},
+      {"deviceInfoReportsTheHostWindowAtStartup", deviceInfoReportsTheHostWindowAtStartup},
       {"imageLoadedForwardingDoesNotRequireLoaderLookup", imageLoadedForwardingDoesNotRequireLoaderLookup},
       {"segmentFetcherValidatesCallbackBoundary",
        segmentFetcherValidatesCallbackBoundary},
