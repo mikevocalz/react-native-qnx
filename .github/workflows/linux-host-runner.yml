@@ -14,6 +14,7 @@ on:
       - 'vnext/src/runtime/QnxDevSupport.cpp'
       - 'scripts/*-linux-host-runner.sh'
       - 'scripts/verify-offline-host-assets.sh'
+      - 'scripts/ci/compile-playground-variant.py'
       - 'scripts/stage-gallery-assets.mjs'
       - 'tests/fixtures/host-assets/**'
       - 'tests/native/qt-rnsvg/fonts/DejaVuSansMono.ttf'
@@ -65,9 +66,15 @@ jobs:
             -DRNQNX_ENABLE_HOST_SANITIZERS=OFF -DRNQNX_ENABLE_DEV_SUPPORT=ON \
             -DRNQNX_ENABLE_WEBSOCKETS=ON -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON \
             -DRNQNX_ENABLE_WINDOW_CHROME=ON -DRNQNX_ENABLE_WINDOW_API=ON \
-            -DRNQNX_ENABLE_NITRO_QT_DISPATCHER=ON -DRNQNX_NITRO_CORE_ROOT="$PWD/build/runner-nitro-core"
+            -DRNQNX_ENABLE_NITRO_QT_DISPATCHER=ON -DRNQNX_NITRO_CORE_ROOT="$PWD/build/runner-nitro-core" \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
           cmake --build build/linux-host-renderer --target rnqnx_playground_host --parallel 2
           bash scripts/pack-linux-host-runner.sh build/linux-host-renderer build/linux-runner
+      - name: Compile the playground with development support and no window chrome
+        # PR 323 fixed a main.cpp break that only a build with development
+        # support on and window chrome off compiles. No job configures that
+        # pair, so recompile main.cpp from the build above with chrome off.
+        run: python3 -I scripts/ci/compile-playground-variant.py build/linux-host-renderer
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-host-build-${{ github.event.pull_request.head.sha || github.sha }}
