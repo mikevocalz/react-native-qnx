@@ -12,6 +12,7 @@
 
 #include "react-native-qnx/fabric/QtImageBridge.h"
 #include "react-native-qnx/fabric/QtScrollBridge.h"
+#include "react-native-qnx/fabric/QtScrollSnap.h"
 #include "react-native-qnx/fabric/QtSwitchBridge.h"
 #include "react-native-qnx/fabric/QtModalBridge.h"
 #if RNQNX_ENABLE_QT_VIDEO
@@ -1093,6 +1094,31 @@ void ShadowViewMutationAdapter::connectScrollEvents(const ShadowView& view) {
   scrollConnected_.insert(view.tag);
 }
 
+void ShadowViewMutationAdapter::applyScrollBehavior(const ShadowView& view) {
+  const auto* props =
+      dynamic_cast<const facebook::react::BaseScrollViewProps*>(view.props.get());
+  if (props == nullptr) return;
+  QQuickItem* item = layer_.itemForTag(view.tag);
+  if (item == nullptr || item->property("contentItem").value<QQuickItem*>() == nullptr) {
+    return;
+  }
+  QPointer<QtScrollSnap> snap = scrollSnaps_.value(view.tag);
+  if (snap.isNull()) {
+    snap = new QtScrollSnap(item);  // parented to the item
+    scrollSnaps_.insert(view.tag, snap);
+  }
+  ScrollBehavior behavior;
+  behavior.horizontal = props->horizontal;
+  behavior.scrollEnabled = props->scrollEnabled;
+  behavior.pagingEnabled = props->pagingEnabled;
+  behavior.snapToInterval = props->snapToInterval;
+  behavior.snapToOffsets.assign(props->snapToOffsets.begin(), props->snapToOffsets.end());
+  behavior.snapToStart = props->snapToStart;
+  behavior.snapToEnd = props->snapToEnd;
+  behavior.decelerationRate = props->decelerationRate;
+  snap->apply(behavior);
+}
+
 ShadowViewMutationAdapter::~ShadowViewMutationAdapter() {
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   for (const auto& receiver : std::as_const(accessibilityActivations_)) {
@@ -1214,6 +1240,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       registerEventEmitter(view);
       if (const auto& observer = viewObserver()) observer(view, false);
       connectScrollEvents(view);
+      applyScrollBehavior(view);
       connectTextInputEvents(view);
       connectSwitchEvents(view);
       connectImageEvents(view);
@@ -1257,6 +1284,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       textInputConnected_.remove(mutation.oldChildShadowView.tag);
 #endif
       switchBridges_.remove(mutation.oldChildShadowView.tag);
+      scrollSnaps_.remove(mutation.oldChildShadowView.tag);
       modalViews_.remove(mutation.oldChildShadowView.tag);
       modalBridges_.remove(mutation.oldChildShadowView.tag);
       imageBridges_.remove(mutation.oldChildShadowView.tag);
@@ -1300,6 +1328,7 @@ MountError ShadowViewMutationAdapter::applyOne(
 #endif
       registerEventEmitter(view);
       if (const auto& observer = viewObserver()) observer(view, false);
+      applyScrollBehavior(view);
       const MountError layoutError =
           layer_.updateLayout(view.tag, toLayoutFrame(view.layoutMetrics));
       if (layoutError != MountError::None) {
