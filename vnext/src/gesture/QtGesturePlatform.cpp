@@ -54,6 +54,16 @@ folly::dynamic handlerDataFor(const GestureEvent& e) {
     data["duration"] = e.data.duration;
   } else if (e.handlerName == "FlingGestureHandler") {
     data["direction"] = e.data.direction;
+  } else if (e.handlerName == "PinchGestureHandler") {
+    data["scale"] = e.data.scale;
+    data["focalX"] = e.data.focalX;
+    data["focalY"] = e.data.focalY;
+    data["velocity"] = e.data.velocity;
+  } else if (e.handlerName == "RotationGestureHandler") {
+    data["rotation"] = e.data.rotation;
+    data["anchorX"] = e.data.anchorX;
+    data["anchorY"] = e.data.anchorY;
+    data["velocity"] = e.data.velocity;
   }
   return data;
 }

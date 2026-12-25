@@ -72,4 +72,25 @@ function(rnqnx_add_gesture_handler_target)
   # Generated Fabric headers use #pragma mark.
   target_compile_options(rnqnx_gesture_handler PRIVATE -Wno-unknown-pragmas -Wno-unused-parameter)
   message(STATUS "react-native-gesture-handler ${pkg_version} from ${pkg}")
+
+  # Two touch points through Qt's window-system input path must reach the
+  # registry as two pointers (pinch and rotation). Offscreen, synthetic input.
+  if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    add_executable(rnqnx_gesture_qt_input_test
+      "${RNQNX_REACT_QT_ROOT}/vnext/src/gesture/GestureHandlerCore.cpp"
+      "${platform_dir}/QtGestureInput.cpp"
+      "${RNQNX_REACT_QT_ROOT}/tests/native/gesture-handler/QtGestureInputTest.cpp")
+    target_include_directories(rnqnx_gesture_qt_input_test PRIVATE
+      "${RNQNX_REACT_QT_ROOT}/vnext/include" "${platform_dir}")
+    target_link_libraries(rnqnx_gesture_qt_input_test PRIVATE Qt6::Quick Qt6::Test)
+    rnqnx_enable_strict_warnings(rnqnx_gesture_qt_input_test)
+    set_target_properties(rnqnx_gesture_qt_input_test PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    add_test(NAME rnqnx_gesture_qt_input_test
+      COMMAND rnqnx_gesture_qt_input_test -platform offscreen)
+    set_tests_properties(rnqnx_gesture_qt_input_test PROPERTIES
+      TIMEOUT 30
+      PASS_REGULAR_EXPRESSION "RNQNX_GESTURE_QT_INPUT_OK pointers=2")
+  endif()
 endfunction()
