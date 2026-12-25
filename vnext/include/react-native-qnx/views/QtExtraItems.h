@@ -2,6 +2,8 @@
 
 #include <QString>
 
+#include <functional>
+
 QT_BEGIN_NAMESPACE
 class QQmlEngine;
 class QQuickItem;
@@ -23,6 +25,15 @@ class QtQuickItemFactory;
 void setExtraItemEngine(QQmlEngine& engine);
 
 QQuickItem* createExtraItem(const QString& componentName, QQuickItem* parent);
+
+#if RNQNX_ENABLE_NITRO_HYBRID_VIEWS
+/// Item factories registered at run time (fabric/NitroHybridViews.h feeds this).
+/// createExtraItem consults them after the compiled-in items. Registration
+/// happens before any item is created; the GUI thread only reads afterwards.
+/// Returns false when \a componentName already has a factory.
+bool registerRuntimeItemFactory(const QString& componentName,
+                                std::function<QQuickItem*(QQuickItem* parent)> factory);
+#endif
 
 /// Registers the QML-sourced extra components (drawer, tab bar, ExpoImage
 /// view) on \a factory. Called once from the factory's constructor.
