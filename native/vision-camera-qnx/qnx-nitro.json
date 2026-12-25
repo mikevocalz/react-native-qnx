@@ -1,0 +1,12 @@
+{
+  "sources": "src",
+  "implementations": {
+    "CameraFactory": { "className": "VisionCamera", "include": "VisionCamera.hpp" },
+    "NativeThreadFactory": {
+      "className": "HybridNativeThreadFactory",
+      "include": "HybridNativeThreadFactory.hpp"
+    },
+    "FrameConverter": { "className": "HybridFrameConverter", "include": "HybridFrameConverter.hpp" }
+  },
+  "views": ["PreviewView", "FrameRendererView"]
+}
