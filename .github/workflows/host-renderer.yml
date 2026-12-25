@@ -118,6 +118,7 @@ jobs:
             -DRNQNX_ENABLE_NITRO_VISION_CAMERA=${{ matrix.input-lifecycle }} \
             -DRNQNX_VISION_CAMERA_PACKAGE_DIR="$PWD/build/nitro-packages/react-native-vision-camera" \
             -DRNQNX_NITRO_IMAGE_PACKAGE_DIR="$PWD/build/nitro-packages/react-native-nitro-image" \
+            -DRNQNX_ENABLE_NITRO_HYBRID_VIEWS=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_SVG=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_RNSVG=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_NATIVE_UI=${{ matrix.input-lifecycle }} \

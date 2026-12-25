@@ -6657,6 +6657,7 @@
       },
       "tests": [
         "tests/cpp/ExpoImageModuleHostTest.cpp",
+        "tests/cpp/NitroHybridViewHostTest.cpp",
         "tests/cpp/QtReactHostHostTest.cpp",
         "tests/fixtures/host-assets/OfflineAssets.js",
         "tests/js/accessibility-view-config.test.mjs",
