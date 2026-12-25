@@ -29,10 +29,13 @@ double flickDecelerationFor(double decelerationRate) {
 
 double snapTargetFor(const ScrollBehavior& behavior, double current, int direction, double viewport,
                      double maxOffset) {
+  if (!std::isfinite(current) || !std::isfinite(maxOffset)) return current;
   maxOffset = std::max(0.0, maxOffset);
   std::vector<double> points;
   if (!behavior.snapToOffsets.empty()) {
     std::vector<double> offsets = behavior.snapToOffsets;
+    std::erase_if(offsets, [](double offset) { return !std::isfinite(offset); });
+    if (offsets.empty()) return current;
     std::sort(offsets.begin(), offsets.end());
     if (!behavior.snapToStart && current < offsets.front() - kEpsilon) return current;
     if (!behavior.snapToEnd && current > offsets.back() + kEpsilon) return current;
@@ -43,9 +46,29 @@ double snapTargetFor(const ScrollBehavior& behavior, double current, int directi
     const double interval = behavior.snapToInterval > 0 ? behavior.snapToInterval
                             : behavior.pagingEnabled   ? viewport
                                                        : 0;
-    if (interval <= 0) return current;
-    for (double p = 0; p < maxOffset; p += interval) points.push_back(p);
-    points.push_back(maxOffset);
+    if (!std::isfinite(interval) || interval <= 0) return current;
+    // There may be billions of interval points (or more than floating-point
+    // precision can enumerate). Compute the neighboring offsets directly.
+    // fmod avoids overflow from dividing a large offset by a tiny interval.
+    if (direction > 0) {
+      const double threshold = current + kEpsilon;
+      if (threshold < 0) return 0;
+      if (threshold >= maxOffset) return maxOffset;
+      const double remainder = std::fmod(threshold, interval);
+      return std::min(maxOffset, threshold + (interval - remainder));
+    }
+    if (direction < 0) {
+      const double threshold = current - kEpsilon;
+      if (threshold <= 0) return 0;
+      if (threshold > maxOffset) return maxOffset;
+      const double remainder = std::fmod(threshold, interval);
+      return std::max(0.0, threshold - (remainder == 0 ? interval : remainder));
+    }
+    const double clamped = std::clamp(current, 0.0, maxOffset);
+    const double remainder = std::fmod(clamped, interval);
+    const double lower = clamped - remainder;
+    const double upper = std::min(maxOffset, clamped + (interval - remainder));
+    return clamped - lower <= upper - clamped ? lower : upper;
   }
   for (double& p : points) p = std::clamp(p, 0.0, maxOffset);
   std::sort(points.begin(), points.end());

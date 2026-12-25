@@ -8,6 +8,7 @@
  */
 
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
+#include "react-native-qnx/fabric/QtScrollSnap.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 
@@ -35,6 +36,7 @@
 #include <exception>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -363,6 +365,27 @@ void scrollViewPropsDriveFlickableMovement() {
   EXPECT(item->property("flickableDirection").toInt() == 1);  // HorizontalFlick
 }
 
+void scrollSnapIntervalUsesBoundedArithmetic() {
+  rnqnx::fabric::ScrollBehavior behavior;
+  behavior.snapToInterval = 100.0;
+  using rnqnx::fabric::snapTargetFor;
+  EXPECT(snapTargetFor(behavior, 130, 0, 50, 950) == 100);
+  EXPECT(snapTargetFor(behavior, 150, 0, 50, 950) == 100);
+  EXPECT(snapTargetFor(behavior, 930, 0, 50, 950) == 950);
+  EXPECT(snapTargetFor(behavior, 100, 1, 50, 950) == 200);
+  EXPECT(snapTargetFor(behavior, 100, -1, 50, 950) == 0);
+  EXPECT(snapTargetFor(behavior, 900, 1, 50, 950) == 950);
+  // Tiny intervals must not allocate one entry per snap point or hang the GUI.
+  behavior.snapToInterval = 1e-12;
+  EXPECT(std::abs(snapTargetFor(behavior, 1234.0, 0, 50, 1e12) - 1234.0) < 1e-6);
+  EXPECT(std::abs(snapTargetFor(behavior, 1234.0, 1, 50, 1e12) - 1234.5) < 1e-6);
+  EXPECT(std::abs(snapTargetFor(behavior, 1234.0, -1, 50, 1e12) - 1233.5) < 1e-6);
+  behavior.snapToOffsets = {std::numeric_limits<double>::quiet_NaN(), 100, 200};
+  EXPECT(snapTargetFor(behavior, 130, 0, 50, 950) == 100);
+  behavior.snapToOffsets = {std::numeric_limits<double>::infinity()};
+  EXPECT(snapTargetFor(behavior, 130, 0, 50, 950) == 130);
+}
+
 void removeThenDeleteUnmountsAndFrees() {
   Fixture fixture;
   const ShadowView view = makeShadowView(2, "View");
@@ -459,6 +482,7 @@ int main(int argc, char** argv) {
       {"overflowDecidesWhetherAViewClips", overflowDecidesWhetherAViewClips},
       {"overflowLeavesAScrollViewClipAlone", overflowLeavesAScrollViewClipAlone},
       {"scrollViewPropsDriveFlickableMovement", scrollViewPropsDriveFlickableMovement},
+      {"scrollSnapIntervalUsesBoundedArithmetic", scrollSnapIntervalUsesBoundedArithmetic},
       {"removeThenDeleteUnmountsAndFrees", removeThenDeleteUnmountsAndFrees},
       {"nestedTransactionBuildsATree", nestedTransactionBuildsATree},
       {"unmappedComponentIsReportedNotSkipped", unmappedComponentIsReportedNotSkipped},
