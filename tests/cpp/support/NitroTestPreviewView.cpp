@@ -16,16 +16,16 @@ HybridPreviewViewProps::HybridPreviewViewProps(const react::PropsParserContext& 
                                                const HybridPreviewViewProps& sourceProps,
                                                const react::RawProps& rawProps)
     : react::ViewProps(context, sourceProps, rawProps, filterObjectKeys),
-      resizeMode(nitro::ReactProp<std::optional<PreviewResizeMode>>::fromRawValue(
+      resizeMode(margelo::nitro::ReactProp<std::optional<PreviewResizeMode>>::fromRawValue(
           "PreviewView", "resizeMode", rawProps, sourceProps.resizeMode)) {
 #ifdef ANDROID
-  nitro::RawPropsCompat::initializeDynamicProps(*this, sourceProps, rawProps, filterObjectKeys);
+  margelo::nitro::RawPropsCompat::initializeDynamicProps(*this, sourceProps, rawProps, filterObjectKeys);
 #endif
 }
 
 bool HybridPreviewViewProps::filterObjectKeys(const std::string& propName) {
-  switch (hashString(propName)) {
-    case hashString("resizeMode"): return true;
+  switch (margelo::nitro::hashString(propName)) {
+    case margelo::nitro::hashString("resizeMode"): return true;
     default: return false;
   }
 }

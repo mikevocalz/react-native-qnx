@@ -69,8 +69,8 @@ struct JSIConverter<rnqnx::nitro_view_test::PreviewResizeMode> final {
 
 namespace rnqnx::nitro_view_test {
 
-using namespace facebook;
-using namespace margelo;
+// Fully qualified: rnqnx has its own `nitro` namespace.
+namespace react = facebook::react;
 
 /// "camera.PreviewView", the name VisionCamera's JS passes to getHostComponent.
 extern const char HybridPreviewViewComponentName[];
@@ -81,7 +81,7 @@ class HybridPreviewViewProps final : public react::ViewProps {
   HybridPreviewViewProps(const react::PropsParserContext& context, const HybridPreviewViewProps& sourceProps,
                          const react::RawProps& rawProps);
 
-  nitro::ReactProp<std::optional<PreviewResizeMode>> resizeMode;
+  margelo::nitro::ReactProp<std::optional<PreviewResizeMode>> resizeMode;
 
   [[nodiscard]] bool hasSameProps(const HybridPreviewViewProps& other) const noexcept {
     return resizeMode.hasSameValue(other.resizeMode);
@@ -92,11 +92,11 @@ class HybridPreviewViewProps final : public react::ViewProps {
   static bool filterObjectKeys(const std::string& propName);
 };
 
-using HybridPreviewViewState = nitro::ViewPropsHolderState<HybridPreviewViewProps>;
+using HybridPreviewViewState = margelo::nitro::ViewPropsHolderState<HybridPreviewViewProps>;
 using HybridPreviewViewShadowNode =
     react::ConcreteViewShadowNode<HybridPreviewViewComponentName, HybridPreviewViewProps, react::ViewEventEmitter,
                                   HybridPreviewViewState>;
-using HybridPreviewViewComponentDescriptor = nitro::ViewComponentDescriptor<HybridPreviewViewShadowNode>;
+using HybridPreviewViewComponentDescriptor = margelo::nitro::ViewComponentDescriptor<HybridPreviewViewShadowNode>;
 
 /// Paints a solid rectangle with a 1:1 content aspect: `cover` fills the item,
 /// `contain` centres the largest square that fits. No resizeMode means cover,
