@@ -19,6 +19,29 @@ lists each change with its reference, starting files, skills and finish line.
 | First screen    | Opens with a warning: the runner has no `ExponentConstants` module                                                                                                  |
 | Run on a Pi 400 | Works with a matching runner. `rnqnx run qnx` itself has no recorded board run ([ADR-0026](../adr/0026-expo-commands-for-out-of-tree-platforms.md))                 |
 
+## Changes under review
+
+These pull requests are separate. A checkout of one branch does not include
+the other changes. Check the app's `package.json` before running a script.
+
+- [Desktop preview](https://github.com/mikevocalz/react-native-qnx/pull/341)
+  adds `pnpm desktop`. The Linux preview used a compatible CI artifact.
+  [Runner setup](https://github.com/mikevocalz/react-native-qnx/pull/344)
+  explains why the default rc.1 download cannot serve a new app.
+- [DevTools](https://github.com/mikevocalz/react-native-qnx/pull/342) adds
+  `j` to `rnqnx start`. The host still needs an inspector-enabled build and
+  launch. [Asset loading](https://github.com/mikevocalz/react-native-qnx/pull/345)
+  fixes the missing dismiss icon. The Expo constants warning is a separate issue.
+- [Saved devices](https://github.com/mikevocalz/react-native-qnx/pull/343)
+  lets developers select a board by name. A physical Pi 400 run is still due.
+- [Generated app guidance](https://github.com/mikevocalz/react-native-qnx/pull/347)
+  adds local CLI instructions. [Existing Expo apps](https://github.com/mikevocalz/react-native-qnx/pull/348)
+  share development and prebuild commands with new apps and retain custom
+  start scripts. Their bundle command uses the existing entry point.
+
+Keep W3 open until a new app renders without a LogBox banner and CI records
+a breakpoint in that app. Record board results separately from desktop runs.
+
 ## Two steps only the owner can take
 
 Everything else can be built in pull requests. These two hold back every new user.
@@ -41,7 +64,7 @@ newer than macOS (0.83.2) and Windows (0.85.4) and one minor behind tvOS
 | Create an app              | Expo, expo-desktop  | Built, not on npm                                                                                                                         | W2     |
 | Prebuilt runner            | Legend Spark        | Built, published set out of date                                                                                                          | W1     |
 | Preview without a device   | Legend Spark        | [#341](https://github.com/mikevocalz/react-native-qnx/pull/341)                                                                           | W1, W3 |
-| Pick a device              | Expo, Windows       | [#343](https://github.com/mikevocalz/react-native-qnx/pull/343)                                                                           | done   |
+| Pick a device              | Expo, Windows       | [#343](https://github.com/mikevocalz/react-native-qnx/pull/343)                                                                           | W14    |
 | Fast Refresh               | all                 | Works on host and Pi 400                                                                                                                  | done   |
 | React Native DevTools      | all                 | Host builds only, off by default; [#342](https://github.com/mikevocalz/react-native-qnx/pull/342) adds the key. Never run with a real app | W3     |
 | Prebuild, config plugins   | Expo                | `rnqnx prebuild`, idempotent, tested                                                                                                      | done   |
