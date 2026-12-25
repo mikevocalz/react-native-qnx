@@ -104,7 +104,7 @@ The bundle comes from `http://<server>/index.bundle?platform=qnx&dev=true&...`. 
 
 ## Not covered
 
-LogBox shows call stacks unsymbolicated, because symbolication goes through `fetch` and React Native's networking module is not implemented on QNX yet. The development client runs whatever JavaScript the server sends, over plain HTTP by default. Metro listens on all interfaces. Pass `--host <address>` to `project start` to limit it. The Hermes debugger (CDP) and React DevTools were not tested. The receipt says its input was injected through Screen with `rnqnx-inject key`, because pointer injection did not reach the right coordinates under the window manager then in use. See [drive input with rnqnx-inject](/docs/how-to/rnqnx-inject).
+LogBox shows call stacks unsymbolicated, because symbolication goes through `fetch` and React Native's networking module is not implemented on QNX yet. The development client runs whatever JavaScript the server sends, over plain HTTP by default. Metro listens on all interfaces. Pass `--host <address>` to `project start` to limit it. The Hermes debugger (CDP) and React DevTools were not tested on a board. A host build can connect React Native DevTools as an experimental option; see [debug JavaScript with React Native DevTools](/docs/how-to/devtools). The receipt says its input was injected through Screen with `rnqnx-inject key`, because pointer injection did not reach the right coordinates under the window manager then in use. See [drive input with rnqnx-inject](/docs/how-to/rnqnx-inject).
 
 ## Verify
 

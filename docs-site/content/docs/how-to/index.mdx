@@ -1,6 +1,6 @@
 ---
 title: How-to guides
-description: Task-focused guides for the toolchain, cross-building, deploying, debugging, screenshots, input injection, Nitro modules, host tests, icons, window chrome, the prebuilt runner, display modes and the docs site.
+description: Task-focused guides for the toolchain, cross-building, deploying, debugging, screenshots, profiling, input injection, Nitro modules, host tests, icons, window chrome, the prebuilt runner, display modes and the docs site.
 ---
 
 Each guide solves one task and assumes you finished the [quick start](/docs/tutorials/quick-start). Guides that need a QNX SDP or a board say so at the top and mark every command that was not run.
@@ -37,8 +37,14 @@ Each guide solves one task and assumes you finished the [quick start](/docs/tuto
   <Card title="Debug and iterate" href="/docs/how-to/debugging">
     Metro, Fast Refresh and reload on a board.
   </Card>
+  <Card title="Debug JavaScript with React Native DevTools" href="/docs/how-to/devtools">
+    Experimental, host builds only: breakpoints and the console through Metro.
+  </Card>
   <Card title="Take a device screenshot" href="/docs/how-to/screenshot-device">
     Host render, app window and whole display.
+  </Card>
+  <Card title="Profile with Perfetto" href="/docs/how-to/profile-with-perfetto">
+    Record the opt-in native trace and open it in Perfetto.
   </Card>
   <Card title="Drive input with rnqnx-inject" href="/docs/how-to/rnqnx-inject">
     Send pointer and key events through Screen.
