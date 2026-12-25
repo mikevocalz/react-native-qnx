@@ -21,6 +21,7 @@ class ApplicationIdentityTest final : public QObject {
     QCOMPARE(identity.componentName, QStringLiteral("RNQnxPlayground"));
     applyApplicationIdentity(identity);
     QCOMPARE(QCoreApplication::applicationName(), QStringLiteral("legacy"));
+    QCOMPARE(qgetenv("RNQNX_APP_ID"), defaultApplicationId().toUtf8());
   }
   // The Pi 400 run of 2026-11-23: a playground with no identity had no
   // one-instance key, so --restore-only started a second copy.
@@ -41,6 +42,7 @@ class ApplicationIdentityTest final : public QObject {
     const auto identity = parse({"--app-id", "org.rnqnx.notes", "--app-name", "Notes & sketches", "--component-name", "FieldNotes"});
     applyApplicationIdentity(identity);
     QCOMPARE(QCoreApplication::applicationName(), identity.appId);
+    QCOMPARE(qgetenv("RNQNX_APP_ID"), identity.appId.toUtf8());
     QCOMPARE(QGuiApplication::desktopFileName(), identity.appId);
     QCOMPARE(QGuiApplication::applicationDisplayName(), identity.displayName);
     const auto json = QJsonDocument::fromJson(describeApplicationIdentity(identity)).object();

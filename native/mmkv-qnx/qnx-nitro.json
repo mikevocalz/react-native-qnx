@@ -1,0 +1,12 @@
+{
+  "sources": "src",
+  "implementations": {
+    "MMKV": { "className": "HybridMMKV", "include": "HybridMMKV.hpp" },
+    "MMKVFactory": { "className": "HybridMMKVFactory", "include": "HybridMMKVFactory.hpp" },
+    "MMKVPlatformContext": {
+      "className": "HybridMMKVPlatformContext",
+      "include": "HybridMMKVPlatformContext.hpp"
+    }
+  },
+  "views": []
+}
