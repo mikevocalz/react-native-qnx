@@ -75,6 +75,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <QMetaObject>
+#include <QPointer>
 #include <QQuickItem>
 #include <QQuickWindow>
 
@@ -104,6 +105,32 @@ using facebook::react::SurfaceHandler;
 using facebook::react::SurfaceId;
 using facebook::react::UnimplementedNativeViewComponentDescriptor;
 using facebook::react::ViewComponentDescriptor;
+
+#if RNQNX_ENABLE_FRAME_TRACE
+/// Copies React Native's own measurements of one transaction into the session
+/// and returns the correlation that groups them (0 without a session). They
+/// were taken on the commit thread with TelemetryClock, which is
+/// std::chrono::steady_clock (react/utils/Telemetry.h); unset points are
+/// kTelemetryUndefinedTimePoint and recordSpan skips them.
+std::uint64_t recordTransactionTelemetry(RuntimeTrace* trace,
+                                         const facebook::react::MountingTransaction& transaction) {
+  if (trace == nullptr) return 0;
+  const auto correlation = trace->nextId();
+  const auto surface = static_cast<std::int64_t>(transaction.getSurfaceId());
+  // MountingTransaction::getTelemetry and the TransactionTelemetry getters:
+  // react/renderer/mounting/MountingTransaction.h:67 and
+  // react/renderer/telemetry/TransactionTelemetry.h:57-71.
+  const auto& telemetry = transaction.getTelemetry();
+  trace->recordSpan(TraceStage::FabricCommit, correlation, telemetry.getCommitStartTime(),
+                    telemetry.getCommitEndTime(), surface);
+  trace->recordSpan(TraceStage::FabricLayout, correlation, telemetry.getLayoutStartTime(),
+                    telemetry.getLayoutEndTime(), surface,
+                    static_cast<std::uint32_t>(std::max(0, telemetry.getAffectedLayoutNodesCount())));
+  trace->recordSpan(TraceStage::FabricDiff, correlation, telemetry.getDiffStartTime(),
+                    telemetry.getDiffEndTime(), surface);
+  return correlation;
+}
+#endif
 
 }  // namespace
 
@@ -141,6 +168,12 @@ void QtEventBeat::request() const {
 QtSchedulerDelegate::QtSchedulerDelegate(
     fabric::ShadowViewMutationAdapter& adapter, std::thread::id ownerThread)
     : adapter_(adapter), owner_(ownerThread) {}
+
+#if RNQNX_ENABLE_FRAME_TRACE
+void QtSchedulerDelegate::setTrace(std::shared_ptr<RuntimeTrace> trace) {
+  trace_ = std::move(trace);
+}
+#endif
 
 const std::vector<fabric::MutationFailure>& QtSchedulerDelegate::lastFailures()
     const {
@@ -208,7 +241,18 @@ void QtSchedulerDelegate::schedulerShouldRenderTransactions(
   if (!transaction) {
     return;
   }
+#if RNQNX_ENABLE_FRAME_TRACE
+  {
+    // React Native's commit/layout/diff telemetry and this mount share one
+    // correlation; with no session both are no-ops.
+    TraceSpan mountSpan(trace_, TraceStage::Mount, transaction->getSurfaceId(), 0,
+                        recordTransactionTelemetry(trace_.get(), *transaction));
+    mountSpan.setCount(static_cast<std::uint32_t>(transaction->getMutations().size()));
+    lastFailures_ = adapter_.apply(transaction->getMutations());
+  }
+#else
   lastFailures_ = adapter_.apply(transaction->getMutations());
+#endif
   ++mountedTransactionCount_;
   // Mount hooks (including Reanimated) resume commits only after the native
   // tree has applied the revision. Never acknowledge a partially failed mount.
@@ -569,6 +613,7 @@ class QtReactHost::Impl {
         delegate(adapter, guiThread) {
 #if RNQNX_ENABLE_FRAME_TRACE
     trace = std::move(traceSession);
+    delegate.setTrace(trace);
 #endif
     // TouchableOpacity and Button are driven by the native Animated driver.
     // Enabling the per-module C++ backend exposes AnimatedModule without
@@ -793,6 +838,22 @@ class QtReactHost::Impl {
     callback(*runtime);
   }
 
+#if RNQNX_ENABLE_FRAME_TRACE
+  /// GUI thread; the connection is made and cut there. QQuickWindow::
+  /// frameSwapped is emitted on the scene-graph render thread under the
+  /// threaded render loop (https://doc.qt.io/qt-6/qquickwindow.html#frameSwapped),
+  /// so the direct connection records where Qt emits it: the recorder takes
+  /// any thread, and the slot owns its own reference to the session.
+  void traceFrameSwaps(QQuickWindow* window) {
+    if (!trace || !window) return;
+    frameSwapTrace = QObject::connect(
+        window, &QQuickWindow::frameSwapped, window,
+        [session = trace] { session->record(TraceStage::FrameSwap, TracePhase::Instant, session->nextId()); },
+        Qt::DirectConnection);
+  }
+  QMetaObject::Connection frameSwapTrace;
+#endif
+
   /// Creates the clock that paces requestAnimationFrame and native Animated.
   /// Owner thread. Display ticks come back through the executor's gate, the
   /// same way as any foreign-thread runtime call, and are dropped once it
@@ -949,6 +1010,8 @@ class QtReactHost::Impl {
   std::shared_ptr<JsGate> gate;
   /// Screen size read on the GUI thread, so JS never reads a QScreen.
   std::optional<QnxDeviceInfo::ScreenMetrics> guiScreen;
+  /// How DeviceInfo learns the host window size (see readHostWindow).
+  QnxDeviceInfo::WindowReader windowReader;
   /// Locale direction and saved I18nManager choices, read once on the GUI
   /// thread at construction: the next-start semantics React Native documents.
   I18nState i18n;
@@ -1021,6 +1084,36 @@ class QtReactHost::Impl {
   std::unique_ptr<QtFrameClock> frameClock;
 };
 
+namespace {
+// GUI thread. The size React renders into: the root item once it is laid
+// out, else its window. A host sizes its window before starting the bundle,
+// so Dimensions.get('window') at first render is the window, not the screen.
+std::optional<QnxDeviceInfo::ScreenMetrics> readHostWindow(const QQuickItem& root) {
+  const QQuickWindow* window = root.window();
+  QnxDeviceInfo::ScreenMetrics metrics;
+  metrics.scale = window != nullptr ? window->devicePixelRatio() : 1.0;
+  if (root.width() > 0 && root.height() > 0) {
+    metrics.width = root.width();
+    metrics.height = root.height();
+  } else if (window != nullptr && window->width() > 0 && window->height() > 0) {
+    metrics.width = window->width();
+    metrics.height = window->height();
+  } else {
+    return std::nullopt;
+  }
+  return metrics;
+}
+
+// Same-thread hosts read at call time, so a window sized after the host was
+// built is still reported.
+QnxDeviceInfo::WindowReader liveWindowReader(QQuickItem& root) {
+  return [item = QPointer<QQuickItem>(&root)]() -> std::optional<QnxDeviceInfo::ScreenMetrics> {
+    if (item.isNull()) return std::nullopt;
+    return readHostWindow(*item);
+  };
+}
+}  // namespace
+
 #if RNQNX_ENABLE_APP_STATE
 namespace {
 // GUI thread: mirror the Qt application state in atomics so a module built on
@@ -1042,6 +1135,7 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options opt
   installCrashReporting();
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr);
+    impl_->windowReader = liveWindowReader(adapter.rootItem());
     impl_->i18n = I18nState::read();
     impl_->createFrameClock({});
     attachFrameWindow(adapter.rootItem().window());
@@ -1052,6 +1146,9 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options opt
 #endif
   guiContext_ = std::make_unique<QueuedCallTarget>();
   const auto screen = QnxDeviceInfo::readPrimaryScreen();
+  // JavaScript runs on its own thread and must not touch Qt items, so the
+  // window size is taken here, before the bundle runs.
+  const auto window = readHostWindow(adapter.rootItem());
   const auto i18n = I18nState::read();
   jsThread_ = std::make_unique<QtJsThread>();
   jsThread_->call([&] {
@@ -1059,6 +1156,7 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options opt
     setGuiOwnerPoster();
     impl_->createFrameClock(guiPoster());
     impl_->guiScreen = screen;
+    impl_->windowReader = [window] { return window; };
     impl_->i18n = i18n;
   });
   attachFrameWindow(adapter.rootItem().window());
@@ -1076,9 +1174,11 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
   installCrashReporting();
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr, std::move(trace));
+    impl_->windowReader = liveWindowReader(adapter.rootItem());
     impl_->i18n = I18nState::read();
     impl_->createFrameClock({});
     attachFrameWindow(adapter.rootItem().window());
+    impl_->traceFrameSwaps(adapter.rootItem().window());
     return;
   }
 #if RNQNX_ENABLE_APP_STATE
@@ -1086,6 +1186,9 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
 #endif
   guiContext_ = std::make_unique<QueuedCallTarget>();
   const auto screen = QnxDeviceInfo::readPrimaryScreen();
+  // JavaScript runs on its own thread and must not touch Qt items, so the
+  // window size is taken here, before the bundle runs.
+  const auto window = readHostWindow(adapter.rootItem());
   const auto i18n = I18nState::read();
   jsThread_ = std::make_unique<QtJsThread>();
   jsThread_->call([&] {
@@ -1093,13 +1196,19 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
     setGuiOwnerPoster();
     impl_->createFrameClock(guiPoster());
     impl_->guiScreen = screen;
+    impl_->windowReader = [window] { return window; };
     impl_->i18n = i18n;
   });
   attachFrameWindow(adapter.rootItem().window());
+  impl_->traceFrameSwaps(adapter.rootItem().window());
 }
 #endif
 
 QtReactHost::~QtReactHost() {
+#if RNQNX_ENABLE_FRAME_TRACE
+  // The window can outlive the host; stop recording its swaps first.
+  if (impl_) QObject::disconnect(impl_->frameSwapTrace);
+#endif
   if (!jsThread_) {
     return;  // impl_ goes away on this thread, the owner of the runtime.
   }
@@ -1514,7 +1623,7 @@ void QtReactHost::installTurboModuleBinding() {
         // and the throw escapes.
         if (name == QnxDeviceInfo::kModuleName) {
           // Dimensions reads this, and ScrollView reads Dimensions.
-          return std::make_shared<QnxDeviceInfo>(callInvoker, impl->guiScreen);
+          return std::make_shared<QnxDeviceInfo>(callInvoker, impl->guiScreen, impl->windowReader);
         }
 
         if (name == QnxI18nManager::kModuleName) {

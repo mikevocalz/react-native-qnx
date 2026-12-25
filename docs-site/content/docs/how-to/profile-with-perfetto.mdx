@@ -1,0 +1,78 @@
+---
+title: Profile with Perfetto
+description: Build the host with the opt-in native runtime trace, record one run, and open its Chrome Trace Event export in Perfetto or chrome://tracing.
+---
+
+The native runtime trace records host evaluation, surface start and stop, the runtime task queue, React Native's own commit, layout and diff times for each mounted transaction, the Qt mount of that transaction and each Qt frame swap. It is off unless you build it in and ask for a file. This guide writes one run to a file that [Perfetto](https://ui.perfetto.dev) and `chrome://tracing` open.
+
+Not run in this docs pass: steps 1 to 3 (no Qt 6.12 host was available). The recorder and both exports were built and tested on Linux with the standalone tests in step 4.
+
+## Prerequisites
+
+- The host build from the [quick start](/docs/tutorials/quick-start) and a bundle.
+- A Chromium-based browser for `chrome://tracing`, or any current browser for Perfetto.
+
+## 1. Build with the trace
+
+`RNQNX_ENABLE_FRAME_TRACE` is a CMake switch, default OFF. CMake accepts it on Linux, macOS and QNX and rejects any other system.
+
+```bash
+cmake -S . -B build/trace -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DRNQNX_BUILD_HERMES=ON -DRNQNX_ENABLE_FRAME_TRACE=ON
+cmake --build build/trace --target rnqnx_playground_host
+```
+
+A build without the switch has no trace code and rejects the options below as unknown.
+
+## 2. Record one run
+
+```bash
+./build/trace/bin/rnqnx_playground_host \
+  --bundle build/dashboard.bundle.js \
+  -platform offscreen --screenshot build/dashboard.png \
+  --trace-chrome "$PWD/build/dashboard.trace.json"
+```
+
+The host renders, shuts down, then writes the file and prints `RNQNX_TRACE_EXPORTED records=N dropped=N format=chrome`. The session holds 16,384 records; `dropped` above 0 means the run was longer than that and the timeline is incomplete. Add `--trace-json <path>` as well for this project's own schema 2 JSON from the same run.
+
+The path must be new. The export never replaces a file or follows a symbolic link, and the file is readable only by you.
+
+## 3. Open it
+
+Open [ui.perfetto.dev](https://ui.perfetto.dev), choose **Open trace file** and pick `dashboard.trace.json`. In a Chromium browser, `chrome://tracing` and **Load** read the same file.
+
+What you should see: one process, `react-native-qnx`. Tracks named `rnqnx thread N` hold the host's own spans on each thread (`host.evaluate`, `surface.start`, `fabric.mount`, `queue.execute`) and `frame.swap` marks. A `Fabric telemetry (React Native)` track holds `fabric.commit` with `fabric.layout` inside it, and `fabric.diff`; a second telemetry track appears only when two spans overlap. Selecting a slice shows its `correlation`: a transaction's commit, layout, diff and mount share one. `count` is the number of mutations on `fabric.mount` and of laid-out nodes on `fabric.layout`.
+
+## 4. Check the recorder without a host
+
+The recorder and both exports build with only a C++20 compiler and CMake:
+
+```bash
+cmake -S tests/native/runtime-trace -B build/trace-host \
+  -DRNQNX_ENABLE_FRAME_TRACE=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/trace-host --parallel 2
+ctest --test-dir build/trace-host --output-on-failure
+```
+
+Verified on Linux on 2026-12-24 with GCC and Clang 18 under ASan and UBSan and with Clang 18 under ThreadSanitizer: 3 of 3 tests passed, one of which parses the Chrome export as JSON and checks every event's fields.
+
+## What it does not tell you
+
+A `frame.swap` is the moment Qt queued a frame for presenting. It is not compositor presentation or a photon. No Qt, QNX kernel or display clock is aligned with the trace, and there are no input markers, so it cannot measure input-to-photon latency. The recorder takes a short lock per record and no overhead has been measured, so use it to see where time goes, not as a timing baseline. The fields are documented in [`tests/native/runtime-trace/README.md`](https://github.com/mikevocalz/react-native-qnx/blob/main/tests/native/runtime-trace/README.md).
+
+## Troubleshooting
+
+| What you see                              | Cause and fix                                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Unknown option 'trace-chrome'`           | The host was built without `-DRNQNX_ENABLE_FRAME_TRACE=ON`. Rebuild with it.             |
+| `RNQNX_TRACE_EXPORT_FAILED format=chrome` | The path exists or its directory does not. Pass a new path in an existing directory.     |
+| `dropped=` above 0                        | The run filled the 16,384-record session. Record a shorter workload.                     |
+| No `fabric.*` slices                      | The surface mounted nothing, or the run ended before the first transaction.              |
+| A `B` slice that never ends               | The span was still open when the session was frozen. It is shown as cut off, not closed. |
+
+## Reference
+
+- [Trace Event Format](https://docs.google.com/document/d/1CvAClvFfyA5R-PhYUmn5OOQtYMH4h6I0nSsKchNAySU)
+- [Perfetto documentation](https://perfetto.dev/docs/)
+- [`QQuickWindow::frameSwapped`](https://doc.qt.io/qt-6/qquickwindow.html#frameSwapped)
+- [Native runtime error messages](/docs/reference/error-codes-native)
