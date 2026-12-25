@@ -213,6 +213,7 @@ function(rnqnx_add_fabric_adapter_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtTouchDispatcher.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtScrollBridge.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtScrollBridge.h"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtScrollContentPosition.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtModalBridge.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtModalBridge.h"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtSwitchBridge.cpp"
