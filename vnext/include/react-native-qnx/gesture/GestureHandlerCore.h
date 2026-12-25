@@ -23,6 +23,15 @@ struct HandlerData {
   bool pointerInside{true};
   int duration{0};                   // ms, long press / tap
   int direction{0};                  // fling direction mask that fired
+  // Two-pointer handlers. Pinch reports scale and focal point; rotation
+  // reports radians (clockwise positive on screen) and its anchor. Both put
+  // the pointers' midpoint, in view coordinates, in the focal/anchor fields
+  // and in x/y. `velocity` is scale per second or radians per second.
+  double scale{1};
+  double focalX{0}, focalY{0};
+  double rotation{0};
+  double anchorX{0}, anchorY{0};
+  double velocity{0};
 };
 
 enum class EventKind { StateChange, Update };
@@ -67,7 +76,9 @@ class Handler;
 /// or configuration mutation completes. Sinks may mutate the registry; nested
 /// events are delivered in order after the already queued events.
 ///
-/// Implemented handlers: Pan, Tap, LongPress, Fling, Manual. Pinch, Rotation,
+/// Implemented handlers: Pan, Tap, LongPress, Fling, Manual, Pinch, Rotation.
+/// Pinch and Rotation take up to two pointers while undecided, activate once
+/// the span or angle passes its threshold, and end when either pointer lifts.
 /// Native and Hover are accepted by `create` and immediately fail on the first
 /// pointer; this is reported rather than silent (`unsupported()`).
 class Registry {

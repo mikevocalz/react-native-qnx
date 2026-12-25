@@ -82,14 +82,16 @@ The recognizers are ours (`vnext/src/gesture/GestureHandlerCore.cpp`), a
 registry with no Qt or React dependency and host tests for each rule. The
 library's JavaScript and its detector shadow node are upstream's.
 
-| Handler                        | Status                                                                                         |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Pan                            | Min distance, active and fail offsets, velocity, translation, begin/activate/update/end/cancel |
-| Tap                            | Tap count, max duration, max delay between taps, max distance                                  |
-| LongPress                      | Min duration deadline, max distance                                                            |
-| Fling                          | Direction mask, minimum velocity                                                               |
-| Manual                         | Driven by `GestureStateManager` through `_setGestureStateSync` and `_setGestureStateAsync`     |
-| Pinch, Rotation, Native, Hover | Accepted and fail on the first pointer, with a log line. Not implemented.                      |
+| Handler       | Status                                                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pan           | Min distance, active and fail offsets, velocity, translation, begin/activate/update/end/cancel                                                                      |
+| Tap           | Tap count, max duration, max delay between taps, max distance                                                                                                       |
+| LongPress     | Min duration deadline, max distance                                                                                                                                 |
+| Fling         | Direction mask, minimum velocity                                                                                                                                    |
+| Manual        | Driven by `GestureStateManager` through `_setGestureStateSync` and `_setGestureStateAsync`                                                                          |
+| Pinch         | Up to two pointers. Activates when the span changes by 8 px; reports `scale`, `focalX`/`focalY` and scale velocity; ends when a pointer lifts                       |
+| Rotation      | Up to two pointers. Activates past 5 degrees; reports `rotation` (radians, clockwise positive), `anchorX`/`anchorY` and angular velocity; ends when a pointer lifts |
+| Native, Hover | Accepted and fail on the first pointer, with a log line. Not implemented.                                                                                           |
 
 Arbitration: by default the first handler to activate fails every other
 begun or active handler that shares a pointer. `simultaneousHandlers` lets two
