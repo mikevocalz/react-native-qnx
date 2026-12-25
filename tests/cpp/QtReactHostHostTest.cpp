@@ -34,6 +34,7 @@
 #include <QAccessible>
 #include <QByteArray>
 #include <QColor>
+#include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFont>
 #include <QGuiApplication>
@@ -423,15 +424,21 @@ void turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection() {
 /// next start (a new host), as React Native documents.
 void i18nManagerFollowsLocaleAndSavedChoices() {
   QStandardPaths::setTestModeEnabled(true);
-  const QLocale previous;
-  QSettings().remove(QStringLiteral("ReactNative/I18nManager"));
+  // Saved choices outlive the host, so clear them before and after: a later
+  // test must not start with forceRTL left on.
   struct Restore {
     QLocale locale;
+    QString organization = QCoreApplication::organizationName();
+    Restore() {
+      QCoreApplication::setOrganizationName(QStringLiteral("rnqnx-host-test"));
+      QSettings().remove(QStringLiteral("ReactNative/I18nManager"));
+    }
     ~Restore() {
       QSettings().remove(QStringLiteral("ReactNative/I18nManager"));
+      QCoreApplication::setOrganizationName(organization);
       QLocale::setDefault(locale);
     }
-  } restore{previous};
+  } restore;
 
   const auto constantsOf = [](Fixture& fixture) {
     fixture.host().installTurboModuleBinding();

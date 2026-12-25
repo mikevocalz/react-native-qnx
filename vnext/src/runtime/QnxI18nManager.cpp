@@ -3,6 +3,7 @@
 
 #include <QGuiApplication>
 #include <QLocale>
+#include <QCoreApplication>
 #include <QSettings>
 
 #include <string>
@@ -27,8 +28,20 @@ bool boolArgument(jsi::Runtime& runtime, const jsi::Value* args, size_t count, c
 
 // QSettings is reentrant: each call uses its own instance, so this is safe on
 // the JavaScript thread. Saved for the next start, as React Native documents.
+// QSettings() refuses to read or write (AccessError) when the application has
+// no organization name, and a host is not required to set one.
+QString settingsOrganization() {
+  const QString organization = QCoreApplication::organizationName();
+  return organization.isEmpty() ? QStringLiteral("react-native-qnx") : organization;
+}
+
+QString settingsApplication() {
+  const QString application = QCoreApplication::applicationName();
+  return application.isEmpty() ? QStringLiteral("app") : application;
+}
+
 void save(jsi::Runtime& runtime, const char* key, bool value) {
-  QSettings settings;
+  QSettings settings(settingsOrganization(), settingsApplication());
   settings.beginGroup(QLatin1StringView(kGroup));
   settings.setValue(QLatin1StringView(key), value);
   settings.endGroup();
@@ -43,7 +56,7 @@ void save(jsi::Runtime& runtime, const char* key, bool value) {
 
 I18nState I18nState::read() {
   I18nState state;
-  QSettings settings;
+  QSettings settings(settingsOrganization(), settingsApplication());
   settings.beginGroup(QLatin1StringView(kGroup));
   state.allowRTL = settings.value(QLatin1StringView(kAllowRTL), true).toBool();
   state.forceRTL = settings.value(QLatin1StringView(kForceRTL), false).toBool();
