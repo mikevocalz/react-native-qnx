@@ -12,6 +12,7 @@
  */
 
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
+#include "react-native-qnx/fabric/QtScrollEventThrottle.h"
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/fabric/TextAttributesFont.h"
@@ -36,6 +37,8 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <QEventLoop>
+#include <QTimer>
 #include <QFont>
 #include <QGuiApplication>
 #include <QImage>
@@ -62,6 +65,7 @@
 #include <iterator>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -1981,6 +1985,38 @@ void scrollEventThrottleCoalescesAndFlushes() {
   EXPECT_NEAR(lastY.getNumber(), 100.0);
 }
 
+void scrollThrottleRetimesPendingChanges() {
+  QObject owner;
+  QEventLoop loop;
+  int count = 0;
+  rnqnx::fabric::QtScrollEventThrottle throttle([&] {
+    ++count;
+    if (count == 2) loop.quit();
+  }, &owner);
+
+  throttle.setIntervalMs(std::numeric_limits<double>::max());
+  EXPECT(throttle.intervalMs() == static_cast<double>(std::numeric_limits<int>::max()));
+  throttle.notify();
+  throttle.notify();
+  EXPECT(count == 1);
+
+  // Lowering the interval must rearm the existing pending notification.
+  throttle.setIntervalMs(20);
+  if (count == 1) {
+    QTimer::singleShot(2000, &loop, &QEventLoop::quit);
+    loop.exec();
+  }
+  EXPECT(count == 2);
+  throttle.flush();
+  EXPECT(count == 2);
+
+  throttle.setIntervalMs(10000);
+  throttle.notify();
+  EXPECT(count == 2);
+  throttle.setIntervalMs(0);
+  EXPECT(count == 3);
+}
+
 /// FlatList renders and virtualises on this platform.
 ///
 /// FlatList is upstream JavaScript over ScrollView rather than anything
@@ -3414,6 +3450,7 @@ int main(int argc, char** argv) {
       {"pointerEventsReachJavaScript", pointerEventsReachJavaScript},
       {"scrollEventsReachJavaScript", scrollEventsReachJavaScript},
       {"scrollEventThrottleCoalescesAndFlushes", scrollEventThrottleCoalescesAndFlushes},
+      {"scrollThrottleRetimesPendingChanges", scrollThrottleRetimesPendingChanges},
       {"flatListRendersAndVirtualises", flatListRendersAndVirtualises},
       {"sectionListRenders", sectionListRenders},
       {"textInputMounts", textInputMounts},
