@@ -13,6 +13,7 @@
 
 #include <react/renderer/mounting/ShadowView.h>
 #include <react/renderer/components/view/ViewProps.h>
+#include <react/renderer/components/scrollview/BaseScrollViewProps.h>
 #include <react/renderer/graphics/Color.h>
 #include <QColor>
 #include <react/renderer/mounting/ShadowViewMutation.h>
@@ -287,6 +288,56 @@ void overflowLeavesAScrollViewClipAlone() {
   EXPECT(item->clip());
 }
 
+/// The initial contentOffset prop is reached once the content is mounted, and
+/// maintainVisibleContentPosition keeps the first visible child in place when
+/// rows are prepended.
+void scrollViewKeepsInitialOffsetAndVisibleContentPosition() {
+  Fixture fixture;
+  auto props = std::make_shared<facebook::react::BaseScrollViewProps>();
+  props->contentOffset = {.x = 0, .y = 500};
+  props->maintainVisibleContentPosition = facebook::react::ScrollViewMaintainVisibleContentPosition{};
+  ShadowView scrollView = makeShadowView(2, "ScrollView", 0, 0, 100, 50);
+  scrollView.props = props;
+  const ShadowView container = makeShadowView(3, "View", 0, 0, 100, 1000);
+  ShadowViewMutation::List mount{
+      ShadowViewMutation::CreateMutation(scrollView),
+      ShadowViewMutation::InsertMutation(kRootTag, scrollView, 0),
+      ShadowViewMutation::CreateMutation(container)};
+  // Ten 100 px rows. The container goes in last, as React's differ inserts a
+  // parent after its children, so the content size grows in steps.
+  for (int i = 0; i < 10; ++i) {
+    const ShadowView row = makeShadowView(10 + i, "View", 0, 100.0F * static_cast<float>(i), 100, 100);
+    mount.push_back(ShadowViewMutation::CreateMutation(row));
+    mount.push_back(ShadowViewMutation::InsertMutation(3, row, i));
+  }
+  mount.push_back(ShadowViewMutation::InsertMutation(2, container, 0));
+  EXPECT_NO_FAILURES(fixture.adapter().apply(mount));
+  QQuickItem* item = fixture.layer().itemForTag(2);
+  EXPECT(item != nullptr);
+  EXPECT(item->property("contentHeight").toDouble() == 1000.0);
+  EXPECT(item->property("contentY").toDouble() == 500.0);
+
+  // Scrolled to row 3, prepend two rows: rows 10..19 move down 200 px and the
+  // container grows. Row 13 must stay at the top of the viewport.
+  item->setProperty("contentY", 300.0);
+  ShadowViewMutation::List prepend;
+  for (int i = 0; i < 2; ++i) {
+    const ShadowView row = makeShadowView(30 + i, "View", 0, 100.0F * static_cast<float>(i), 100, 100);
+    prepend.push_back(ShadowViewMutation::CreateMutation(row));
+    prepend.push_back(ShadowViewMutation::InsertMutation(3, row, i));
+  }
+  for (int i = 0; i < 10; ++i) {
+    const ShadowView before = makeShadowView(10 + i, "View", 0, 100.0F * static_cast<float>(i), 100, 100);
+    const ShadowView after = makeShadowView(10 + i, "View", 0, 100.0F * static_cast<float>(i + 2), 100, 100);
+    prepend.push_back(ShadowViewMutation::UpdateMutation(before, after, 3));
+  }
+  prepend.push_back(ShadowViewMutation::UpdateMutation(
+      container, makeShadowView(3, "View", 0, 0, 100, 1200), 2));
+  EXPECT_NO_FAILURES(fixture.adapter().apply(prepend));
+  EXPECT(item->property("contentHeight").toDouble() == 1200.0);
+  EXPECT(item->property("contentY").toDouble() == 500.0);
+}
+
 void removeThenDeleteUnmountsAndFrees() {
   Fixture fixture;
   const ShadowView view = makeShadowView(2, "View");
@@ -382,6 +433,8 @@ int main(int argc, char** argv) {
       {"transparentAndRemovedBackgroundClearThePreviousFill", transparentAndRemovedBackgroundClearThePreviousFill},
       {"overflowDecidesWhetherAViewClips", overflowDecidesWhetherAViewClips},
       {"overflowLeavesAScrollViewClipAlone", overflowLeavesAScrollViewClipAlone},
+      {"scrollViewKeepsInitialOffsetAndVisibleContentPosition",
+       scrollViewKeepsInitialOffsetAndVisibleContentPosition},
       {"removeThenDeleteUnmountsAndFrees", removeThenDeleteUnmountsAndFrees},
       {"nestedTransactionBuildsATree", nestedTransactionBuildsATree},
       {"unmappedComponentIsReportedNotSkipped", unmappedComponentIsReportedNotSkipped},

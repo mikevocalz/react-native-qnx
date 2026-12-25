@@ -8,6 +8,9 @@
 #include <QHash>
 #include <QPointer>
 #include <QSet>
+
+#include <optional>
+#include <utility>
 #include <QString>
 
 #include "react-native-qnx/fabric/QtModalBridge.h"
@@ -34,6 +37,7 @@ struct MutationFailure {
 
 class QtAccessibilityActivation;
 class QtImageBridge;
+struct ContentPositionAnchor;
 class QtSwitchBridge;
 class QtSvgBridge;
 
@@ -135,6 +139,8 @@ class ShadowViewMutationAdapter {
   /// Connects a scrollable item's position changes to its shadow view's
   /// ScrollViewEventEmitter, so `onScroll` reaches JavaScript.
   void connectScrollEvents(const facebook::react::ShadowView& view);
+  void applyScrollPosition(const facebook::react::ShadowView& view);
+  void settleScrollPositions(const QHash<Tag, ContentPositionAnchor>& anchors);
 
   /// Connects a switch item's value changes to its shadow view's
   /// SwitchEventEmitter, so `onValueChange` reaches JavaScript.
@@ -157,6 +163,17 @@ class ShadowViewMutationAdapter {
   /// Tags whose scroll signals are already connected, so a second Update does
   /// not attach a duplicate handler.
   QSet<Tag> scrollConnected_;
+  /// Per ScrollView: the initial contentOffset still to reach and the
+  /// maintainVisibleContentPosition settings. Applied around each transaction.
+  struct ScrollPosition {
+    bool horizontal{false};
+    double lastContentOffsetX{0};
+    double lastContentOffsetY{0};
+    std::optional<std::pair<double, double>> pendingOffset;
+    std::optional<int> minIndexForVisible;
+    std::optional<int> autoscrollToTopThreshold;
+  };
+  QHash<Tag, ScrollPosition> scrollPositions_;
   /// Tags whose text-change signal is already connected, for the same reason.
   QSet<Tag> textInputConnected_;
   /// Switch bridges, indexed by tag, so `applySwitch` can pre-arm the guard.
