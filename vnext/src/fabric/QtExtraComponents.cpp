@@ -14,6 +14,9 @@
 #if RNQNX_ENABLE_QT_VIDEO
 #include "react-native-qnx/fabric/QtVideoBridge.h"
 #endif
+#if RNQNX_ENABLE_NITRO_HYBRID_VIEWS
+#include "react-native-qnx/fabric/NitroHybridViews.h"
+#endif
 
 namespace rnqnx::fabric {
 #if RNQNX_ENABLE_RIVE
@@ -56,6 +59,15 @@ std::vector<ExtraComponentSet> buildSets() {
 #endif
 #if RNQNX_ENABLE_RIVE
   sets.push_back(riveComponents());
+#endif
+#if RNQNX_ENABLE_NITRO_HYBRID_VIEWS
+  // Registered at run time by Nitro packages; reading the names closes the
+  // registry (fabric/NitroHybridViews.h).
+  sets.push_back(ExtraComponentSet{"nitro-hybrid-views",
+                                   &nitroHybridViewNames,
+                                   &addNitroHybridViewDescriptors,
+                                   &applyNitroHybridViewProps,
+                                   nullptr});
 #endif
   return sets;
 }
