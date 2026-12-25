@@ -17,8 +17,29 @@
 
 namespace rnqnx::runtime {
 
-enum class TraceStage { Evaluate, SurfaceStart, SurfaceStop, QueueAdmission, QueueExecute, QueueClose };
+enum class TraceStage {
+  Evaluate,
+  SurfaceStart,
+  SurfaceStop,
+  QueueAdmission,
+  QueueExecute,
+  QueueClose,
+  /// React Native's own TransactionTelemetry for one mounted transaction:
+  /// commit (shadow-tree commit), layout (Yoga, inside commit) and diff.
+  FabricCommit,
+  FabricLayout,
+  FabricDiff,
+  /// Applying one transaction's mutations to Qt items; count = mutations.
+  Mount,
+  /// QQuickWindow::frameSwapped: Qt queued a frame for presenting
+  /// (https://doc.qt.io/qt-6/qquickwindow.html#frameSwapped). Not compositor
+  /// presentation, display scan-out or a photon.
+  FrameSwap,
+};
 enum class TracePhase { Begin, End, Instant };
+/// Where a timestamp came from: this recorder's clock read, or a time point
+/// React Native measured (TransactionTelemetry, the same steady clock).
+enum class TraceTimeSource : std::uint8_t { Recorder, Telemetry };
 
 struct TraceEvent {
   std::uint64_t sequence;
@@ -30,6 +51,9 @@ struct TraceEvent {
   TraceStage stage;
   TracePhase phase;
   bool unwinding;
+  /// Mutations for Mount, affected layout nodes for FabricLayout, else 0.
+  std::uint32_t count;
+  TraceTimeSource source;
 };
 
 struct TraceSnapshot {
@@ -43,16 +67,43 @@ struct TraceSnapshot {
 /// Freeze after stopping the workload, then serialize outside callbacks/locks.
 class RuntimeTrace final {
  public:
+  using Clock = std::chrono::steady_clock;
   explicit RuntimeTrace(std::size_t capacity);
   std::uint64_t nextId() noexcept;
   void record(TraceStage stage, TracePhase phase, std::uint64_t correlation,
               std::int64_t surface = 0, std::uint64_t generation = 0,
-              bool unwinding = false) noexcept;
+              bool unwinding = false, std::uint32_t count = 0) noexcept;
+  /// A span measured elsewhere on this clock, recorded as a Begin/End pair with
+  /// source Telemetry. Both records are kept or neither is (a full session
+  /// counts two drops). Skipped, uncounted, when either point is unset
+  /// (Clock::time_point::max()), precedes the session or ends before it begins.
+  void recordSpan(TraceStage stage, std::uint64_t correlation, Clock::time_point begin,
+                  Clock::time_point end, std::int64_t surface = 0, std::uint32_t count = 0) noexcept;
   TraceSnapshot freeze();
+  /// Schema 2: schema 1 plus `count`, `source` and the Fabric/mount/swap stages.
   static void writeJson(const TraceSnapshot& snapshot, std::ostream& output);
+  /// Chrome Trace Event Format JSON (https://docs.google.com/document/d/1CvAClvFfyA5R-PhYUmn5OOQtYMH4h6I0nSsKchNAySU),
+  /// which Perfetto (https://ui.perfetto.dev) and chrome://tracing open.
+  /// Paired spans become complete ("X") events; see RuntimeTraceChrome.cpp.
+  static void writeChromeTrace(const TraceSnapshot& snapshot, std::ostream& output);
+  static const char* stageName(TraceStage stage) noexcept;
 
  private:
-  const std::chrono::steady_clock::time_point origin_{std::chrono::steady_clock::now()};
+  struct Pending {
+    TraceStage stage;
+    TracePhase phase;
+    std::uint64_t correlation;
+    std::int64_t surface;
+    std::uint64_t generation;
+    bool unwinding;
+    std::uint32_t count;
+    TraceTimeSource source;
+    std::uint64_t atNs;  // Ignored for TraceTimeSource::Recorder.
+  };
+  /// Stores all `records` or none of them, under one lock acquisition.
+  void store(const Pending* records, std::size_t size) noexcept;
+
+  const Clock::time_point origin_{Clock::now()};
   const std::uint64_t session_;
   std::mutex mutex_;
   std::vector<TraceEvent> storage_;
@@ -69,11 +120,16 @@ class RuntimeTrace final {
 /// a mounted frame, compositor presentation or a physical display observation.
 class TraceSpan final {
  public:
+  /// `correlation` 0 takes a fresh RuntimeTrace::nextId(); pass one to group
+  /// this span with records made elsewhere (a transaction's telemetry).
   TraceSpan(std::shared_ptr<RuntimeTrace> trace, TraceStage stage,
-            std::int64_t surface = 0, std::uint64_t generation = 0);
+            std::int64_t surface = 0, std::uint64_t generation = 0,
+            std::uint64_t correlation = 0);
   ~TraceSpan();
   TraceSpan(const TraceSpan&) = delete;
   TraceSpan& operator=(const TraceSpan&) = delete;
+  /// Carried on the End record, for work whose size is known only after it.
+  void setCount(std::uint32_t count) noexcept { count_ = count; }
 
  private:
   std::shared_ptr<RuntimeTrace> trace_;
@@ -81,6 +137,7 @@ class TraceSpan final {
   std::int64_t surface_;
   std::uint64_t generation_;
   std::uint64_t correlation_{0};
+  std::uint32_t count_{0};
   int exceptions_;
 };
 } // namespace rnqnx::runtime
