@@ -93,6 +93,8 @@ option(RNQNX_BUILD_HERMES_QNX "Link the cross-built QNX Hermes/JSI probe" OFF)
 option(RNQNX_BUILD_NITRO_QNX "Build the QNX Nitro shared C++ runtime" OFF)
 option(RNQNX_ENABLE_NITRO_QT_DISPATCHER
   "Enable the experimental owned Qt/JS Nitro dispatcher and its native probe" OFF)
+option(RNQNX_ENABLE_NITRO_HYBRID_VIEWS
+  "Mount Nitro HybridViews (hand-written C++ descriptors) on the Qt Quick renderer" OFF)
 option(RNQNX_BUILD_EXPO_MODULES_QNX "Build the QNX Expo Modules JSI bootstrap" OFF)
 option(RNQNX_BUILD_REACT_QNX
   "Build the full React Native + Hermes + Fabric + Qt Quick QNX target graph" OFF)
@@ -436,6 +438,10 @@ else()
             include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxNitroQt.cmake)
             rnqnx_add_nitro_qt_dispatcher()
           endif()
+          if(RNQNX_ENABLE_NITRO_HYBRID_VIEWS)
+            include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxNitroHybridViews.cmake)
+            rnqnx_add_nitro_hybrid_views()
+          endif()
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxReactProbe.cmake)
           rnqnx_add_react_render_probe(rnqnx_react_render_host_probe)
 
@@ -740,6 +746,10 @@ endif()
 
 if(RNQNX_ENABLE_NITRO_QT_DISPATCHER AND NOT TARGET rnqnx_nitro_qt)
   message(FATAL_ERROR "Qt Nitro dispatcher requires the full Qt/Hermes React host")
+endif()
+
+if(RNQNX_ENABLE_NITRO_HYBRID_VIEWS AND NOT TARGET rnqnx_nitro_views)
+  message(FATAL_ERROR "Nitro HybridViews require the full Qt/Hermes React host on Linux or macOS")
 endif()
 
 if(RNQNX_ENABLE_TEXT_INPUT_CONTRACT AND NOT TARGET rnqnx_react_host)
