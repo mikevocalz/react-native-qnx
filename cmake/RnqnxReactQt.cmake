@@ -406,6 +406,7 @@ function(rnqnx_add_react_host_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QueuedCallTarget.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxExceptionsManager.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxFileReaderModule.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxI18nManager.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxImageLoader.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxImageLoaderRefs.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QtImageCache.cpp"

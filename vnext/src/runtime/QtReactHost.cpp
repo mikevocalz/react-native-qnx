@@ -44,6 +44,7 @@
 #include <react/renderer/animated/NativeAnimatedNodesManagerProvider.h>
 #include "react-native-qnx/runtime/CrashReporting.h"
 #include "react-native-qnx/runtime/QnxFileReaderModule.h"
+#include "react-native-qnx/runtime/QnxI18nManager.h"
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
 #include "react-native-qnx/runtime/QnxAccessibilityManagerModule.h"
 #endif
@@ -948,6 +949,9 @@ class QtReactHost::Impl {
   std::shared_ptr<JsGate> gate;
   /// Screen size read on the GUI thread, so JS never reads a QScreen.
   std::optional<QnxDeviceInfo::ScreenMetrics> guiScreen;
+  /// Locale direction and saved I18nManager choices, read once on the GUI
+  /// thread at construction: the next-start semantics React Native documents.
+  I18nState i18n;
   bool shutDown{false};
   int runtimeExecutionDepth{0};
   std::size_t taskErrorSequence{0};
@@ -1038,6 +1042,7 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options opt
   installCrashReporting();
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr);
+    impl_->i18n = I18nState::read();
     impl_->createFrameClock({});
     attachFrameWindow(adapter.rootItem().window());
     return;
@@ -1047,12 +1052,14 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter, Options opt
 #endif
   guiContext_ = std::make_unique<QueuedCallTarget>();
   const auto screen = QnxDeviceInfo::readPrimaryScreen();
+  const auto i18n = I18nState::read();
   jsThread_ = std::make_unique<QtJsThread>();
   jsThread_->call([&] {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, jsThread_.get());
     setGuiOwnerPoster();
     impl_->createFrameClock(guiPoster());
     impl_->guiScreen = screen;
+    impl_->i18n = i18n;
   });
   attachFrameWindow(adapter.rootItem().window());
 }
@@ -1069,6 +1076,7 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
   installCrashReporting();
   if (!options.jsThread) {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, nullptr, std::move(trace));
+    impl_->i18n = I18nState::read();
     impl_->createFrameClock({});
     attachFrameWindow(adapter.rootItem().window());
     return;
@@ -1078,12 +1086,14 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
 #endif
   guiContext_ = std::make_unique<QueuedCallTarget>();
   const auto screen = QnxDeviceInfo::readPrimaryScreen();
+  const auto i18n = I18nState::read();
   jsThread_ = std::make_unique<QtJsThread>();
   jsThread_->call([&] {
     impl_ = std::make_unique<Impl>(adapter, guiThread_, jsThread_.get(), std::move(trace));
     setGuiOwnerPoster();
     impl_->createFrameClock(guiPoster());
     impl_->guiScreen = screen;
+    impl_->i18n = i18n;
   });
   attachFrameWindow(adapter.rootItem().window());
 }
@@ -1507,6 +1517,11 @@ void QtReactHost::installTurboModuleBinding() {
           return std::make_shared<QnxDeviceInfo>(callInvoker, impl->guiScreen);
         }
 
+        if (name == QnxI18nManager::kModuleName) {
+          // I18nManager.isRTL; Legend List and the drawer read it.
+          return std::make_shared<QnxI18nManager>(callInvoker, impl->i18n);
+        }
+
         if (name == QnxSourceCode::kModuleName) {
           // getDevServer and resolveAssetSource read scriptURL from this, so
           // <Image> cannot render without it. The value is the bundle the host
@@ -1826,7 +1841,8 @@ namespace {
 
 facebook::react::LayoutConstraints makeLayoutConstraints(
     float width,
-    float height) {
+    float height,
+    const I18nState& i18n) {
   facebook::react::LayoutConstraints constraints;
   // A surface's viewport is fixed by its host window. A zero minimum allows
   // Yoga to shrink-wrap the root, leaving flex and percentage children with
@@ -1835,8 +1851,17 @@ facebook::react::LayoutConstraints makeLayoutConstraints(
   constraints.maximumSize = {.width = width, .height = height};
   // SurfaceHandler.cpp:43 asserts the direction is set, and it defaults to
   // Undefined, so this must happen before start().
-  constraints.layoutDirection = facebook::react::LayoutDirection::LeftToRight;
+  // Right to left when I18nManager.isRTL is, as on Android and iOS.
+  constraints.layoutDirection = i18n.isRTL()
+      ? facebook::react::LayoutDirection::RightToLeft
+      : facebook::react::LayoutDirection::LeftToRight;
   return constraints;
+}
+
+facebook::react::LayoutContext makeLayoutContext(const I18nState& i18n) {
+  facebook::react::LayoutContext context;
+  context.swapLeftAndRightInRTL = i18n.swapLeftAndRightInRTL;
+  return context;
 }
 
 }  // namespace
@@ -1858,7 +1883,7 @@ void QtReactHost::startSurface(
   impl_->scheduler->registerSurface(*handler);
   handler->setProps(folly::dynamic::object());
   handler->constraintLayout(
-      makeLayoutConstraints(width, height), facebook::react::LayoutContext{});
+      makeLayoutConstraints(width, height, impl_->i18n), makeLayoutContext(impl_->i18n));
   handler->start();
   impl_->surfaces.emplace(surfaceId, std::move(handler));
 #if RNQNX_ENABLE_FRAME_TRACE
@@ -1891,7 +1916,7 @@ void QtReactHost::startEmptySurface(
   impl_->scheduler->registerSurface(*handler);
 
   handler->constraintLayout(
-      makeLayoutConstraints(width, height), facebook::react::LayoutContext{});
+      makeLayoutConstraints(width, height, impl_->i18n), makeLayoutContext(impl_->i18n));
   handler->start();
 
   impl_->surfaces.emplace(surfaceId, std::move(handler));
@@ -1912,7 +1937,7 @@ void QtReactHost::resizeSurface(SurfaceId surfaceId, float width, float height) 
     return;
   }
   found->second->constraintLayout(
-      makeLayoutConstraints(width, height), facebook::react::LayoutContext{});
+      makeLayoutConstraints(width, height, impl_->i18n), makeLayoutContext(impl_->i18n));
 }
 
 void QtReactHost::setWindowSize(float width, float height, float scale) {
