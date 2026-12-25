@@ -135,6 +135,10 @@ try {
     nextManifest.scripts.ios === 'expo run:ios' && nextManifest.scripts.web === 'expo start --web',
     'existing scripts kept'
   );
+  ok(
+    / project bundle --project \. --platform qnx$/.test(nextManifest.scripts['bundle:qnx']),
+    'bundle uses the existing app entry'
+  );
   ok(nextManifest.scripts.start === 'expo start --lan', 'custom start kept');
   ok(/ run qnx$/.test(nextManifest.scripts.qnx), 'development script added');
   ok(/ prebuild --platform qnx$/.test(nextManifest.scripts['prebuild:qnx']), 'prebuild added');

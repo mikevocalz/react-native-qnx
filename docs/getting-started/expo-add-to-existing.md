@@ -50,6 +50,7 @@ Scripts created with a packed CLI expect `rnqnx` on PATH.
 From the app directory, use the same commands as a new QNX project.
 
 - `pnpm start` runs your existing command or `expo start` if none was defined.
+- `pnpm bundle:qnx` bundles the existing app entry with `metro.qnx.config.js`.
 - `pnpm prebuild:qnx` generates the QNX bundle, descriptor and icons.
 - `pnpm qnx` runs `rnqnx run qnx` for development with a configured device
   and a runner matching the app's React Native and Nitro versions.

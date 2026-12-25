@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { CONSUMER_CONTRACT } from './consumer-contract.mjs';
-import { appScripts, packPlatformPackages } from './create-project.mjs';
+import { appCliCommand, appScripts, packPlatformPackages } from './create-project.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { validateAppIdentity } from './prepare-native.mjs';
 
@@ -160,6 +160,8 @@ export async function addQnx(options) {
   const packed = await vendorPlatformPackages(root, changes, writes, options.dryRun);
   // Share the vendor template commands without replacing an app's Metro script.
   const scripts = appScripts(['qnx'], 'vendor');
+  // Existing apps may use expo-router/entry and a separate QNX Metro config.
+  scripts['bundle:qnx'] = `${appCliCommand('vendor')} project bundle --project . --platform qnx`;
   if (Object.hasOwn(manifest.scripts ?? {}, 'start')) delete scripts['start'];
   const wanted = {
     scripts,
