@@ -69,8 +69,8 @@ try {
     console.log(
       '  rnqnx run qnx --device <user@host>      Run on a board with Fast Refresh (run:qnx)'
     );
-    console.log('  rnqnx devices                           Save boards by name; list, check, use');
     console.log('  rnqnx start                             Metro with Fast Refresh');
+    console.log('  rnqnx devices                           Save boards by name; list, check, use');
     console.log('\nMore commands (each has --help):');
     console.log('  pnpm qnx project --help                 Bundle an app outside this checkout');
     console.log('  pnpm qnx project create --help          Create a shared Expo app');
