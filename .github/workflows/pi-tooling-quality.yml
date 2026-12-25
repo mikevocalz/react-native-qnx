@@ -79,6 +79,12 @@ jobs:
           shellcheck scripts/check-qnx-binary-hardening.sh tests/scripts/qnx-binary-hardening.test.sh
           bash tests/scripts/qnx-binary-hardening.test.sh
 
+      - name: React Native third-party fetch regression
+        run: |
+          bash -n scripts/qt-public/fetch-rn-deps.sh tests/scripts/fetch-rn-deps.test.sh
+          shellcheck scripts/qt-public/fetch-rn-deps.sh tests/scripts/fetch-rn-deps.test.sh
+          bash tests/scripts/fetch-rn-deps.test.sh
+
       - name: Qt QNX plugin patch-selection regression
         run: |
           bash -n scripts/qt-public/qnx-patch-set.sh scripts/qt-public/apply-qnx-patches.sh scripts/qt-public/make-source-bundle.sh tests/scripts/qt-public-patch-selection.test.sh
