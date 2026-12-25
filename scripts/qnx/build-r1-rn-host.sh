@@ -17,7 +17,8 @@
 #   rnqnx-host                         the host (rnqnx_playground_qnx)
 #   rnqnx-runtime.json                 the runtime contract the launcher reads
 #   lib/                               Hermes and Qt WebSockets
-#   qt/{lib,plugins,qml}               Qt 6.12.0 (bundled mode only)
+#   qt/{lib,plugins,qml}               Qt 6.12.0 (bundle mode only; empty in
+#                                      system mode)
 #   apps/photos-rn/MarathonPhotos.hbc  the Photos bundle
 #   apps/camera-rn/MarathonCamera.hbc  the Camera bundle
 #
@@ -25,19 +26,27 @@
 #   QT_MODE=bundle (default)  build public-source Qt 6.12.0 for QNX and ship it
 #                             in qt/; DT_RUNPATH is $ORIGIN/lib:$ORIGIN/qt/lib.
 #   QT_MODE=system            link against the Qt the R1 image already has and
-#                             ship no Qt. Needs:
-#     QT_SYSTEM_SDK      host dir with that Qt's QNX aarch64le build tree or
-#                        install (lib/cmake/Qt6, headers, libQt6WebSockets.so.6),
-#                        the same version and configure as the image's Qt
-#     QT_SYSTEM_HOST     host dir with the matching Linux x86_64 Qt host tools
-#                        (QT_HOST_PATH)
-#     QT_SYSTEM_VERSION  that Qt's version, e.g. 6.12.0 (rnqnx-runtime.json)
-#     QT_SYSTEM_LIBDIR   where the image keeps those libraries, e.g.
-#                        /usr/lib; it goes into DT_RUNPATH after $ORIGIN/lib
-#   In system mode the Qt libraries land in the manifest's targetLibraries,
-#   so `rnqnx runner install` checks the board has them. run-runner.sh still
-#   points QT_PLUGIN_PATH at the archive's empty qt/; the Marathon launcher
-#   runs rnqnx-host directly and does not use it.
+#                             ship no Qt. Nothing of Qt is downloaded, patched
+#                             or built. Host directories, mounted read-only
+#                             (Colima shares only $HOME and its listed mounts,
+#                             so they must sit under one of those):
+#     QT_TARGET_DIR      qtbase QNX aarch64le build of the image's Qt, with
+#                        lib/cmake/Qt6
+#     QT_HOST_DIR        qtbase Linux x86_64 host tools for that Qt, with
+#                        lib/cmake/Qt6 (QT_HOST_PATH)
+#     QT_WEBSOCKETS_DIR  qtwebsockets QNX build against QT_TARGET_DIR, with
+#                        lib/libQt6WebSockets.so.6 and lib/cmake/Qt6WebSockets
+#     QT_SYSTEM_LIBDIR   where the R1 image installs the Qt libraries, e.g.
+#                        /usr/lib; DT_RUNPATH is $ORIGIN/lib:$QT_SYSTEM_LIBDIR
+#   Optional: QT_SYSTEM_VERSION (default 6.12.0, written to rnqnx-runtime.json)
+#   and QT_IMAGE_HAS_WEBSOCKETS=1 when the image already installs
+#   libQt6WebSockets.so.6 (otherwise the archive carries it in lib/).
+#   The image's Qt libraries are listed as the manifest's targetLibraries, so
+#   `rnqnx runner install` checks the board has them.
+#
+# Logs: everything this script prints goes to $OUT/build-r1-rn-host.log, and
+# the exit trap copies the build's logs/ trees and *.log files to $OUT/logs
+# before the disk is torn down.
 #
 # <marathon-rn-bundles dir> holds MarathonPhotos.hbc and MarathonCamera.hbc,
 # the `marathon-rn-bundles` artifact of Marathon-Shell's react-native-apps.yml
@@ -70,10 +79,20 @@ case "$QT_MODE" in
     QT_VERSION=6.12.0
     RUNPATH='$ORIGIN/lib:$ORIGIN/qt/lib' ;;
   system)
-    : "${QT_SYSTEM_SDK:?QT_MODE=system needs QT_SYSTEM_SDK}" "${QT_SYSTEM_HOST:?QT_MODE=system needs QT_SYSTEM_HOST}"
-    : "${QT_SYSTEM_VERSION:?QT_MODE=system needs QT_SYSTEM_VERSION}" "${QT_SYSTEM_LIBDIR:?QT_MODE=system needs QT_SYSTEM_LIBDIR}"
-    test -d "$QT_SYSTEM_SDK/lib/cmake/Qt6" && test -d "$QT_SYSTEM_HOST"
-    QT_VERSION=$QT_SYSTEM_VERSION
+    qt_fail() { echo "QT_MODE=system: $*" >&2; exit 2; }
+    for v in QT_TARGET_DIR QT_HOST_DIR QT_WEBSOCKETS_DIR QT_SYSTEM_LIBDIR; do
+      [ -n "${!v:-}" ] || qt_fail "set $v (see the header of this script)"
+    done
+    for v in QT_TARGET_DIR QT_HOST_DIR QT_WEBSOCKETS_DIR; do
+      [ -d "${!v}" ] || qt_fail "$v=${!v} is not a directory"
+      printf -v "$v" '%s' "$(cd "${!v}" && pwd -P)"
+    done
+    [ -f "$QT_TARGET_DIR/lib/cmake/Qt6/Qt6Config.cmake" ] || qt_fail "no lib/cmake/Qt6/Qt6Config.cmake under QT_TARGET_DIR=$QT_TARGET_DIR"
+    [ -f "$QT_HOST_DIR/lib/cmake/Qt6/Qt6Config.cmake" ] || qt_fail "no lib/cmake/Qt6/Qt6Config.cmake under QT_HOST_DIR=$QT_HOST_DIR"
+    [ -d "$QT_WEBSOCKETS_DIR/lib/cmake/Qt6WebSockets" ] || qt_fail "no lib/cmake/Qt6WebSockets under QT_WEBSOCKETS_DIR=$QT_WEBSOCKETS_DIR"
+    [ -e "$QT_WEBSOCKETS_DIR/lib/libQt6WebSockets.so.6" ] || qt_fail "no lib/libQt6WebSockets.so.6 under QT_WEBSOCKETS_DIR=$QT_WEBSOCKETS_DIR"
+    case "$QT_SYSTEM_LIBDIR" in /*) ;; *) qt_fail "QT_SYSTEM_LIBDIR must be an absolute path on the board" ;; esac
+    QT_VERSION=${QT_SYSTEM_VERSION:-6.12.0}
     RUNPATH="\$ORIGIN/lib:$QT_SYSTEM_LIBDIR" ;;
   *) echo "QT_MODE must be bundle or system" >&2; exit 2 ;;
 esac
@@ -83,9 +102,14 @@ publish=${2:-}
 for b in MarathonPhotos.hbc MarathonCamera.hbc; do test -s "$bundles/$b"; done
 mkdir -p "$WORK" "$OUT"
 test ! -e "$DISK" || { echo "$DISK exists; remove it or finish the earlier run" >&2; exit 2; }
+exec > >(tee -a "$OUT/build-r1-rn-host.log") 2>&1
 
 nbd_pid=
 cleanup() {
+  # Keep the build's own logs before the disk goes away.
+  mkdir -p "$OUT/logs"
+  docker exec "$CONTAINER" sh -c 'cd /build 2>/dev/null && { find . -path "*/logs/*" -type f; find . -name "*.log" -type f; } | sort -u | tar -cf - -T - 2>/dev/null' \
+    2>/dev/null | tar -xf - -C "$OUT/logs" 2>/dev/null || true
   docker exec "$CONTAINER" sh -c "rm -rf /root/.qnx; umount /build; nbd-client -d $NBD_DEV" >/dev/null 2>&1 || true
   docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
   [ -z "$nbd_pid" ] || kill "$nbd_pid" 2>/dev/null || true
@@ -100,8 +124,17 @@ nbd_pid=$!
 colima ssh -- sudo modprobe nbd max_part=8
 
 echo "== container (x86_64: the SDP host tools are x86_64 Linux only)"
+qt_mounts=()
+if [ "$QT_MODE" = system ]; then
+  qt_mounts=(-v "$QT_TARGET_DIR:/qt/target:ro" -v "$QT_HOST_DIR:/qt/host:ro" -v "$QT_WEBSOCKETS_DIR:/qt/websockets:ro")
+fi
 docker run -d --name "$CONTAINER" --platform linux/amd64 --privileged \
-  --dns 1.1.1.1 -v "$SDP_HOST_DIR:/work:ro" ubuntu:24.04 sleep infinity >/dev/null
+  --dns 1.1.1.1 -v "$SDP_HOST_DIR:/work:ro" "${qt_mounts[@]}" ubuntu:24.04 sleep infinity >/dev/null
+if [ "$QT_MODE" = system ]; then
+  # A path outside Colima's shares mounts as an empty directory: catch it here.
+  docker exec "$CONTAINER" sh -c 'test -f /qt/target/lib/cmake/Qt6/Qt6Config.cmake && test -f /qt/host/lib/cmake/Qt6/Qt6Config.cmake && test -e /qt/websockets/lib/libQt6WebSockets.so.6' \
+    || { echo "QT_MODE=system: the Qt directories are empty inside the container; put them under \$HOME or another Colima mount" >&2; exit 2; }
+fi
 docker exec "$CONTAINER" sh -c '
   set -eu
   export DEBIAN_FRONTEND=noninteractive
@@ -146,11 +179,15 @@ docker exec "$CONTAINER" bash -c "$ENVSH
   cd rnq && pnpm config set store-dir /build/pnpm-store --location project && pnpm install --frozen-lockfile"
 
 if [ "$QT_MODE" = system ]; then
-  echo "== the R1 image's Qt $QT_VERSION (QT_MODE=system)"
-  docker exec "$CONTAINER" mkdir -p /build/qt-system
-  docker cp "$QT_SYSTEM_SDK/." "$CONTAINER:/build/qt-system/target"
-  docker cp "$QT_SYSTEM_HOST/." "$CONTAINER:/build/qt-system/host"
-  QT_CMAKE="-DQt6_DIR=/build/qt-system/target/lib/cmake/Qt6 -DQT_HOST_PATH=/build/qt-system/host"
+  echo "== the R1 image's Qt $QT_VERSION (QT_MODE=system): no Qt download or build"
+  # build-app-qnx.sh and its toolchain read Qt from \$QT_PUBLIC_BUILD/qnx-build/qtbase
+  # and host-build/qtbase; point those at the read-only mounts.
+  docker exec "$CONTAINER" bash -c "$ENVSH
+    set -eu; mkdir -p \$QT_PUBLIC_BUILD/qnx-build \$QT_PUBLIC_BUILD/host-build \$QT_PUBLIC_BUILD/qtwebsockets-qnx
+    ln -sfn /qt/target \$QT_PUBLIC_BUILD/qnx-build/qtbase
+    ln -sfn /qt/host \$QT_PUBLIC_BUILD/host-build/qtbase
+    ln -sfn /qt/websockets/lib \$QT_PUBLIC_BUILD/qtwebsockets-qnx/lib"
+  QT_CMAKE="-DQt6WebSockets_DIR=/qt/websockets/lib/cmake/Qt6WebSockets -DQT_ADDITIONAL_PACKAGES_PREFIX_PATH=/qt/websockets"
 else
 QT_CMAKE=
 echo "== public-source Qt 6.12.0 for QNX (README.md in scripts/qt-public)"
@@ -192,7 +229,7 @@ docker exec "$CONTAINER" bash -c "$ENVSH
   cp \"\$(find /build/hermes-qnx -name libhermesvm.so -type f | head -1)\" \$in/
   cp -R /build/apps-in \$in/apps
   if [ $QT_MODE = system ]; then
-    cp -L /build/qt-system/target/lib/libQt6WebSockets.so.6 \$in/
+    cp -L /qt/websockets/lib/libQt6WebSockets.so.6 \$in/
     # No Qt in the archive: an empty runtime tree with a manifest that says so.
     mkdir -p \$in/qt/lib \$in/qt/plugins \$in/qt/qml \$in/qt/licenses
     printf '{\"qt\":\"%s\",\"source\":\"board image\",\"libraries\":[]}\\n' $QT_VERSION > \$in/qt/manifest.json
@@ -206,14 +243,20 @@ docker exec "$CONTAINER" bash -c "$ENVSH
     ntoaarch64-readelf -d \"\$f\" | sed -n 's/.*Shared library: \\[\\(.*\\)\\]/\\1/p'
   done | sort -u | while read -r so; do
     [ -e \$in/\$so ] || [ -e \$in/qt/lib/\$so ] || echo \$so; done > \$in/target-libs.txt
-  # pack-qnx-runner.sh with three changes, each checked: it copies apps/ next
-  # to the host, tolerates an empty qt/lib (system mode) and records the Qt
-  # version this build linked.
+  # pack-qnx-runner.sh with these changes, each checked: it copies apps/ next
+  # to the host, tolerates an empty qt/lib (system mode), records the Qt
+  # version this build linked and, when the image has Qt WebSockets, leaves
+  # it out of lib/.
   pack=/build/pack-r1-runner.sh
   sed -e '/^set -euo pipefail\$/a shopt -s nullglob' \
       -e '/^mkdir -p \"\$stage\/lib\" \"\$stage\/licenses\" \"\$stage\/qt\"\$/a cp -R \"\$inputs\/apps\" \"\$stage\/apps\"' \
       -e 's/--qt 6\.12\.0/--qt $QT_VERSION/' scripts/pack-qnx-runner.sh > \$pack
   grep -qx 'shopt -s nullglob' \$pack && grep -q 'stage/apps' \$pack && grep -q -- '--qt $QT_VERSION' \$pack
+  if [ $QT_MODE = system ] && [ ${QT_IMAGE_HAS_WEBSOCKETS:-0} = 1 ]; then
+    sed -i '/libQt6WebSockets\.so\.6\" \"\$stage\/lib\/libQt6WebSockets\.so\.6\"\$/d' \$pack
+    ! grep -q 'stage/lib/libQt6WebSockets' \$pack
+    echo libQt6WebSockets.so.6 >> \$in/target-libs.txt
+  fi
   bash \$pack \$in /build/runner-out
   tar -tzf /build/runner-out/*.tar.gz | grep -E 'apps/(photos-rn/MarathonPhotos|camera-rn/MarathonCamera)\.hbc\$'
   ls -l /build/runner-out"
