@@ -11,7 +11,8 @@ set(root "${CMAKE_CURRENT_LIST_DIR}/../../..")
 set(rnqnx_accessibility_sources
  "${root}/vnext/src/fabric/QtViewAccessibility.cpp"
  "${root}/vnext/src/fabric/QtAccessibilityRoles.cpp"
- "${root}/vnext/src/fabric/QtAccessibilityEvents.cpp")
+ "${root}/vnext/src/fabric/QtAccessibilityEvents.cpp"
+ "${root}/vnext/src/fabric/QtAccessibilityAnnouncement.cpp")
 add_executable(rnqnx_accessibility_view_test ViewTest.cpp ${rnqnx_accessibility_sources})
 target_include_directories(rnqnx_accessibility_view_test PRIVATE "${root}/vnext/include")
 target_compile_definitions(rnqnx_accessibility_view_test PRIVATE QT_NO_KEYWORDS RNQNX_ENABLE_ACCESSIBILITY_BRIDGE=1)

@@ -124,6 +124,9 @@ function(rnqnx_add_qt_views_target)
     set_target_properties(rnqnx_views_qt PROPERTIES AUTOMOC ON)
   endif()
   target_compile_definitions(rnqnx_views_qt PUBLIC RNQNX_ENABLE_ACCESSIBILITY_BRIDGE=$<BOOL:${RNQNX_ENABLE_ACCESSIBILITY_BRIDGE}>)
+  if(QT_FEATURE_accessibility)
+    target_sources(rnqnx_views_qt PRIVATE "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtAccessibilityAnnouncement.cpp")
+  endif()
   if(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE)
     if(NOT QT_FEATURE_accessibility)
       message(FATAL_ERROR "Accessibility bridge requires Qt accessibility support")
@@ -462,9 +465,19 @@ function(rnqnx_add_react_host_target)
   if(RNQNX_ENABLE_GESTURE_HANDLER)
     rnqnx_add_gesture_handler_target()
   endif()
-  if(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE)
+  # AccessibilityManager answers AccessibilityInfo (screen-reader state,
+  # announcements) from QAccessible alone, so it is built whenever Qt has
+  # accessibility, with or without the view-semantics bridge. Without it,
+  # AccessibilityInfo.isScreenReaderEnabled() rejects and every list that
+  # calls it without a catch (Legend List 4) logs an unhandled rejection.
+  if(QT_FEATURE_accessibility)
     target_sources(rnqnx_react_host PRIVATE
       "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxAccessibilityManagerModule.cpp")
+    target_compile_definitions(rnqnx_react_host PRIVATE RNQNX_ENABLE_ACCESSIBILITY_MANAGER=1)
+  else()
+    message(STATUS "Qt has no accessibility feature: AccessibilityManager is not built")
+  endif()
+  if(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE)
     include(${RNQNX_REACT_QT_ROOT}/cmake/RnqnxAccessibilityActions.cmake)
     rnqnx_add_accessibility_action_probe()
     add_executable(rnqnx_accessibility_view_test "${RNQNX_REACT_QT_ROOT}/tests/native/accessibility/ViewTest.cpp")
