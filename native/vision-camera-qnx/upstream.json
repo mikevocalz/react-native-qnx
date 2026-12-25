@@ -1,0 +1,16 @@
+{
+  "packages": {
+    "react-native-vision-camera": {
+      "repository": "mikevocalz/react-native-vision-camera-nitro-v1",
+      "commit": "bdd57f5840da581ec52c461a200f7330fee39481",
+      "path": "packages/react-native-vision-camera",
+      "treeSha256": "1b0a481c239936212c6a646f41740376561f7b319fa457ad10844c7f0338da03"
+    },
+    "react-native-nitro-image": {
+      "repository": "mikevocalz/react-native-nitro-image-nitro-v1",
+      "commit": "6b22ab1fcf502b83ba4bfac073350b6ea1d829a4",
+      "path": "packages/react-native-nitro-image",
+      "treeSha256": "952ad5847c43d62fda3ffeabbefdae95639c14ced1ed947216b7707e119ec19e"
+    }
+  }
+}

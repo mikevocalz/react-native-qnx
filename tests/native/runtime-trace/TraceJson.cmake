@@ -8,7 +8,7 @@ string(JSON dropped GET "${output}" dropped)
 string(JSON count LENGTH "${output}" events)
 string(JSON stage GET "${output}" events 0 stage)
 string(JSON correlation GET "${output}" events 0 correlation)
-if(NOT schema EQUAL 1 OR NOT dropped EQUAL 0 OR NOT count EQUAL 1 OR
+if(NOT schema EQUAL 2 OR NOT dropped EQUAL 0 OR NOT count EQUAL 1 OR
    NOT stage STREQUAL "queue.admit" OR NOT correlation EQUAL 17)
   message(FATAL_ERROR "Unexpected trace JSON schema/event data")
 endif()
