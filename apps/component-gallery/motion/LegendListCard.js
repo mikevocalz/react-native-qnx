@@ -69,7 +69,7 @@ function LegendListCard() {
     h(
       Text,
       { style: { color: INK, fontSize: 16, marginBottom: 6 } },
-      '@legendapp/list 3.7.2, ' + COUNT + ' rows'
+      '@legendapp/list 4.0.0-next.9, ' + COUNT + ' rows'
     ),
     h(
       View,
