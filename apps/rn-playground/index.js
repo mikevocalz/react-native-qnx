@@ -135,7 +135,6 @@ function PlaygroundApp() {
         onMomentumScrollEnd: () => {
           globalThis.__momentumScrollEnd = (globalThis.__momentumScrollEnd ?? 0) + 1;
         },
-        scrollEventThrottle: 16,
       },
       React.createElement(View, {
         style: { width: 100, height: 300, backgroundColor: '#8800ff' },
