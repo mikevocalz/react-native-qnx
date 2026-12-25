@@ -7,6 +7,11 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- `rnqnx devices` saves boards by name on the developer's computer. `rnqnx run
+qnx` uses the default board and its runner without options, and `rnqnx runner
+install --device <name>` saves the runner's directory
+  (docs/getting-started/cli-devices.md).
+
 - `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
   executable and shared library under a directory. The public-source Qt
   scripts now run it with `--require-fortify` on every file they produce for

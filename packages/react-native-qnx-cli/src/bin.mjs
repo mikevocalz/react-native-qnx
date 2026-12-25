@@ -11,6 +11,7 @@ import { addQnxMain } from './add-qnx.mjs';
 import { runMain } from './run.mjs';
 import { devMain, startMain } from './dev-server.mjs';
 import { runnerMain } from './runner.mjs';
+import { devicesMain } from './devices.mjs';
 import { analyzeMain } from './analyze.mjs';
 import { marathonMain } from '../../qnx-devtools/src/marathon.mjs';
 import { expoCreateMain, expoRunMain, expoStartMain, prebuildMain } from './expo-commands.mjs';
@@ -51,6 +52,7 @@ try {
     process.exitCode = await expoRunMain(args.slice(1), args[0].slice(4));
   else if (args[0] === 'start') process.exitCode = await expoStartMain(args.slice(1));
   else if (args[0] === 'create') process.exitCode = await expoCreateMain(args.slice(1));
+  else if (args[0] === 'devices') process.exitCode = await devicesMain(args.slice(1));
   else if (args[0] === 'analyze') process.exitCode = await analyzeMain(args.slice(1));
   else if (args[0] === 'runner') process.exitCode = await runnerMain(args.slice(1));
   else if (args[0] === 'marathon') process.exitCode = await marathonMain(args.slice(1));
@@ -67,6 +69,7 @@ try {
     console.log(
       '  rnqnx run qnx --device <user@host>      Run on a board with Fast Refresh (run:qnx)'
     );
+    console.log('  rnqnx devices                           Save boards by name; list, check, use');
     console.log('  rnqnx start                             Metro with Fast Refresh');
     console.log('\nMore commands (each has --help):');
     console.log('  pnpm qnx project --help                 Bundle an app outside this checkout');
