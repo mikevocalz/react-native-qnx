@@ -39,6 +39,9 @@
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
+#if RNQNX_ENABLE_FRAME_TRACE
+#include "react-native-qnx/runtime/RuntimeTraceOutput.h"
+#endif
 #if RNQNX_ENABLE_WORKLETS
 #include "react-native-qnx/worklets/QtWorkletsPlatform.h"
 #endif
@@ -485,6 +488,11 @@ int main(int argc, char** argv) {
       QStringLiteral("Export bounded native diagnostics after host shutdown (new file only)."),
       QStringLiteral("path"));
   parser.addOption(traceOption);
+  const QCommandLineOption traceChromeOption(QStringLiteral("trace-chrome"),
+      QStringLiteral("Export the same diagnostics as Chrome Trace Event JSON for Perfetto "
+                     "or chrome://tracing after host shutdown (new file only)."),
+      QStringLiteral("path"));
+  parser.addOption(traceChromeOption);
 #endif
   parser.addOption(fullscreenOption);
   // Window-chrome receipt: ask the QPA whether it can start a system move or
@@ -1102,7 +1110,9 @@ int main(int argc, char** argv) {
 #endif
 #if RNQNX_ENABLE_FRAME_TRACE
   std::shared_ptr<rnqnx::runtime::RuntimeTrace> trace;
-  if (parser.isSet(traceOption)) trace = std::make_shared<rnqnx::runtime::RuntimeTrace>(16384);
+  if (parser.isSet(traceOption) || parser.isSet(traceChromeOption)) {
+    trace = std::make_shared<rnqnx::runtime::RuntimeTrace>(16384);
+  }
 #endif
 #if RNQNX_ENABLE_DEV_SUPPORT
   // Kept across reloads: each reload builds a new React host underneath it.
@@ -1692,24 +1702,24 @@ int main(int argc, char** argv) {
   }
 #if RNQNX_ENABLE_FRAME_TRACE
   if (trace) {
-    try {
-      const auto snapshot = trace->freeze();
-      std::ostringstream encoded;
-      rnqnx::runtime::RuntimeTrace::writeJson(snapshot, encoded);
-      const auto bytes = encoded.str();
-      QFile file(parser.value(traceOption));
-      if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly,
-                     QFileDevice::ReadOwner | QFileDevice::WriteOwner) ||
-          file.write(bytes.data(), static_cast<qint64>(bytes.size())) != static_cast<qint64>(bytes.size()) ||
-          !file.flush()) {
-        std::fprintf(stderr, "RNQNX_TRACE_EXPORT_FAILED\n");
+    // The host is gone, so every producer has stopped; freeze once and write
+    // each requested format from the same snapshot.
+    const auto snapshot = trace->freeze();
+    using rnqnx::runtime::TraceFileFormat;
+    for (const auto& [option, format] : {std::pair{&traceOption, TraceFileFormat::Native},
+                                         std::pair{&traceChromeOption, TraceFileFormat::Chrome}}) {
+      if (!parser.isSet(*option)) continue;
+      try {
+        rnqnx::runtime::exportTraceFile(snapshot, format,
+                                        QFile::encodeName(parser.value(*option)).toStdString());
+      } catch (const std::exception&) {
+        std::fprintf(stderr, "RNQNX_TRACE_EXPORT_FAILED format=%s\n",
+                     format == TraceFileFormat::Chrome ? "chrome" : "native");
         return 1;
       }
-      std::printf("RNQNX_TRACE_EXPORTED records=%zu dropped=%llu\n", snapshot.events.size(),
-                  static_cast<unsigned long long>(snapshot.dropped));
-    } catch (const std::exception&) {
-      std::fprintf(stderr, "RNQNX_TRACE_EXPORT_FAILED\n");
-      return 1;
+      std::printf("RNQNX_TRACE_EXPORTED records=%zu dropped=%llu format=%s\n", snapshot.events.size(),
+                  static_cast<unsigned long long>(snapshot.dropped),
+                  format == TraceFileFormat::Chrome ? "chrome" : "native");
     }
   }
 #endif
