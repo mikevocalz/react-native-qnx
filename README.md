@@ -153,11 +153,11 @@ Expo SDK 58 is pinned, and development builds replace Expo Go
 the QNX target ([ADR-0026](docs/adr/0026-expo-commands-for-out-of-tree-platforms.md)):
 
 ```bash
-npm create @rn-qnx/app my-app   # once the packages are on npm; from this checkout:
-                                # node packages/react-native-qnx-cli/src/bin.mjs create ../my-app
-cd my-app && pnpm install
+node packages/react-native-qnx-cli/src/bin.mjs create ../my-app
+cd ../my-app && pnpm install
 pnpm prebuild:qnx               # rnqnx prebuild: bundle, native-app.json, icons
-pnpm qnx                        # rnqnx run qnx: Metro + Fast Refresh on the board's runner
+# After configuring a board with a compatible runner:
+pnpm qnx
 ```
 
 See [the app commands](docs/getting-started/cli-commands.md),
