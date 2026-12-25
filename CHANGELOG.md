@@ -7,6 +7,17 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
+  executable and shared library under a directory. The public-source Qt
+  scripts now run it with `--require-fortify` on every file they produce for
+  the Pi: the staged Qt runtime (`audit-and-stage.sh`), the app and the Hermes
+  libraries (`build-app-qnx.sh`) and `libQt6WebSockets`
+  (`build-websockets-qnx.sh`). `--allow-runpath` accepts the DT_RUNPATH
+  `/data/qt612-public/lib` these builds write and nothing else.
+  `--stack-protector-build` accepts qchecksec's "Canary unknown" for a file
+  only when every compile command that builds it, read from ninja, has
+  `-fstack-protector-strong`; five small QML plugins need it.
+
 - Opt-in Qt input controls for standalone QNX and Linux preview hosts, all off
   by default: an in-app Qt Quick keyboard (`RNQNX_ENABLE_CUTE_KEYBOARD`, from a
   hash-pinned CuteKeyboard archive), a Qt Quick file picker and local file
@@ -55,6 +66,18 @@ when package manifests and independent release units are created.
 
 ### Fixed
 
+- `scripts/qt-public/build-websockets-qnx.sh` links `libQt6WebSockets` with
+  the install DT_RUNPATH `/data/qt612-public/lib`, as the QtSvg and image
+  format builds already did. Before, it carried
+  `$QT_PUBLIC_BUILD/qnx-build/qtbase/lib:`, a build-host path and an empty
+  entry, which the loader reads as the current directory. The Pi 400 runner
+  archive carries this library, so runners packed from an earlier build should
+  be repacked.
+- The public-source Qt 6.12.0 build for QNX AArch64 compiles
+  `qtbase/src/corelib/global/qsimd.cpp` with FORTIFY. Upstream undefines
+  `_FORTIFY_SOURCE` in that file for x86, which left an unchecked `printf`
+  import in `libQt6Core`; `qtbase-qnx-qsimd-fortify.patch` keeps the undef off
+  AArch64 only. The Qt runtime needs a rebuild to pick it up.
 - QNX AArch64 Release builds made with `vnext/cmake/qnx-aarch64le.toolchain.cmake`
   (the `qnx-aarch64-release` preset) and with
   `scripts/qt-public/build-app-qnx.sh` now compile every target with

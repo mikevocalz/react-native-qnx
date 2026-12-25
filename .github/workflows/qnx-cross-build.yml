@@ -42,6 +42,9 @@ jobs:
     env:
       RNQNX_QNX_CONFIGS: Debug Release
       RNQNX_QNX_SDP_LABEL: '8.0.5'
+      # The owner's declaration of the installed SDP update, which the QNX
+      # toolchains check (cmake/RnqnxQnxSdp.cmake). Same source as the label.
+      RNQNX_QNX_SDP_VERSION: '8.0.5'
       QNX_SDK_CONTAINER: qnx805-build
       # Path of qnxsdp-env.sh inside the container. Set the repository variable
       # RNQNX_QNX_SDP_ENV to override the default.
@@ -70,7 +73,7 @@ jobs:
           # container comes back except the evidence directory.
           git archive --format=tar HEAD | docker exec -i "$QNX_SDK_CONTAINER" tar -x -C "$dir/src"
           docker exec \
-            -e RNQNX_QNX_CONFIGS -e RNQNX_QNX_SDP_LABEL \
+            -e RNQNX_QNX_CONFIGS -e RNQNX_QNX_SDP_LABEL -e RNQNX_QNX_SDP_VERSION \
             -e RNQNX_QNX_EVIDENCE_DIR="$dir/evidence" \
             -w "$dir/src" "$QNX_SDK_CONTAINER" \
             bash -c 'set -euo pipefail; source "$1"; bash scripts/validate-qnx-805-cross.sh' _ "$SDP_ENV"

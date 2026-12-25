@@ -19,7 +19,10 @@ file="${1#--file=}"
 if [[ "${QCHECKSEC_FORMAT:-table}" == "table" ]]; then
   echo "RELRO STACK CANARY PIE NX RPATH RUNPATH FORTIFY FILE"
 fi
-printf '%s%s []\n' "$(cat "${file}")" "${file}"
+# Tree fixtures are real ELF headers; their row is in <file>.row.
+row_file="${file}"
+[[ -f "${file}.row" ]] && row_file="${file}.row"
+printf '%s%s []\n' "$(cat "${row_file}")" "${file}"
 EOF
 chmod +x "${work}/bin/qchecksec"
 
@@ -32,6 +35,28 @@ cat >"${work}/bin/ntoaarch64-nm" <<'EOF'
 while IFS= read -r sym; do printf '                 U %s\n' "${sym}"; done <"$3.imports"
 EOF
 chmod +x "${work}/bin/ntoaarch64-nm"
+
+# Stand-in readelf -d: prints <file>.runpath as the DT_RUNPATH line.
+cat >"${work}/bin/ntoaarch64-readelf" <<'EOF'
+#!/usr/bin/env bash
+[[ "$1" == "-d" ]] || exit 2
+[[ -f "$2.runpath" ]] || exit 0
+printf ' 0x000000000000001d (RUNPATH)            Library runpath: [%s]\n' "$(cat "$2.runpath")"
+EOF
+chmod +x "${work}/bin/ntoaarch64-readelf"
+
+# Stand-in ninja: -t targets all names out/tiny-plugin; -t commands
+# out/tiny-plugin prints $NINJA_COMMANDS.
+cat >"${work}/bin/ninja" <<'EOF'
+#!/usr/bin/env bash
+[[ "$1" == "-C" && "$3" == "-t" ]] || exit 2
+case "$4 ${5:-}" in
+  "targets all") printf 'out/other.so: CXX_SHARED_LIBRARY_LINKER\nout/tiny-plugin: CXX_MODULE_LIBRARY_LINKER\n' ;;
+  "commands out/tiny-plugin") cat "${NINJA_COMMANDS}" ;;
+  *) exit 2 ;;
+esac
+EOF
+chmod +x "${work}/bin/ninja"
 
 imports() { # imports <name> <symbol>...
   printf '%s\n' "${@:2}" >"${work}/$1.imports"
@@ -125,6 +150,117 @@ if check --require-fortify "${work}/unfortified-wide"; then
   exit 1
 fi
 grep -Fq 'imports swprintf,' "${work}/out.txt"
+
+# --tree checks every ELF executable and shared library under a directory and
+# nothing else. elf <path> <e_type 1-7> <row> writes a 64-byte ELF header.
+elf() {
+  mkdir -p "$(dirname "$1")"
+  { printf '\177ELF\002\001\001'; head -c 9 /dev/zero; printf '%b' "\\00$2"; head -c 47 /dev/zero; } >"$1"
+  printf '%s' "$3" >"$1.row"
+}
+good_row='Full RELRO Canary found PIE enabled NX enabled RPATH disabled RUNPATH disabled FORTIFY unknown '
+lib_row='Full RELRO Canary found DSO DSO RPATH disabled RUNPATH disabled FORTIFY unknown '
+bad_row='Partial RELRO Canary found PIE enabled NX enabled RPATH disabled RUNPATH disabled FORTIFY unknown '
+tree="${work}/tree"
+elf "${tree}/bin/app" 2 "${good_row}"
+elf "${tree}/lib/libfoo.so.1" 3 "${lib_row}"
+elf "${tree}/qml/QtQuick/libplugin.so" 3 "${lib_row}"
+elf "${tree}/obj/foo.o" 1 "${bad_row}"
+ln -s libfoo.so.1 "${tree}/lib/libfoo.so"
+printf 'not an ELF\n' >"${tree}/lib/README"
+check --tree "${tree}" || {
+  cat "${work}/out.txt"
+  echo "FAIL: a tree of hardened files should pass" >&2
+  exit 1
+}
+grep -Fq 'checks passed for 3 file(s)' "${work}/out.txt" || {
+  cat "${work}/out.txt"
+  echo "FAIL: --tree should check the executable and both libraries, and skip the rest" >&2
+  exit 1
+}
+if grep -Fq 'foo.o' "${work}/out.txt"; then
+  echo "FAIL: --tree checked an object file" >&2
+  exit 1
+fi
+elf "${tree}/qml/QtQuick/libbad.so" 3 "${bad_row}"
+if check --tree "${tree}"; then
+  echo "FAIL: one bad library in the tree should fail" >&2
+  exit 1
+fi
+grep -Fq "libbad.so: RELRO is 'Partial RELRO'" "${work}/out.txt"
+mkdir -p "${work}/empty-tree"
+printf 'text\n' >"${work}/empty-tree/notes.txt"
+if check --tree "${work}/empty-tree"; then
+  echo "FAIL: a tree without ELF files should fail" >&2
+  exit 1
+fi
+grep -Fq 'No ELF executable or shared library under' "${work}/out.txt"
+
+# --allow-runpath accepts a DT_RUNPATH made only of named absolute entries.
+printf '/data/qt612-public/lib' >"${work}/runpath.runpath"
+check --allow-runpath /data/qt612-public/lib "${work}/runpath" || {
+  cat "${work}/out.txt"
+  echo "FAIL: an allowed DT_RUNPATH should pass" >&2
+  exit 1
+}
+if check --allow-runpath /opt/other "${work}/runpath"; then
+  echo "FAIL: a DT_RUNPATH entry that is not allowed should fail" >&2
+  exit 1
+fi
+grep -Fq 'DT_RUNPATH has entries not allowed: /data/qt612-public/lib' "${work}/out.txt"
+printf '/data/qt612-public/lib::' >"${work}/runpath.runpath"
+if check --allow-runpath /data/qt612-public/lib "${work}/runpath"; then
+  echo "FAIL: an empty DT_RUNPATH entry should fail" >&2
+  exit 1
+fi
+grep -Fq 'not allowed: <empty>' "${work}/out.txt"
+printf 'lib:/data/qt612-public/lib' >"${work}/runpath.runpath"
+if check --allow-runpath /data/qt612-public/lib "${work}/runpath"; then
+  echo "FAIL: a relative DT_RUNPATH entry should fail" >&2
+  exit 1
+fi
+grep -Fq 'not allowed: lib' "${work}/out.txt"
+if check --allow-runpath relative/dir "${work}/runpath"; then
+  echo "FAIL: --allow-runpath should refuse a relative directory" >&2
+  exit 1
+fi
+grep -Fq 'needs an absolute directory' "${work}/out.txt"
+expect_fail unhardened 'has a DT_RPATH'
+
+# --stack-protector-build: "Canary unknown" passes only when every compile
+# command that goes into the file has -fstack-protector-strong or -all.
+row tiny-plugin 'Full RELRO      Canary unknown     DSO             DSO           RPATH disabled  RUNPATH disabled  FORTIFY unknown     '
+mkdir -p "${work}/build"
+cat >"${work}/commands.ok" <<'EOF'
+/sdp/host/bin/q++ -Vgcc_ntoaarch64le -O2 -fstack-protector-strong -o a.cpp.o -c a.cpp
+cd /b && /sdp/host/bin/qcc -Vgcc_ntoaarch64le -fstack-protector-all -o b.c.o -c b.c
+/sdp/host/bin/q++ -Vgcc_ntoaarch64le -o libp.so a.cpp.o b.c.o
+EOF
+NINJA_COMMANDS="${work}/commands.ok" check --stack-protector-build "${work}/build" "${work}/tiny-plugin" || {
+  cat "${work}/out.txt"
+  echo "FAIL: Canary unknown should pass when every compile command has the protector" >&2
+  exit 1
+}
+grep -Fq 'all 2 compile commands for' "${work}/out.txt"
+expect_fail tiny-plugin "stack canary is 'Canary unknown'"
+sed 's/-fstack-protector-all/-fstack-protector-all -fno-stack-protector/' "${work}/commands.ok" >"${work}/commands.bad"
+if NINJA_COMMANDS="${work}/commands.bad" check --stack-protector-build "${work}/build" "${work}/tiny-plugin"; then
+  echo "FAIL: a compile command ending in -fno-stack-protector should fail" >&2
+  exit 1
+fi
+grep -Fq 'built without -fstack-protector-strong: b.c.o' "${work}/out.txt"
+grep -v ' -c ' "${work}/commands.ok" >"${work}/commands.none"
+if NINJA_COMMANDS="${work}/commands.none" check --stack-protector-build "${work}/build" "${work}/tiny-plugin"; then
+  echo "FAIL: a build with no compile command should fail" >&2
+  exit 1
+fi
+grep -Fq 'no qcc or q++ compile command goes into out/tiny-plugin' "${work}/out.txt"
+cp "${work}/tiny-plugin" "${work}/unbuilt-plugin"
+if NINJA_COMMANDS="${work}/commands.ok" check --stack-protector-build "${work}/build" "${work}/unbuilt-plugin"; then
+  echo "FAIL: a Canary unknown file that no build names should fail" >&2
+  exit 1
+fi
+grep -Fq 'no --stack-protector-build names unbuilt-plugin' "${work}/out.txt"
 
 # One bad file fails the run even when a good one follows it.
 if check "${work}/no-pie" "${work}/hardened"; then

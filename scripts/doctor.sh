@@ -163,6 +163,7 @@ else
 fi
 
 if [[ ${SDP_READY} -eq 1 ]]; then
+  QCC_TARGETS=""
   for tool in qcc q++; do
     if ! command -v "${tool}" >/dev/null 2>&1; then
       if [[ -x "${QNX_HOST}/usr/bin/${tool}" ]]; then
@@ -179,11 +180,58 @@ if [[ ${SDP_READY} -eq 1 ]]; then
     fi
     if TOOL_OUTPUT="$("${tool}" -V 2>&1)"; then
       ok "${tool} target list is readable ($(printf '%s\n' "${TOOL_OUTPUT}" | head -n1))"
+      if [[ "${tool}" == "qcc" ]]; then
+        QCC_TARGETS="${TOOL_OUTPUT}"
+      fi
     else
       fail "${tool} -V failed: $(printf '%s\n' "${TOOL_OUTPUT}" | head -n1)" \
         "check the QNX license with ./scripts/verify-qnx-license.sh"
     fi
   done
+
+  # SDP identity. The same three sources as cmake/RnqnxQnxSdp.cmake, which
+  # stops configure on a mismatch: _NTO_VERSION proves the QNX 8.0 ABI line,
+  # `qcc -V` the compiler, and only RNQNX_QNX_SDP_VERSION (read from QNX
+  # Software Center by the operator) the 8.0.x update.
+  SDP_MINIMUM="8.0.5"
+  GCC_MINIMUM="12.2.0"
+  SDP_VERSION_FIX="install QNX SDP ${SDP_MINIMUM} or newer with QNX Software Center, then ${SDP_FIX}"
+  NTO_HEADER="${QNX_TARGET}/usr/include/sys/nto_version.h"
+  NTO_VERSION="$(sed -n 's/^#[[:space:]]*define[[:space:]][[:space:]]*_NTO_VERSION[[:space:]][[:space:]]*\([0-9][0-9]*\).*/\1/p' "${NTO_HEADER}" 2>/dev/null | head -n1 || true)"
+  if [[ -z "${NTO_VERSION}" ]]; then
+    warn "Could not read _NTO_VERSION from \${QNX_TARGET}/usr/include/sys/nto_version.h; the SDP sysroot looks incomplete." \
+      "${SDP_VERSION_FIX}"
+  elif ((NTO_VERSION < 800)); then
+    warn "QNX_TARGET is a QNX $((NTO_VERSION / 100)).$((NTO_VERSION % 100 / 10)) sysroot (_NTO_VERSION ${NTO_VERSION}); configure needs the QNX 8.0 line and will stop." \
+      "${SDP_VERSION_FIX}"
+  else
+    ok "QNX target ABI line: _NTO_VERSION ${NTO_VERSION}"
+  fi
+  if [[ -n "${QCC_TARGETS:-}" ]]; then
+    QCC_GCC="$(printf '%s\n' "${QCC_TARGETS}" | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+,gcc_ntoaarch64le([^A-Za-z0-9_]|$)' | sed 's/,.*//' | head -n1 || true)"
+    if [[ -z "${QCC_GCC}" ]]; then
+      warn "qcc -V does not list gcc_ntoaarch64le, so the aarch64 presets cannot build." \
+        "install the SDP 8.0 aarch64le target packages in QNX Software Center"
+    elif version_at_least "${QCC_GCC}" "${GCC_MINIMUM}"; then
+      ok "qcc gcc_ntoaarch64le is GCC ${QCC_GCC}"
+    else
+      warn "qcc gcc_ntoaarch64le is GCC ${QCC_GCC}; QNX SDP ${SDP_MINIMUM} ships GCC ${GCC_MINIMUM} and configure will stop." \
+        "${SDP_VERSION_FIX}"
+    fi
+  fi
+  DECLARED_SDP="${RNQNX_QNX_SDP_VERSION:-}"
+  if [[ -z "${DECLARED_SDP}" ]]; then
+    warn "QNX SDP update level not declared: _NTO_VERSION and qcc identify the 8.0 line, not the 8.0.x update." \
+      "confirm SDP ${SDP_MINIMUM} or newer in QNX Software Center (Installed > QNX Software Development Platform, or qnxsoftwarecenter_clt -listInstalled), then export RNQNX_QNX_SDP_VERSION=<that version>"
+  elif [[ ! "${DECLARED_SDP}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    warn "RNQNX_QNX_SDP_VERSION='${DECLARED_SDP}' is not a version such as ${SDP_MINIMUM}; configure will stop." \
+      "export RNQNX_QNX_SDP_VERSION=<the 8.0.x version QNX Software Center shows>"
+  elif version_at_least "${DECLARED_SDP}" "${SDP_MINIMUM}"; then
+    ok "QNX SDP ${DECLARED_SDP} declared (RNQNX_QNX_SDP_VERSION)"
+  else
+    warn "RNQNX_QNX_SDP_VERSION declares QNX SDP ${DECLARED_SDP}; this repository needs ${SDP_MINIMUM} or newer, and configure will stop unless -DRNQNX_ALLOW_UNSUPPORTED_SDP=ON." \
+      "${SDP_VERSION_FIX}"
+  fi
 
   # Verify sysroot contains expected Screen headers.
   if [[ -f "${QNX_TARGET}/usr/include/screen/screen.h" ]]; then
@@ -210,7 +258,7 @@ if [[ ${SDP_READY} -eq 1 ]]; then
       "install the EGL/GLES development package for your board in QNX Software Center"
   fi
 else
-  for check in "qcc/q++" "Screen headers and library" "EGL headers"; do
+  for check in "qcc/q++" "SDP and compiler versions" "Screen headers and library" "EGL headers"; do
     skipped "${check}" "QNX SDP environment is not loaded"
   done
 fi

@@ -33,6 +33,7 @@ This directory records significant architectural decisions for `react-native-qnx
 | [0026](0026-expo-commands-for-out-of-tree-platforms.md)       | Expo-style app commands from the platform CLI                   | Accepted; host tests and CI only                   | 2026-12-21 |
 | [0027](0027-thread-roles-and-scheduling-priorities.md)        | Thread roles and scheduling priorities                          | Proposed; records today's threads, no change       | 2026-12-21 |
 | [0028](0028-device-access-safety.md)                          | Device access safety                                            | Proposed; no security policy yet                   | 2026-12-21 |
+| [0029](0029-platform-codegen-without-nitrogen.md)             | Platform codegen without Nitrogen                               | Accepted as current practice; host tests only      | 2026-12-21 |
 
 ADR-0015 was filed as a second ADR-0013 and renumbered on 2026-11-11. Links to
 `0013-marathon-linux-wayland-native-target.md` now point to

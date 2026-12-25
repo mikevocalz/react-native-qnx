@@ -19,8 +19,11 @@ if [ ! -d "$src/qt-everywhere-src-6.12.0/qtwebsockets" ]; then
     --exclude='*/tests' --exclude='*/examples' qt-everywhere-src-6.12.0/qtwebsockets
 fi
 mkdir -p "$build"; cd "$build"
+# Same as build-svg-qnx.sh: link with the install RUNPATH
+# (/data/qt612-public/lib), not the build-host qtbase directory.
 "$QT_PUBLIC_BUILD/qnx-build/qtbase/bin/qt-configure-module" \
-  "$src/qt-everywhere-src-6.12.0/qtwebsockets"
+  "$src/qt-everywhere-src-6.12.0/qtwebsockets" -- \
+  -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON
 flags=$(sed -n 's/^CMAKE_CXX_FLAGS_RELEASE:STRING=//p' CMakeCache.txt)
 case " $flags " in
   *" -O2 "*) ;;
@@ -28,3 +31,5 @@ case " $flags " in
 esac
 cmake --build . --parallel "${JOBS:-3}" --target WebSockets
 ls -l lib/libQt6WebSockets.so.6.12.0
+bash "$QT_PUBLIC_SCRIPTS/../check-qnx-binary-hardening.sh" --require-fortify \
+  --allow-runpath /data/qt612-public/lib lib/libQt6WebSockets.so.6.12.0

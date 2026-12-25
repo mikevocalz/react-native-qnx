@@ -1,0 +1,4 @@
+{
+  "$comment": "Files that scripts/check-file-sizes.mjs may accept although they are added above the size limit or in an uncompressed image format. Each entry needs a path (a directory ends in /) and the reason it must be stored in the tree rather than as a compressed file or a release asset. See docs/evidence/README.md.",
+  "entries": []
+}
