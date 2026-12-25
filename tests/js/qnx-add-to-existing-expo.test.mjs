@@ -302,7 +302,8 @@ try {
     'pre-install rerun byte-identical'
   );
   const freshManifest = await readFile(path.join(fresh, 'package.json'), 'utf8');
-  ok(freshManifest.includes('\n\t"scripts": {\n\t\t"qnx"'), 'package.json keeps tab indentation');
+  ok(freshManifest.includes('\n\t\t"qnx": '), 'package.json keeps tab indentation');
+  ok(JSON.parse(freshManifest).scripts.start === 'expo start', 'default start added');
   ok(
     freshSnapshot.includes('\n    "expo": {\n        "name"'),
     'app.json keeps 4-space indentation'
