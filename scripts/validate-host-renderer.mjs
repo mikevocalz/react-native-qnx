@@ -95,12 +95,15 @@ if (/^RNQNX_ENABLE_WINDOW_API:BOOL=ON$/m.test(cache)) {
 const workletsTests = [
   'rnqnx_worklets_integration_host_test',
   'rnqnx_worklets_rejects_missing_bootstrap',
-  'rnqnx_gesture_qt_input_test',
 ];
 const workletsEnabled = ['WORKLETS', 'REANIMATED', 'GESTURE_HANDLER'].every((feature) =>
   new RegExp(`^RNQNX_ENABLE_${feature}:BOOL=ON$`, 'm').test(cache)
 );
 if (workletsEnabled) expectedTests.push(...workletsTests);
+// Two touch points through Qt's input path to the Gesture Handler registry.
+const gestureQtInputTest = 'rnqnx_gesture_qt_input_test';
+const gestureHandlerEnabled = /^RNQNX_ENABLE_GESTURE_HANDLER:BOOL=ON$/m.test(cache);
+if (gestureHandlerEnabled) expectedTests.push(gestureQtInputTest);
 for (const [feature, tests] of [
   ['SVG', ['rnqnx_qt_svg_test', 'rnqnx_qt_svg_fabric_test']],
   [
@@ -153,6 +156,9 @@ for (const name of expectedTests) {
 }
 for (const name of disabledQtTests) {
   if (registered.has(name)) throw new Error(`Disabled Qt feature registered a test: ${name}`);
+}
+if (!gestureHandlerEnabled && registered.has(gestureQtInputTest)) {
+  throw new Error(`Disabled runtime feature registered a test: ${gestureQtInputTest}`);
 }
 if (!workletsEnabled) {
   for (const name of workletsTests) {
