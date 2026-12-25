@@ -9,7 +9,9 @@
 # scripts/configure-hermes-qnx.sh), and the React Native third-party sources at
 # $RN_DEPS_DIR (one rnqnx_*-src directory each: boost, boost_config,
 # double_conversion, fast_float, fmt, folly, glog), because
-# FETCHCONTENT_FULLY_DISCONNECTED is on.
+# FETCHCONTENT_FULLY_DISCONNECTED is on. fetch-rn-deps.sh, beside this script,
+# fills $RN_DEPS_DIR from the URLs and SHA-256 hashes in
+# cmake/dependencies/ReactNativeThirdParty.cmake.
 #
 # RPATH: the application is linked with CMAKE_BUILD_WITH_INSTALL_RPATH and
 # --enable-new-dtags, so it carries DT_RUNPATH $APP_RUNPATH and no build-host

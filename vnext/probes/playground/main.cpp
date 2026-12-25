@@ -729,9 +729,12 @@ int main(int argc, char** argv) {
   }
 #endif
 
-  // Set when a later `--replace` launch asked this instance to quit. The dev
-  // reload loop reads it, so it exists even when window chrome is off.
-  [[maybe_unused]] bool quitByLaunch = false;
+#if RNQNX_ENABLE_WINDOW_CHROME || RNQNX_ENABLE_DEV_SUPPORT
+  // Set when a later `--replace` launch asked this instance to quit. Only the
+  // window-chrome single-instance handler sets it, but the development loops
+  // read it, so a development client without window chrome needs it too.
+  bool quitByLaunch = false;
+#endif
 #if RNQNX_ENABLE_WINDOW_CHROME
   // One window per app: launching it again (from a launcher tile or its run
   // script) brings back the running copy, including after minimize, instead
