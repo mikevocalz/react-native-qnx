@@ -13,6 +13,7 @@
 #include "react-native-qnx/fabric/QtImageBridge.h"
 #include "react-native-qnx/fabric/QtScrollBridge.h"
 #include "react-native-qnx/fabric/QtScrollSnap.h"
+#include "react-native-qnx/fabric/QtScrollContentPosition.h"
 #include "react-native-qnx/fabric/QtSwitchBridge.h"
 #include "react-native-qnx/fabric/QtModalBridge.h"
 #if RNQNX_ENABLE_QT_VIDEO
@@ -1119,6 +1120,34 @@ void ShadowViewMutationAdapter::applyScrollBehavior(const ShadowView& view) {
   snap->apply(behavior);
 }
 
+void ShadowViewMutationAdapter::applyScrollPosition(const ShadowView& view) {
+  const auto* props =
+      dynamic_cast<const facebook::react::BaseScrollViewProps*>(view.props.get());
+  if (props == nullptr) return;
+  const auto existing = scrollPositions_.constFind(view.tag);
+  const bool created = existing == scrollPositions_.constEnd();
+  ScrollPosition state = created ? ScrollPosition{} : existing.value();
+  state.horizontal = props->horizontal;
+  const double x = props->contentOffset.x;
+  const double y = props->contentOffset.y;
+  // iOS applies contentOffset at mount and whenever the prop changes; it is
+  // reached at the end of the transaction, once the content has its size.
+  if ((created && (x != 0 || y != 0)) ||
+      (!created && (x != state.lastContentOffsetX || y != state.lastContentOffsetY))) {
+    state.pendingOffset = std::make_pair(x, y);
+  }
+  state.lastContentOffsetX = x;
+  state.lastContentOffsetY = y;
+  if (props->maintainVisibleContentPosition) {
+    state.minIndexForVisible = props->maintainVisibleContentPosition->minIndexForVisible;
+    state.autoscrollToTopThreshold = props->maintainVisibleContentPosition->autoscrollToTopThreshold;
+  } else {
+    state.minIndexForVisible.reset();
+    state.autoscrollToTopThreshold.reset();
+  }
+  scrollPositions_.insert(view.tag, state);
+}
+
 ShadowViewMutationAdapter::~ShadowViewMutationAdapter() {
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   for (const auto& receiver : std::as_const(accessibilityActivations_)) {
@@ -1241,6 +1270,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       if (const auto& observer = viewObserver()) observer(view, false);
       connectScrollEvents(view);
       applyScrollBehavior(view);
+      applyScrollPosition(view);
       connectTextInputEvents(view);
       connectSwitchEvents(view);
       connectImageEvents(view);
@@ -1285,6 +1315,7 @@ MountError ShadowViewMutationAdapter::applyOne(
 #endif
       switchBridges_.remove(mutation.oldChildShadowView.tag);
       scrollSnaps_.remove(mutation.oldChildShadowView.tag);
+      scrollPositions_.remove(mutation.oldChildShadowView.tag);
       modalViews_.remove(mutation.oldChildShadowView.tag);
       modalBridges_.remove(mutation.oldChildShadowView.tag);
       imageBridges_.remove(mutation.oldChildShadowView.tag);
@@ -1329,6 +1360,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       registerEventEmitter(view);
       if (const auto& observer = viewObserver()) observer(view, false);
       applyScrollBehavior(view);
+      applyScrollPosition(view);
       const MountError layoutError =
           layer_.updateLayout(view.tag, toLayoutFrame(view.layoutMetrics));
       if (layoutError != MountError::None) {
@@ -1387,6 +1419,19 @@ std::vector<MutationFailure> ShadowViewMutationAdapter::apply(
     const ShadowViewMutation::List& mutations) {
   std::vector<MutationFailure> failures;
 
+  // maintainVisibleContentPosition: note each scroll view's first visible
+  // child before the transaction, as iOS does in mountingTransactionWillMount.
+  QHash<Tag, ContentPositionAnchor> anchors;
+  for (auto it = scrollPositions_.constBegin(); it != scrollPositions_.constEnd(); ++it) {
+    if (!it->minIndexForVisible) continue;
+    QQuickItem* item = layer_.itemForTag(it.key());
+    if (item == nullptr) continue;
+    if (auto anchor = findContentPositionAnchor(
+            *item, layer_.scrollContentChildren(it.key()), *it->minIndexForVisible, it->horizontal)) {
+      anchors.insert(it.key(), *anchor);
+    }
+  }
+
   for (const ShadowViewMutation& mutation : mutations) {
     QString detail;
     const MountError error = applyOne(mutation, detail);
@@ -1407,7 +1452,33 @@ std::vector<MutationFailure> ShadowViewMutationAdapter::apply(
     });
   }
 
+  settleScrollPositions(anchors);
   return failures;
+}
+
+void ShadowViewMutationAdapter::settleScrollPositions(
+    const QHash<Tag, ContentPositionAnchor>& anchors) {
+  for (auto it = anchors.constBegin(); it != anchors.constEnd(); ++it) {
+    const auto state = scrollPositions_.constFind(it.key());
+    QQuickItem* item = layer_.itemForTag(it.key());
+    if (state == scrollPositions_.constEnd() || item == nullptr) continue;
+    restoreContentPosition(*item, it.value(), state->horizontal, state->autoscrollToTopThreshold);
+  }
+  for (auto it = scrollPositions_.begin(); it != scrollPositions_.end(); ++it) {
+    if (!it->pendingOffset) continue;
+    QQuickItem* item = layer_.itemForTag(it.key());
+    if (item == nullptr) continue;
+    // The user took over before the content was large enough.
+    if (item->property("moving").toBool()) {
+      it->pendingOffset.reset();
+      continue;
+    }
+    // Content can arrive over several transactions (virtualised lists); keep
+    // the target until it can be reached.
+    if (setClampedContentOffset(*item, it->pendingOffset->first, it->pendingOffset->second)) {
+      it->pendingOffset.reset();
+    }
+  }
 }
 
 MutationFailure ShadowViewMutationAdapter::dispatchCommand(
@@ -1445,6 +1516,9 @@ MutationFailure ShadowViewMutationAdapter::dispatchCommand(
     }
     const double x = args[0].asDouble();
     const double y = args[1].asDouble();
+    if (auto state = scrollPositions_.find(tag); state != scrollPositions_.end()) {
+      state->pendingOffset.reset();
+    }
     const MountError error = layer_.scrollTo(tag, x, y, false);
     if (error != MountError::None) {
       return MutationFailure{
@@ -1513,6 +1587,9 @@ MutationFailure ShadowViewMutationAdapter::dispatchCommand(
     }
     const bool animated =
         args.isArray() && !args.empty() ? args[0].asBool() : false;
+    if (auto state = scrollPositions_.find(tag); state != scrollPositions_.end()) {
+      state->pendingOffset.reset();
+    }
     const MountError error = layer_.scrollToEnd(tag, animated, horizontal);
     if (error != MountError::None) {
       return MutationFailure{
