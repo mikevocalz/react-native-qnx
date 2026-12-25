@@ -22,10 +22,10 @@ reach a board.
 - For `prebuild`: CMake 3.31.9+ and Qt 6.11.1+ (Core and Gui) on Linux or
   macOS, used once to build the icon and label tool. See
   [app identity](app-identity.md).
-- For `run qnx`: a board reachable over SSH, which you can
-  [save by name](cli-devices.md), and a prebuilt runner on it
+- For `run qnx`: a board reachable over SSH and a prebuilt runner on it
   (`rnqnx runner install`), or the QNX SDP for `--release` builds. See
-  [runner tiers](runner-tiers.md).
+  [runner tiers](runner-tiers.md). Boards can be
+  [saved by name](cli-devices.md).
 
 ## Status
 
