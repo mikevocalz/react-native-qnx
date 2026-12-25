@@ -3,6 +3,7 @@
 #include "react-native-qnx/gesture/GestureHandlerCore.h"
 #include "react-native-qnx/gesture/GestureHandlerBindings.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -502,9 +503,154 @@ void eventSinksCanDropHandlersDuringCancellation() {
   }
 }
 
-void unsupportedHandlersFailAndAreListed() {
+constexpr double kPi = 3.14159265358979323846;
+
+bool near(double a, double b, double tolerance = 1e-6) { return std::abs(a - b) <= tolerance; }
+
+const GestureEvent* lastOf(const Rig& r, int tag) {
+  for (auto it = r.log.rbegin(); it != r.log.rend(); ++it) {
+    if (it->handlerTag == tag) return &*it;
+  }
+  return nullptr;
+}
+
+void pinchTakesTwoPointersAndReportsScale() {
   Rig r;
   r.reg.create("PinchGestureHandler", 1, {});
+  r.reg.attach(1, 2, 1);  // the 100x100 square at (100,100)
+  r.reg.pointerDown(3, 130, 150, 0);
+  r.reg.pointerDown(8, 170, 150, 5);  // span 40
+  CHECK(r.reg.stateOf(1) == State::Began);
+  r.reg.pointerMove(8, 175, 150, 10);  // span 45, under the slop
+  CHECK(r.reg.stateOf(1) == State::Began);
+  r.reg.pointerMove(3, 115, 150, 20);
+  r.reg.pointerMove(8, 185, 150, 30);  // span 70
+  CHECK(r.reg.stateOf(1) == State::Active);
+  r.reg.pointerMove(3, 110, 150, 40);
+  r.reg.pointerMove(8, 190, 150, 50);  // span 80: scale 2
+  const GestureEvent* e = lastOf(r, 1);
+  CHECK(e != nullptr && e->kind == EventKind::Update);
+  if (e != nullptr) {
+    CHECK(e->data.numberOfPointers == 2);
+    CHECK(near(e->data.scale, 2.0));
+    CHECK(near(e->data.focalX, 50) && near(e->data.focalY, 50));  // view-local midpoint
+    CHECK(near(e->data.absoluteX, 150) && near(e->data.absoluteY, 150));
+    CHECK(e->data.velocity > 0);
+  }
+  r.reg.pointerUp(3, 110, 150, 60);
+  CHECK(r.count(1, State::End) == 1);
+  r.reg.pointerUp(8, 190, 150, 70);
+  CHECK(r.reg.stateOf(1) == State::Undetermined);
+}
+
+void pinchWithOneContactFailsOnLift() {
+  Rig r;
+  r.reg.create("PinchGestureHandler", 1, {});
+  r.reg.attach(1, 1, 1);
+  r.reg.pointerDown(0, 50, 50, 0);
+  r.reg.pointerMove(0, 150, 50, 10);
+  CHECK(r.reg.stateOf(1) == State::Began);
+  r.reg.pointerUp(0, 150, 50, 20);
+  CHECK(r.count(1, State::Failed) == 1);
+  CHECK(r.count(1, State::Active) == 0);
+}
+
+void pinchIgnoresAThirdContact() {
+  Rig r;
+  r.reg.create("PinchGestureHandler", 1, {});
+  r.reg.attach(1, 1, 1);
+  r.reg.pointerDown(0, 100, 100, 0);
+  r.reg.pointerDown(1, 200, 100, 0);
+  r.reg.pointerDown(2, 300, 300, 0);
+  r.reg.pointerMove(2, 10, 10, 10);  // not the handler's contact
+  CHECK(r.reg.stateOf(1) == State::Began);
+  r.reg.pointerMove(1, 300, 100, 20);
+  CHECK(r.reg.stateOf(1) == State::Active);
+  const GestureEvent* e = lastOf(r, 1);
+  CHECK(e != nullptr && e->data.numberOfPointers == 2);
+  r.reg.cancelAll();
+}
+
+void rotationTracksAngleAcrossTheSeam() {
+  Rig r;
+  r.reg.create("RotationGestureHandler", 1, {});
+  r.reg.attach(1, 1, 1);
+  // Contacts 100 px apart around (200,200). Contact 1 starts left of 0, so
+  // the pair's angle starts at pi and the twist crosses the atan2 seam.
+  r.reg.pointerDown(0, 250, 200, 0);
+  r.reg.pointerDown(1, 150, 200, 0);
+  const double step = 0.02;  // radians per frame, below the 5 degree threshold
+  CHECK(step < kPi / 36);
+  r.reg.pointerMove(1, 200 - 50 * std::cos(step), 200 - 50 * std::sin(step), 10);
+  r.reg.pointerMove(0, 200 + 50 * std::cos(step), 200 + 50 * std::sin(step), 10);
+  CHECK(r.reg.stateOf(1) == State::Began);
+  // Quarter turn clockwise on screen (y grows downward).
+  for (int i = 1; i <= 10; ++i) {
+    const double a = (kPi / 2) * i / 10.0;
+    const double t = 10.0 + 16.0 * i;
+    r.reg.pointerMove(0, 200 + 50 * std::cos(a), 200 + 50 * std::sin(a), t);
+    r.reg.pointerMove(1, 200 - 50 * std::cos(a), 200 - 50 * std::sin(a), t);
+  }
+  CHECK(r.reg.stateOf(1) == State::Active);
+  const GestureEvent* e = lastOf(r, 1);
+  CHECK(e != nullptr);
+  if (e != nullptr) {
+    CHECK(near(e->data.rotation, kPi / 2, 1e-9));
+    CHECK(near(e->data.anchorX, 200) && near(e->data.anchorY, 200));
+    CHECK(e->data.velocity > 0);
+  }
+  // Back the other way, past the start: rotation goes negative, no jump of 2 pi.
+  for (int i = 1; i <= 20; ++i) {
+    const double a = kPi / 2 - (kPi / 2) * i / 10.0;
+    const double t = 200.0 + 16.0 * i;
+    r.reg.pointerMove(0, 200 + 50 * std::cos(a), 200 + 50 * std::sin(a), t);
+    r.reg.pointerMove(1, 200 - 50 * std::cos(a), 200 - 50 * std::sin(a), t);
+  }
+  e = lastOf(r, 1);
+  CHECK(e != nullptr && near(e->data.rotation, -kPi / 2, 1e-9));
+  r.reg.pointerUp(1, 200, 250, 600);
+  CHECK(r.count(1, State::End) == 1);
+  r.reg.pointerUp(0, 200, 150, 610);
+}
+
+void pinchAndRotationRunSimultaneously() {
+  Rig r;
+  r.reg.create("PinchGestureHandler", 1, {});
+  r.reg.create("RotationGestureHandler", 2, {});
+  r.reg.attach(1, 1, 1);
+  r.reg.attach(2, 1, 1);
+  r.reg.setRelations(1, {{2}, {}, {}});
+  r.reg.setRelations(2, {{1}, {}, {}});
+  r.reg.pointerDown(0, 150, 200, 0);
+  r.reg.pointerDown(1, 250, 200, 0);
+  // Spread to 200 px and turn a quarter: both pass their thresholds.
+  r.reg.pointerMove(0, 200, 100, 16);
+  r.reg.pointerMove(1, 200, 300, 16);
+  CHECK(r.reg.stateOf(1) == State::Active);
+  CHECK(r.reg.stateOf(2) == State::Active);
+  r.reg.pointerUp(0, 200, 100, 30);
+  CHECK(r.count(1, State::End) == 1);
+  CHECK(r.count(2, State::End) == 1);
+  r.reg.pointerUp(1, 200, 300, 40);
+}
+
+void exclusivePinchBeatsPan() {
+  Rig r;
+  r.reg.create("PanGestureHandler", 1, {{"minDist", 50}});
+  r.reg.create("PinchGestureHandler", 2, {});
+  r.reg.attach(1, 1, 1);
+  r.reg.attach(2, 1, 1);
+  r.reg.pointerDown(0, 100, 100, 0);
+  r.reg.pointerDown(1, 200, 100, 0);
+  r.reg.pointerMove(1, 230, 100, 16);
+  CHECK(r.reg.stateOf(2) == State::Active);
+  CHECK(r.count(1, State::Failed) == 1);
+  r.reg.cancelAll();
+}
+
+void unsupportedHandlersFailAndAreListed() {
+  Rig r;
+  r.reg.create("NativeViewGestureHandler", 1, {});
   r.reg.attach(1, 1, 1);
   r.reg.pointerDown(0, 50, 50, 0);
   CHECK(r.count(1, State::Failed) == 1);
@@ -538,6 +684,12 @@ int main() {
   detectorRemovalCancelsDependenciesAsOneBatch();
   eventSinksCanDropHandlersDuringCancellation();
   eventSinksCanDropHandlersWithoutRecursiveDelivery();
+  pinchTakesTwoPointersAndReportsScale();
+  pinchWithOneContactFailsOnLift();
+  pinchIgnoresAThirdContact();
+  rotationTracksAngleAcrossTheSeam();
+  pinchAndRotationRunSimultaneously();
+  exclusivePinchBeatsPan();
   unsupportedHandlersFailAndAreListed();
   if (failures != 0) {
     std::fprintf(stderr, "%d check(s) failed\n", failures);
