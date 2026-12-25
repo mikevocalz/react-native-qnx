@@ -10,7 +10,9 @@ function(rnqnx_add_runtime_trace)
   endif()
   set(root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/..")
   find_package(Threads REQUIRED)
-  add_library(rnqnx_runtime_trace STATIC "${root}/vnext/src/runtime/RuntimeTrace.cpp")
+  add_library(rnqnx_runtime_trace STATIC "${root}/vnext/src/runtime/RuntimeTrace.cpp"
+    "${root}/vnext/src/runtime/RuntimeTraceChrome.cpp"
+    "${root}/vnext/src/runtime/RuntimeTraceOutput.cpp")
   target_include_directories(rnqnx_runtime_trace PUBLIC "${root}/vnext/include")
   target_compile_features(rnqnx_runtime_trace PUBLIC cxx_std_20)
   target_compile_definitions(rnqnx_runtime_trace PUBLIC RNQNX_ENABLE_FRAME_TRACE=1)
@@ -34,5 +36,9 @@ function(rnqnx_add_runtime_trace)
       "-DPROBE=$<TARGET_FILE:rnqnx_runtime_trace_test>"
       -P "${root}/tests/native/runtime-trace/TraceJson.cmake")
     set_tests_properties(rnqnx_runtime_trace_json PROPERTIES TIMEOUT 15)
+    add_test(NAME rnqnx_runtime_trace_chrome_json COMMAND "${CMAKE_COMMAND}"
+      "-DPROBE=$<TARGET_FILE:rnqnx_runtime_trace_test>"
+      -P "${root}/tests/native/runtime-trace/TraceChromeJson.cmake")
+    set_tests_properties(rnqnx_runtime_trace_chrome_json PROPERTIES TIMEOUT 15)
   endif()
 endfunction()

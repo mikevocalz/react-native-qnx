@@ -12,6 +12,7 @@
     "devtools",
     "accessibility",
     "screenshot-device",
+    "profile-with-perfetto",
     "rnqnx-inject",
     "nitro-modules",
     "host-test",
