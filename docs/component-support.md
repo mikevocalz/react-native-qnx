@@ -98,10 +98,11 @@ cover pinch, rotation or any multi-pointer gesture (the injector sends one
 pointer), a gesture that keeps running while the JS thread is blocked (run 1
 logged `0 of 40 UI worklet jobs ran inside the busy window`), a 1920x1080
 display (the board ran 1024x768), a physical keyboard or mouse, or Video and
-Audio. The Gesture Handler Pinch, Rotation, Native and Hover recognizers are not
-implemented ([details](reanimated-gesture-handler-qnx.md#gesture-handler)); the
+Audio. Gesture Handler Pinch and Rotation are implemented and host-tested with
+two synthetic touch points through Qt's input path; no physical two-finger run
+is recorded yet. The Native and Hover recognizers are not implemented ([details](reanimated-gesture-handler-qnx.md#gesture-handler)); the
 earlier [map](reanimated-gesture-handler-qnx-map.md) predates the integration.
-IME-backed text input is not available on the QNX image, which has no IME or software keyboard. The Marathon host drives a software keyboard through Qt's input method; see [Software keyboard on Marathon](#software-keyboard-on-marathon). Two touch contacts reached React at once on the Pi 400 on 2026-12-16 ([touch receipt](evidence/pi400-touch-2026-12-16/README.md)); multi-pointer recognizers in Gesture Handler are not implemented.
+IME-backed text input is not available on the QNX image, which has no IME or software keyboard. The Marathon host drives a software keyboard through Qt's input method; see [Software keyboard on Marathon](#software-keyboard-on-marathon). Two touch contacts reached React at once on the Pi 400 on 2026-12-16 ([touch receipt](evidence/pi400-touch-2026-12-16/README.md)); Gesture Handler Pinch and Rotation take two contacts; that receipt predates them.
 
 ## Software keyboard on Marathon
 

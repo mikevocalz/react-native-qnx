@@ -48,6 +48,34 @@ bool has(const Config& c, const char* key) { return c.find(key) != c.end(); }
 
 constexpr int kRight = 1, kLeft = 2, kUp = 4, kDown = 8;
 
+constexpr double kPi = 3.14159265358979323846;
+// Span change, in pixels, before a pinch activates. Gesture Handler Android
+// uses the platform touch slop (8 dp); this host has no density bucket, so the
+// value is taken as logical pixels.
+constexpr double kPinchSlop = 8.0;
+// Gesture Handler Android's ROTATION_RECOGNITION_THRESHOLD: 5 degrees.
+constexpr double kRotationSlop = kPi / 36.0;
+
+bool isTwoPointer(const std::string& name) {
+  return name == "PinchGestureHandler" || name == "RotationGestureHandler";
+}
+
+// How many contacts a handler takes while it is undecided. Taps count
+// repeated contacts, so they take every one that lands on their view.
+std::size_t maxPointers(const std::string& name) {
+  if (name == "TapGestureHandler") return std::numeric_limits<std::size_t>::max();
+  if (isTwoPointer(name)) return 2;
+  return 1;
+}
+
+// Wrap an angle step into (-pi, pi] so a twist across the atan2 seam is not
+// read as a full turn.
+double wrapStep(double step) {
+  while (step > kPi) step -= 2 * kPi;
+  while (step <= -kPi) step += 2 * kPi;
+  return step;
+}
+
 }  // namespace
 
 class Handler {
@@ -67,6 +95,22 @@ class Handler {
   double deadline{-1};
   double lastUpMs{0};
   bool activatedByManager{false};
+  // Two-pointer scratch (pinch, rotation), set when the second contact lands.
+  double startSpan{0};
+  double lastAngle{0};
+  double scale{1};
+  double rotation{0};
+  double velocity{0};
+  double lastValueMs{-1};
+
+  void resetTwoPointer() {
+    startSpan = 0;
+    lastAngle = 0;
+    scale = 1;
+    rotation = 0;
+    velocity = 0;
+    lastValueMs = -1;
+  }
 };
 
 struct Registry::Impl {
@@ -90,6 +134,18 @@ struct Registry::Impl {
     return has_tag(a.rel.waitFor, b.tag) || has_tag(b.rel.blocks, a.tag);
   }
 
+  /// The handler's first two contacts, in pointer-id order.
+  bool pairOf(const Handler& h, const Track*& a, const Track*& b) const {
+    if (h.pointers.size() < 2) return false;
+    auto id = h.pointers.begin();
+    const auto ta = tracks.find(*id++);
+    const auto tb = tracks.find(*id);
+    if (ta == tracks.end() || tb == tracks.end()) return false;
+    a = &ta->second;
+    b = &tb->second;
+    return true;
+  }
+
   HandlerData snapshot(const Handler& h) const {
     HandlerData d;
     d.numberOfPointers = static_cast<int>(h.pointers.size());
@@ -97,10 +153,21 @@ struct Registry::Impl {
     const auto it = tracks.find(*h.pointers.begin());
     if (it == tracks.end()) return d;
     const Track& t = it->second;
-    d.absoluteX = t.x;
-    d.absoluteY = t.y;
+    // Two-pointer handlers report the midpoint of their contacts.
+    double px = t.x, py = t.y;
+    const bool twoPointer = isTwoPointer(h.name);
+    if (twoPointer) {
+      const Track* a = nullptr;
+      const Track* b = nullptr;
+      if (pairOf(h, a, b)) {
+        px = (a->x + b->x) / 2;
+        py = (a->y + b->y) / 2;
+      }
+    }
+    d.absoluteX = px;
+    d.absoluteY = py;
     if (hitTest && h.viewTag != 0) {
-      const ViewHit hit = hitTest(h.viewTag, t.x, t.y);
+      const ViewHit hit = hitTest(h.viewTag, px, py);
       d.x = hit.localX;
       d.y = hit.localY;
       d.pointerInside = hit.contains;
@@ -108,6 +175,13 @@ struct Registry::Impl {
     d.translationX = t.x - t.startX;
     d.translationY = t.y - t.startY;
     t.velocity(d.velocityX, d.velocityY);
+    if (twoPointer) {
+      d.scale = h.scale;
+      d.rotation = h.rotation;
+      d.velocity = h.velocity;
+      d.focalX = d.anchorX = d.x;
+      d.focalY = d.anchorY = d.y;
+    }
     return d;
   }
 
@@ -240,6 +314,7 @@ struct Registry::Impl {
         h->taps = 0;
         h->deadline = -1;
         h->pendingActivate = false;
+        h->resetTwoPointer();
       }
     }
   }
@@ -259,11 +334,58 @@ struct Registry::Impl {
       h.deadline = now + get(h.cfg, "maxDurationMs", 500);
     } else if (h.name == "FlingGestureHandler") {
       h.deadline = now + 800;
+    } else if (isTwoPointer(h.name) && h.pointers.size() == 2) {
+      // Measure from the moment both contacts are down.
+      const Track* a = nullptr;
+      const Track* b = nullptr;
+      if (!pairOf(h, a, b)) return;
+      h.resetTwoPointer();
+      h.startSpan = std::hypot(b->x - a->x, b->y - a->y);
+      h.lastAngle = std::atan2(b->y - a->y, b->x - a->x);
+      h.lastValueMs = now;
+    }
+  }
+
+  void onTwoPointerMove(Handler& h, double now) {
+    const Track* a = nullptr;
+    const Track* b = nullptr;
+    if (!pairOf(h, a, b)) return;  // still waiting for the second contact
+    const double dt = now - h.lastValueMs;
+    bool passed = false;
+    if (h.name == "PinchGestureHandler") {
+      const double span = std::hypot(b->x - a->x, b->y - a->y);
+      if (h.startSpan <= 0) {
+        // Both contacts landed on one spot; measure from the first spread.
+        h.startSpan = span;
+        h.lastValueMs = now;
+        return;
+      }
+      const double next = span / h.startSpan;
+      if (dt > 0) h.velocity = (next - h.scale) / dt * 1000.0;
+      h.scale = next;
+      passed = std::abs(span - h.startSpan) >= kPinchSlop;
+    } else {
+      const double angle = std::atan2(b->y - a->y, b->x - a->x);
+      const double next = h.rotation + wrapStep(angle - h.lastAngle);
+      h.lastAngle = angle;
+      if (dt > 0) h.velocity = (next - h.rotation) / dt * 1000.0;
+      h.rotation = next;
+      passed = std::abs(h.rotation) >= kRotationSlop;
+    }
+    h.lastValueMs = now;
+    if (h.state == State::Active) {
+      emit(h, State::Active, EventKind::Update);
+    } else if (h.state == State::Began && passed) {
+      tryActivate(h);
     }
   }
 
   void onMove(Handler& h, double now) {
     if (h.state != State::Began && h.state != State::Active) return;
+    if (isTwoPointer(h.name)) {
+      onTwoPointerMove(h, now);
+      return;
+    }
     const Track& t = tracks[*h.pointers.begin()];
     const double dx = t.x - t.startX, dy = t.y - t.startY;
     const double dist = std::hypot(dx, dy);
@@ -344,6 +466,13 @@ struct Registry::Impl {
       }
     } else if (h.name == "ManualGestureHandler") {
       if (h.state == State::Began) fail(h);
+    } else if (isTwoPointer(h.name)) {
+      // Either contact lifting ends the gesture, as on Android and iOS.
+      if (h.state == State::Active) {
+        set(h, State::End);
+      } else if (h.state == State::Began) {
+        fail(h);
+      }
     }
   }
 };
@@ -361,7 +490,7 @@ void Registry::create(const std::string& name, int tag, const Config& config) {
   h->cfg = config;
   h->supported = name == "PanGestureHandler" || name == "TapGestureHandler" ||
                  name == "LongPressGestureHandler" || name == "FlingGestureHandler" ||
-                 name == "ManualGestureHandler";
+                 name == "ManualGestureHandler" || isTwoPointer(name);
   if (!h->supported) impl_->unsupported.push_back(name);
   impl_->handlers[tag] = std::move(h);
 }
@@ -455,7 +584,7 @@ void Registry::pointerDown(int id, double x, double y, double nowMs) {
     // pointers while it is still undecided.
     const ViewHit hit = impl_->hitTest(h->viewTag, x, y);
     if (!hit.contains) continue;
-    if (!h->pointers.empty() && h->name != "TapGestureHandler") continue;
+    if (h->pointers.size() >= maxPointers(h->name)) continue;
     h->pointers.insert(id);
     impl_->onDown(*h, nowMs);
   }

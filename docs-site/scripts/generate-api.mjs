@@ -973,6 +973,17 @@ const rules = [
     ],
   },
   {
+    re: /^native\/vision-camera-qnx\//,
+    cls: 'internal',
+    why: 'QNX implementation of a third-party Nitro package. rnqnx_add_nitro_package includes it PRIVATE; hosts reach the package only through its generated register function.',
+    ev: [
+      line(
+        'cmake/RnqnxNitroPackage.cmake',
+        /target_include_directories\(\$\{_target\} PRIVATE \$\{ARG_INCLUDE_DIRS\}\)/.source
+      ),
+    ],
+  },
+  {
     re: /^docs\/evidence\//,
     cls: 'internal',
     why: 'Captured evidence artifact. No CMake target uses it.',
