@@ -166,8 +166,13 @@ See [the app commands](docs/getting-started/cli-commands.md),
 yet; [publishing](docs/releases/npm-publishing.md) waits for the owner.
 
 `pnpm qnx runner fetch` downloads and checksum-verifies a prebuilt development runner from a
-manifest. No manifest is published yet, so you pass the URL of your own with `--manifest`. See
-[ADR-0018](docs/adr/0018-runner-hosting-and-sdp-boundary.md).
+manifest, by default the
+[`runners-0.1.0-rc.1`](https://github.com/mikevocalz/react-native-qnx/releases/tag/runners-0.1.0-rc.1)
+prerelease (Pi 400, macOS arm64, Linux x86-64). Those runners are built for React Native 0.88.1 and
+Nitro nightly 141. Apps created from this checkout use 0.88.2 and nightly 145, so the CLI refuses
+them until a newer runner release is published
+([procedure](docs/releases/publish-runner-release.md),
+[ADR-0018](docs/adr/0018-runner-hosting-and-sdp-boundary.md)).
 
 ## How it works
 
