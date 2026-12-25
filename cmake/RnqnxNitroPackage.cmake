@@ -10,7 +10,7 @@ include_guard(GLOBAL)
 #     PACKAGE_DIR <dir>                    # contains nitro.json and the specs
 #     CONFIG <qnx-nitro.json>              # see scripts/nitro-qnx-variant.mjs
 #     SOURCES <impl .cpp files>
-#     INCLUDE_DIRS <impl header dirs>
+#     INCLUDE_DIRS <impl header dirs>      # PRIVATE
 #     RESOLVE <pkg>=<dir> ...)              # cross-module spec packages
 #
 # Creates the static library `rnqnx_nitro_pkg_<NAME>`. A host registers the
@@ -84,9 +84,9 @@ function(rnqnx_add_nitro_package)
 
   set(_target "rnqnx_nitro_pkg_${ARG_NAME}")
   add_library(${_target} STATIC ${_shared} ${_classes} "${_register}" ${ARG_SOURCES})
-  target_include_directories(${_target} PUBLIC
-    "${_generated}/shared/include"
-    ${ARG_INCLUDE_DIRS})
+  target_include_directories(${_target} PUBLIC "${_generated}/shared/include")
+  # Implementation headers stay private: hosts only call register<NAME>().
+  target_include_directories(${_target} PRIVATE ${ARG_INCLUDE_DIRS})
   # Generated sources follow nitrogen's style, not rnqnx's warning set.
   set_source_files_properties(${_shared} ${_classes} "${_register}" PROPERTIES
     COMPILE_OPTIONS "-Wno-unused-parameter;-Wno-shadow")
