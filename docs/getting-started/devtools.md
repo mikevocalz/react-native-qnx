@@ -61,7 +61,7 @@ server:
 `RNQNX_INSPECTOR_ERROR --inspector needs --dev-server`. On start the app prints
 `RNQNX_INSPECTOR_DEVICE <id>`, the id Metro knows it by.
 
-In the Metro or Expo CLI terminal press `j`. Metro's `/open-debugger` opens
+In the terminal of `npx expo start` or `rnqnx start` press `j`. Metro's `/open-debugger` opens
 React Native DevTools for the app; `POST /open-debugger?device=<id>` does the
 same for one device. The page is titled `<app id> (<host name>)`.
 

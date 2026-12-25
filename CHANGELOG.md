@@ -7,6 +7,10 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- `rnqnx start` serves React Native's inspector proxy: `j` opens React Native
+  DevTools for a connected app, `m` opens the developer menu as in Expo CLI (as
+  well as `d`) and `?` lists the keys.
+
 - `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
   executable and shared library under a directory. The public-source Qt
   scripts now run it with `--require-fortify` on every file they produce for
