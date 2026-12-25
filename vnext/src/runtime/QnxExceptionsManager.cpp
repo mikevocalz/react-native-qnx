@@ -164,8 +164,9 @@ QnxDeviceInfo::ScreenMetrics QnxDeviceInfo::readPrimaryScreen() {
 
 QnxDeviceInfo::QnxDeviceInfo(
     std::shared_ptr<facebook::react::CallInvoker> jsInvoker,
-    std::optional<ScreenMetrics> screen)
-    : NativeDeviceInfoCxxSpec(std::move(jsInvoker)), screen_(screen) {}
+    std::optional<ScreenMetrics> screen,
+    WindowReader window)
+    : NativeDeviceInfoCxxSpec(std::move(jsInvoker)), screen_(screen), window_(std::move(window)) {}
 
 facebook::jsi::Object QnxDeviceInfo::getConstants(
     facebook::jsi::Runtime& runtime) {
@@ -173,23 +174,27 @@ facebook::jsi::Object QnxDeviceInfo::getConstants(
   // not happen under a Qt application — the metrics stay zero rather than
   // inventing a device size.
   const ScreenMetrics metrics = screen_ ? *screen_ : readPrimaryScreen();
-  const double width = metrics.width;
-  const double height = metrics.height;
-  const double scale = metrics.scale;
+  // Before the host has a window size, the screen is the best known bound.
+  const ScreenMetrics window = [&] {
+    if (window_) {
+      if (const auto found = window_()) return *found;
+    }
+    return metrics;
+  }();
 
   // Dimensions.js:126 reads `getConstants().Dimensions`, so the metrics are
   // nested under that key rather than sitting at the top level.
   auto dimensions = facebook::jsi::Object(runtime);
-  // React Native distinguishes the window from the screen; this platform has no
-  // separate window metrics yet, so both report the screen.
+  // Qt sizes are logical; Dimensions.set divides the *PhysicalPixels values
+  // by their scale, so they are sent in physical pixels.
   dimensions.setProperty(
       runtime,
       "windowPhysicalPixels",
-      displayMetrics(runtime, width, height, scale, 1.0));
+      displayMetrics(runtime, window.width * window.scale, window.height * window.scale, window.scale, 1.0));
   dimensions.setProperty(
       runtime,
       "screenPhysicalPixels",
-      displayMetrics(runtime, width, height, scale, 1.0));
+      displayMetrics(runtime, metrics.width * metrics.scale, metrics.height * metrics.scale, metrics.scale, 1.0));
 
   auto constants = facebook::jsi::Object(runtime);
   constants.setProperty(runtime, "Dimensions", dimensions);

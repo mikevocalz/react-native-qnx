@@ -9,6 +9,11 @@ on:
       - 'tests/native/nitro-v1-host/**'
       - 'tests/js/nitro-dual-host-contract.test.mjs'
       - 'scripts/validate-qnx-nitro.mjs'
+      - 'scripts/nitro-qnx-variant.mjs'
+      - 'scripts/fetch-nitro-package-sources.mjs'
+      - 'cmake/RnqnxNitroPackage.cmake'
+      - 'native/vision-camera-qnx/**'
+      - 'tests/native/nitro-package-host/**'
       - 'tests/js/nitro-*.test.mjs'
       - 'pnpm-lock.yaml'
       - '.github/workflows/nitro-v1-host.yml'
@@ -54,6 +59,16 @@ jobs:
           cmake -S tests/native/nitro-v1-host -B build/nitro-v1-linux-host -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
           cmake --build build/nitro-v1-linux-host --target rnqnx_nitro_qnx rnqnx_nitro_marathon -j 4
           git rev-parse HEAD > build/nitro-v1-linux-host/evidence/commit.txt
+      - name: Generate VisionCamera's Nitro specs as C++, compile, link and register them
+        run: |
+          node scripts/fetch-nitro-package-sources.mjs \
+            --manifest native/vision-camera-qnx/upstream.json --out build/nitro-packages
+          cmake -S tests/native/nitro-package-host -B build/nitro-package-host -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DRNQNX_VISION_CAMERA_PACKAGE_DIR="$PWD/build/nitro-packages/react-native-vision-camera" \
+            -DRNQNX_NITRO_IMAGE_PACKAGE_DIR="$PWD/build/nitro-packages/react-native-nitro-image"
+          cmake --build build/nitro-package-host -j 4
+          build/nitro-package-host/rnqnx_nitro_package_link_test | tee build/nitro-v1-linux-host/evidence/nitro-package-link.txt
       - name: Save compile evidence (NOT a QNX runtime claim)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

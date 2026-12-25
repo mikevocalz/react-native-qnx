@@ -31,14 +31,17 @@
 
 #include <yoga/style/StyleLength.h>
 
+#include <QAccessible>
 #include <QByteArray>
 #include <QColor>
+#include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFont>
 #include <QGuiApplication>
 #include <QImage>
 #include <QKeyEvent>
 #include <QList>
+#include <QLocale>
 #include <QMouseEvent>
 #include <QTouchEvent>
 #include <QPointingDevice>
@@ -46,6 +49,8 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QString>
 
 #include <algorithm>
@@ -372,6 +377,12 @@ void runtimeTraceFollowsOwnedHostBoundaries() {
   std::ostringstream exported;
   RuntimeTrace::writeJson(snapshot, exported);
   EXPECT(exported.str().find("private-source-url") == std::string::npos);
+  // The Chrome Trace Event export of the same session: each evaluate span is
+  // one complete event and nothing from the source reaches it either.
+  std::ostringstream chrome;
+  RuntimeTrace::writeChromeTrace(snapshot, chrome);
+  EXPECT(chrome.str().find("\"name\":\"host.evaluate\",\"cat\":\"rnqnx\",\"ph\":\"X\"") != std::string::npos);
+  EXPECT(chrome.str().find("private-source-url") == std::string::npos);
 }
 #endif
 
@@ -413,6 +424,156 @@ void turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection() {
   }
   EXPECT(retained.expired());
 }
+
+/// Dimensions.get('window') at first render is the host window, not the
+/// screen: Legend List and ScrollView size their first pass from it. The
+/// offscreen screen is larger than this window, so a screen-sized answer fails.
+void deviceInfoReportsTheHostWindowAtStartup() {
+  QQmlEngine engine;
+  QQuickWindow window;
+  window.resize(333, 222);
+  QtQuickItemFactory factory(engine);
+  QtQuickMountingLayer layer(factory, *window.contentItem(), kSurfaceId);
+  ShadowViewMutationAdapter adapter(layer);
+  QtReactHost host(adapter);
+  host.installTurboModuleBinding();
+  EXPECT(host.evaluate(R"JS(
+    const d = nativeModuleProxy.DeviceInfo.getConstants().Dimensions;
+    const w = d.windowPhysicalPixels;
+    const s = d.screenPhysicalPixels;
+    globalThis.windowSize = (w.width / w.scale) + 'x' + (w.height / w.scale);
+    globalThis.screenWider = s.width / s.scale > 333;
+  )JS", "device-info-window.js"));
+  auto& runtime = host.runtime();
+  const auto size = runtime.global().getProperty(runtime, "windowSize").asString(runtime).utf8(runtime);
+  if (size != "333x222") fail("window metrics are the host window", __FILE__, __LINE__, size);
+  EXPECT(runtime.global().getProperty(runtime, "screenWider").getBool());
+}
+
+/// I18nManager: the locale's direction reaches I18nManager.isRTL and the
+/// surface's Yoga layout direction, and allowRTL/forceRTL are saved for the
+/// next start (a new host), as React Native documents.
+void i18nManagerFollowsLocaleAndSavedChoices() {
+  QStandardPaths::setTestModeEnabled(true);
+  // Saved choices outlive the host, so clear them before and after: a later
+  // test must not start with forceRTL left on.
+  struct Restore {
+    QLocale locale;
+    QString organization = QCoreApplication::organizationName();
+    Restore() {
+      QCoreApplication::setOrganizationName(QStringLiteral("rnqnx-host-test"));
+      QSettings().remove(QStringLiteral("ReactNative/I18nManager"));
+    }
+    ~Restore() {
+      QSettings().remove(QStringLiteral("ReactNative/I18nManager"));
+      QCoreApplication::setOrganizationName(organization);
+      QLocale::setDefault(locale);
+    }
+  } restore;
+
+  const auto constantsOf = [](Fixture& fixture) {
+    fixture.host().installTurboModuleBinding();
+    EXPECT(fixture.host().evaluate(R"JS(
+      const manager = nativeModuleProxy.I18nManager;
+      if (manager == null) throw new Error('I18nManager is not registered');
+      const c = manager.getConstants();
+      globalThis.i18n = c.isRTL + ',' + c.doLeftAndRightSwapInRTL + ',' + c.localeIdentifier;
+    )JS", "i18n-constants.js"));
+    auto& runtime = fixture.host().runtime();
+    return runtime.global().getProperty(runtime, "i18n").asString(runtime).utf8(runtime);
+  };
+
+  QLocale::setDefault(QLocale(QLocale::Arabic, QLocale::Egypt));
+  {
+    Fixture fixture;
+    EXPECT(constantsOf(fixture) == "true,true,ar_EG");
+    // Two 100-point children in a 640-point row: right to left puts the first
+    // one at the right edge.
+    fixture.host().installComponentProvider();
+    fixture.host().startEmptySurface(kSurfaceId, 640.0F, 480.0F);
+    const std::string script = R"JS({
+      const fabric = globalThis.nativeFabricUIManager;
+      const surfaceId = )JS" + std::to_string(kSurfaceId) + R"JS(;
+      const row = fabric.createNode(601, 'View', surfaceId,
+        { flexDirection: 'row', width: 640, height: 100, collapsable: false }, {});
+      fabric.appendChild(row, fabric.createNode(602, 'View', surfaceId,
+        { width: 100, height: 100, collapsable: false }, {}));
+      fabric.appendChild(row, fabric.createNode(603, 'View', surfaceId,
+        { width: 100, height: 100, collapsable: false }, {}));
+      const set = fabric.createChildSet();
+      fabric.appendChildToSet(set, row);
+      fabric.completeRoot(surfaceId, set);
+    })JS";
+    EXPECT(fixture.host().evaluate(script, "i18n-row.js"));
+    QQuickItem* first = fixture.layer().itemForTag(602);
+    QQuickItem* second = fixture.layer().itemForTag(603);
+    EXPECT(first != nullptr && second != nullptr);
+    if (first != nullptr && second != nullptr) {
+      EXPECT_NEAR(first->x(), 540.0);
+      EXPECT_NEAR(second->x(), 440.0);
+    }
+    EXPECT(fixture.host().evaluate("nativeModuleProxy.I18nManager.allowRTL(false);", "i18n-allow.js"));
+    // Saved for the next start, not applied to this one.
+    EXPECT(constantsOf(fixture) == "true,true,ar_EG");
+  }
+  {
+    Fixture nextStart;
+    EXPECT(constantsOf(nextStart) == "false,true,ar_EG");
+    EXPECT(!nextStart.host().evaluate("nativeModuleProxy.I18nManager.forceRTL('yes');", "i18n-bad.js"));
+  }
+  QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
+  {
+    Fixture fixture;
+    EXPECT(constantsOf(fixture) == "false,true,en_US");
+    EXPECT(fixture.host().evaluate(
+        "nativeModuleProxy.I18nManager.forceRTL(true);"
+        "nativeModuleProxy.I18nManager.swapLeftAndRightInRTL(false);",
+        "i18n-force.js"));
+  }
+  {
+    Fixture nextStart;
+    EXPECT(constantsOf(nextStart) == "true,false,en_US");
+  }
+}
+#if QT_CONFIG(accessibility)
+/// AccessibilityInfo.isScreenReaderEnabled() calls this module on every
+/// platform but Android and rejects when it is missing. Legend List 4 calls it
+/// on mount with no catch, so the module must exist in every build with Qt
+/// accessibility, not only with RNQNX_ENABLE_ACCESSIBILITY_BRIDGE. Offscreen
+/// Qt has no assistive technology client: the state starts false, and
+/// QAccessible::setActive stands in for a reader attaching.
+void accessibilityManagerAnswersScreenReaderState() {
+  QAccessible::setActive(false);
+  Fixture fixture;
+  fixture.host().installTurboModuleBinding();
+  EXPECT(fixture.host().evaluate(R"JS(
+    globalThis.readerEvents = [];
+    globalThis.__rctDeviceEventEmitter = {
+      emit(type, value) { globalThis.readerEvents.push(type + ':' + value); },
+    };
+    const manager = nativeModuleProxy.AccessibilityManager;
+    if (manager == null) throw new Error('AccessibilityManager is not registered');
+    manager.getCurrentVoiceOverState(
+        (value) => { globalThis.readerState = value; },
+        (error) => { globalThis.readerError = String(error); });
+  )JS", "accessibility-manager.js"));
+  fixture.host().pumpEvents();
+  EXPECT(fixture.host().evaluate(R"JS(
+    if (globalThis.readerError !== undefined) throw new Error(globalThis.readerError);
+    if (globalThis.readerState !== false) throw new Error('state ' + globalThis.readerState);
+  )JS", "accessibility-manager-state.js"));
+  QAccessible::setActive(true);
+  for (int i = 0; i < 20; ++i) fixture.host().pumpEvents();
+  QAccessible::setActive(false);
+  for (int i = 0; i < 20; ++i) fixture.host().pumpEvents();
+  EXPECT(fixture.host().evaluate(R"JS(
+    const seen = globalThis.readerEvents.join(',');
+    if (seen !== 'screenReaderChanged:true,screenReaderChanged:false') throw new Error('events ' + seen);
+    nativeModuleProxy.AccessibilityManager.getCurrentVoiceOverState(
+        (value) => { if (value !== false) throw new Error('final state ' + value); }, () => {});
+  )JS", "accessibility-manager-events.js"));
+}
+#endif
 
 void retainedSourceCodeTracksSubsequentEvaluations() {
   Fixture fixture;
@@ -3150,6 +3311,11 @@ int main(int argc, char** argv) {
       {"turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection",
        turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection},
       {"retainedSourceCodeTracksSubsequentEvaluations", retainedSourceCodeTracksSubsequentEvaluations},
+      {"deviceInfoReportsTheHostWindowAtStartup", deviceInfoReportsTheHostWindowAtStartup},
+      {"i18nManagerFollowsLocaleAndSavedChoices", i18nManagerFollowsLocaleAndSavedChoices},
+#if QT_CONFIG(accessibility)
+      {"accessibilityManagerAnswersScreenReaderState", accessibilityManagerAnswersScreenReaderState},
+#endif
       {"imageLoadedForwardingDoesNotRequireLoaderLookup", imageLoadedForwardingDoesNotRequireLoaderLookup},
       {"segmentFetcherValidatesCallbackBoundary",
        segmentFetcherValidatesCallbackBoundary},

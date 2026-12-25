@@ -172,8 +172,11 @@ app ignores anything else.
   goes through `fetch`, and React Native's networking module (RCTNetworking) is
   not implemented on QNX yet.
 
-- No Hermes inspector (Chrome DevTools) or React DevTools connection. The
-  React DevTools hook is installed by React Native's bundle and stays idle.
+- React Native DevTools (the Hermes debugger over CDP) is an experimental,
+  host-only, off-by-default build option, `RNQNX_ENABLE_INSPECTOR`, turned on
+  at run time with `--inspector`; see [devtools.md](devtools.md). It is not
+  built for QNX and was not run on a board. The React DevTools hook is
+  installed by React Native's bundle and stays idle.
 - Assets load from Metro over HTTP in development, from `assets/` beside the
   executable in release builds.
 - The first bundle after Metro starts takes Metro's cold build time (about 10 s
