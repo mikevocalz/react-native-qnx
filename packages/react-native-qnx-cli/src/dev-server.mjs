@@ -85,7 +85,7 @@ async function metroConfigPath(root, platform) {
 }
 
 /** @param {string | undefined} text */
-function parsePort(text) {
+export function parsePort(text) {
   const port = Number(text ?? 8081);
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error('--port must be 1-65535.');
@@ -467,7 +467,7 @@ export async function devMain(argv) {
 }
 
 /** @param {string} project */
-async function hasExpoCli(project) {
+export async function hasExpoCli(project) {
   try {
     createRequire(path.join(project, 'package.json')).resolve('expo/bin/cli');
     return true;
@@ -479,10 +479,10 @@ async function hasExpoCli(project) {
 /**
  * Run the app's own Expo CLI (`expo start`) in this terminal. Expo CLI owns
  * Metro, prints the app's logs and handles r and m. Resolves `exited` with its
- * exit code.
+ * exit code; `child` lets a caller stop it.
  * @param {string} project @param {number} port @param {boolean} resetCache
  */
-async function startExpoCli(project, port, resetCache) {
+export async function startExpoCli(project, port, resetCache) {
   const cli = createRequire(path.join(project, 'package.json')).resolve('expo/bin/cli');
   const args = [cli, 'start', '--port', String(port), ...(resetCache ? ['--clear'] : [])];
   const child = spawn(process.execPath, args, { cwd: project, stdio: 'inherit' });
@@ -491,14 +491,14 @@ async function startExpoCli(project, port, resetCache) {
     child.once('error', reject);
     child.once('exit', (code, signal) => resolve(code ?? (signal ? 130 : 1)));
   });
-  return { exited };
+  return { child, exited };
 }
 
 /**
  * Wait until Metro answers /status, or fail if Expo CLI exits first.
  * @param {number} port @param {Promise<number>} exited
  */
-async function waitForPackager(port, exited) {
+export async function waitForPackager(port, exited) {
   let done = false;
   exited.then(() => (done = true));
   for (let attempt = 0; attempt < 240; attempt++) {

@@ -31,7 +31,7 @@ const help = [
   '--template picks a versioned template tarball; the output names its version and hash.',
   '--packages registry depends on the published @rn-qnx packages and CLI; vendor',
   'packs them from this CLI into vendor/. Default: vendor in a source checkout,',
-  'registry otherwise. The app gets start, qnx and prebuild:qnx scripts.',
+  'registry otherwise. The app gets start, qnx, desktop and prebuild:qnx scripts.',
   'This creates source and, with vendor, locally packed packages. It does not install,',
   'build, deploy, publish, or qualify any native executable.',
 ].join('\n');
@@ -313,6 +313,8 @@ export function appScripts(platforms, packages) {
     scripts[platform] = `${rnqnx} run ${platform}`;
     scripts[`prebuild:${platform}`] = `${rnqnx} prebuild --platform ${platform}`;
   }
+  // The desktop preview serves the qnx bundle.
+  if (platforms.includes('qnx')) scripts.desktop = `${rnqnx} run desktop`;
   return scripts;
 }
 

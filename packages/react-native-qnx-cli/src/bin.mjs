@@ -47,6 +47,8 @@ try {
     process.exitCode = await marathonEntryMain(args.slice(2));
   else if (args[0] === 'prebuild') process.exitCode = await prebuildMain(args.slice(1));
   else if (args[0] === 'run') process.exitCode = await expoRunMain(args.slice(1));
+  else if (args[0] === 'run:desktop')
+    process.exitCode = await expoRunMain(['desktop', ...args.slice(1)]);
   else if (args[0] === 'run:qnx' || args[0] === 'run:marathon')
     process.exitCode = await expoRunMain(args.slice(1), args[0].slice(4));
   else if (args[0] === 'start') process.exitCode = await expoStartMain(args.slice(1));
@@ -66,6 +68,9 @@ try {
     );
     console.log(
       '  rnqnx run qnx --device <user@host>      Run on a board with Fast Refresh (run:qnx)'
+    );
+    console.log(
+      '  rnqnx run desktop                       Preview on this computer; no board or SDP'
     );
     console.log('  rnqnx start                             Metro with Fast Refresh');
     console.log('\nMore commands (each has --help):');

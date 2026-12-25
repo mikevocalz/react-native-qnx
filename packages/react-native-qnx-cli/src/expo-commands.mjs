@@ -9,6 +9,7 @@ import { quietly, refreshNativeDescriptor } from './native-descriptor.mjs';
 import { projectMain } from './project.mjs';
 import { projectPath } from './project-path.mjs';
 import { NEEDS_DEVICE_EXIT, runMain } from './run.mjs';
+import { runDesktopMain } from './run-desktop.mjs';
 
 // Expo-style commands for an app: create, prebuild, run <platform> and start.
 //
@@ -62,6 +63,7 @@ const runHelp = `React Native QNX - run an Expo app on a board
   rnqnx run [qnx|marathon] --release --device <user@host> --launcher <remote script>
             [--runtime <rnqnx-runtime.json>] [--project .] [--identity-tool <path>] [...]
   rnqnx run:qnx ...   same as rnqnx run qnx
+  rnqnx run desktop   preview on this computer, no board or SDP (run desktop --help)
 
 The counterpart of npx expo run:ios. The platform defaults to qnx.
 --device defaults to RNQNX_DEVICE and --runner to RNQNX_RUNNER_DIR, so an app
@@ -306,6 +308,8 @@ export async function prebuildMain(argv) {
 /** @param {string[]} argv arguments after `run` or `run:<platform>` @param {string} [fixed]
  * @param {NodeJS.ProcessEnv} [env] */
 export async function expoRunMain(argv, fixed, env = process.env) {
+  // The host preview takes its own options: it has no board, SDP or launcher.
+  if (!fixed && argv[0] === 'desktop') return runDesktopMain(argv.slice(1), { env });
   const { values, positionals } = parseArgs({
     args: argv,
     strict: true,
@@ -333,7 +337,7 @@ export async function expoRunMain(argv, fixed, env = process.env) {
     return 0;
   }
   if (positionals.length > (fixed ? 0 : 1))
-    throw new Error('run takes one platform: qnx or marathon.');
+    throw new Error('run takes one platform: qnx, marathon or desktop.');
   const platform = platformOf(fixed ?? positionals[0]);
   const project = values.project ?? '.';
   const device = values.device ?? env.RNQNX_DEVICE;
@@ -412,6 +416,7 @@ export async function expoRunMain(argv, fixed, env = process.env) {
         '  --runner <board dir>   a prebuilt runner from: rnqnx runner install --target qnx-aarch64-pi400 --device <user@host>',
         '                         (or set RNQNX_RUNNER_DIR)',
         '  --launcher <script>    your own development build',
+        'To preview on this computer instead: rnqnx run desktop',
         'To generate the native project without a board: rnqnx prebuild',
       ]
         .filter(Boolean)
