@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 export QT_PUBLIC_ROOT="$tmp/public" QT_PUBLIC_BUILD="$tmp/build"
 qtbase="$QT_PUBLIC_ROOT/src/qt-everywhere-src-6.12.0/qtbase"
 stamp="$qtbase/.qnx-patches-applied"
-patches=(qtbase-qnx-offscreen-surface.patch qtbase-qnx-resize-swap.patch qtbase-qnx-software-grab.patch)
+patches=(qtbase-qnx-offscreen-surface.patch qtbase-qnx-resize-swap.patch qtbase-qnx-qsimd-fortify.patch qtbase-qnx-software-grab.patch)
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 
@@ -21,7 +21,7 @@ import sys
 
 source, target = map(pathlib.Path, sys.argv[1:])
 files = {}
-for name in ("offscreen-surface", "resize-swap", "software-grab"):
+for name in ("offscreen-surface", "resize-swap", "qsimd-fortify", "software-grab"):
     path = None
     position = None
     for line in (source / f"qtbase-qnx-{name}.patch").read_text().splitlines():
@@ -66,8 +66,8 @@ run_apply() {
 for selection in unset 0 1; do
   fixture
   run_apply "$selection" >"$tmp/output" 2>&1 || { cat "$tmp/output" >&2; fail "$selection rejected"; }
-  count=2
-  if [[ $selection == 1 ]]; then count=3; fi
+  count=3
+  if [[ $selection == 1 ]]; then count=4; fi
   printf '%s\n' "${patches[@]:0:$count}" >"$tmp/expected-stamp"
   cmp "$tmp/expected-stamp" "$stamp" || fail "$selection stamp does not name exactly the applied patches"
   (
@@ -76,9 +76,9 @@ for selection in unset 0 1; do
     for ((i=0; i<count; i++)); do
       git apply --reverse --check -p1 "$scripts/patches/${patches[$i]}"
     done
-    if [[ $count == 2 ]]; then
-      git apply --check -p1 "$scripts/patches/${patches[2]}"
-      if git apply --reverse --check -p1 "$scripts/patches/${patches[2]}" 2>/dev/null; then
+    if [[ $count == 3 ]]; then
+      git apply --check -p1 "$scripts/patches/${patches[3]}"
+      if git apply --reverse --check -p1 "$scripts/patches/${patches[3]}" 2>/dev/null; then
         fail 'default applied the optional software-grab patch'
       fi
     fi
@@ -92,9 +92,9 @@ done
 for kind in regular symlink dangling; do
   fixture
   case $kind in
-    regular) printf '%s\n' "${patches[@]:0:2}" >"$stamp" ;;
+    regular) printf '%s\n' "${patches[@]:0:3}" >"$stamp" ;;
     symlink)
-      printf '%s\n' "${patches[@]:0:2}" >"$tmp/applied-stamp"
+      printf '%s\n' "${patches[@]:0:3}" >"$tmp/applied-stamp"
       ln -s "$tmp/applied-stamp" "$stamp"
       ;;
     dangling) ln -s "$tmp/missing-applied-stamp" "$stamp" ;;
@@ -118,7 +118,7 @@ done
 for selection in 0 1; do
   fixture
   if [[ $selection == 0 ]]; then
-    printf '// deliberately incompatible\n' >"$qtbase/src/plugins/platforms/qnx/qqnxeglwindow.cpp"
+    printf '// deliberately incompatible\n' >"$qtbase/src/corelib/global/qsimd.cpp"
   else
     printf '// deliberately incompatible\n' >"$qtbase/src/plugins/platforms/qnx/qqnxrasterbackingstore.cpp"
   fi
@@ -146,7 +146,7 @@ for selection in 0 1; do
 done
 for target in "$tmp/absent-stamp" "$tmp/regular-stamp"; do
   fixture
-  printf '%s\n' "${patches[@]:0:2}" >"$tmp/regular-stamp"
+  printf '%s\n' "${patches[@]:0:3}" >"$tmp/regular-stamp"
   ln -s "$target" "$stamp"
   if QNX_SOFTWARE_GRAB=0 bash "$scripts/make-source-bundle.sh" "$tmp/offer" >"$tmp/output" 2>&1; then
     fail 'source offer accepted a symlink patch stamp'

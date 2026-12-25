@@ -68,6 +68,11 @@ elseif(QNX_TARGET_ARCH STREQUAL "x86_64")
   set(RNQNX_QNX_TOOL_PREFIX "x86_64-pc-nto-qnx8.0.0")
 endif()
 
+# Stop on an SDP older than the supported 8.0.5 (RNQNX_ALLOW_UNSUPPORTED_SDP=ON
+# overrides). See cmake/RnqnxQnxSdp.cmake for what each source proves.
+include("${CMAKE_CURRENT_LIST_DIR}/../RnqnxQnxSdp.cmake")
+rnqnx_qnx_sdp_toolchain_check("${QNX_TARGET}" "${CMAKE_C_COMPILER}" "${QNX_COMPILER_VARIANT}")
+
 # qcc and q++ already add -fstack-protector-strong, -fPIE, -pie, -z relro and
 # -z now (host/linux/x86_64/etc/qcc/gcc/12.2.0/gcc_ntoaarch64le.conf and
 # gcc_ntox86_64.conf in SDP 8.0.5). The stack

@@ -31,7 +31,7 @@ The container has no extra environment variables beyond `PATH`. The `--platform`
 
 ## Recreate the Colima profile
 
-Only needed if the profile is gone. `scripts/qnx-sdk-container.sh` never does this.
+Only needed if the profile is gone. `scripts/qnx-sdk-container.sh` never creates a profile.
 
     colima start --profile default \
       --vm-type vz --vz-rosetta --arch aarch64 \
@@ -47,7 +47,17 @@ Point the Docker CLI at the profile:
 
 ## Recreate the container
 
-Only needed if `qnx805-build` is gone. The original `docker run` command is **unconfirmed**; this one reproduces the inspected configuration.
+Only needed if `qnx805-build` is gone.
+
+The reproducible way is the committed image definition, `tools/qnx-sdk-container/Dockerfile` ([toolchain: container build host](../toolchain.md#container-build-host)). It pins the base image digest, CMake 3.31.10, Node.js 26.14.0 and pnpm 12.26.0, and mounts the SDP read-only at `/opt/qnx800` instead of keeping it under `/work`:
+
+    scripts/qnx-sdk-container.sh build-image
+    scripts/qnx-sdk-container.sh create --sdp /Users/mikevocalz/qnx-pi400-8.0.5/qnx800 \
+      --work /Users/mikevocalz/qnx-pi400-8.0.5 --qnx-home <licence-copy-dir>
+
+`create` refuses when the container exists and never removes anything. With it, set the cross-build workflow's repository variable `RNQNX_QNX_SDP_ENV` to `/opt/qnx800/qnxsdp-env.sh`. Qt and the `qnxbuild` home are not in the image: rebuild Qt as below, or keep them under `/work`. This path has not been run on the live host.
+
+The original `docker run` command is **unconfirmed**; this one reproduces the inspected configuration.
 
     docker run -d --name qnx805-build \
       --platform linux/amd64 \
@@ -138,7 +148,7 @@ When the VM stops, every container exits, and `qnx805-build` has restart policy 
     scripts/qnx-sdk-container.sh status   # report only
     scripts/qnx-sdk-container.sh start    # start Colima, then the container
 
-`start` runs `colima start --profile default` if the profile is stopped, exports `DOCKER_HOST` for the profile, runs `docker start qnx805-build`, and then checks that `/work/qnx800/qnxsdp-env.sh` exists in the container. It prints one `PASS` or `FAIL` line per check and exits non-zero on any failure. It does not create or remove a profile or container: if either is missing it reports `FAIL` and you follow the recreate sections above. `COLIMA_PROFILE`, `QNX_SDK_CONTAINER` and `QNX_SDK_ENV_FILE` override the defaults.
+`start` runs `colima start --profile default` if the profile is stopped, exports `DOCKER_HOST` for the profile, runs `docker start qnx805-build`, and then checks that `/work/qnx800/qnxsdp-env.sh` exists in the container. It prints one `PASS` or `FAIL` line per check and exits non-zero on any failure. `status` and `start` do not create or remove a profile or container: if either is missing they report `FAIL` and you follow the recreate sections above. Only the opt-in `build-image` and `create` subcommands build an image or create a container. Without `QNX_SDK_ENV_FILE` the SDP check tries `/work/qnx800/qnxsdp-env.sh`, then `/opt/qnx800/qnxsdp-env.sh`. `COLIMA_PROFILE`, `QNX_SDK_CONTAINER`, `QNX_SDK_ENV_FILE` and `QNX_SDK_IMAGE` override the defaults.
 
 Both commands clear `DOCKER_CONTEXT` inside the script before selecting the profile socket. Docker otherwise gives that variable precedence over `DOCKER_HOST`, which could select a different daemon. Your parent shell and saved Docker context stay unchanged. See [Docker CLI environment variables](https://docs.docker.com/reference/cli/docker/#environment-variables).
 

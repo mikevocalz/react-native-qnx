@@ -10,6 +10,7 @@
     "deploy-over-ssh",
     "debugging",
     "devtools",
+    "accessibility",
     "screenshot-device",
     "rnqnx-inject",
     "nitro-modules",

@@ -1,12 +1,14 @@
 name: Runner release attestation
 
-# Attests and publishes checksums for a prebuilt development runner that is
-# already uploaded to a draft GitHub Release (ADR-0018). This workflow builds
-# nothing: QNX runners are built on a machine with a licensed QNX SDP, and the
-# archive is uploaded to the draft release by hand with the manifest
+# Attests and publishes checksums and an SBOM for a prebuilt development runner
+# that is already uploaded to a draft GitHub Release (ADR-0018). This workflow
+# builds nothing: QNX runners are built on a machine with a licensed QNX SDP,
+# and the archive is uploaded to the draft release by hand with the manifest
 # (rnqnx-runner-manifest.json). The provenance names this workflow run and the
 # checked-out commit as the publisher; it does not prove which machine
-# compiled the archive.
+# compiled the archive. The SBOM (SPDX 2.3 JSON, Syft) inventories the archive
+# as uploaded, after the SDP-boundary check below; it is generated here, not on
+# the build machine.
 
 on:
   workflow_dispatch:
@@ -61,6 +63,19 @@ jobs:
             --pattern "$ARCHIVE" --pattern rnqnx-runner-manifest.json
       - name: Check archive against manifest and SDP boundary
         run: node scripts/verify-runner-archive.mjs runner-release/rnqnx-runner-manifest.json "runner-release/$ARCHIVE"
+      - name: Generate the archive SBOM (SPDX JSON)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: runner-release/${{ inputs.archive }}
+          format: spdx-json
+          output-file: runner-release/${{ inputs.archive }}.spdx.json
+          config: .github/syft-runner-sbom.yaml
+          # The Syft release this action version defaults to, pinned so a new
+          # Syft cannot change the SBOM between runs of the same commit.
+          syft-version: v1.57.2
+          upload-artifact: false
+          upload-release-assets: false
+          dependency-snapshot: false
       - name: Write the archive checksum
         working-directory: runner-release
         # One file per archive, so attesting each runner of a multi-runner
@@ -72,5 +87,13 @@ jobs:
           subject-path: |
             runner-release/${{ inputs.archive }}
             runner-release/rnqnx-runner-manifest.json
-      - name: Attach the archive checksum to the draft release
-        run: gh release upload "$TAG" "runner-release/$ARCHIVE.sha256" --repo "$GITHUB_REPOSITORY" --clobber
+      # actions/attest-sbom is deprecated in favour of actions/attest, which
+      # makes an SBOM attestation when sbom-path is given.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: runner-release/${{ inputs.archive }}
+          sbom-path: runner-release/${{ inputs.archive }}.spdx.json
+      - name: Attach the archive checksum and SBOM to the draft release
+        run: |
+          gh release upload "$TAG" "runner-release/$ARCHIVE.sha256" "runner-release/$ARCHIVE.spdx.json" \
+            --repo "$GITHUB_REPOSITORY" --clobber

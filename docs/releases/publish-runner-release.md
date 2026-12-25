@@ -57,6 +57,27 @@ Follow the remaining [ADR-0018](../adr/0018-runner-hosting-and-sdp-boundary.md)
 steps: run the "Runner release attestation" workflow with the tag and archive
 name, publish the draft, then set the default manifest URL in `runner.mjs`.
 
+The workflow (`.github/workflows/runner-release.yml`) checks the archive against
+the manifest and the SDP content policy, then adds two assets to the draft:
+`<archive>.sha256` and `<archive>.spdx.json`, an SPDX 2.3 SBOM that
+[Syft](https://github.com/anchore/syft) 1.57.2 writes through
+[anchore/sbom-action](https://github.com/anchore/sbom-action) with
+`.github/syft-runner-sbom.yaml`. Syft unpacks the archive and lists every file
+with its SHA-256; most runner content (QNX ELF binaries, Qt and Hermes
+libraries) has no package metadata, so few named packages appear. The workflow
+attests build provenance for the archive and manifest, and an SBOM attestation
+for the archive with [actions/attest](https://github.com/actions/attest)
+(`sbom-path`). Check both with:
+
+```bash
+gh attestation verify <archive> --repo mikevocalz/react-native-qnx
+gh attestation verify <archive> --repo mikevocalz/react-native-qnx \
+  --predicate-type https://spdx.dev/Document/v2.3
+```
+
+The SBOM is generated from the uploaded archive, not on the machine that built
+it.
+
 ## Tests
 
 `tests/js/runner-pack-cli.test.mjs` runs `rnqnx runner pack` on a synthetic stage,

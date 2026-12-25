@@ -70,7 +70,8 @@ ${APT} install -y \
   lld \
   zip \
   unzip \
-  openssh-client
+  openssh-client \
+  xz-utils
 
 # CMake: Ubuntu 24.04 ships 3.28, below the floor. Install the official Kitware
 # release into /opt and link it into /usr/local/bin, checking its SHA-256.
@@ -106,15 +107,43 @@ if ! cmake_ok; then
   exit 1
 fi
 
-# Node.js 26 via NodeSource or another supported installer.
-if ! command -v node >/dev/null 2>&1 ||
-  ! version_at_least "$(node --version | sed 's/^v//')" "${MINIMUM_NODE_VERSION}"; then
-  echo "Installing Node.js 26..."
-  curl -fsSL https://deb.nodesource.com/setup_26.x | ${SUDO:+${SUDO} -E} bash -
-  ${APT} install -y nodejs
+# Node.js: the official nodejs.org tarball of the version CI pins
+# (actions/setup-node node-version), checked against the SHA-256 that
+# https://nodejs.org/dist/v26.14.0/SHASUMS256.txt lists for it, extracted into
+# /usr/local. No third-party script is run.
+NODE_INSTALL_VERSION="26.14.0"
+NODE_INSTALL_SHA256_X64="9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1"
+NODE_INSTALL_SHA256_ARM64="99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b"
+node_ok() {
+  command -v node >/dev/null 2>&1 &&
+    version_at_least "$(node --version | sed 's/^v//')" "${MINIMUM_NODE_VERSION}"
+}
+if ! node_ok; then
+  case "$(uname -m)" in
+    x86_64) NODE_ARCH="x64" NODE_SHA256="${NODE_INSTALL_SHA256_X64}" ;;
+    aarch64) NODE_ARCH="arm64" NODE_SHA256="${NODE_INSTALL_SHA256_ARM64}" ;;
+    *)
+      echo "Node.js ${MINIMUM_NODE_VERSION} or newer is required. Install it from https://nodejs.org/ and rerun."
+      exit 1
+      ;;
+  esac
+  echo "Installing Node.js ${NODE_INSTALL_VERSION} from nodejs.org..."
+  NODE_DIST="node-v${NODE_INSTALL_VERSION}-linux-${NODE_ARCH}"
+  NODE_TMP="$(mktemp -d)"
+  curl -fsSL -o "${NODE_TMP}/${NODE_DIST}.tar.xz" \
+    "https://nodejs.org/dist/v${NODE_INSTALL_VERSION}/${NODE_DIST}.tar.xz"
+  echo "${NODE_SHA256}  ${NODE_TMP}/${NODE_DIST}.tar.xz" | sha256sum -c -
+  # Only the install tree: the archive's README, LICENSE and CHANGELOG would
+  # otherwise land directly in /usr/local.
+  ${SUDO} tar -xJf "${NODE_TMP}/${NODE_DIST}.tar.xz" -C /usr/local \
+    --strip-components=1 --no-same-owner \
+    "${NODE_DIST}/bin" "${NODE_DIST}/include" "${NODE_DIST}/lib" "${NODE_DIST}/share"
+  rm -rf "${NODE_TMP}"
+  hash -r
 fi
-if ! version_at_least "$(node --version | sed 's/^v//')" "${MINIMUM_NODE_VERSION}"; then
-  echo "Node.js $(node --version) is too old; require ${MINIMUM_NODE_VERSION} or newer."
+if ! node_ok; then
+  echo "Node.js on PATH is older than ${MINIMUM_NODE_VERSION}: $(command -v node) ($(node --version 2>/dev/null || echo missing))."
+  echo "Put /usr/local/bin before it on PATH and rerun this script."
   exit 1
 fi
 
@@ -137,6 +166,6 @@ pnpm install --frozen-lockfile
 echo ""
 echo "Host bootstrap complete."
 echo "Next steps:"
-echo "  1. Install QNX SDP 8.0 through QNX Software Center and record its exact update/build."
-echo "  2. Source the SDP environment script."
+echo "  1. Install QNX SDP 8.0.5 or newer through QNX Software Center and record its exact update/build."
+echo "  2. Source the SDP environment script and export RNQNX_QNX_SDP_VERSION=<that update>."
 echo "  3. Run ./scripts/doctor.sh"

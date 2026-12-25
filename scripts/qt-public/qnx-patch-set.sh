@@ -6,7 +6,7 @@ case "$QNX_SOFTWARE_GRAB" in
   0|1) ;;
   *) echo 'QNX_SOFTWARE_GRAB must be 0 or 1' >&2; exit 1 ;;
 esac
-patches=(qtbase-qnx-offscreen-surface.patch qtbase-qnx-resize-swap.patch)
+patches=(qtbase-qnx-offscreen-surface.patch qtbase-qnx-resize-swap.patch qtbase-qnx-qsimd-fortify.patch)
 if [ "$QNX_SOFTWARE_GRAB" = 1 ]; then
   patches+=(qtbase-qnx-software-grab.patch)
 fi

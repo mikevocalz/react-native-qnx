@@ -87,11 +87,12 @@ Not run in this docs pass: everything in this section needs a licensed SDP and a
 
 ```bash
 source <qnx-installation>/qnxsdp-env.sh
+export RNQNX_QNX_SDP_VERSION=8.0.5   # the update QNX Software Center shows
 ./scripts/verify-qnx-license.sh
 pnpm qnx doctor
 ```
 
-What you should see: no `ERROR` lines. The doctor also checks `qcc` and `q++`, the Screen and EGL headers, and for a deploy it needs a target. Set the target before `deploy-qnx`:
+What you should see: no `ERROR` lines. The doctor also checks `qcc` and `q++`, the Screen and EGL headers, and for a deploy it needs a target. It reports the SDP identity it can read: `OK: QNX target ABI line: _NTO_VERSION 800`, `OK: qcc gcc_ntoaarch64le is GCC 12.2.0` and `OK: QNX SDP 8.0.5 declared (RNQNX_QNX_SDP_VERSION)`. Set the target before `deploy-qnx`:
 
 ```bash
 export QNX_TARGET_IP=qnxpi.local
@@ -100,10 +101,44 @@ export QNX_TARGET_USER=qnxuser
 
 Qt for the target is a public-source 6.12.0 build made by [`scripts/qt-public/`](https://github.com/mikevocalz/react-native-qnx/tree/main/scripts/qt-public). It runs in a Linux container with the SDP and needs the Qt 6.12.0 source archive (SHA-256 `98ff4f44bac6ec3e1e62ee2a4316ae0e3d15badb015d753cc0268a20db52f165`) and the CVE patch files its README lists. Hermes for QNX is built with `pnpm hermes:qnx:prepare`, `pnpm hermes:qnx:configure` and `cmake --build build/hermes-qnx-aarch64 --target hermesvmlean jsi`. [Your first app on a Raspberry Pi 400](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/first-app-on-pi400.md) runs the whole QNX group in order.
 
+### SDP version check
+
+Configure runs the same check through both QNX toolchain files ([`cmake/RnqnxQnxSdp.cmake`](https://github.com/mikevocalz/react-native-qnx/blob/main/cmake/RnqnxQnxSdp.cmake)). `_NTO_VERSION` proves the QNX 8.0 line and `qcc -V` the compiler, but neither changes between 8.0.x updates, so the update comes from `RNQNX_QNX_SDP_VERSION`. Read it in QNX Software Center (Installed > QNX Software Development Platform) or with `qnxsoftwarecenter_clt -listInstalled` ([QNX Software Center command line](https://www.qnx.com/developers/docs/qsc/com.qnx.doc.qsc.user_guide/topic/commandline_qsc.html)).
+
+- A QNX 7.x sysroot, a `qcc` without the preset's target, GCC older than 12.2.0, or a declared version below 8.0.5 stops configure with `Unsupported QNX SDP`.
+- An undeclared version only warns: `QNX SDP update level not declared`.
+- `-DRNQNX_ALLOW_UNSUPPORTED_SDP=ON` turns the stops into warnings. The result is unsupported.
+
+### Build host in a container
+
+[`tools/qnx-sdk-container/Dockerfile`](https://github.com/mikevocalz/react-native-qnx/blob/main/tools/qnx-sdk-container/Dockerfile) is the Linux x86-64 build host: Ubuntu 24.04 pinned by digest, CMake 3.31.10, Node 26.14.0 and pnpm 12.26.0 with SHA-256 checks, and a non-root `qnxbuild` user. The SDP is not in the image. The container mounts your installed SDP read-only at `/opt/qnx800` and `bash -l` sources its `qnxsdp-env.sh`. The licence copy goes in as `/home/qnxbuild/.qnx` ([packaging](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/packaging.md#supplying-the-qnx-licence-to-a-clean-build-container)).
+
+On macOS with Colima:
+
+```bash
+scripts/qnx-sdk-container.sh build-image
+scripts/qnx-sdk-container.sh create --sdp ~/qnx800 --work ~/rnqnx-work --qnx-home ~/qnx-licence-copy
+docker exec -it qnx805-build bash -l
+```
+
+`status` and `start` still only check and start an existing container. `create` refuses when the container exists. On Linux, use `docker build --platform linux/amd64` and `docker run` with the same mounts ([toolchain: container build host](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/toolchain.md#container-build-host)). Not run in this docs pass: building the image needs Docker, and using it needs the licensed SDP.
+
+### Windows host
+
+With the Windows SDP, run `qnxsdp-env.bat`, put Ninja and CMake 3.31.9 or newer on `PATH`, then:
+
+```bat
+set RNQNX_QNX_SDP_VERSION=8.0.5
+cmake --preset qnx-aarch64-windows-host
+cmake --build --preset qnx-aarch64-windows-host
+```
+
+The preset appears only on Windows. No CI lane runs it, and x86-64 Ubuntu 24.04 stays the supported build host.
+
 ## Verify
 
 - Host group: `pnpm qnx doctor` shows `OK` for CMake, Ninja, Node, pnpm and Python, and Qt either `OK` or a warning.
-- QNX group: the doctor has no errors and `qcc -V` lists `gcc_ntoaarch64le`.
+- QNX group: the doctor has no errors, `qcc -V` lists `gcc_ntoaarch64le`, and configure prints `QNX SDP: 8.0.5 (declared), _NTO_VERSION 800, gcc_ntoaarch64le GCC 12.2.0`.
 
 ## Troubleshooting
 
@@ -113,6 +148,8 @@ Qt for the target is a public-source 6.12.0 build made by [`scripts/qt-public/`]
 | `qcc` unavailable on macOS with the SDP sourced | `QNX_HOST` selects Windows host tools. Correct. Build on x86-64 Ubuntu.                       |
 | Qt is missing in `doctor`                       | A warning only the host renderer and `rnqnx_playground_qnx` need. Install Qt 6.12.0 or newer. |
 | `The QNX SDP environment is not loaded`         | Source `qnxsdp-env.sh` in the same shell.                                                     |
+| `Unsupported QNX SDP` at configure              | The SDP is older than 8.0.5 or lacks the target. Update it in QNX Software Center.            |
+| `QNX SDP update level not declared`             | Export `RNQNX_QNX_SDP_VERSION` with the update QNX Software Center shows.                     |
 
 ## Reference
 

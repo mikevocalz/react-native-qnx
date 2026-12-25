@@ -111,6 +111,14 @@ module.exports = {
     accessibilityState: true,
     accessibilityActions: true,
     onAccessibilityAction: true,
+    // Read by the native bridge (QtViewAccessibility): range values, the ARIA
+    // `role`, hiding and live regions. Names follow BaseViewConfig.ios.js and
+    // BaseViewConfig.android.js.
+    accessibilityValue: true,
+    role: true,
+    accessibilityElementsHidden: true,
+    importantForAccessibility: true,
+    accessibilityLiveRegion: true,
   },
 };
 module.exports.default = module.exports;
