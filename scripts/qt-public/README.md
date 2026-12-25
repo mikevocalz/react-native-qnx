@@ -449,6 +449,29 @@ from `CMAKE_INSTALL_RPATH` and needs `libhermesvmlean.so` beside it (or on
 the script demotes the GCC 12 `maybe-uninitialized` family, the list the
 2026-11-19 PR 149 build used.
 
+The script configures with `FETCHCONTENT_FULLY_DISCONNECTED=ON`, so React
+Native's C++ third-party sources must already sit in `$RN_DEPS_DIR`, one
+`rnqnx_<name>-src` directory each for boost, boost_config, double_conversion,
+fast_float, fmt, folly and glog. [`fetch-rn-deps.sh`](fetch-rn-deps.sh) makes
+that directory. It reads every archive URL and SHA-256 from the
+`FetchContent_Declare` blocks in
+[`ReactNativeThirdParty.cmake`](../../cmake/dependencies/ReactNativeThirdParty.cmake),
+so the versions and hashes are written in one place. It downloads each archive,
+stops with exit 1 on the first hash mismatch, and extracts the rest the way
+FetchContent does, dropping the archive's single top-level directory. It
+refuses an `rnqnx_<name>-src` that already exists. It needs `curl`, `tar` and
+`sha256sum` or `shasum`, and no SDP:
+
+```sh
+export RN_DEPS_DIR=/work/rn-deps
+./fetch-rn-deps.sh                 # or ./fetch-rn-deps.sh <dir>
+./fetch-rn-deps.sh --list          # print name, hash and URL; download nothing
+```
+
+Each archive prints `<sha256>  rnqnx_<name>  ok` once its hash matches.
+`tests/scripts/fetch-rn-deps.test.sh` checks the parser against the CMake file
+and the hash and extraction steps against local archives, without the network.
+
 When invoking the recipe from an extracted source bundle, set `APP_SRC` to the
 application checkout containing `vnext/cmake/qnx-aarch64le.toolchain.cmake`.
 The script passes its absolute path through `RNQNX_APP_TOOLCHAIN_PATH`, including
