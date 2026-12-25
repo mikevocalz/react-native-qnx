@@ -137,8 +137,10 @@ only where a HybridObject is exposed. So:
 
 Why not extend `RuntimeTrace` (`RNQNX_ENABLE_FRAME_TRACE`): its `record()` takes
 a mutex while copying a record, and Plan 03 asks for no mutex on a callback
-path. `RuntimeTrace` also has no Qt render-loop stage and its schema has no
-frame field. The timing probe is a separate, smaller recorder with one writer
+path. `RuntimeTrace` also had no Qt render-loop stage and its schema has no
+frame field. (Since 2026-12-24 it records `frame.swap` instants for its
+Perfetto timeline, still under that mutex, so this reasoning stands; see
+`tests/native/runtime-trace/README.md`.) The timing probe is a separate, smaller recorder with one writer
 and no lock. It does not implement Plan 03's thread identity or its ON/OFF
 overhead gate: no overhead comparison has been measured, so budgets recorded
 with the probe on carry that caveat, and the probe is default OFF.

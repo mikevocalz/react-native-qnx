@@ -1,0 +1,110 @@
+name: React Native DevTools host inspector
+# Builds the opt-in inspector (RNQNX_ENABLE_INSPECTOR, cmake/RnqnxInspector.cmake)
+# against the same Debug linux-host-renderer graph as host-renderer.yml (Qt
+# 6.12.1 from the install-qt cache, Hermes from source through the shared
+# compiler cache), then runs qnx_inspector_host_test against its fake Metro
+# inspector proxy and links the playground with --inspector support. No other
+# CI job turns the option on: it needs a Debug Hermes, the development client
+# and Qt WebSockets together.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cmake/RnqnxInspector.cmake'
+      - 'cmake/RnqnxDevSupport.cmake'
+      - 'cmake/RnqnxReactQt.cmake'
+      - 'vnext/include/react-native-qnx/runtime/QnxInspector.h'
+      - 'vnext/src/runtime/QnxInspector*'
+      - 'vnext/src/runtime/InspectorThread.*'
+      - 'vnext/src/runtime/QtInspectorWebSocket.*'
+      - 'vnext/src/runtime/QtReactHost.cpp'
+      - 'vnext/include/react-native-qnx/runtime/QtReactHost.h'
+      - 'tests/cpp/QnxInspectorHostTest.cpp'
+      - 'vnext/probes/playground/main.cpp'
+      - '.github/workflows/inspector-host.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'cmake/RnqnxInspector.cmake'
+      - 'vnext/src/runtime/QnxInspector*'
+      - 'vnext/src/runtime/InspectorThread.*'
+      - 'vnext/src/runtime/QtInspectorWebSocket.*'
+      - 'tests/cpp/QnxInspectorHostTest.cpp'
+      - '.github/workflows/inspector-host.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inspector-host-${{ github.ref }}
+  # Cancel superseded pull request runs only; main runs to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  inspector:
+    name: inspector (Debug, Qt 6.12.1, Hermes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - name: Install native build dependencies
+        run: |
+          # The image ships a packages.microsoft.com source these jobs never use;
+          # its 403s failed apt-get update, so drop it before updating.
+          { grep -rl 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | xargs -r sudo rm -f
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y clang ninja-build libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libclang-dev libicu-dev libssl-dev
+          python3 -m pip install --user --break-system-packages cmake==3.31.10
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install exact host Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.12.1'
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: qtwebsockets
+          cache: true
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          # Same preset and flags as host-renderer.yml's OFF lane, so Hermes and
+          # React Native objects come from its cache.
+          family: host-renderer-base
+      - name: Configure the Debug development client with the inspector
+        run: |
+          cmake --preset linux-host-renderer \
+            -DRNQNX_ENABLE_DEV_SUPPORT=ON \
+            -DRNQNX_ENABLE_WEBSOCKETS=ON \
+            -DRNQNX_ENABLE_INSPECTOR=ON
+      - name: Build the inspector, its host test and the playground
+        run: cmake --build build/linux-host-renderer --parallel 2 --target qnx_inspector_host_test rnqnx_playground_host
+      - name: Run the inspector host test
+        run: ctest --test-dir build/linux-host-renderer -R '^qnx_inspector_host_test$' --output-on-failure --no-tests=error
+      - name: Refuse the option where it is not allowed
+        run: |
+          # QNX and Release builds must fail at configure time.
+          if cmake -S . -B build/inspector-release -G Ninja -DCMAKE_BUILD_TYPE=Release \
+              -DRNQNX_FETCH_REACT_NATIVE_DEPS=OFF -DRNQNX_ENABLE_DEV_SUPPORT=ON \
+              -DRNQNX_ENABLE_WEBSOCKETS=ON -DRNQNX_ENABLE_INSPECTOR=ON > /tmp/inspector-release.log 2>&1; then
+            echo "Release configure with RNQNX_ENABLE_INSPECTOR=ON should have failed" >&2
+            exit 1
+          fi
+          grep -q 'RNQNX_ENABLE_INSPECTOR' /tmp/inspector-release.log
+      - name: Compiler cache statistics
+        # Restore only: this job never saves, so host-renderer.yml's cache keeps
+        # only that workflow's objects.
+        if: always()
+        run: ccache --show-stats --verbose
