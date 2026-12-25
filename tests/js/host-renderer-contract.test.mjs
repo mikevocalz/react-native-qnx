@@ -14,6 +14,7 @@ if (process.platform === 'linux') {
   );
   const names = [
     'rnqnx_g0_cxx20_probe',
+    'rnqnx_gesture_core_test',
     'qnx_screen_surface_host_test',
     'rnqnx_hermes_probe',
     'rnqnx_hermes_build_mode',
@@ -200,11 +201,34 @@ if (process.platform === 'linux') {
         (feature, index) => `RNQNX_ENABLE_${feature}:BOOL=${mask & (1 << index) ? 'ON' : 'OFF'}\n`
       );
       writeFileSync(cache, bothOff + switches.join(''));
-      const complete = [...names, ...workletsTests];
+      // Gesture Handler ON also registers the Qt two-point input test.
+      const base = mask & 4 ? [...names, 'rnqnx_gesture_qt_input_test'] : names;
+      const complete = [...base, ...workletsTests];
       /** @param {string[]} tests */
       const inventory = (tests) => JSON.stringify({ tests: tests.map((name) => ({ name })) });
-      const accepted = invoke({ FAKE_INVENTORY: inventory(mask === 7 ? complete : names) });
+      const accepted = invoke({ FAKE_INVENTORY: inventory(mask === 7 ? complete : base) });
       assert.equal(accepted.status, 0, accepted.stderr);
+      if (mask & 4) {
+        const missingInput = invoke({
+          FAKE_INVENTORY: inventory(
+            (mask === 7 ? complete : base).filter((name) => name !== 'rnqnx_gesture_qt_input_test')
+          ),
+        });
+        assert.notEqual(missingInput.status, 0);
+        assert.match(
+          missingInput.stderr,
+          /Required host-renderer test missing: rnqnx_gesture_qt_input_test/
+        );
+      } else {
+        const extraInput = invoke({
+          FAKE_INVENTORY: inventory([...base, 'rnqnx_gesture_qt_input_test']),
+        });
+        assert.notEqual(extraInput.status, 0);
+        assert.match(
+          extraInput.stderr,
+          /Disabled runtime feature registered a test: rnqnx_gesture_qt_input_test/
+        );
+      }
       if (mask === 7) {
         for (const missing of workletsTests) {
           const rejected = invoke({
