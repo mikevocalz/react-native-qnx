@@ -99,7 +99,9 @@ test('j opens DevTools for the connected app', async (t) => {
   /** @type {{appId?: string}[]} */
   let pages = [];
   for (let attempt = 0; attempt < 100 && pages.length === 0; attempt++) {
-    pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    pages = /** @type {{appId?: string}[]} */ (
+      await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
+    );
     if (!pages.length) await new Promise((resolve) => setTimeout(resolve, 50));
   }
   assert.equal(pages[0]?.appId, 'org.example.notes');
