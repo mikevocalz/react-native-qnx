@@ -14,6 +14,15 @@ class QnxWindowsBackend;
 struct DocumentServices;
 struct WindowServices;
 
+// A third-party Nitro package built from nitrogen's C++ output
+// (cmake/RnqnxNitroPackage.cmake) provides
+// rnqnx::nitro::packages::register<Module>(). The host passes it here before
+// installQnxNitroRuntime, which runs every registrar once per process before
+// margelo::nitro::install. Registering the same function twice is a no-op.
+// Thread-safe; registrars run on the thread that calls installQnxNitroRuntime.
+using NitroPackageRegistrar = void (*)();
+void registerNitroPackage(NitroPackageRegistrar registrar);
+
 void installQnxNitroRuntime(facebook::jsi::Runtime& runtime);
 void installQnxNitroRuntime(
     facebook::jsi::Runtime& runtime,

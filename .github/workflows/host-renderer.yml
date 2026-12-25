@@ -99,6 +99,8 @@ jobs:
           git rev-parse HEAD > build/linux-host-renderer/evidence/commit.txt
           if [ '${{ matrix.input-lifecycle }}' = ON ]; then
             cp -R "$(realpath node_modules/nitro-core)" build/window-nitro-core
+            node scripts/fetch-nitro-package-sources.mjs \
+              --manifest native/vision-camera-qnx/upstream.json --out build/nitro-packages
           fi
           cmake --preset linux-host-renderer \
             -DRNQNX_ENABLE_TABLET_INPUT=${{ matrix.input-lifecycle }} \
@@ -112,6 +114,9 @@ jobs:
             -DRNQNX_ENABLE_WINDOW_API=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_NITRO_QT_DISPATCHER=${{ matrix.input-lifecycle }} \
             -DRNQNX_NITRO_CORE_ROOT="$PWD/build/window-nitro-core" \
+            -DRNQNX_ENABLE_NITRO_VISION_CAMERA=${{ matrix.input-lifecycle }} \
+            -DRNQNX_VISION_CAMERA_PACKAGE_DIR="$PWD/build/nitro-packages/react-native-vision-camera" \
+            -DRNQNX_NITRO_IMAGE_PACKAGE_DIR="$PWD/build/nitro-packages/react-native-nitro-image" \
             -DRNQNX_ENABLE_QT_SVG=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_RNSVG=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_NATIVE_UI=${{ matrix.input-lifecycle }} \

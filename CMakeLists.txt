@@ -810,5 +810,6 @@ if(BUILD_TESTING AND TARGET rnqnx_react_host AND CMAKE_CXX_COMPILER_ID MATCHES "
 endif()
 include(cmake/RnqnxCuteKeyboard.cmake)
 include(cmake/RnqnxCommunityControls.cmake)
+include(cmake/RnqnxNitroVisionCamera.cmake)
 include(cmake/RnqnxBenchmarks.cmake)
 include(cmake/RnqnxFuzzers.cmake)
