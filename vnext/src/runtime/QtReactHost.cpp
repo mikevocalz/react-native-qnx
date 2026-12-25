@@ -45,7 +45,7 @@
 #include "react-native-qnx/runtime/CrashReporting.h"
 #include "react-native-qnx/runtime/QnxFileReaderModule.h"
 #include "react-native-qnx/runtime/QnxI18nManager.h"
-#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#if RNQNX_ENABLE_ACCESSIBILITY_MANAGER
 #include "react-native-qnx/runtime/QnxAccessibilityManagerModule.h"
 #endif
 #if RNQNX_ENABLE_APP_STATE
@@ -930,7 +930,7 @@ class QtReactHost::Impl {
     // runtime is still alive. RuntimeScheduler work can then drain safely.
     if (appStateModule) appStateModule->invalidate();
 #endif
-#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#if RNQNX_ENABLE_ACCESSIBILITY_MANAGER
     if (accessibilityManagerModule) accessibilityManagerModule->invalidate();
 #endif
     taskQueue->close();
@@ -961,7 +961,7 @@ class QtReactHost::Impl {
 #if RNQNX_ENABLE_APP_STATE
   std::shared_ptr<QnxAppStateModule> appStateModule;
 #endif
-#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#if RNQNX_ENABLE_ACCESSIBILITY_MANAGER
   std::shared_ptr<QnxAccessibilityManagerModule> accessibilityManagerModule;
 #endif
   std::shared_ptr<const ContextContainer> contextContainer;
@@ -1590,7 +1590,7 @@ void QtReactHost::installTurboModuleBinding() {
           return impl->appStateModule;
         }
 #endif
-#if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
+#if RNQNX_ENABLE_ACCESSIBILITY_MANAGER
         if (name == QnxAccessibilityManagerModule::kModuleName) {
           // AccessibilityInfo.announceForAccessibility and the screen-reader
           // state. Qt work is posted to the GUI thread from the module.

@@ -31,6 +31,7 @@
 
 #include <yoga/style/StyleLength.h>
 
+#include <QAccessible>
 #include <QByteArray>
 #include <QColor>
 #include <QElapsedTimer>
@@ -496,6 +497,45 @@ void i18nManagerFollowsLocaleAndSavedChoices() {
     EXPECT(constantsOf(nextStart) == "true,false,en_US");
   }
 }
+#if QT_CONFIG(accessibility)
+/// AccessibilityInfo.isScreenReaderEnabled() calls this module on every
+/// platform but Android and rejects when it is missing. Legend List 4 calls it
+/// on mount with no catch, so the module must exist in every build with Qt
+/// accessibility, not only with RNQNX_ENABLE_ACCESSIBILITY_BRIDGE. Offscreen
+/// Qt has no assistive technology client: the state starts false, and
+/// QAccessible::setActive stands in for a reader attaching.
+void accessibilityManagerAnswersScreenReaderState() {
+  QAccessible::setActive(false);
+  Fixture fixture;
+  fixture.host().installTurboModuleBinding();
+  EXPECT(fixture.host().evaluate(R"JS(
+    globalThis.readerEvents = [];
+    globalThis.__rctDeviceEventEmitter = {
+      emit(type, value) { globalThis.readerEvents.push(type + ':' + value); },
+    };
+    const manager = nativeModuleProxy.AccessibilityManager;
+    if (manager == null) throw new Error('AccessibilityManager is not registered');
+    manager.getCurrentVoiceOverState(
+        (value) => { globalThis.readerState = value; },
+        (error) => { globalThis.readerError = String(error); });
+  )JS", "accessibility-manager.js"));
+  fixture.host().pumpEvents();
+  EXPECT(fixture.host().evaluate(R"JS(
+    if (globalThis.readerError !== undefined) throw new Error(globalThis.readerError);
+    if (globalThis.readerState !== false) throw new Error('state ' + globalThis.readerState);
+  )JS", "accessibility-manager-state.js"));
+  QAccessible::setActive(true);
+  for (int i = 0; i < 20; ++i) fixture.host().pumpEvents();
+  QAccessible::setActive(false);
+  for (int i = 0; i < 20; ++i) fixture.host().pumpEvents();
+  EXPECT(fixture.host().evaluate(R"JS(
+    const seen = globalThis.readerEvents.join(',');
+    if (seen !== 'screenReaderChanged:true,screenReaderChanged:false') throw new Error('events ' + seen);
+    nativeModuleProxy.AccessibilityManager.getCurrentVoiceOverState(
+        (value) => { if (value !== false) throw new Error('final state ' + value); }, () => {});
+  )JS", "accessibility-manager-events.js"));
+}
+#endif
 
 void retainedSourceCodeTracksSubsequentEvaluations() {
   Fixture fixture;
@@ -3234,6 +3274,9 @@ int main(int argc, char** argv) {
        turboModuleInstancesSurviveTemporaryLookupsAndGarbageCollection},
       {"retainedSourceCodeTracksSubsequentEvaluations", retainedSourceCodeTracksSubsequentEvaluations},
       {"i18nManagerFollowsLocaleAndSavedChoices", i18nManagerFollowsLocaleAndSavedChoices},
+#if QT_CONFIG(accessibility)
+      {"accessibilityManagerAnswersScreenReaderState", accessibilityManagerAnswersScreenReaderState},
+#endif
       {"imageLoadedForwardingDoesNotRequireLoaderLookup", imageLoadedForwardingDoesNotRequireLoaderLookup},
       {"segmentFetcherValidatesCallbackBoundary",
        segmentFetcherValidatesCallbackBoundary},
