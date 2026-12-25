@@ -38,6 +38,7 @@ struct MutationFailure {
 class QtAccessibilityActivation;
 class QtImageBridge;
 class QtScrollEventThrottle;
+class QtScrollSnap;
 struct ContentPositionAnchor;
 class QtSwitchBridge;
 class QtSvgBridge;
@@ -141,6 +142,7 @@ class ShadowViewMutationAdapter {
   /// ScrollViewEventEmitter, so `onScroll` reaches JavaScript.
   void connectScrollEvents(const facebook::react::ShadowView& view);
   void applyScrollEventThrottle(const facebook::react::ShadowView& view);
+  void applyScrollBehavior(const facebook::react::ShadowView& view);
   void applyScrollPosition(const facebook::react::ShadowView& view);
   void settleScrollPositions(const QHash<Tag, ContentPositionAnchor>& anchors);
 
@@ -167,6 +169,8 @@ class ShadowViewMutationAdapter {
   QSet<Tag> scrollConnected_;
   /// Each ScrollView's onScroll rate limiter, so prop updates can change it.
   QHash<Tag, QPointer<QtScrollEventThrottle>> scrollThrottles_;
+  /// Each ScrollView's movement props (scrollEnabled, direction, snapping).
+  QHash<Tag, QPointer<QtScrollSnap>> scrollSnaps_;
   /// Per ScrollView: the initial contentOffset still to reach and the
   /// maintainVisibleContentPosition settings. Applied around each transaction.
   struct ScrollPosition {
