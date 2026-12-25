@@ -29,8 +29,8 @@ generated app's pinned dependencies and patches.
 - `app.json` with `@rn-qnx/expo-qnx-config-plugins` in `plugins`: name, icon,
   short name and window chrome are set there and nowhere else.
 - `package.json` scripts: `start` (`expo start`), `qnx` (`rnqnx run qnx`),
-  `prebuild:qnx` (`rnqnx prebuild --platform qnx`) and, with
-  `--with-marathon`, the corresponding Marathon commands.
+  `prebuild:qnx` (`rnqnx prebuild --platform qnx`) and `bundle:qnx`. With
+  `--with-marathon`, the app also gets the corresponding Marathon commands.
 - `@rn-qnx/react-native-qnx-cli` as a devDependency, so the scripts find
   `rnqnx` (registry mode).
 - `pnpm-workspace.yaml` with the platform's reviewed overrides and patches.
