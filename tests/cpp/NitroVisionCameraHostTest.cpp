@@ -33,6 +33,17 @@ void require(bool condition, const std::string& message) {
   if (!condition) throw std::runtime_error(message);
 }
 
+int parentCalls = 0;
+int childCalls = 0;
+
+void registerChild() { ++childCalls; }
+void registerParent() {
+  ++parentCalls;
+  // Reentrant enqueue must not wait on the mutex held by the install.
+  rnqnx::nitro::registerNitroPackage(&registerChild);
+  rnqnx::nitro::registerNitroPackage(&registerChild);
+}
+
 void exercise(bool jsThread) {
   const std::string mode = jsThread ? "JS thread: " : "GUI thread: ";
   QQmlEngine engine;
@@ -110,8 +121,11 @@ int main(int argc, char** argv) {
     rnqnx::nitro::registerNitroPackage(&rnqnx::nitro::packages::registerVisionCamera);
     // Idempotent: a second registration of the same package changes nothing.
     rnqnx::nitro::registerNitroPackage(&rnqnx::nitro::packages::registerVisionCamera);
+    rnqnx::nitro::registerNitroPackage(&registerParent);
     exercise(false);
     exercise(true);
+    require(parentCalls == 1 && childCalls == 1,
+            "nested package registrations must run once across runtime installs");
   } catch (const std::exception& error) {
     std::cerr << "FAIL " << error.what() << '\n';
     return 1;
