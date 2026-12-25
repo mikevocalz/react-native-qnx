@@ -6702,6 +6702,7 @@
         "tests/js/qt-video.test.mjs",
         "tests/js/rnsvg-layout-transport.test.mjs",
         "tests/js/rnsvg-overlay-render.test.mjs",
+        "tests/js/run-desktop.test.mjs",
         "tests/js/shell-quote-security.test.mjs",
         "tests/js/worklets-frame-probe.test.mjs",
         "tests/native/qt-rnsvg-fabric/rnsvg-image-fixture.js",
