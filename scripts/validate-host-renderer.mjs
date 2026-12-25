@@ -10,6 +10,7 @@ const preset = 'linux-host-renderer';
 const build = path.resolve('build', preset);
 const expectedTests = [
   'rnqnx_g0_cxx20_probe',
+  'rnqnx_gesture_core_test',
   'qnx_screen_surface_host_test',
   'rnqnx_hermes_probe',
   'rnqnx_hermes_build_mode',
@@ -94,6 +95,7 @@ if (/^RNQNX_ENABLE_WINDOW_API:BOOL=ON$/m.test(cache)) {
 const workletsTests = [
   'rnqnx_worklets_integration_host_test',
   'rnqnx_worklets_rejects_missing_bootstrap',
+  'rnqnx_gesture_qt_input_test',
 ];
 const workletsEnabled = ['WORKLETS', 'REANIMATED', 'GESTURE_HANDLER'].every((feature) =>
   new RegExp(`^RNQNX_ENABLE_${feature}:BOOL=ON$`, 'm').test(cache)
