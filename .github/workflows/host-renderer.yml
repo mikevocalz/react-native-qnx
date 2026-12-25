@@ -113,6 +113,7 @@ jobs:
             -DRNQNX_ENABLE_WINDOW_API=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_NITRO_QT_DISPATCHER=${{ matrix.input-lifecycle }} \
             -DRNQNX_NITRO_CORE_ROOT="$PWD/build/window-nitro-core" \
+            -DRNQNX_ENABLE_NITRO_HYBRID_VIEWS=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_SVG=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_RNSVG=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_QT_NATIVE_UI=${{ matrix.input-lifecycle }} \

@@ -144,7 +144,8 @@ function(rnqnx_add_qt_views_target)
   target_link_libraries(rnqnx_views_qt PUBLIC Qt6::Quick Qt6::Qml Qt6::Gui rnqnx_text_font)
   target_compile_definitions(rnqnx_views_qt PUBLIC
     RNQNX_ENABLE_QT_SVG=$<BOOL:${RNQNX_ENABLE_QT_SVG}>
-    RNQNX_ENABLE_QT_VIDEO=$<BOOL:${RNQNX_ENABLE_QT_VIDEO}>)
+    RNQNX_ENABLE_QT_VIDEO=$<BOOL:${RNQNX_ENABLE_QT_VIDEO}>
+    RNQNX_ENABLE_NITRO_HYBRID_VIEWS=$<BOOL:${RNQNX_ENABLE_NITRO_HYBRID_VIEWS}>)
   if(RNQNX_ENABLE_QT_VIDEO)
     target_link_libraries(rnqnx_views_qt PUBLIC rnqnx_qt_video)
   endif()
@@ -232,6 +233,13 @@ function(rnqnx_add_fabric_adapter_target)
     Qt6::Network
   )
   set_target_properties(rnqnx_fabric_adapter PROPERTIES AUTOMOC ON)
+  if(RNQNX_ENABLE_NITRO_HYBRID_VIEWS)
+    # The Nitro-free registry; cmake/RnqnxNitroHybridViews.cmake adds the
+    # Nitro headers and the host test.
+    target_sources(rnqnx_fabric_adapter PRIVATE
+      "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/NitroHybridViews.cpp"
+      "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/NitroHybridViews.h")
+  endif()
   if(RNQNX_ENABLE_RIVE)
     set(rive_generated "${RNQNX_REACT_QT_ROOT}/vnext/generated/react/renderer/components/RnqnxRive")
     target_sources(rnqnx_fabric_adapter PRIVATE
