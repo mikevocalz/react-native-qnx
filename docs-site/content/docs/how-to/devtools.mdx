@@ -1,0 +1,65 @@
+---
+title: Debug JavaScript with React Native DevTools
+description: Build the experimental React Native DevTools support into a host development client, turn it on with --inspector, and open the debugger from Metro.
+---
+
+[React Native DevTools](https://reactnative.dev/docs/react-native-devtools) is the debugger the official platforms use. The development client can connect to it through Metro's inspector proxy, using React Native 0.88.2's own `jsinspector-modern` and Hermes's CDP agent, the same stack as iOS and Android.
+
+<Callout type="warn">
+  Experimental, off by default and host-only (Linux and macOS). It was checked without a JavaScript
+  runtime against React Native 0.88.2's real inspector proxy and in a host test. It was not run with
+  Hermes and an app, not built for QNX and not run on the Pi 400. Breakpoints, stepping and the
+  console are wired to Hermes but untested.
+</Callout>
+
+## Prerequisites
+
+- A host build of the development client with Hermes and the renderer: a Debug build, or React Native's `REACT_NATIVE_DEBUG_OPTIMIZED=ON`. React Native compiles its debugger only then, and configure stops otherwise.
+- Metro, started the way [debug and iterate](/docs/how-to/debugging) describes.
+
+## 1. Build it in
+
+```bash
+# Linux; linux-host-renderer is a Debug build with Hermes and the renderer.
+cmake --preset linux-host-renderer \
+  -DRNQNX_ENABLE_WEBSOCKETS=ON -DRNQNX_ENABLE_DEV_SUPPORT=ON -DRNQNX_ENABLE_INSPECTOR=ON
+# macOS
+cmake --preset macos-host-tests -DRNQNX_BUILD_HERMES=ON -DRNQNX_FETCH_REACT_NATIVE_DEPS=ON \
+  -DRNQNX_ENABLE_WEBSOCKETS=ON -DRNQNX_ENABLE_DEV_SUPPORT=ON -DRNQNX_ENABLE_INSPECTOR=ON
+```
+
+`RNQNX_ENABLE_INSPECTOR` needs `RNQNX_ENABLE_DEV_SUPPORT`, so a release build never contains it. Qt WebSockets is already required by the development client. A QNX configure is rejected.
+
+## 2. Run with --inspector
+
+Building it in opens no socket. Ask for it when you start the app, together with a dev server:
+
+```bash
+./build/bin/rnqnx_playground_host --dev-server http://127.0.0.1:8081 --inspector
+```
+
+`RNQNX_INSPECTOR=1` in the environment does the same. Without `--dev-server` the app exits with `RNQNX_INSPECTOR_ERROR --inspector needs --dev-server`.
+
+## 3. Open DevTools
+
+Press `j` in the Metro or Expo CLI terminal. The page is titled `<app id> (<host name>)`.
+
+### What you should see
+
+The app prints `RNQNX_INSPECTOR_DEVICE <id>` at start. Metro's `/json/list` lists one page for it with the description `React Native Bridgeless [C++ connection]`. Reloading from DevTools reloads the app as `r` does (the playground's reload wiring is syntax-checked only).
+
+## What is not implemented
+
+- Network panel, screenshots and emulated media: DevTools gets a CDP error or an empty result.
+- Sources come from Metro's proxy, not the app (`nativeSourceCodeFetching` is false).
+- The element inspector stays a no-op.
+- With JavaScript on the GUI thread, the default, the window cannot draw while paused, so the "Paused in debugger" banner is not seen.
+
+## Security
+
+Anyone who can reach Metro's inspector proxy can run JavaScript in the app. Use it only on a lab network, as with the development client.
+
+## Reference
+
+- [React Native DevTools in the repository](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/getting-started/devtools.md): threads, teardown and evidence.
+- [React Native DevTools](https://reactnative.dev/docs/react-native-devtools) on reactnative.dev.

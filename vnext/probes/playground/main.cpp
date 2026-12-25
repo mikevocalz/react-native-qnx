@@ -40,6 +40,9 @@
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QnxLinkingModule.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
+#if RNQNX_ENABLE_FRAME_TRACE
+#include "react-native-qnx/runtime/RuntimeTraceOutput.h"
+#endif
 #if RNQNX_ENABLE_WORKLETS
 #include "react-native-qnx/worklets/QtWorkletsPlatform.h"
 #endif
@@ -79,6 +82,9 @@
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 #if RNQNX_ENABLE_DEV_SUPPORT
 #include "react-native-qnx/runtime/QnxDevSupport.h"
+#endif
+#if RNQNX_ENABLE_INSPECTOR
+#include "react-native-qnx/runtime/QnxInspector.h"
 #endif
 
 #ifdef RNQNX_CONSUMER_EXPO_HEADER
@@ -486,6 +492,11 @@ int main(int argc, char** argv) {
       QStringLiteral("Export bounded native diagnostics after host shutdown (new file only)."),
       QStringLiteral("path"));
   parser.addOption(traceOption);
+  const QCommandLineOption traceChromeOption(QStringLiteral("trace-chrome"),
+      QStringLiteral("Export the same diagnostics as Chrome Trace Event JSON for Perfetto "
+                     "or chrome://tracing after host shutdown (new file only)."),
+      QStringLiteral("path"));
+  parser.addOption(traceChromeOption);
 #endif
   parser.addOption(fullscreenOption);
   // Window-chrome receipt: ask the QPA whether it can start a system move or
@@ -589,6 +600,14 @@ int main(int argc, char** argv) {
       QStringLiteral("name"));
   parser.addOption(devServerOption);
   parser.addOption(devEntryOption);
+#endif
+#if RNQNX_ENABLE_INSPECTOR
+  // React Native DevTools (docs/getting-started/devtools.md): only when asked,
+  // with --inspector or RNQNX_INSPECTOR=1, and only with a dev server.
+  const QCommandLineOption inspectorOption(QStringLiteral("inspector"),
+      QStringLiteral("Make the app debuggable with React Native DevTools through the dev server's "
+                     "inspector proxy (press j in Metro). Needs --dev-server."));
+  parser.addOption(inspectorOption);
 #endif
   parser.process(app);
   bool validSettle = false;
@@ -714,6 +733,14 @@ int main(int argc, char** argv) {
   const bool devMode = devServer.has_value();
 #else
   constexpr bool devMode = false;
+#endif
+#if RNQNX_ENABLE_INSPECTOR
+  const bool inspectorRequested = parser.isSet(inspectorOption) ||
+      qEnvironmentVariable("RNQNX_INSPECTOR") == QLatin1String("1");
+  if (inspectorRequested && !devMode) {
+    std::fprintf(stderr, "RNQNX_INSPECTOR_ERROR --inspector needs --dev-server\n");
+    return 2;
+  }
 #endif
 
   std::optional<std::string> launchURL;
@@ -1123,11 +1150,17 @@ int main(int argc, char** argv) {
 #endif
 #if RNQNX_ENABLE_FRAME_TRACE
   std::shared_ptr<rnqnx::runtime::RuntimeTrace> trace;
-  if (parser.isSet(traceOption)) trace = std::make_shared<rnqnx::runtime::RuntimeTrace>(16384);
+  if (parser.isSet(traceOption) || parser.isSet(traceChromeOption)) {
+    trace = std::make_shared<rnqnx::runtime::RuntimeTrace>(16384);
+  }
 #endif
 #if RNQNX_ENABLE_DEV_SUPPORT
   // Kept across reloads: each reload builds a new React host underneath it.
   std::unique_ptr<rnqnx::runtime::QnxDevSupport> dev;
+#if RNQNX_ENABLE_INSPECTOR
+  // Declared after `dev`, so it goes first: its callbacks reach `dev`.
+  std::unique_ptr<rnqnx::runtime::QnxInspector> inspector;
+#endif
   bool reloadRequested = false;
   // Only quit the application loop from inside it: an exit() while
   // fetchBundle's own loop runs would also make every later nested loop
@@ -1153,6 +1186,30 @@ int main(int argc, char** argv) {
           reloadRequested = true;
           if (inApplicationLoop) QCoreApplication::exit(0);
         });
+#if RNQNX_ENABLE_INSPECTOR
+    if (inspectorRequested) {
+      // One debuggable page for the window, kept across reloads like `dev`.
+      rnqnx::runtime::QnxInspector::Options inspectorOptions;
+      inspectorOptions.server = *devServer;
+      inspectorOptions.appId = identity.appId.isEmpty()
+          ? rnqnx::runtime::defaultApplicationId() : identity.appId;
+      inspectorOptions.appName = identity.displayName;
+      inspectorOptions.onReload = [devPtr = dev.get()]() {
+        devPtr->requestReload(QStringLiteral("DevTools"));
+      };
+      inspectorOptions.onPausedMessage = [devPtr = dev.get()](const std::optional<QString>& message) {
+        if (message) {
+          devPtr->showMessage(*message, QColor(QStringLiteral("#000000")),
+                              QColor(QStringLiteral("#ffd54f")));
+        } else {
+          devPtr->hideMessage();
+        }
+      };
+      inspector = std::make_unique<rnqnx::runtime::QnxInspector>(std::move(inspectorOptions));
+      std::printf("RNQNX_INSPECTOR_DEVICE %s\n", inspector->deviceId().toUtf8().constData());
+      std::fflush(stdout);
+    }
+#endif
     // The bundle comes over the network, so show the window (and its loading
     // banner) first.
     if (parser.isSet(fullscreenOption)) {
@@ -1284,6 +1341,13 @@ int main(int argc, char** argv) {
         });
     host.installGlobalEvalWithSourceUrl();
   }
+#endif
+#if RNQNX_ENABLE_INSPECTOR
+  // Before anything runs in the runtime, so DevTools sees every script and
+  // log. Declared after `host`: it ends its registration before the host goes
+  // (and the host's teardown hook ends it anyway).
+  std::optional<rnqnx::runtime::QnxInspectorRuntime> inspectorRuntime;
+  if (inspector) inspectorRuntime.emplace(*inspector, host);
 #endif
 #ifdef RNQNX_PLAYGROUND_NITRO_QNX
 #ifdef RNQNX_CONSUMER_NITRO_HEADER
@@ -1721,24 +1785,24 @@ int main(int argc, char** argv) {
   }
 #if RNQNX_ENABLE_FRAME_TRACE
   if (trace) {
-    try {
-      const auto snapshot = trace->freeze();
-      std::ostringstream encoded;
-      rnqnx::runtime::RuntimeTrace::writeJson(snapshot, encoded);
-      const auto bytes = encoded.str();
-      QFile file(parser.value(traceOption));
-      if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly,
-                     QFileDevice::ReadOwner | QFileDevice::WriteOwner) ||
-          file.write(bytes.data(), static_cast<qint64>(bytes.size())) != static_cast<qint64>(bytes.size()) ||
-          !file.flush()) {
-        std::fprintf(stderr, "RNQNX_TRACE_EXPORT_FAILED\n");
+    // The host is gone, so every producer has stopped; freeze once and write
+    // each requested format from the same snapshot.
+    const auto snapshot = trace->freeze();
+    using rnqnx::runtime::TraceFileFormat;
+    for (const auto& [option, format] : {std::pair{&traceOption, TraceFileFormat::Native},
+                                         std::pair{&traceChromeOption, TraceFileFormat::Chrome}}) {
+      if (!parser.isSet(*option)) continue;
+      try {
+        rnqnx::runtime::exportTraceFile(snapshot, format,
+                                        QFile::encodeName(parser.value(*option)).toStdString());
+      } catch (const std::exception&) {
+        std::fprintf(stderr, "RNQNX_TRACE_EXPORT_FAILED format=%s\n",
+                     format == TraceFileFormat::Chrome ? "chrome" : "native");
         return 1;
       }
-      std::printf("RNQNX_TRACE_EXPORTED records=%zu dropped=%llu\n", snapshot.events.size(),
-                  static_cast<unsigned long long>(snapshot.dropped));
-    } catch (const std::exception&) {
-      std::fprintf(stderr, "RNQNX_TRACE_EXPORT_FAILED\n");
-      return 1;
+      std::printf("RNQNX_TRACE_EXPORTED records=%zu dropped=%llu format=%s\n", snapshot.events.size(),
+                  static_cast<unsigned long long>(snapshot.dropped),
+                  format == TraceFileFormat::Chrome ? "chrome" : "native");
     }
   }
 #endif

@@ -94,6 +94,11 @@ class QtSchedulerDelegate final : public facebook::react::SchedulerDelegate {
 
   using MountReporter = std::function<void(facebook::react::SurfaceId)>;
   void setMountReporter(MountReporter reporter);
+#if RNQNX_ENABLE_FRAME_TRACE
+  /// Records Fabric commit/layout/diff (React Native's telemetry) and mount
+  /// spans per transaction. Set once, before the first transaction.
+  void setTrace(std::shared_ptr<RuntimeTrace> trace);
+#endif
 
   /// Failures from the most recent mount, empty when everything applied.
   const std::vector<fabric::MutationFailure>& lastFailures() const;
@@ -150,6 +155,9 @@ class QtSchedulerDelegate final : public facebook::react::SchedulerDelegate {
   fabric::QtTouchDispatcher* touchDispatcher_{nullptr};
   std::vector<fabric::MutationFailure> lastFailures_;
   int mountedTransactionCount_{0};
+#if RNQNX_ENABLE_FRAME_TRACE
+  std::shared_ptr<RuntimeTrace> trace_;
+#endif
 };
 
 /// Registers the component descriptors this platform can mount.
