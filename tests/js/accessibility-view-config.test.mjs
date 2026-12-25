@@ -46,6 +46,11 @@ for (const prop of [
   'accessibilityState',
   'accessibilityActions',
   'onAccessibilityAction',
+  'accessibilityValue',
+  'role',
+  'accessibilityElementsHidden',
+  'importantForAccessibility',
+  'accessibilityLiveRegion',
   'onClick',
   'onClickCapture',
 ]) {
@@ -61,7 +66,6 @@ assert.equal(config.validAttributes.style, styles);
 assert.equal(config.validAttributes.onResponderGrant, true);
 assert.equal(config.directEventTypes.topLayout.registrationName, 'onLayout');
 assert.equal(config.directEventTypes.topAccessibilityTap, undefined);
-assert.equal(config.validAttributes.accessibilityValue, undefined);
 // Core RN expects the structured values unchanged, rather than a bespoke diff
 // or serializer. Native adapters still gate interpretation/delivery separately.
 const props = {
@@ -72,6 +76,10 @@ const props = {
   accessibilityRole: 'button',
   accessibilityState: { disabled: true, selected: true, checked: 'mixed' },
   accessibilityActions: [{ name: 'activate', label: 'Synthetic activation' }],
+  accessibilityValue: { min: 0, max: 10, now: 4 },
+  role: 'slider',
+  importantForAccessibility: 'no-hide-descendants',
+  accessibilityLiveRegion: 'polite',
 };
 const admitted = Object.fromEntries(
   Object.entries(props).filter(([name]) => config.validAttributes[name] === true)
@@ -79,4 +87,5 @@ const admitted = Object.fromEntries(
 assert.deepEqual(admitted, props);
 assert.equal(admitted.accessibilityState, props.accessibilityState);
 assert.equal(admitted.accessibilityActions, props.accessibilityActions);
+assert.equal(admitted.accessibilityValue, props.accessibilityValue);
 console.log('BaseViewConfig admits standard accessibility props and direct action events.');

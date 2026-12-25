@@ -106,6 +106,7 @@ if (process.platform === 'linux') {
     );
     const accessibilityTests = [
       'rnqnx_accessibility_view_test',
+      'rnqnx_accessibility_semantics_test',
       'rnqnx_accessibility_action_probe',
       'rnqnx_accessibility_action_native_test',
       'rnqnx_accessibility_action_rejects_interception',
