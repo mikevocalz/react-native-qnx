@@ -777,6 +777,27 @@ class WindowChromeQuickTest : public QObject {
     QVERIFY(!other.forwardedToRunningInstance());
   }
 
+  // A second launch with a deep-link URL hands it to the first, which also
+  // shows its window; line breaks cannot smuggle a second command.
+  void singleInstanceForwardsURL() {
+    const QString appId = QStringLiteral("org.rnqnx.url%1").arg(QCoreApplication::applicationPid());
+    SingleInstance first(appId);
+    QVERIFY(first.listen());
+    QSignalSpy urls(&first, &SingleInstance::urlRequested);
+    QSignalSpy restored(&first, &SingleInstance::restoreRequested);
+    QSignalSpy quits(&first, &SingleInstance::quitRequested);
+    SingleInstance second(appId);
+    QVERIFY(second.forwardedURLToRunningInstance(QStringLiteral("photos://asset/42?from=camera")));
+    QTRY_COMPARE(urls.count(), 1);
+    QCOMPARE(urls.at(0).at(0).toString(), QStringLiteral("photos://asset/42?from=camera"));
+    QTRY_COMPARE(restored.count(), 1);
+    QVERIFY(!second.forwardedURLToRunningInstance(QStringLiteral("photos://a\nquit")));
+    QCoreApplication::processEvents();
+    QCOMPARE(quits.count(), 0);
+    SingleInstance nobody(appId + QStringLiteral("x"));
+    QVERIFY(!nobody.forwardedURLToRunningInstance(QStringLiteral("photos://asset/1")));
+  }
+
   // Dev, debug and preview ids reduce to the base id, so every build of one
   // app uses one socket; the name has no uid in it.
   // The socket an identity-less playground listens on is the one --restore-only

@@ -38,6 +38,7 @@
 #endif
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
+#include "react-native-qnx/runtime/QnxLinkingModule.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
 #if RNQNX_ENABLE_WORKLETS
 #include "react-native-qnx/worklets/QtWorkletsPlatform.h"
@@ -520,6 +521,11 @@ int main(int argc, char** argv) {
   parser.addOption(timingNotchesOption);
   parser.addOption(timingGapOption);
 #endif
+  // Deep-link input: Linking.getInitialURL() resolves it. With window chrome,
+  // a running copy of the app gets it as a Linking `url` event instead.
+  const QCommandLineOption urlOption(QStringLiteral("url"),
+      QStringLiteral("Open the app at this deep-link URL (scheme:...)."), QStringLiteral("url"));
+  parser.addOption(urlOption);
 #if RNQNX_ENABLE_WINDOW_CHROME
   // One instance per app (build variants share it). Default: a second launch
   // restores the running window and exits.
@@ -710,6 +716,16 @@ int main(int argc, char** argv) {
   constexpr bool devMode = false;
 #endif
 
+  std::optional<std::string> launchURL;
+  if (parser.isSet(urlOption)) {
+    launchURL = parser.value(urlOption).toStdString();
+    if (!rnqnx::runtime::isAcceptableLinkURL(*launchURL)) {
+      std::fprintf(stderr, "RNQNX_LINK_URL_ERROR not an acceptable deep-link URL: %s\n",
+                   launchURL->c_str());
+      return 2;
+    }
+  }
+
 #if RNQNX_ENABLE_WINDOW_CHROME || RNQNX_ENABLE_DEV_SUPPORT
   // Set when a later `--replace` launch asked this instance to quit. Only the
   // window-chrome single-instance handler sets it, but the development loops
@@ -721,6 +737,11 @@ int main(int argc, char** argv) {
   // script) brings back the running copy, including after minimize, instead
   // of starting a second one. Screenshot runs are one-shot and skip this.
   std::unique_ptr<rnqnx::window::SingleInstance> singleInstance;
+  // A launch with --url hands it to the running copy; without, it restores it.
+  const auto forwardLaunch = [&](rnqnx::window::SingleInstance& instance) {
+    return launchURL ? instance.forwardedURLToRunningInstance(QString::fromStdString(*launchURL))
+                     : instance.forwardedToRunningInstance();
+  };
   // An app with no identity of its own (the playground) keys on a stable
   // default id, so --restore-only and --stop-running still find it. Its
   // one-shot timing runs stay outside, as screenshot runs do.
@@ -748,7 +769,7 @@ int main(int argc, char** argv) {
         std::printf("RNQNX_SINGLE_INSTANCE stopped %s\n", instanceId.toUtf8().constData());
         return 0;
       }
-    } else if (singleInstance->forwardedToRunningInstance()) {
+    } else if (forwardLaunch(*singleInstance)) {
       std::printf("RNQNX_SINGLE_INSTANCE restored the running %s\n",
                   instanceId.toUtf8().constData());
       return 0;
@@ -765,7 +786,7 @@ int main(int argc, char** argv) {
       bool restored = false;
       const int attempts = singleInstance->failedBecauseOwned() ? 10 : 1;
       for (int attempt = 0; attempt < attempts && !restored; ++attempt) {
-        restored = singleInstance->forwardedToRunningInstance();
+        restored = forwardLaunch(*singleInstance);
         if (!restored && attempt + 1 < attempts) QThread::msleep(300);
       }
       if (restored) {
@@ -1346,6 +1367,7 @@ int main(int argc, char** argv) {
 #ifdef RNQNX_ENABLE_GPU_BINDINGS
   rnqnx::gpu::attach(host, static_cast<float>(window.devicePixelRatio()));
 #endif
+  host.setInitialURL(launchURL);
   host.installTurboModuleBinding();
   host.installComponentProvider();
   host.installPlatformConstants();
@@ -1501,6 +1523,13 @@ int main(int argc, char** argv) {
   rnqnx::playground::followSurfaceSize(window, *mountRoot, host, adapter, kSurfaceId, surfaceResize);
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (singleInstance) {
+    QObject::connect(singleInstance.get(), &rnqnx::window::SingleInstance::urlRequested, &window,
+        [&host](const QString& url) {
+          const bool accepted = host.deliverURL(url.toStdString());
+          std::printf("RNQNX_LINK_URL %s %s\n", accepted ? "delivered" : "rejected",
+                      url.toUtf8().constData());
+          std::fflush(stdout);
+        });
     const bool sizeKeepingManager = chrome && chrome->capabilities().clientMoveResize;
     QObject::connect(singleInstance.get(), &rnqnx::window::SingleInstance::restoreRequested,
         &window, [&window, sizeKeepingManager]() {
