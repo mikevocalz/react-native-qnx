@@ -3,7 +3,14 @@
 set -euo pipefail
 
 # Check QNX ELF files against the hardening baseline with the SDP's qchecksec.
-# Usage: scripts/check-qnx-binary-hardening.sh [--require-fortify] <elf> [elf...]
+# Usage: scripts/check-qnx-binary-hardening.sh [--require-fortify]
+#          [--allow-runpath <dir>]... [--stack-protector-build <dir>]...
+#          <file or --tree dir>...
+#
+# --tree <dir> checks every ELF executable and shared library under <dir>
+# (e_type ET_EXEC or ET_DYN; object files, archives and symlinks are skipped,
+# because a symlink's target is checked under its own name when it is in the
+# tree). A tree with no such file fails, so a wrong path cannot pass.
 #
 # qchecksec prints a header line and one row per file:
 #
@@ -13,6 +20,27 @@ set -euo pipefail
 # Required: Full RELRO; "Canary found" or "No canary needed"; "PIE enabled" or
 # "DSO"; "NX enabled" or "DSO"; no RPATH; no RUNPATH. A row this script cannot
 # parse fails, so a change in qchecksec's output cannot pass by accident.
+#
+# qchecksec says "No canary needed" only when a .QNX.command.line section shows
+# -fstack-protector, and nothing in SDP 8.0.5 writes that section. A qcc file
+# with no function that -fstack-protector-strong instruments (no local array,
+# no local whose address is taken) imports no __stack_chk_* symbol and gets
+# "Canary unknown", the same as a file built without the protector. The binary
+# cannot tell the two apart, so the evidence has to come from the build. With
+# --stack-protector-build <ninja build dir> (repeatable), a "Canary unknown"
+# file is looked up by name among that build's targets, and every compile
+# command that goes into it, its dependencies included (ninja -t commands;
+# $NINJA, else ninja), must end up with -fstack-protector-strong or
+# -fstack-protector-all. The file then passes; a file no build names fails.
+#
+# --allow-runpath <dir> accepts a DT_RUNPATH whose entries are all named this
+# way (repeat it for more than one). <dir> must be absolute. The public-source
+# Qt runtime and the app carry DT_RUNPATH /data/qt612-public/lib on purpose
+# (scripts/qt-public/normalize-rpath.py explains why), so their checks pass
+# that directory. An entry not named, a relative or empty entry (the loader
+# reads an empty one as the current directory) and any DT_RPATH still fail.
+# The value is read with $QNX_READELF, else ntoaarch64-readelf or
+# ntox86_64-readelf.
 #
 # qchecksec's FORTIFY column is not used. It reads a .QNX.command.line section
 # that qcc does not write, so it says "FORTIFY unknown" for every qcc binary.
@@ -36,12 +64,53 @@ fail() {
   exit 1
 }
 
+# Prints the ELF executables and shared libraries under $1, sorted. The byte
+# at offset 16 is the low byte of e_type (QNX targets are little-endian):
+# 2 is ET_EXEC, 3 is ET_DYN.
+elf_files_in() {
+  local file magic
+  while IFS= read -r -d '' file; do
+    magic="$(od -An -tx1 -N17 "${file}" 2>/dev/null | tr -d ' \n')"
+    case "${magic}" in
+      7f454c46*02 | 7f454c46*03) printf '%s\n' "${file}" ;;
+    esac
+  done < <(find "$1" -type f -print0 | sort -z)
+}
+
 require_fortify=0
-if [[ "${1:-}" == "--require-fortify" ]]; then
-  require_fortify=1
-  shift
-fi
-[[ "$#" -gt 0 ]] || fail "Pass at least one QNX ELF file."
+allowed_runpaths=()
+stack_protector_builds=()
+binaries=()
+while [[ "$#" -gt 0 ]]; do
+  case "$1" in
+    --require-fortify)
+      require_fortify=1
+      shift
+      ;;
+    --allow-runpath)
+      [[ "$#" -ge 2 && "$2" == /* ]] || fail "--allow-runpath needs an absolute directory."
+      allowed_runpaths+=("${2%/}")
+      shift 2
+      ;;
+    --stack-protector-build)
+      [[ "$#" -ge 2 && -d "$2" ]] || fail "--stack-protector-build needs a directory."
+      stack_protector_builds+=("$2")
+      shift 2
+      ;;
+    --tree)
+      [[ "$#" -ge 2 && -d "$2" ]] || fail "--tree needs a directory."
+      found="$(elf_files_in "$2")"
+      [[ -n "${found}" ]] || fail "No ELF executable or shared library under $2."
+      while IFS= read -r file; do binaries+=("${file}"); done <<<"${found}"
+      shift 2
+      ;;
+    *)
+      binaries+=("$1")
+      shift
+      ;;
+  esac
+done
+[[ "${#binaries[@]}" -gt 0 ]] || fail "Pass at least one QNX ELF file."
 command -v qchecksec >/dev/null 2>&1 ||
   fail "qchecksec is required; source the QNX SDP environment."
 
@@ -56,6 +125,80 @@ if [[ -z "${nm_tool}" ]]; then
 fi
 [[ -n "${nm_tool}" ]] || fail "No QNX nm found (ntoaarch64-nm or ntox86_64-nm); source the QNX SDP environment or set QNX_NM."
 
+readelf_tool="${QNX_READELF:-}"
+if [[ -z "${readelf_tool}" ]]; then
+  for candidate in ntoaarch64-readelf ntox86_64-readelf; do
+    if command -v "${candidate}" >/dev/null 2>&1; then
+      readelf_tool="${candidate}"
+      break
+    fi
+  done
+fi
+
+# Prints the problem, or nothing, for the ninja target $2 of the build in $1:
+# every compile command that goes into it must use -fstack-protector-strong
+# or -fstack-protector-all (the last stack-protector option wins, as in GCC).
+target_stack_protector_problem() {
+  local commands result compiles bad
+  commands="$("${NINJA:-ninja}" -C "$1" -t commands "$2")" || {
+    echo "ninja could not list the commands for $2 in $1"
+    return
+  }
+  result="$(awk '
+    / -c / && /(^|[ \/])(qcc|q\+\+|nto[a-z0-9_]+-g(cc|\+\+)[-0-9.]*) / {
+      n++
+      ok = 0
+      for (i = 1; i <= NF; i++) {
+        if ($i ~ /^-fstack-protector-(strong|all)$/) ok = 1
+        else if ($i ~ /^-f(no-)?stack-protector(-explicit)?$/) ok = 0
+      }
+      if (!ok) for (i = 1; i < NF; i++) if ($i == "-o") { print $(i + 1); break }
+    }
+    END { print "compiles=" n + 0 }' <<<"${commands}")"
+  compiles="$(sed -n 's/^compiles=//p' <<<"${result}")"
+  bad="$(grep -v '^compiles=' <<<"${result}" || true)"
+  if [[ "${compiles}" -eq 0 ]]; then
+    echo "no qcc or q++ compile command goes into $2 in $1"
+  elif [[ -n "${bad}" ]]; then
+    echo "built without -fstack-protector-strong: $(head -n 3 <<<"${bad}" | tr '\n' ' ')"
+  else
+    echo "Stack protector: all ${compiles} compile commands for $1/$2 use it." >&2
+  fi
+}
+
+# Prints the problem, or nothing, for a "Canary unknown" file: it must be a
+# target of one of the --stack-protector-build directories, built with it.
+canary_unknown_problem() {
+  local base build target
+  base="$(basename "$1")"
+  for build in ${stack_protector_builds[@]+"${stack_protector_builds[@]}"}; do
+    target="$("${NINJA:-ninja}" -C "${build}" -t targets all |
+      awk -F': ' -v b="${base}" '{ n = $1; sub(/.*\//, "", n) } n == b { print $1; exit }')"
+    if [[ -n "${target}" ]]; then
+      target_stack_protector_problem "${build}" "${target}"
+      return
+    fi
+  done
+  echo "stack canary is 'Canary unknown' and no --stack-protector-build names ${base}"
+}
+
+# Prints the entries of the file's DT_RUNPATH that are not allowed, one per
+# line; "<empty>" stands for an empty entry.
+disallowed_runpath_entries() {
+  local value entry allowed ok
+  value="$("${readelf_tool}" -d "$1" | sed -n 's/.*(RUNPATH).*Library runpath: \[\(.*\)\]$/\1/p')"
+  IFS=':' read -r -a entries <<<"${value}"
+  [[ "${value}" != *: ]] || entries+=("")
+  [[ "${#entries[@]}" -gt 0 ]] || entries=("")
+  for entry in "${entries[@]}"; do
+    ok=0
+    for allowed in ${allowed_runpaths[@]+"${allowed_runpaths[@]}"}; do
+      [[ "${entry%/}" == "${allowed}" ]] && ok=1
+    done
+    [[ "${ok}" -eq 1 ]] || printf '%s\n' "${entry:-<empty>}"
+  done
+}
+
 unfortified_re='^(printf|fprintf|vprintf|vfprintf|sprintf|vsprintf|dprintf|vdprintf|asprintf|vasprintf|gets'
 unfortified_re+='|wprintf|fwprintf|vwprintf|vfwprintf|swprintf|vswprintf)$'
 
@@ -68,7 +211,7 @@ row_re+='(RUNPATH enabled|RUNPATH disabled)[[:space:]]+'
 row_re+='(FORTIFY enabled|FORTIFY disabled|FORTIFY unknown)[[:space:]]'
 
 failed=0
-for binary in "$@"; do
+for binary in "${binaries[@]}"; do
   [[ -f "${binary}" ]] || fail "Binary does not exist: ${binary}"
   report="$(qchecksec --file="${binary}" --no-color)" || fail "qchecksec failed for ${binary}"
   printf '%s\n' "${report}"
@@ -88,12 +231,25 @@ for binary in "$@"; do
 
   problems=()
   [[ "${relro}" == "Full RELRO" ]] || problems+=("RELRO is '${relro}', need 'Full RELRO'")
-  [[ "${canary}" == "Canary found" || "${canary}" == "No canary needed" ]] ||
+  if [[ "${canary}" == "Canary unknown" && "${#stack_protector_builds[@]}" -gt 0 ]]; then
+    canary_problem="$(canary_unknown_problem "${binary}")"
+    [[ -z "${canary_problem}" ]] || problems+=("${canary_problem}")
+  elif [[ "${canary}" != "Canary found" && "${canary}" != "No canary needed" ]]; then
     problems+=("stack canary is '${canary}'")
+  fi
   [[ "${pie}" == "PIE enabled" || "${pie}" == "DSO" ]] || problems+=("PIE is '${pie}'")
   [[ "${nx}" == "NX enabled" || "${nx}" == "DSO" ]] || problems+=("NX is '${nx}'")
   [[ "${rpath}" == "RPATH disabled" ]] || problems+=("has a DT_RPATH")
-  [[ "${runpath}" == "RUNPATH disabled" ]] || problems+=("has a DT_RUNPATH")
+  if [[ "${runpath}" != "RUNPATH disabled" ]]; then
+    if [[ "${#allowed_runpaths[@]}" -eq 0 ]]; then
+      problems+=("has a DT_RUNPATH")
+    else
+      [[ -n "${readelf_tool}" ]] ||
+        fail "No QNX readelf found (ntoaarch64-readelf or ntox86_64-readelf); set QNX_READELF."
+      bad_entries="$(disallowed_runpath_entries "${binary}" | tr '\n' ' ')"
+      [[ -z "${bad_entries}" ]] || problems+=("DT_RUNPATH has entries not allowed: ${bad_entries% }")
+    fi
+  fi
 
   imports="$("${nm_tool}" -D --undefined-only "${binary}" | awk '{ print $NF }' | sed 's/@.*//')" ||
     fail "${nm_tool} failed for ${binary}"
@@ -119,4 +275,4 @@ for binary in "$@"; do
 done
 
 [[ "${failed}" -eq 0 ]] || fail "QNX binary hardening baseline not met."
-echo "QNX binary hardening checks passed."
+echo "QNX binary hardening checks passed for ${#binaries[@]} file(s)."

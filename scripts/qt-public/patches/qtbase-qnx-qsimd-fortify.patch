@@ -1,0 +1,14 @@
+--- a/src/corelib/global/qsimd.cpp
++++ b/src/corelib/global/qsimd.cpp
+@@ -5,7 +5,11 @@
+ // we need ICC to define the prototype for _rdseed64_step
+ // Qt-Security score:significant reason:default
+ #define __INTEL_COMPILER_USE_INTRINSIC_PROTOTYPES
++// QNX AArch64 (qcc 12.2): the FORTIFY wrappers in stdio.h inline here, so
++// keep _FORTIFY_SOURCE; without it libQt6Core imports printf unchecked.
++#ifndef __aarch64__
+ #undef _FORTIFY_SOURCE      // otherwise, the always_inline from stdio.h fail to inline
++#endif
+ 
+ #include "qsimd_p.h"
+ #include "qalgorithms.h"

@@ -23,6 +23,7 @@ void checkMountingPath(QQmlEngine& engine) {
   rnqnx::views::QtQuickItemFactory factory(engine);
   factory.registerType(QStringLiteral("View"), QByteArray("import QtQuick\nItem { property color backgroundColor: 'transparent' }"));
   factory.registerType(QStringLiteral("TextInput"), QByteArray("import QtQuick\nItem { property color backgroundColor: 'transparent' }"));
+  factory.registerType(QStringLiteral("CustomWidget"), QByteArray("import QtQuick\nItem { property color backgroundColor: 'transparent' }"));
   QtQuickMountingLayer layer(factory, *window.contentItem(), 100);
   require(layer.create(101, QStringLiteral("View")) == MountError::None &&
           layer.insert(100, 101, 0) == MountError::None, "mounted generic View unavailable");
@@ -36,11 +37,36 @@ void checkMountingPath(QQmlEngine& engine) {
   style.accessible = false;
   require(layer.updateStyle(101, style) == MountError::None && iface->text(QAccessible::Name).isEmpty() &&
           item->property("accessibilityLabel").toString().isEmpty(), "mount path retained metadata");
-  // The same ViewStyle application on another component is deliberately excluded.
-  require(layer.create(102, QStringLiteral("TextInput")) == MountError::None, "excluded component unavailable");
+  // A TextInput component without the platform's editors is described as one
+  // editable field; a QML type with no semantics is left alone.
+  require(layer.create(102, QStringLiteral("TextInput")) == MountError::None, "TextInput component unavailable");
   style.accessible = true;
-  require(layer.updateStyle(102, style) == MountError::None &&
-          !QAccessible::queryAccessibleInterface(layer.itemForTag(102)), "non-View received generic semantics");
+  require(layer.updateStyle(102, style) == MountError::None, "TextInput semantics failed");
+  auto* field = QAccessible::queryAccessibleInterface(layer.itemForTag(102));
+  require(field && field->role() == QAccessible::EditableText && field->text(QAccessible::Name) == style.accessibilityLabel,
+          "TextInput did not receive field semantics");
+  require(layer.create(103, QStringLiteral("CustomWidget")) == MountError::None, "excluded component unavailable");
+  require(layer.updateStyle(103, style) == MountError::None &&
+          !QAccessible::queryAccessibleInterface(layer.itemForTag(103)), "untyped component received semantics");
+  // An animation frame carries no accessibility props and must not clear them.
+  ViewStyle animated;
+  animated.carriesAccessibility = false;
+  animated.opacity = 0.5F;
+  require(layer.updateStyle(102, animated) == MountError::None && field->text(QAccessible::Name) == style.accessibilityLabel,
+          "partial update cleared semantics");
+  // Fabric applies props before it inserts, so a View mounted under one that
+  // hides its descendants leaves the tree on insert, and comes back on a move.
+  ViewStyle backdrop = style;
+  backdrop.accessibilityHidden = true;
+  backdrop.accessibilityHidesDescendants = true;
+  require(layer.create(104, QStringLiteral("View")) == MountError::None && layer.insert(100, 104, 1) == MountError::None &&
+          layer.updateStyle(104, backdrop) == MountError::None, "hiding View unavailable");
+  require(layer.create(105, QStringLiteral("View")) == MountError::None && layer.updateStyle(105, style) == MountError::None &&
+          exposedAccessibilityNode(*layer.itemForTag(105)) == layer.itemForTag(105), "detached View not exposed");
+  require(layer.insert(104, 105, 0) == MountError::None && !exposedAccessibilityNode(*layer.itemForTag(105)),
+          "View inserted under no-hide-descendants stayed exposed");
+  require(layer.remove(104, 105, 0) == MountError::None && layer.insert(100, 105, 2) == MountError::None &&
+          exposedAccessibilityNode(*layer.itemForTag(105)) == layer.itemForTag(105), "moved View stayed hidden");
   const auto id = QAccessible::uniqueId(iface);
   require(layer.destroy(101) == MountError::None && !QAccessible::accessibleInterface(id), "mount deletion retained interface");
 }

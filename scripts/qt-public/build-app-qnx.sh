@@ -67,3 +67,7 @@ targets=${APP_TARGETS:-rnqnx_playground_qnx}
 # shellcheck disable=SC2086
 cmake --build "$build" --target $targets --parallel "${JOBS:-4}"
 for t in $targets; do ls -l "$build/bin/$t" 2>/dev/null || find "$build" -maxdepth 6 -type f -name "$t" -exec ls -l {} +; done
+# Hardening and FORTIFY for every executable and shared library the build made,
+# and for the Hermes libraries it links or the runner carries.
+bash "$QT_PUBLIC_SCRIPTS/../check-qnx-binary-hardening.sh" --require-fortify \
+  --allow-runpath "$runpath" --tree "$build/bin" --tree "$HERMES_QNX_DIR/lib"

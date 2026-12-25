@@ -9,6 +9,7 @@
     "cross-build-windows",
     "deploy-over-ssh",
     "debugging",
+    "accessibility",
     "screenshot-device",
     "profile-with-perfetto",
     "rnqnx-inject",
