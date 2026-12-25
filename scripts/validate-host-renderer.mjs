@@ -83,6 +83,12 @@ for (const [feature, name] of [
   if (enabled) expectedTests.push(name);
   else disabledQtTests.push(name);
 }
+// A Nitro HybridView (camera.PreviewView-shaped) mounted through Fabric.
+if (/^RNQNX_ENABLE_NITRO_HYBRID_VIEWS:BOOL=ON$/m.test(cache)) {
+  expectedTests.push('rnqnx_nitro_hybrid_view_host_test');
+} else {
+  disabledQtTests.push('rnqnx_nitro_hybrid_view_host_test');
+}
 if (/^RNQNX_ENABLE_WINDOW_API:BOOL=ON$/m.test(cache)) {
   expectedTests.push(
     'rnqnx_window_api',
