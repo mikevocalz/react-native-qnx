@@ -34,6 +34,7 @@ struct MutationFailure {
 
 class QtAccessibilityActivation;
 class QtImageBridge;
+class QtScrollEventThrottle;
 class QtSwitchBridge;
 class QtSvgBridge;
 
@@ -135,6 +136,7 @@ class ShadowViewMutationAdapter {
   /// Connects a scrollable item's position changes to its shadow view's
   /// ScrollViewEventEmitter, so `onScroll` reaches JavaScript.
   void connectScrollEvents(const facebook::react::ShadowView& view);
+  void applyScrollEventThrottle(const facebook::react::ShadowView& view);
 
   /// Connects a switch item's value changes to its shadow view's
   /// SwitchEventEmitter, so `onValueChange` reaches JavaScript.
@@ -157,6 +159,8 @@ class ShadowViewMutationAdapter {
   /// Tags whose scroll signals are already connected, so a second Update does
   /// not attach a duplicate handler.
   QSet<Tag> scrollConnected_;
+  /// Each ScrollView's onScroll rate limiter, so prop updates can change it.
+  QHash<Tag, QPointer<QtScrollEventThrottle>> scrollThrottles_;
   /// Tags whose text-change signal is already connected, for the same reason.
   QSet<Tag> textInputConnected_;
   /// Switch bridges, indexed by tag, so `applySwitch` can pre-arm the guard.

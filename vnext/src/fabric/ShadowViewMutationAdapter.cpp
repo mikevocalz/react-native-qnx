@@ -12,6 +12,7 @@
 
 #include "react-native-qnx/fabric/QtImageBridge.h"
 #include "react-native-qnx/fabric/QtScrollBridge.h"
+#include "react-native-qnx/fabric/QtScrollEventThrottle.h"
 #include "react-native-qnx/fabric/QtSwitchBridge.h"
 #include "react-native-qnx/fabric/QtModalBridge.h"
 #if RNQNX_ENABLE_QT_VIDEO
@@ -1067,12 +1068,21 @@ void ShadowViewMutationAdapter::connectScrollEvents(const ShadowView& view) {
     emitter->onScrollEndDrag(event);
   };
 
-  // The bridge is parented to the item, so it dies with it.
-  auto* scrollBridge = new QtScrollBridge(emitScroll, item);
+  // The throttle is parented to the item, so it dies with it. It honours
+  // scrollEventThrottle (set in applyScrollEventThrottle) and flushes a
+  // coalesced offset when a drag, flick or movement ends. Those flush
+  // connections come before the end-event bridges below, and Qt calls slots in
+  // connection order, so the final onScroll precedes onScrollEndDrag and
+  // onMomentumScrollEnd.
+  auto* throttle = new QtScrollEventThrottle(emitScroll, item);
+  scrollThrottles_.insert(view.tag, throttle);
   QObject::connect(
-      item, SIGNAL(contentXChanged()), scrollBridge, SLOT(notify()));
+      item, SIGNAL(contentXChanged()), throttle, SLOT(notify()));
   QObject::connect(
-      item, SIGNAL(contentYChanged()), scrollBridge, SLOT(notify()));
+      item, SIGNAL(contentYChanged()), throttle, SLOT(notify()));
+  QObject::connect(item, SIGNAL(dragEnded()), throttle, SLOT(flush()));
+  QObject::connect(item, SIGNAL(flickEnded()), throttle, SLOT(flush()));
+  QObject::connect(item, SIGNAL(movementEnded()), throttle, SLOT(flush()));
 
   auto* beginDragBridge = new QtScrollBridge(emitScrollBeginDrag, item);
   QObject::connect(
@@ -1091,6 +1101,14 @@ void ShadowViewMutationAdapter::connectScrollEvents(const ShadowView& view) {
       item, SIGNAL(flickEnded()), momentumEndBridge, SLOT(notify()));
 
   scrollConnected_.insert(view.tag);
+}
+
+void ShadowViewMutationAdapter::applyScrollEventThrottle(const ShadowView& view) {
+  const auto throttle = scrollThrottles_.value(view.tag);
+  if (throttle.isNull()) return;
+  const auto* scrollProps =
+      dynamic_cast<const facebook::react::BaseScrollViewProps*>(view.props.get());
+  throttle->setIntervalMs(scrollProps != nullptr ? scrollProps->scrollEventThrottle : 0.0);
 }
 
 ShadowViewMutationAdapter::~ShadowViewMutationAdapter() {
@@ -1214,6 +1232,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       registerEventEmitter(view);
       if (const auto& observer = viewObserver()) observer(view, false);
       connectScrollEvents(view);
+      applyScrollEventThrottle(view);
       connectTextInputEvents(view);
       connectSwitchEvents(view);
       connectImageEvents(view);
@@ -1257,6 +1276,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       textInputConnected_.remove(mutation.oldChildShadowView.tag);
 #endif
       switchBridges_.remove(mutation.oldChildShadowView.tag);
+      scrollThrottles_.remove(mutation.oldChildShadowView.tag);
       modalViews_.remove(mutation.oldChildShadowView.tag);
       modalBridges_.remove(mutation.oldChildShadowView.tag);
       imageBridges_.remove(mutation.oldChildShadowView.tag);
@@ -1300,6 +1320,7 @@ MountError ShadowViewMutationAdapter::applyOne(
 #endif
       registerEventEmitter(view);
       if (const auto& observer = viewObserver()) observer(view, false);
+      applyScrollEventThrottle(view);
       const MountError layoutError =
           layer_.updateLayout(view.tag, toLayoutFrame(view.layoutMetrics));
       if (layoutError != MountError::None) {
