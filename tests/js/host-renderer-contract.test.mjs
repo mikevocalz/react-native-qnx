@@ -24,6 +24,7 @@ if (process.platform === 'linux') {
     'rnqnx_rn_headers_probe',
     'shadow_view_mutation_adapter_host_test',
     'shadow_tree_mounting_host_test',
+    'rnqnx_legend_grid_host_test',
     'qtquick_mounting_layer_host_test',
     'rnqnx_qtquick_host_probe',
     'rnqnx_playground_rejects_reported_fatal',
