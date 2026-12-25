@@ -82,6 +82,9 @@
 #if RNQNX_ENABLE_DEV_SUPPORT
 #include "react-native-qnx/runtime/QnxDevSupport.h"
 #endif
+#if RNQNX_ENABLE_INSPECTOR
+#include "react-native-qnx/runtime/QnxInspector.h"
+#endif
 
 #ifdef RNQNX_CONSUMER_EXPO_HEADER
 #include RNQNX_CONSUMER_EXPO_HEADER
@@ -592,6 +595,14 @@ int main(int argc, char** argv) {
   parser.addOption(devServerOption);
   parser.addOption(devEntryOption);
 #endif
+#if RNQNX_ENABLE_INSPECTOR
+  // React Native DevTools (docs/getting-started/devtools.md): only when asked,
+  // with --inspector or RNQNX_INSPECTOR=1, and only with a dev server.
+  const QCommandLineOption inspectorOption(QStringLiteral("inspector"),
+      QStringLiteral("Make the app debuggable with React Native DevTools through the dev server's "
+                     "inspector proxy (press j in Metro). Needs --dev-server."));
+  parser.addOption(inspectorOption);
+#endif
   parser.process(app);
   bool validSettle = false;
   const int settleMs = parser.value(settleOption).toInt(&validSettle);
@@ -716,6 +727,14 @@ int main(int argc, char** argv) {
   const bool devMode = devServer.has_value();
 #else
   constexpr bool devMode = false;
+#endif
+#if RNQNX_ENABLE_INSPECTOR
+  const bool inspectorRequested = parser.isSet(inspectorOption) ||
+      qEnvironmentVariable("RNQNX_INSPECTOR") == QLatin1String("1");
+  if (inspectorRequested && !devMode) {
+    std::fprintf(stderr, "RNQNX_INSPECTOR_ERROR --inspector needs --dev-server\n");
+    return 2;
+  }
 #endif
 
 #if RNQNX_ENABLE_WINDOW_CHROME || RNQNX_ENABLE_DEV_SUPPORT
@@ -1117,6 +1136,10 @@ int main(int argc, char** argv) {
 #if RNQNX_ENABLE_DEV_SUPPORT
   // Kept across reloads: each reload builds a new React host underneath it.
   std::unique_ptr<rnqnx::runtime::QnxDevSupport> dev;
+#if RNQNX_ENABLE_INSPECTOR
+  // Declared after `dev`, so it goes first: its callbacks reach `dev`.
+  std::unique_ptr<rnqnx::runtime::QnxInspector> inspector;
+#endif
   bool reloadRequested = false;
   // Only quit the application loop from inside it: an exit() while
   // fetchBundle's own loop runs would also make every later nested loop
@@ -1142,6 +1165,30 @@ int main(int argc, char** argv) {
           reloadRequested = true;
           if (inApplicationLoop) QCoreApplication::exit(0);
         });
+#if RNQNX_ENABLE_INSPECTOR
+    if (inspectorRequested) {
+      // One debuggable page for the window, kept across reloads like `dev`.
+      rnqnx::runtime::QnxInspector::Options inspectorOptions;
+      inspectorOptions.server = *devServer;
+      inspectorOptions.appId = identity.appId.isEmpty()
+          ? rnqnx::runtime::defaultApplicationId() : identity.appId;
+      inspectorOptions.appName = identity.displayName;
+      inspectorOptions.onReload = [devPtr = dev.get()]() {
+        devPtr->requestReload(QStringLiteral("DevTools"));
+      };
+      inspectorOptions.onPausedMessage = [devPtr = dev.get()](const std::optional<QString>& message) {
+        if (message) {
+          devPtr->showMessage(*message, QColor(QStringLiteral("#000000")),
+                              QColor(QStringLiteral("#ffd54f")));
+        } else {
+          devPtr->hideMessage();
+        }
+      };
+      inspector = std::make_unique<rnqnx::runtime::QnxInspector>(std::move(inspectorOptions));
+      std::printf("RNQNX_INSPECTOR_DEVICE %s\n", inspector->deviceId().toUtf8().constData());
+      std::fflush(stdout);
+    }
+#endif
     // The bundle comes over the network, so show the window (and its loading
     // banner) first.
     if (parser.isSet(fullscreenOption)) {
@@ -1273,6 +1320,13 @@ int main(int argc, char** argv) {
         });
     host.installGlobalEvalWithSourceUrl();
   }
+#endif
+#if RNQNX_ENABLE_INSPECTOR
+  // Before anything runs in the runtime, so DevTools sees every script and
+  // log. Declared after `host`: it ends its registration before the host goes
+  // (and the host's teardown hook ends it anyway).
+  std::optional<rnqnx::runtime::QnxInspectorRuntime> inspectorRuntime;
+  if (inspector) inspectorRuntime.emplace(*inspector, host);
 #endif
 #ifdef RNQNX_PLAYGROUND_NITRO_QNX
 #ifdef RNQNX_CONSUMER_NITRO_HEADER
