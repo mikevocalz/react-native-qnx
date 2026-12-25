@@ -710,17 +710,13 @@ int main(int argc, char** argv) {
   constexpr bool devMode = false;
 #endif
 
-#if RNQNX_ENABLE_WINDOW_CHROME || RNQNX_ENABLE_DEV_SUPPORT
-  // Set when a later `--replace` launch asked this instance to quit. Only the
-  // window-chrome single-instance handler sets it, but the development loops
-  // read it, so a development client without window chrome needs it too.
-  bool quitByLaunch = false;
-#endif
 #if RNQNX_ENABLE_WINDOW_CHROME
   // One window per app: launching it again (from a launcher tile or its run
   // script) brings back the running copy, including after minimize, instead
   // of starting a second one. Screenshot runs are one-shot and skip this.
   std::unique_ptr<rnqnx::window::SingleInstance> singleInstance;
+  // Set when a later `--replace` launch asked this instance to quit.
+  bool quitByLaunch = false;
   // An app with no identity of its own (the playground) keys on a stable
   // default id, so --restore-only and --stop-running still find it. Its
   // one-shot timing runs stay outside, as screenshot runs do.
