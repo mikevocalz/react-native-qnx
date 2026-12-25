@@ -132,7 +132,7 @@ docker exec "$CONTAINER" bash -c '
   curl -fsSL "https://nodejs.org/dist/latest-v26.x/$node_tar" -o "tools/$node_tar"
   (cd tools && grep " $node_tar\$" node.sums | sha256sum -c -)
   tar -xJf "tools/$node_tar" -C tools && rm "tools/$node_tar"
-  ln -sfn "$(ls -d tools/node-v26*/)" tools/node
+  ln -sfn "$(basename "$(ls -d tools/node-v26*/)")" tools/node
   PATH=/build/tools/node/bin:$PATH npm install -g --prefix /build/tools/node pnpm@12.26.0 >/dev/null'
 ENVSH='export PATH=/build/tools/cmake-3.31.9-linux-x86_64/bin:/build/tools/node/bin:$PATH
 export QNX_SDP=/work/qnx800 QT_PUBLIC_ROOT=/build/qt-6.12.0-public QT_PUBLIC_BUILD=/build/qt-6.12.0-public-build
