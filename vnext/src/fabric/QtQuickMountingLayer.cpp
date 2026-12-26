@@ -812,6 +812,16 @@ MountError QtQuickMountingLayer::updateScrollContentSize(Tag tag) {
   return MountError::None;
 }
 
+QList<QQuickItem*> QtQuickMountingLayer::scrollContentChildren(Tag tag) const {
+  const auto mounted = items_.constFind(tag);
+  if (mounted == items_.constEnd()) return {};
+  auto* content = mounted->item->property("contentItem").value<QQuickItem*>();
+  if (content == nullptr) return {};
+  const QList<QQuickItem*> containers = mountedChildren(content);
+  if (containers.isEmpty()) return {};
+  return mountedChildren(containers.front());
+}
+
 MountError QtQuickMountingLayer::scrollTo(Tag tag, double x, double y, bool) {
   const auto mounted = items_.constFind(tag);
   if (mounted == items_.constEnd()) {

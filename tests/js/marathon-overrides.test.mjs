@@ -30,6 +30,27 @@ class FakeEmitter {
   }
 }
 const deviceEvents = new FakeEmitter();
+/** @type {Map<string, any>} */
+const fakeTurboModules = new Map();
+// Stands in for React Native's NativeEventEmitter: counts listeners on the
+// native module and listens on the device event emitter, as the real one does.
+class FakeNativeEmitter {
+  /** @param {any} module */
+  constructor(module) {
+    this.module = module;
+  }
+  /** @param {string} type @param {(event: unknown) => void} listener */
+  addListener(type, listener) {
+    this.module.addListener(type);
+    const subscription = deviceEvents.addListener(type, listener);
+    return {
+      remove: () => {
+        subscription.remove();
+        this.module.removeListeners(1);
+      },
+    };
+  }
+}
 const originalLoad = ModuleInternals._load;
 ModuleInternals._load = function (/** @type {string} */ request, /** @type {unknown[]} */ ...rest) {
   if (request === 'react-native/Libraries/Components/View/View') return { default: FakeView };
@@ -38,6 +59,12 @@ ModuleInternals._load = function (/** @type {string} */ request, /** @type {unkn
   }
   if (request === 'react-native/Libraries/vendor/emitter/EventEmitter') {
     return { default: FakeEmitter };
+  }
+  if (request === 'react-native/Libraries/TurboModule/TurboModuleRegistry') {
+    return { get: (/** @type {string} */ name) => fakeTurboModules.get(name) ?? null };
+  }
+  if (request === 'react-native/Libraries/EventEmitter/NativeEventEmitter') {
+    return { default: FakeNativeEmitter };
   }
   return originalLoad.call(this, request, ...rest);
 };
@@ -165,6 +192,38 @@ globals.__DEV__ = true;
   subscription.remove();
   Linking._emitURL('marathon://b');
   assert.deepEqual(seen, ['marathon://a']);
+}
+
+// ---- Linking with the runtime's LinkingManager module.
+{
+  /** @type {string[]} */
+  const calls = [];
+  fakeTurboModules.set('LinkingManager', {
+    getInitialURL: () => Promise.resolve('photos://asset/7'),
+    canOpenURL: () => Promise.resolve(false),
+    openURL: () =>
+      Promise.reject(Object.assign(new Error('no'), { code: 'E_LINKING_UNSUPPORTED' })),
+    openSettings: () => Promise.reject(new Error('no')),
+    addListener: (/** @type {string} */ type) => calls.push(`add:${type}`),
+    removeListeners: (/** @type {number} */ count) => calls.push(`remove:${count}`),
+  });
+  try {
+    const Linking = fresh('Linking/Linking.js');
+    assert.equal(await Linking.getInitialURL(), 'photos://asset/7');
+    await assert.rejects(Linking.openURL('https://example.com'), { code: 'E_LINKING_UNSUPPORTED' });
+    /** @type {string[]} */
+    const seen = [];
+    const subscription = Linking.addEventListener('url', (/** @type {{url: string}} */ event) =>
+      seen.push(event.url)
+    );
+    deviceEvents.emit('url', { url: 'photos://asset/8' });
+    subscription.remove();
+    deviceEvents.emit('url', { url: 'photos://asset/9' });
+    assert.deepEqual(seen, ['photos://asset/8']);
+    assert.deepEqual(calls, ['add:url', 'remove:1']);
+  } finally {
+    fakeTurboModules.delete('LinkingManager');
+  }
 }
 
 // ---- BackHandler: newest listener first, stops at the first handled event.

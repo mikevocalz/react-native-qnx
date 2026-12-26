@@ -342,6 +342,12 @@ class QtQuickMountingLayer {
   /// unlike React Native it does not infer them from its children.
   MountError updateScrollContentSize(Tag tag);
 
+  /// The Fabric children of a scroll view's content container, in index order:
+  /// the views `maintainVisibleContentPosition` counts. React Native's
+  /// ScrollView has one child, its content container; empty when the tag is
+  /// not a mounted scrollable or has no container yet.
+  QList<QQuickItem*> scrollContentChildren(Tag tag) const;
+
   /// Marks a mounted tag as a window-level overlay (React Native's Modal).
   /// Its item is drawn on the surface root, above every other view and outside
   /// any ancestor's clip, and fills the root. A zero-size placeholder keeps its

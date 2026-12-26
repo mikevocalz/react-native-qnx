@@ -382,7 +382,7 @@ void SingleInstance::setProcessProbe(std::function<bool(qint64)> alive,
 
 // Sends one command. nullopt: nothing listens there. A connected server that
 // does not answer (an older build and an unknown command) gives pid 0.
-std::optional<InstanceInfo> SingleInstance::talk(const QString& socketName, const char* command) {
+std::optional<InstanceInfo> SingleInstance::talk(const QString& socketName, const QByteArray& command) {
   QLocalSocket socket;
   socket.connectToServer(socketName);
   if (!socket.waitForConnected(500)) return std::nullopt;
@@ -404,6 +404,30 @@ bool SingleInstance::forwardedToRunningInstance() {
   const QStringList names = candidateSockets();
   for (const QString& name : names)
     if (talk(name, "restore")) return true;
+  return false;
+}
+
+bool SingleInstance::forwardedURLToRunningInstance(const QString& url) {
+  if (url.contains(QLatin1Char('\n')) || url.contains(QLatin1Char('\r'))) return false;
+  const QStringList names = candidateSockets();
+  for (const QString& name : names) {
+    QLocalSocket socket;
+    socket.connectToServer(name);
+    if (!socket.waitForConnected(500)) continue;
+    socket.write(QByteArrayLiteral("open ") + url.toUtf8() + QByteArrayLiteral("\n"));
+    if (!socket.waitForBytesWritten(500)) continue;
+    if (!socket.canReadLine()) socket.waitForReadyRead(1000);
+    const QByteArray reply = socket.canReadLine() ? socket.readLine() : QByteArray();
+    socket.disconnectFromServer();
+    // Only an older build answers "error unknown command"; it is restored and
+    // the URL is reported as dropped. No answer in time is not a refusal.
+    if (reply.startsWith("error")) {
+      std::fprintf(stderr, "RNQNX_SINGLE_INSTANCE_WARNING %s does not take URLs; dropped %s\n",
+                   name.toUtf8().constData(), url.toUtf8().constData());
+      talk(name, "restore");
+    }
+    return true;
+  }
   return false;
 }
 
@@ -520,7 +544,8 @@ void SingleInstance::acceptConnections() {
     connect(socket, &QLocalSocket::readyRead, this, [this, socket]() {
       while (socket->canReadLine()) {
         const QByteArray command = socket->readLine().trimmed();
-        const bool known = command == "restore" || command == "info" || command == "quit";
+        const bool open = command.startsWith("open ");
+        const bool known = command == "restore" || command == "info" || command == "quit" || open;
         socket->write(known ? QByteArrayLiteral("ok pid=") +
                                   QByteArray::number(static_cast<qlonglong>(QCoreApplication::applicationPid())) +
                                   QByteArrayLiteral(" kind=") + buildKindName(kind_).toLatin1() +
@@ -529,7 +554,13 @@ void SingleInstance::acceptConnections() {
         socket->flush();
         if (command == "restore") Q_EMIT restoreRequested();
         if (command == "quit") Q_EMIT quitRequested();
+        if (open) {
+          Q_EMIT urlRequested(QString::fromUtf8(command.mid(5)));
+          Q_EMIT restoreRequested();
+        }
       }
+      // The socket is world-accessible: refuse a line that never ends.
+      if (socket->bytesAvailable() > 8192) socket->abort();
     });
   }
 }

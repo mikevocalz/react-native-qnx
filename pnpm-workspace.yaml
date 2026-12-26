@@ -3,7 +3,7 @@ packages:
   - 'packages/*'
 
 minimumReleaseAgeExclude:
-  - '@legendapp/list@3.10.0'
+  - '@legendapp/list@4.0.0-next.9'
   - react-native-drawer-layout@4.2.14
 
 overrides:
