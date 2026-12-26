@@ -50,7 +50,7 @@ void pressChildUnderDropTarget(bool inputLifecycle) {
   rnqnx::fabric::QtTouchDispatcher dispatcher(layer, *window.contentItem(), inputLifecycle);
   adapter.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
   adapter.setTouchDispatcher(&dispatcher);
-  rnqnx::documents::QtDocuments documents(engine, window,
+  rnqnx::documents::QtDocuments documents(engine, *window.contentItem(),
       [&layer](int tag) { return layer.itemForTag(tag); });
   rnqnx::runtime::QtReactHost host(adapter);
   host.delegate().setTouchDispatcher(&dispatcher);

@@ -440,16 +440,13 @@ std::vector<std::string> registeredBuiltinComponentNames() {
 facebook::react::ComponentRegistryFactory makeComponentRegistryFactory() {
   return [](const facebook::react::EventDispatcher::Weak& eventDispatcher,
             const std::shared_ptr<const ContextContainer>& contextContainer) {
-    // The provider registry has to outlive the descriptor registry it builds,
-    // and React Native's own platforms keep it in a static for the same reason.
-    static auto providerRegistry =
-        std::make_shared<ComponentDescriptorProviderRegistry>();
-
-    auto registry = providerRegistry->createComponentDescriptorRegistry(
-        facebook::react::ComponentDescriptorParameters{
-            .eventDispatcher = eventDispatcher,
-            .contextContainer = contextContainer,
-            .flavor = nullptr});
+    // The provider registry has to outlive the descriptor registry it builds.
+    // React Native's own platforms keep one in a static, but that registry
+    // keeps a weak pointer to every descriptor registry it ever built, so a
+    // process that creates host after host (an application mounting and
+    // unmounting React roots) would grow with each. Each host gets its own,
+    // owned by the descriptor registry handed back below.
+    auto providerRegistry = std::make_shared<ComponentDescriptorProviderRegistry>();
 
     providerRegistry->add(
         facebook::react::concreteComponentDescriptorProvider<
@@ -515,6 +512,12 @@ facebook::react::ComponentRegistryFactory makeComponentRegistryFactory() {
       providerRegistry->add(provider);
     }
 
+    auto registry = providerRegistry->createComponentDescriptorRegistry(
+        facebook::react::ComponentDescriptorParameters{
+            .eventDispatcher = eventDispatcher,
+            .contextContainer = contextContainer,
+            .flavor = nullptr});
+
     // Without a fallback, an unregistered component name throws
     // std::invalid_argument out of ComponentDescriptorRegistry::at
     // (ComponentDescriptorRegistry.cpp:104-106). A soft failure is the honest
@@ -540,7 +543,15 @@ facebook::react::ComponentRegistryFactory makeComponentRegistryFactory() {
                 .contextContainer = contextContainer,
                 .flavor = nullptr}));
 
-    return registry;
+    // One allocation owns both; the descriptor registry is released first
+    // (reverse member order), while the providers it reads still exist.
+    struct Owner {
+      std::shared_ptr<ComponentDescriptorProviderRegistry> providers;
+      facebook::react::ComponentDescriptorRegistry::Shared descriptors;
+    };
+    auto owner = std::make_shared<Owner>(Owner{std::move(providerRegistry), std::move(registry)});
+    const auto* descriptors = owner->descriptors.get();
+    return facebook::react::ComponentDescriptorRegistry::Shared(std::move(owner), descriptors);
   };
 }
 
@@ -2001,8 +2012,17 @@ void QtReactHost::startSurface(
     const std::string& moduleName,
     float width,
     float height) {
+  startSurface(surfaceId, moduleName, width, height, folly::dynamic::object());
+}
+
+void QtReactHost::startSurface(
+    SurfaceId surfaceId,
+    const std::string& moduleName,
+    float width,
+    float height,
+    folly::dynamic initialProps) {
   if (jsThread_ && !jsThread_->isCurrent()) {
-    onJs([&] { startSurface(surfaceId, moduleName, width, height); });
+    onJs([&] { startSurface(surfaceId, moduleName, width, height, std::move(initialProps)); });
     return;
   }
 #if RNQNX_ENABLE_FRAME_TRACE
@@ -2011,7 +2031,7 @@ void QtReactHost::startSurface(
 #endif
   auto handler = std::make_unique<SurfaceHandler>(moduleName, surfaceId);
   impl_->scheduler->registerSurface(*handler);
-  handler->setProps(folly::dynamic::object());
+  handler->setProps(initialProps);
   handler->constraintLayout(
       makeLayoutConstraints(width, height, impl_->i18n), makeLayoutContext(impl_->i18n));
   handler->start();

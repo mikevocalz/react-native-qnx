@@ -29,6 +29,7 @@
  */
 
 #include "../../vnext/probes/playground/SurfaceGeometry.h"
+#include "react-native-qnx/embed/SurfaceRoot.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
@@ -535,8 +536,7 @@ void resizeDeliversFinalLayout(bool jsThread) {
 #endif
   fixture.start();
   EXPECT(installDimensionsRecorder(host));
-  rnqnx::playground::followSurfaceSize(fixture.window(), root, host, fixture.adapter(),
-                                       kSurfaceId, surfaceResize);
+  rnqnx::embed::SurfaceSizeFollower follower(root, kSurfaceId, host, fixture.adapter());
   mustRun(host, "resize-layout");
   // A loaded bundle or an empty surface is insufficient. Check the same
   // mounted Qt item before and after callbacks from the resized surface.

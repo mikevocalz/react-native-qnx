@@ -754,7 +754,8 @@ void ShadowViewMutationAdapter::connectModalEvents(const ShadowView& view) {
           },
           [emitter] {
             emitter->onShow(facebook::react::ModalHostViewEventEmitter::OnShow{});
-          })));
+          },
+          &layer_.rootItem())));
 }
 
 MountError ShadowViewMutationAdapter::applyModal(const ShadowView& view) {
