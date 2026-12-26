@@ -1,8 +1,8 @@
 # Run on a board: rnqnx run qnx
 
 ```bash
-export RNQNX_DEVICE=qnxuser@pi400.local
-export RNQNX_RUNNER_DIR=/data/home/qnxuser/rnqnx-runners/<runner id>
+rnqnx devices add pi qnxuser@pi400.local                        # once
+rnqnx runner install --target qnx-aarch64-pi400 --device pi     # once per runner
 pnpm qnx                     # rnqnx run qnx
 rnqnx run:qnx --dry-run      # the plan as JSON
 ```
@@ -17,16 +17,16 @@ Starts Metro (Expo CLI when the app depends on `expo`, so Expo owns logs and
 the `r` and `m` keys) and launches the app on the board with
 `--dev-server http://<this computer>:<port>`, for Fast Refresh.
 
-| Option                        | Default            | Meaning                                              |
-| ----------------------------- | ------------------ | ---------------------------------------------------- |
-| `--device <user@host>`        | `RNQNX_DEVICE`     | the board, over SSH with your `known_hosts`          |
-| `--runner <board dir>`        | `RNQNX_RUNNER_DIR` | a prebuilt runner from `rnqnx runner install`        |
-| `--launcher <script>`         |                    | your own `RNQNX_ENABLE_DEV_SUPPORT=ON` build instead |
-| `--port`                      | `8081`             | Metro's port                                         |
-| `--metro expo/rnqnx`          | `expo` with expo   | which server runs Metro                              |
-| `--host-address`              | detected           | this computer's address as the board sees it         |
-| `--identity`, `--known-hosts` |                    | SSH key and known hosts file                         |
-| `--reset-cache`               |                    | clear Metro's cache                                  |
+| Option                         | Default                                                  | Meaning                                              |
+| ------------------------------ | -------------------------------------------------------- | ---------------------------------------------------- |
+| `--device <name or user@host>` | `RNQNX_DEVICE`, then the [saved default](cli-devices.md) | the board, over SSH with your `known_hosts`          |
+| `--runner <board dir>`         | the device's saved runner, then `RNQNX_RUNNER_DIR`       | a prebuilt runner from `rnqnx runner install`        |
+| `--launcher <script>`          |                                                          | your own `RNQNX_ENABLE_DEV_SUPPORT=ON` build instead |
+| `--port`                       | `8081`                                                   | Metro's port                                         |
+| `--metro expo/rnqnx`           | `expo` with expo                                         | which server runs Metro                              |
+| `--host-address`               | detected                                                 | this computer's address as the board sees it         |
+| `--identity`, `--known-hosts`  |                                                          | SSH key and known hosts file                         |
+| `--reset-cache`                |                                                          | clear Metro's cache                                  |
 
 Install a runner once per board:
 

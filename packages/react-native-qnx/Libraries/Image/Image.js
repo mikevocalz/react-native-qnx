@@ -70,7 +70,20 @@ function resolveImageSource(source) {
   if (source == null) {
     return source;
   }
-  return resolveAssetSource(source);
+  return encodeDevServerAsset(resolveAssetSource(source));
+}
+
+/**
+ * Metro serves an asset outside the project root from a query parameter
+ * (`/assets/?unstable_path=./node_modules/.pnpm/react-native@0.88.2_@babel+core...`)
+ * and reads it with URLSearchParams, where `+` means a space. pnpm's directory
+ * names contain `+`, so without this the asset is a 404. React Native builds the
+ * URL without encoding it.
+ */
+function encodeDevServerAsset(source) {
+  if (!source || !source.__packager_asset || typeof source.uri !== 'string') return source;
+  if (!/^https?:/.test(source.uri) || !source.uri.includes('+')) return source;
+  return Object.assign({}, source, { uri: source.uri.replace(/\+/g, '%2B') });
 }
 
 function resolveImageSources(source) {

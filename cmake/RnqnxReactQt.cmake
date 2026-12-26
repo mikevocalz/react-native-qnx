@@ -217,6 +217,11 @@ function(rnqnx_add_fabric_adapter_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtTouchDispatcher.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtScrollBridge.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtScrollBridge.h"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtScrollEventThrottle.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtScrollEventThrottle.h"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtScrollSnap.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtScrollSnap.h"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtScrollContentPosition.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtModalBridge.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/include/react-native-qnx/fabric/QtModalBridge.h"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtSwitchBridge.cpp"
@@ -365,7 +370,8 @@ function(rnqnx_add_fabric_adapter_target)
       "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wno-unused-parameter;-Wno-unknown-pragmas>")
   endif()
   target_compile_definitions(rnqnx_fabric_adapter PUBLIC
-    RNQNX_ENABLE_INPUT_LIFECYCLE=$<BOOL:${RNQNX_ENABLE_INPUT_LIFECYCLE}>)
+    RNQNX_ENABLE_INPUT_LIFECYCLE=$<BOOL:${RNQNX_ENABLE_INPUT_LIFECYCLE}>
+    RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM=$<BOOL:${RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM}>)
   rnqnx_enable_strict_warnings(rnqnx_fabric_adapter)
 endfunction()
 
@@ -417,6 +423,7 @@ function(rnqnx_add_react_host_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QueuedCallTarget.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxExceptionsManager.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxFileReaderModule.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxLinkingModule.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxI18nManager.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxImageLoader.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/runtime/QnxImageLoaderRefs.cpp"

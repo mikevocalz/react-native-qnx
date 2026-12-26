@@ -81,6 +81,9 @@ enum class ReplaceResult {
 //   restore  show the window                -> "ok pid=<n> kind=<kind>"
 //   info     report only                    -> "ok pid=<n> kind=<kind>"
 //   quit     close the app gracefully       -> "ok pid=<n> kind=<kind>"
+//   open <url>  show the window and hand it a deep-link URL
+//                                           -> "ok pid=<n> kind=<kind>"
+// A line longer than 8 KiB closes the connection.
 class SingleInstance final : public QObject {
   Q_OBJECT
 
@@ -103,6 +106,11 @@ class SingleInstance final : public QObject {
   // True when another process with the same app took the restore request.
   // The caller should then exit without creating a window.
   bool forwardedToRunningInstance();
+  // Like forwardedToRunningInstance(), and also hands the running instance a
+  // deep-link URL (`open <url>`). An older build that does not know `open` is
+  // restored instead and the URL is reported as dropped on stderr. The URL
+  // must not contain a line break.
+  bool forwardedURLToRunningInstance(const QString& url);
   // What a running instance reports, if one answers.
   std::optional<InstanceInfo> runningInstanceInfo();
   // Asks the running instance to quit and waits up to `quitTimeoutMs` for its
@@ -127,10 +135,13 @@ class SingleInstance final : public QObject {
   void restoreRequested();
   // A later launch with --replace asked this one to quit.
   void quitRequested();
+  // A later launch handed this one a deep-link URL (`open <url>`). The URL is
+  // unchecked; the receiver validates it (QtReactHost::deliverURL).
+  void urlRequested(const QString& url);
 
  private:
   void acceptConnections();
-  std::optional<InstanceInfo> talk(const QString& socketName, const char* command);
+  std::optional<InstanceInfo> talk(const QString& socketName, const QByteArray& command);
   bool waitForExit(qint64 pid, int timeoutMs);
 
   bool failedBecauseOwned_{false};

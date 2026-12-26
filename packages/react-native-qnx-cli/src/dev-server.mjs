@@ -4,7 +4,7 @@ import { lstat, readFile, realpath } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { parseArgs } from 'node:util';
+import { format, parseArgs } from 'node:util';
 import {
   checkRunnerDirectory,
   prepareRunnerApp,
@@ -14,8 +14,9 @@ import {
 } from './runner-launch.mjs';
 
 // `project start` runs Metro for a QNX app with the endpoints the development
-// client uses: /<entry>.bundle, /hot (Fast Refresh) and /message (reload and
-// developer menu from this terminal). `project dev` also launches the
+// client uses: /<entry>.bundle, /hot (Fast Refresh), /message (reload and
+// developer menu from this terminal) and React Native's inspector proxy (React
+// Native DevTools). `project dev` also launches the
 // development client on a board over SSH, pointed at this Metro.
 
 const startHelp = `React Native QNX - Metro for the development client
@@ -23,7 +24,9 @@ const startHelp = `React Native QNX - Metro for the development client
                 [--host 0.0.0.0] [--reset-cache]
 
 Serves the app's bundle for --platform with Fast Refresh. Keys: r reload the
-app, d open its developer menu, Ctrl+C quit. Point a development build at it
+app, j open React Native DevTools, m or d open its developer menu, ? list the
+keys, Ctrl+C quit. j needs an app built with RNQNX_ENABLE_INSPECTOR=ON and
+launched with --inspector (docs/getting-started/devtools.md). Point a development build at it
 with --dev-server http://<this computer>:<port>.
 `;
 
@@ -85,7 +88,7 @@ async function metroConfigPath(root, platform) {
 }
 
 /** @param {string | undefined} text */
-function parsePort(text) {
+export function parsePort(text) {
   const port = Number(text ?? 8081);
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error('--port must be 1-65535.');
@@ -133,8 +136,30 @@ function broadcast(clients, method) {
 }
 
 /**
+ * React Native's own dev middleware (the inspector proxy and /open-debugger),
+ * the copy the app's react-native depends on, or null when it has none.
+ * @param {string} root
+ * @returns {((options: Record<string, unknown>) => {middleware: any, websocketEndpoints: Record<string, {clients: Set<MessageClient>}>}) | null}
+ */
+export function loadDevMiddleware(root) {
+  try {
+    const app = createRequire(path.join(root, 'package.json'));
+    const reactNative = createRequire(app.resolve('react-native/package.json'));
+    const plugin = createRequire(reactNative.resolve('@react-native/community-cli-plugin'));
+    return plugin('@react-native/dev-middleware').createDevMiddleware;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'MODULE_NOT_FOUND') return null;
+    throw error;
+  }
+}
+
+/** The keys `rnqnx start` answers to: r, j and m are Expo CLI's. */
+export const KEY_HELP = 'Keys: r reload · j DevTools · m developer menu · ? keys · Ctrl+C quit';
+
+/**
  * Runs Metro for `root` and resolves once it is listening.
- * @param {{project: string, platform?: string, port?: number, host?: string, resetCache?: boolean, interactive?: boolean, log?: (line: string) => void}} options
+ * @param {{project: string, platform?: string, port?: number, host?: string, resetCache?: boolean, interactive?: boolean, log?: (line: string) => void, toolLauncher?: unknown}} options
+ *   `toolLauncher` replaces what opens the DevTools window (tests).
  */
 export async function startDevServer(options) {
   const platform = options.platform ?? 'qnx';
@@ -196,11 +221,22 @@ export async function startDevServer(options) {
     next();
   };
 
+  const createDevMiddleware = loadDevMiddleware(root);
+  const devTools = createDevMiddleware?.({
+    serverBaseUrl: `http://localhost:${port}`,
+    logger: {
+      info: () => {},
+      warn: (/** @type {unknown[]} */ ...message) => log(format(...message)),
+      error: (/** @type {unknown[]} */ ...message) => log(format(...message)),
+    },
+    ...(options.toolLauncher ? { unstable_toolLauncher: options.toolLauncher } : {}),
+  });
+
   // Metro 0.87 resolves to {httpServer}; older lines returned the server.
   const started = await Metro.runServer(metroConfig, {
     host,
-    unstable_extraMiddleware: [status],
-    websocketEndpoints: { '/message': messageServer },
+    unstable_extraMiddleware: [status, ...(devTools ? [devTools.middleware] : [])],
+    websocketEndpoints: { ...devTools?.websocketEndpoints, '/message': messageServer },
   });
   const server = started.httpServer ?? started;
 
@@ -216,10 +252,34 @@ export async function startDevServer(options) {
     const sent = broadcast(clients, 'devMenu');
     log(sent ? `developer menu opened on ${sent} client(s)` : 'no development client connected');
   };
+  const openDevTools = async () => {
+    if (!devTools) {
+      log('DevTools needs @react-native/dev-middleware, which this app does not install.');
+      return false;
+    }
+    try {
+      const response = await fetch(
+        `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}/open-debugger`,
+        { method: 'POST' }
+      );
+      if (response.ok) {
+        log('opening React Native DevTools');
+        return true;
+      }
+      log(
+        response.status === 404
+          ? 'no app to debug: launch one built with RNQNX_ENABLE_INSPECTOR=ON, with --inspector'
+          : `DevTools did not open (${response.status} ${response.statusText})`
+      );
+    } catch (error) {
+      log(`DevTools did not open: ${error instanceof Error ? error.message : error}`);
+    }
+    return false;
+  };
 
   let detachKeys = () => {};
   if (options.interactive && process.stdin.isTTY) {
-    log('Keys: r reload · d developer menu · Ctrl+C quit');
+    log(KEY_HELP);
     process.stdin.setRawMode(true);
     process.stdin.resume();
     process.stdin.setEncoding('utf8');
@@ -227,7 +287,9 @@ export async function startDevServer(options) {
     const onKey = (key) => {
       if (key === '\u0003') process.kill(process.pid, 'SIGINT');
       else if (key === 'r') reload();
-      else if (key === 'd') devMenu();
+      else if (key === 'd' || key === 'm') devMenu();
+      else if (key === 'j') void openDevTools();
+      else if (key === '?') log(KEY_HELP);
     };
     process.stdin.on('data', onKey);
     detachKeys = () => {
@@ -241,13 +303,17 @@ export async function startDevServer(options) {
     new Promise((resolve) => {
       detachKeys();
       for (const client of clients) client.terminate();
+      // An app or a DevTools window attached to the inspector proxy holds an
+      // upgraded socket, which server.close() would wait for.
+      for (const endpoint of Object.values(devTools?.websocketEndpoints ?? {}))
+        for (const client of endpoint.clients) client.terminate();
       messageServer.close();
       server.close(() => resolve(undefined));
       // Keep-alive bundle requests and the /hot socket would hold close() open.
       server.closeAllConnections?.();
     });
 
-  return { port, host, root, reload, devMenu, close, clients };
+  return { port, host, root, reload, devMenu, openDevTools, close, clients };
 }
 
 /** Resolves when the process gets SIGINT or SIGTERM. */
@@ -467,7 +533,7 @@ export async function devMain(argv) {
 }
 
 /** @param {string} project */
-async function hasExpoCli(project) {
+export async function hasExpoCli(project) {
   try {
     createRequire(path.join(project, 'package.json')).resolve('expo/bin/cli');
     return true;
@@ -479,10 +545,10 @@ async function hasExpoCli(project) {
 /**
  * Run the app's own Expo CLI (`expo start`) in this terminal. Expo CLI owns
  * Metro, prints the app's logs and handles r and m. Resolves `exited` with its
- * exit code.
+ * exit code; `child` lets a caller stop it.
  * @param {string} project @param {number} port @param {boolean} resetCache
  */
-async function startExpoCli(project, port, resetCache) {
+export async function startExpoCli(project, port, resetCache) {
   const cli = createRequire(path.join(project, 'package.json')).resolve('expo/bin/cli');
   const args = [cli, 'start', '--port', String(port), ...(resetCache ? ['--clear'] : [])];
   const child = spawn(process.execPath, args, { cwd: project, stdio: 'inherit' });
@@ -491,14 +557,14 @@ async function startExpoCli(project, port, resetCache) {
     child.once('error', reject);
     child.once('exit', (code, signal) => resolve(code ?? (signal ? 130 : 1)));
   });
-  return { exited };
+  return { child, exited };
 }
 
 /**
  * Wait until Metro answers /status, or fail if Expo CLI exits first.
  * @param {number} port @param {Promise<number>} exited
  */
-async function waitForPackager(port, exited) {
+export async function waitForPackager(port, exited) {
   let done = false;
   exited.then(() => (done = true));
   for (let attempt = 0; attempt < 240; attempt++) {

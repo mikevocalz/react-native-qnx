@@ -76,7 +76,8 @@ manifest and deletes any download that does not match, then lists the
 archive and refuses a QNX runner that contains QNX SDP files. Redirects are
 refused, except GitHub Release downloads to githubusercontent.com. fetch
 does not unpack, install or launch the runner, and it does not contact a device.
-install fetches the same way, checks that the board has the target libraries
+install takes --device as user@host or as a name saved with rnqnx devices add,
+and saves the runner's directory with that name. It fetches the same way, checks that the board has the target libraries
 the runner loads from its image, then unpacks the archive into
 <dir>/<runner id> (default dir ${DEFAULT_BOARD_RUNNER_DIR}) through a private
 staging directory. Launch apps on it with
@@ -619,7 +620,12 @@ export async function runnerMain(argv, options = {}) {
   if (rest.length || !['fetch', 'list', 'install'].includes(command))
     throw new Error('Use runner fetch, runner install or runner list; see runner --help.');
   if (command === 'install' && !values.device)
-    throw new Error('runner install needs --device <user@host>.');
+    throw new Error('runner install needs --device <user@host or saved name>.');
+  // Resolved before the download, so an unknown name fails at once.
+  const board =
+    command === 'install'
+      ? await (await import('./devices.mjs')).resolveDevice(values.device)
+      : null;
   const manifestSource =
     values.manifest ?? process.env.RNQNX_RUNNER_MANIFEST ?? DEFAULT_RUNNER_MANIFEST;
   const { manifest, manifestUrl } = await loadRunnerManifest(manifestSource, options);
@@ -680,11 +686,16 @@ export async function runnerMain(argv, options = {}) {
   if (command === 'install') {
     const { installRunner } = await import('./runner-install.mjs');
     const installed = await installRunner(entry, result.archive, {
-      device: /** @type {string} */ (values.device),
+      device: /** @type {string} */ (board?.host),
       dir: values.dir,
-      identity: values.identity,
-      knownHosts: values['known-hosts'],
+      identity: values.identity ?? board?.identity,
+      knownHosts: values['known-hosts'] ?? board?.knownHosts,
     });
+    if (board?.name) {
+      const { saveDeviceRunner } = await import('./devices.mjs');
+      await saveDeviceRunner(board.name, installed.runnerDir);
+      installed.next = `rnqnx run qnx --device ${board.name}`;
+    }
     console.log(JSON.stringify({ ...report, ...installed }, null, 2));
     return 0;
   }
