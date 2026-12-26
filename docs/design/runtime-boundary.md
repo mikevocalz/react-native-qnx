@@ -48,3 +48,15 @@ Use RAII for surface and subscription ownership. Queue UI operations on the Qt o
 | api-design | Return a ready application handle and propagate startup errors. |
 | build-nitro-modules | Verify the generated Nitro v1 C++ signatures before implementing the adapter. Keep wire types private. |
 | cpp | Tie surface release to host lifetime. |
+
+## Integration and regression plan
+
+Exercise a two-screen Expo Router client through the existing QNX port without introducing an Expo Modules dependency. The runtime owns the application session across route changes. Screen cleanup removes only its subscriptions. Test back navigation during a pending native request and shutdown during route restoration.
+
+Check JavaScript routing, generated Nitro bindings, native mounting and physical input separately. A successful bundle cannot establish that a native navigation feature works. Record unsupported transitions as gaps and preserve the standalone runner test.
+
+### Review sources
+
+- [Expo Router](https://github.com/expo/skills/blob/main/plugins/expo/skills/expo-router/SKILL.md) (blob `37e6df8e7d046b2cd0ef0c29addf1ffe3e762704`)
+- [QNX native API](https://github.com/mikevocalz/react-native-qnx/blob/main/.agents/skills/qnx-native-api/SKILL.md) (blob `10d3580c3554b3871deb35f1dd077f2ed8231767`)
+- [QNX platform validation](https://github.com/mikevocalz/react-native-qnx/blob/main/.agents/skills/qnx-platform-validation/SKILL.md) (blob `17f2204ef7559db79421daef61a5e110050d99b7`)
