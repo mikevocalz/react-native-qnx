@@ -103,7 +103,7 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 ### `Runner ... failed hash verification`
 
 - **Symptom:** `runner fetch` ends with `failed hash verification (got ..., manifest ...). The download was deleted.`, or a size or content-encoding error.
-- **Cause:** The downloaded bytes do not match the manifest's size or SHA-256, or the server compressed the response. The client also refuses redirects other than GitHub Release downloads, and refuses a QNX archive that contains SDP files. Why a given download mismatched is not established. No manifest is published today.
+- **Cause:** The downloaded bytes do not match the manifest's size or SHA-256, or the server compressed the response. The client also refuses redirects other than GitHub Release downloads, and refuses a QNX archive that contains SDP files. Why a given download mismatched is not established.
 - **Fix:** Check the manifest entry and serve the archive uncompressed. Do not edit the hash to match.
 - **Evidence:** `packages/react-native-qnx-cli/src/runner.mjs`. See also the [prebuilt runner guide](/docs/how-to/prebuilt-runner).
 
