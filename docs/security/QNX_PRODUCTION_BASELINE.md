@@ -89,6 +89,15 @@ a claim that the current Marathon image implements every control.
       requires `-fstack-protector-strong` on every one.
 - [ ] Run the same gate on the files of the final Marathon image, which this
       repository does not build.
+      The image integrator can run `python3 scripts/audit-qnx-release-image.py --image candidate.img --root unpacked --arch aarch64 --evidence audit`
+      from the QNX SDP environment. Unpack that image to an offline root with
+      the approved board tools; this script does not unpack or flash it.
+      It records both the image digest and the ELF inventory, but cannot
+      independently prove that the supplied root came from the image. Retain
+      the extraction log with the audit. An intentional absolute RUNPATH
+      requires a reviewed `--allow-runpath`; unknown canary evidence fails
+      pending a review of the actual build. The report covers binary hardening
+      only, not boot, runtime policy, or update verification.
 - [ ] Run the gate with the licensed QNX SDP 8.0.5 toolchain on AArch64 and
       x86_64; retain the complete reports as build evidence.
 - [x] Dawn (qcc lane, `rnqnx_webgpu_test`), Hermes (`libhermesvmlean.so`,
