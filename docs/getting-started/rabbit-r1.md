@@ -2,6 +2,14 @@
 
 The first milestone is a QNX startup message from a physical R1. This host tool inspects Rabbit's v0.8.293 release and can compare it with a device tree supplied by its owner. No R1 has booted QNX in this investigation. The platform's Pi 400 and VM results apply to their respective targets.
 
+## Marathon integration
+
+The [R1 migration proposal](https://github.com/mikevocalz/Marathon-Shell/pull/112)
+would move production board startup into Marathon after the inspection and
+startup fixtures agree. Keep using the tools below for this investigation.
+See the [Marathon device roadmap](https://github.com/mikevocalz/Marathon-Shell/pull/120) for the host preview and the separate QNX project.
+A preview or a matching firmware digest cannot establish a physical boot.
+
 ## Reproduce the stock measurement
 
 Download the ZIP from [Rabbit's v0.8.293 release](https://github.com/rabbit-hmi-oss/firmware/releases/tag/v0.8.293). The inspected archive has SHA-256 `f6c28b221a91055ec5e44ab0ac0ee59c7e6b52fac12ad08f2bb23c8f0551c6c0`. Use Python 3 with `fdtget` and `fdtoverlay` on PATH (Device Tree Compiler tools, tested with 1.7.2).
