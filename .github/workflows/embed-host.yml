@@ -83,6 +83,7 @@ jobs:
           set -euo pipefail
           cmake --install build/embed-r1 --component rnqnx_embed
           ls -l build/embed-r1-install/lib
+          # shellcheck disable=SC2016 # $ORIGIN is the literal runpath token
           readelf -d build/embed-r1-install/lib/librnqnx-embed.so | grep -E 'RUNPATH|RPATH' | grep -F '$ORIGIN'
           cmake -S tests/native/embed-consumer -B build/embed-consumer -G Ninja \
             -DCMAKE_PREFIX_PATH="$PWD/build/embed-r1-install;$QT_ROOT_DIR"

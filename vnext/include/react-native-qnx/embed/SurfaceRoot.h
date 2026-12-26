@@ -75,14 +75,20 @@ class SurfaceRoot final {
 class SurfaceSizeFollower final : public QObject {
  public:
   SurfaceSizeFollower(SurfaceRoot& surface, runtime::QtReactHost& host);
+  /// For a surface wired without SurfaceRoot. `root`, `host` and `adapter`
+  /// must outlive the follower.
+  SurfaceSizeFollower(QQuickItem& root, facebook::react::SurfaceId surfaceId,
+                      runtime::QtReactHost& host, fabric::ShadowViewMutationAdapter& adapter);
   ~SurfaceSizeFollower() override;
 
  private:
   void schedule();
   void apply();
 
-  SurfaceRoot& surface_;
+  QQuickItem& root_;
+  facebook::react::SurfaceId surfaceId_;
   runtime::QtReactHost& host_;
+  fabric::ShadowViewMutationAdapter& adapter_;
   bool pending_{false};
 };
 

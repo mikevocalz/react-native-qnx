@@ -12,6 +12,16 @@ bool isContentItem(const QQuickItem& item) {
   const auto* window = item.window();
   return window != nullptr && window->contentItem() == &item;
 }
+
+QSizeF surfaceSizeOf(const QQuickItem& root) {
+  if (isContentItem(root)) return QSizeF(root.window()->size());
+  return root.size();
+}
+
+float devicePixelRatioOf(const QQuickItem& root) {
+  const auto* window = root.window();
+  return window != nullptr ? static_cast<float>(window->devicePixelRatio()) : 1.0F;
+}
 }  // namespace
 
 SurfaceRoot::SurfaceRoot(views::QtQuickItemFactory& factory, QQuickItem& rootItem,
@@ -42,19 +52,20 @@ void SurfaceRoot::attachWindow(QQuickWindow* window) {
 }
 
 QSizeF SurfaceRoot::size() const {
-  const QQuickItem& root = rootItem();
-  if (isContentItem(root)) return QSizeF(root.window()->size());
-  return root.size();
+  return surfaceSizeOf(rootItem());
 }
 
 float SurfaceRoot::devicePixelRatio() const {
-  const auto* window = rootItem().window();
-  return window != nullptr ? static_cast<float>(window->devicePixelRatio()) : 1.0F;
+  return devicePixelRatioOf(rootItem());
 }
 
 SurfaceSizeFollower::SurfaceSizeFollower(SurfaceRoot& surface, runtime::QtReactHost& host)
-    : surface_(surface), host_(host) {
-  QQuickItem& root = surface_.rootItem();
+    : SurfaceSizeFollower(surface.rootItem(), surface.surfaceId(), host, surface.adapter()) {}
+
+SurfaceSizeFollower::SurfaceSizeFollower(QQuickItem& root, facebook::react::SurfaceId surfaceId,
+                                         runtime::QtReactHost& host,
+                                         fabric::ShadowViewMutationAdapter& adapter)
+    : root_(root), surfaceId_(surfaceId), host_(host), adapter_(adapter) {
   const auto schedule = [this] { this->schedule(); };
   if (isContentItem(root)) {
     QWindow* window = root.window();
@@ -78,13 +89,13 @@ void SurfaceSizeFollower::schedule() {
 
 void SurfaceSizeFollower::apply() {
   pending_ = false;
-  const QSizeF size = surface_.size();
+  const QSizeF size = surfaceSizeOf(root_);
   if (size.width() <= 0 || size.height() <= 0) return;
   const auto width = static_cast<float>(size.width());
   const auto height = static_cast<float>(size.height());
-  host_.resizeSurface(surface_.surfaceId(), width, height);
-  host_.setWindowSize(width, height, surface_.devicePixelRatio());
-  surface_.adapter().surfaceResized();
+  host_.resizeSurface(surfaceId_, width, height);
+  host_.setWindowSize(width, height, devicePixelRatioOf(root_));
+  adapter_.surfaceResized();
 }
 
 }  // namespace rnqnx::embed
