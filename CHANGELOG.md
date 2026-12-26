@@ -7,6 +7,11 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- `rnqnx run desktop` previews an app in a window on a Mac or Linux computer,
+  with Fast Refresh and without the QNX SDP or a board. It downloads the host
+  runner published for the app's React Native version, checks it and starts
+  Metro. New apps get a `desktop` script (docs/getting-started/cli-desktop.md).
+
 - New `rnqnx project create` apps include `.agents/skills/rnqnx/SKILL.md`
   with installation, bundling and runner troubleshooting steps.
 - `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
@@ -57,7 +62,15 @@ when package manifests and independent release units are created.
   `autoCorrect` to Qt as input method hints, and `returnKeyType` as a
   single-line field's enter key type.
 
+- Boards can be saved by name with `rnqnx devices`. The default board and its
+  runner are used when `rnqnx run qnx` gets no options, and `runner install`
+  saves the runner's directory (docs/getting-started/cli-devices.md).
+
 ### Changed
+
+- `rnqnx start` serves React Native's inspector proxy: `j` opens React Native
+  DevTools for a connected app, `m` opens the developer menu as in Expo CLI (as
+  well as `d`) and `?` lists the keys.
 
 - The host Qt floor is now Qt 6.12.0, up from 6.11.1. Every
   `find_package(Qt6 ...)` in the root, `cmake/`, `native/` and `tests/` CMake
@@ -67,6 +80,10 @@ when package manifests and independent release units are created.
   The Alpine VM run of the Wayland shell host used Qt 6.11.1 and has not been repeated at 6.12.
 
 ### Fixed
+
+- Images from packages load from the dev server in pnpm apps. pnpm's directory
+  names contain `+`, which Metro read as a space, so LogBox's icons and other
+  package images were a 404 in development.
 
 - `scripts/qt-public/build-websockets-qnx.sh` links `libQt6WebSockets` with
   the install DT_RUNPATH `/data/qt612-public/lib`, as the QtSvg and image

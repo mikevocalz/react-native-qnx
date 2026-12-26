@@ -4,11 +4,13 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { createProjectMain } from './create-project.mjs';
 import { devMain, startMain } from './dev-server.mjs';
+import { resolveDevice } from './devices.mjs';
 import { loadExpoConfig } from './expo-config.mjs';
 import { quietly, refreshNativeDescriptor } from './native-descriptor.mjs';
 import { projectMain } from './project.mjs';
 import { projectPath } from './project-path.mjs';
 import { NEEDS_DEVICE_EXIT, runMain } from './run.mjs';
+import { runDesktopMain } from './run-desktop.mjs';
 
 // Expo-style commands for an app: create, prebuild, run <platform> and start.
 //
@@ -62,10 +64,13 @@ const runHelp = `React Native QNX - run an Expo app on a board
   rnqnx run [qnx|marathon] --release --device <user@host> --launcher <remote script>
             [--runtime <rnqnx-runtime.json>] [--project .] [--identity-tool <path>] [...]
   rnqnx run:qnx ...   same as rnqnx run qnx
+  rnqnx run desktop   preview on this computer, no board or SDP (run desktop --help)
 
 The counterpart of npx expo run:ios. The platform defaults to qnx.
---device defaults to RNQNX_DEVICE and --runner to RNQNX_RUNNER_DIR, so an app
-can keep "qnx": "rnqnx run qnx" in package.json.
+--device takes user@host or a name saved with "rnqnx devices add", and defaults
+to RNQNX_DEVICE, then to the saved default. --runner defaults to the runner
+saved with the device, then to RNQNX_RUNNER_DIR, so an app can keep
+"qnx": "rnqnx run qnx" in package.json.
 
 Development (default): starts Metro (Expo CLI when the app depends on expo)
 and launches the development client on the board with Fast Refresh. --runner
@@ -306,6 +311,8 @@ export async function prebuildMain(argv) {
 /** @param {string[]} argv arguments after `run` or `run:<platform>` @param {string} [fixed]
  * @param {NodeJS.ProcessEnv} [env] */
 export async function expoRunMain(argv, fixed, env = process.env) {
+  // The host preview takes its own options: it has no board, SDP or launcher.
+  if (!fixed && argv[0] === 'desktop') return runDesktopMain(argv.slice(1), { env });
   const { values, positionals } = parseArgs({
     args: argv,
     strict: true,
@@ -333,16 +340,22 @@ export async function expoRunMain(argv, fixed, env = process.env) {
     return 0;
   }
   if (positionals.length > (fixed ? 0 : 1))
-    throw new Error('run takes one platform: qnx or marathon.');
+    throw new Error('run takes one platform: qnx, marathon or desktop.');
   const platform = platformOf(fixed ?? positionals[0]);
   const project = values.project ?? '.';
-  const device = values.device ?? env.RNQNX_DEVICE;
-  const runner = values.runner ?? (values.launcher ? undefined : env.RNQNX_RUNNER_DIR);
+  const board = await resolveDevice(values.device ?? env.RNQNX_DEVICE, {
+    env,
+    interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) && !values['dry-run'],
+  });
+  const device = board?.host;
+  // A saved board names its own runner; RNQNX_RUNNER_DIR covers the others.
+  const runner =
+    values.runner ?? (values.launcher ? undefined : (board?.runner ?? env.RNQNX_RUNNER_DIR));
   /** @param {string} flag @param {string | undefined} value */
   const opt = (flag, value) => (value === undefined ? [] : [flag, value]);
   const ssh = [
-    ...opt('--identity', values.identity),
-    ...opt('--known-hosts', values['known-hosts']),
+    ...opt('--identity', values.identity ?? board?.identity),
+    ...opt('--known-hosts', values['known-hosts'] ?? board?.knownHosts),
   ];
 
   if (values.release) {
@@ -408,10 +421,13 @@ export async function expoRunMain(argv, fixed, env = process.env) {
     console.error(
       [
         `rnqnx run ${platform} needs a board${device ? ' runner' : ''}.`,
-        device ? '' : '  --device <user@host>   or set RNQNX_DEVICE',
+        device
+          ? ''
+          : '  --device <user@host>   or set RNQNX_DEVICE, or save it: rnqnx devices add <name> <user@host>',
         '  --runner <board dir>   a prebuilt runner from: rnqnx runner install --target qnx-aarch64-pi400 --device <user@host>',
         '                         (or set RNQNX_RUNNER_DIR)',
         '  --launcher <script>    your own development build',
+        'To preview on this computer instead: rnqnx run desktop',
         'To generate the native project without a board: rnqnx prebuild',
       ]
         .filter(Boolean)

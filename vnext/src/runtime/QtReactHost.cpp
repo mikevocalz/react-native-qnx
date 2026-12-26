@@ -44,6 +44,7 @@
 #include <react/renderer/animated/NativeAnimatedNodesManagerProvider.h>
 #include "react-native-qnx/runtime/CrashReporting.h"
 #include "react-native-qnx/runtime/QnxFileReaderModule.h"
+#include "react-native-qnx/runtime/QnxLinkingModule.h"
 #include "react-native-qnx/runtime/QnxI18nManager.h"
 #if RNQNX_ENABLE_ACCESSIBILITY_MANAGER
 #include "react-native-qnx/runtime/QnxAccessibilityManagerModule.h"
@@ -994,6 +995,7 @@ class QtReactHost::Impl {
 #if RNQNX_ENABLE_ACCESSIBILITY_MANAGER
     if (accessibilityManagerModule) accessibilityManagerModule->invalidate();
 #endif
+    if (linkingModule) linkingModule->invalidate();
     taskQueue->close();
   }
 
@@ -1027,6 +1029,9 @@ class QtReactHost::Impl {
 #if RNQNX_ENABLE_ACCESSIBILITY_MANAGER
   std::shared_ptr<QnxAccessibilityManagerModule> accessibilityManagerModule;
 #endif
+  /// Deep-link URLs from the host; outlives the module that consumes them.
+  std::shared_ptr<QnxLinkingInbox> linkingInbox{std::make_shared<QnxLinkingInbox>()};
+  std::shared_ptr<QnxLinkingModule> linkingModule;
   std::shared_ptr<const ContextContainer> contextContainer;
   QtSchedulerDelegate delegate;
   std::shared_ptr<Scheduler> scheduler;
@@ -1444,6 +1449,15 @@ void QtReactHost::registerTurboModule(std::string name, TurboModuleFactory facto
   }
 }
 
+void QtReactHost::setInitialURL(std::optional<std::string> url) {
+  // The inbox is thread-safe; no hop to the JS thread is needed.
+  impl_->linkingInbox->setInitialURL(std::move(url));
+}
+
+bool QtReactHost::deliverURL(const std::string& url) {
+  return impl_->linkingInbox->deliver(url);
+}
+
 void QtReactHost::setOwnerPoster(QtSchedulerDelegate::OwnerPoster poster) {
   if (jsThread_) {
     // The host's own poster is what moves mounts to the GUI thread. Replacing
@@ -1709,6 +1723,13 @@ void QtReactHost::installTurboModuleBinding() {
           return impl->accessibilityManagerModule;
         }
 #endif
+        if (name == QnxLinkingModule::kModuleName) {
+          // Linking: the launch URL and URLs delivered while running.
+          if (!impl->linkingModule) {
+            impl->linkingModule = std::make_shared<QnxLinkingModule>(callInvoker, impl->linkingInbox);
+          }
+          return impl->linkingModule;
+        }
 
         // React Native's own generic C++ modules. Two of the modules this
         // platform needs come from here already implemented — microtasks and
