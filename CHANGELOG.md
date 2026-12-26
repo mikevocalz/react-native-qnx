@@ -12,6 +12,8 @@ when package manifests and independent release units are created.
   runner published for the app's React Native version, checks it and starts
   Metro. New apps get a `desktop` script (docs/getting-started/cli-desktop.md).
 
+- New `rnqnx project create` apps include `.agents/skills/rnqnx/SKILL.md`
+  with installation, bundling and runner troubleshooting steps.
 - `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
   executable and shared library under a directory. The public-source Qt
   scripts now run it with `--require-fortify` on every file they produce for
