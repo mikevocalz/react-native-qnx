@@ -6,6 +6,10 @@
 #include <algorithm>
 #include <cmath>
 
+#ifndef RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM
+#define RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM 0
+#endif
+
 namespace rnqnx::fabric {
 
 namespace {
@@ -173,8 +177,16 @@ void QtScrollSnap::onFlickStarted() {
       flickable_->property(behavior_.horizontal ? "horizontalVelocity" : "verticalVelocity").toDouble();
   const double deceleration = flickable_->property("flickDeceleration").toDouble();
   const double current = offset();
+#if RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM
   const double target =
       flickSnapTargetFor(behavior_, current, velocity, deceleration, direction, viewport(), maxOffset());
+#else
+  // Projected momentum is opt-in until a device run proves it; by default a
+  // flick stops at the next snap point, as disableIntervalMomentum does.
+  (void)velocity;
+  (void)deceleration;
+  const double target = snapTargetFor(behavior_, current, direction, viewport(), maxOffset());
+#endif
   // Stop Flickable's own momentum, then ease to the snap point instead. Queued
   // so the flick that is starting has finished setting itself up first.
   QMetaObject::invokeMethod(

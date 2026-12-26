@@ -63,8 +63,9 @@ double flickSnapTargetFor(const ScrollBehavior& behavior, double current, double
 /// `scrollEnabled` sets `interactive`; `horizontal` locks
 /// `flickableDirection`; `decelerationRate` sets `flickDeceleration`. With
 /// snapping on (`snapToOffsets`, `snapToInterval` or `pagingEnabled`), a flick
-/// is cancelled as it starts and the content eases to the snap point that
-/// flickSnapTargetFor picks; a drag or wheel movement that ends without a flick
+/// is cancelled as it starts and the content eases to the next snap point in
+/// the drag's direction, or, when built with RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM,
+/// to the point flickSnapTargetFor picks; a drag or wheel movement that ends without a flick
 /// eases to the nearest point. Parented to the Flickable.
 class QtScrollSnap final : public QObject {
   Q_OBJECT
