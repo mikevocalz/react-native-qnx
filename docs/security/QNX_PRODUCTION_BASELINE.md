@@ -89,8 +89,7 @@ a claim that the current Marathon image implements every control.
       requires `-fstack-protector-strong` on every one.
 - [ ] Run the same gate on the files of the final Marathon image, which this
       repository does not build.
-      The image integrator can run `python3 scripts/audit-qnx-release-image.py
-      --image candidate.img --root unpacked --arch aarch64 --evidence audit`
+      The image integrator can run `python3 scripts/audit-qnx-release-image.py --image candidate.img --root unpacked --arch aarch64 --evidence audit`
       from the QNX SDP environment. Unpack that image to an offline root with
       the approved board tools; this script does not unpack or flash it.
       It records both the image digest and the ELF inventory, but cannot
