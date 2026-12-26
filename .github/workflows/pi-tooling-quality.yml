@@ -78,6 +78,7 @@ jobs:
           bash -n scripts/check-qnx-binary-hardening.sh tests/scripts/qnx-binary-hardening.test.sh
           shellcheck scripts/check-qnx-binary-hardening.sh tests/scripts/qnx-binary-hardening.test.sh
           bash tests/scripts/qnx-binary-hardening.test.sh
+          python3 tests/scripts/test_audit_qnx_release_image.py
 
       - name: React Native third-party fetch regression
         run: |
