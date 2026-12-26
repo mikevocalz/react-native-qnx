@@ -5,6 +5,9 @@ of `expo` for the QNX and Marathon targets. iOS, Android and web keep using
 Expo CLI. Why the commands are not `npx expo run:qnx`:
 [ADR-0026](../adr/0026-expo-commands-for-out-of-tree-platforms.md).
 
+Run the CLI from a checkout as `node packages/react-native-qnx-cli/src/bin.mjs`
+where the table says `rnqnx`, or use a packed CLI. Run app scripts inside the app.
+
 | Step                     | Command                              | App script          | Page                        |
 | ------------------------ | ------------------------------------ | ------------------- | --------------------------- |
 | Create an app            | `npm create @rn-qnx/app my-app`      |                     | [create](cli-create.md)     |

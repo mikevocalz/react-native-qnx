@@ -82,6 +82,12 @@ class QtTouchDispatcher final : public QObject {
   /// Quick and not dispatched to React.
   void addInputShield(QQuickItem& shield);
 
+  /// For a surface inside a scene another application draws (ReactRoot): a
+  /// press reaches React only when no item of that scene that takes pointer
+  /// input is drawn above the surface at that point. The root item must take
+  /// pointer input itself. Off by default, where the surface is the window.
+  void setRequiresTopmostRoot(bool required);
+
   /// Number of touch events delivered, so a test can tell "no handler ran" from
   /// "no event was dispatched".
   int dispatchedCount() const;
@@ -94,6 +100,8 @@ class QtTouchDispatcher final : public QObject {
   Tag hitTest(const QPointF& windowPoint) const;
   bool inputShielded(const QPointF& windowPoint) const;
   QPointF pagePointForTag(Tag tag, const QPointF& windowPoint) const;
+  bool isOwnRoot(const QQuickItem* item) const;
+  const QQuickItem* topmostInputItem(const QQuickItem* item, const QPointF& windowPoint) const;
 
   enum class TouchKind { Start, Move, End, Cancel };
   void cancelMouseTouch();
@@ -110,6 +118,7 @@ class QtTouchDispatcher final : public QObject {
       emitters_;
   QHash<int, facebook::react::Touch> activeTouches_;
   const bool inputLifecycleEnabled_;
+  bool requiresTopmostRoot_{false};
   Tag activeTag_{-1};
   std::optional<facebook::react::Touch> mouseTouch_;
   Tag responderTag_{-1};

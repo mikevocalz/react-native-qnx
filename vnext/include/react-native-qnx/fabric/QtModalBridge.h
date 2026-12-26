@@ -26,11 +26,15 @@ class QtModalBridge final : public QObject {
 
  public:
   /// `modal` must declare a `requestClose()` signal and the object name
-  /// returned by `modalObjectName()`.
+  /// returned by `modalObjectName()`. `focusScope` is the React surface's root:
+  /// focus that moves elsewhere in it is taken back, focus that leaves it (to
+  /// another part of a host application's scene) is not. Null means the whole
+  /// window.
   QtModalBridge(
       QQuickItem& modal,
       std::function<void()> onRequestClose,
-      std::function<void()> onShow = {});
+      std::function<void()> onShow = {},
+      QQuickItem* focusScope = nullptr);
   ~QtModalBridge() override;
 
   static QString modalObjectName();
@@ -47,8 +51,10 @@ class QtModalBridge final : public QObject {
   void leave();
   static QtModalBridge* topModal(QQuickWindow* window);
   bool contains(const QQuickItem* item) const;
+  bool inFocusScope(const QQuickItem* item) const;
 
   QQuickItem& modal_;
+  QPointer<QQuickItem> focusScope_;
   std::function<void()> onRequestClose_;
   std::function<void()> onShow_;
   QPointer<QQuickWindow> window_;
