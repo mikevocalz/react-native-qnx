@@ -21,6 +21,11 @@ option(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE "Enable experimental generic View Qt ac
 if(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE AND NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
   message(FATAL_ERROR "RNQNX_ENABLE_ACCESSIBILITY_BRIDGE requires Linux, Darwin or QNX Qt host")
 endif()
+option(RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM
+  "Let a snapping ScrollView's flick carry past the next snap point (experimental until a device run)" OFF)
+if(RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM AND NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
+  message(FATAL_ERROR "RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM requires Linux, Darwin or QNX Qt host")
+endif()
 option(RNQNX_REQUIRE_FULL_HOST_RENDERER
   "Require the Qt/Hermes/React host graph instead of silently skipping it" OFF)
 option(RNQNX_G0_PROBE_ONLY "Build only the G0 C++20 probe on QNX" OFF)
