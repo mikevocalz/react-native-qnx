@@ -41,8 +41,11 @@ RNQNX_EMBED_EXPORT uint32_t rnqnx_embed_abi_version(void);
  * Mounts `component` from the bundle at `bundle_path` into `parent_item`, a
  * QQuickItem* whose QML engine compiles React's view types (the item must
  * have been created by a QQmlEngine, or have one set with
- * QQmlEngine::setContextForObject). The root fills the item and follows its
- * size.
+ * QQmlEngine::setContextForObject). Pass the pointer converted to QQuickItem*
+ * before the cast to void*, not a pointer to a subclass with other bases.
+ * The root fills the item and follows its size. Load one copy of this
+ * library per process: two copies would each install their own image
+ * provider in a shared engine.
  *
  * `initial_props_json` is a JSON object for the root component's props, or
  * NULL or "" for none.
@@ -61,7 +64,9 @@ RNQNX_EMBED_EXPORT rnqnx_embed_root* rnqnx_embed_create(void* parent_item,
                                                         const char* initial_props_json,
                                                         char* err_buf, size_t err_len);
 
-/* Unmounts the app and releases its Hermes runtime. NULL is ignored. */
+/* Unmounts the app and releases its Hermes runtime. NULL is ignored. Call it
+ * on the GUI thread; a call from another thread logs a warning and does
+ * nothing. */
 RNQNX_EMBED_EXPORT void rnqnx_embed_destroy(rnqnx_embed_root* root);
 
 #ifdef __cplusplus

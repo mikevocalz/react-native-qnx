@@ -13,7 +13,8 @@ namespace {
 // One Rectangle draws both uniform and per-corner radii (Rectangle's
 // topLeftRadius and siblings, Qt 6.7+). The QtQuick.Shapes module this used
 // before is not on every target: the Rabbit R1 image ships Qt Quick without it,
-// so every View failed to load there.
+// so every View failed to load there. The Rectangle is decoration: a press on
+// it belongs to the View, so the touch dispatcher looks through it.
 constexpr const char* kViewSource =
     "import QtQuick\n"
     "Item {\n"
@@ -30,6 +31,7 @@ constexpr const char* kViewSource =
     "  property color borderColor: \"transparent\"\n"
     "  property bool usePerCornerRadius: false\n"
     "  Rectangle {\n"
+    "    property bool rnqnxInputTransparent: true\n"
     "    anchors.fill: parent\n"
     "    color: root.backgroundColor\n"
     "    radius: root.radius\n"

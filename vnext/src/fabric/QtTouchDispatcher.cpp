@@ -7,6 +7,7 @@
 #include <QLoggingCategory>
 #include <QMouseEvent>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QTouchEvent>
 #if RNQNX_ENABLE_TABLET_INPUT
 #include <QCoreApplication>
@@ -218,6 +219,45 @@ QPointF QtTouchDispatcher::pagePointForTag(Tag tag, const QPointF& windowPoint) 
   return rootItem_.mapFromScene(windowPoint);
 }
 
+bool QtTouchDispatcher::isOwnRoot(const QQuickItem* item) const {
+  if (item == &rootItem_) return true;
+  for (const auto& extra : extraRoots_) if (item == extra.data()) return true;
+  return false;
+}
+
+namespace {
+bool takesPointerInput(const QQuickItem* item) {
+  return item->acceptedMouseButtons() != Qt::NoButton || item->acceptTouchEvents();
+}
+}  // namespace
+
+// The topmost item under the point, in paint order, that takes pointer input
+// or is one of this surface's roots. Children with negative z paint below
+// their parent, the rest above it in z then sibling order.
+const QQuickItem* QtTouchDispatcher::topmostInputItem(const QQuickItem* item,
+                                                       const QPointF& windowPoint) const {
+  if (!item->isVisible() || !item->isEnabled()) return nullptr;
+  const bool inside = visiblyContains(item, windowPoint);
+  if (isOwnRoot(item)) return inside ? item : nullptr;
+  if (item->clip() && !inside) return nullptr;
+  QList<QQuickItem*> children = item->childItems();
+  std::stable_sort(children.begin(), children.end(),
+                   [](const QQuickItem* a, const QQuickItem* b) { return a->z() < b->z(); });
+  for (auto it = children.crbegin(); it != children.crend() && (*it)->z() >= 0; ++it) {
+    if (const QQuickItem* hit = topmostInputItem(*it, windowPoint)) return hit;
+  }
+  if (inside && takesPointerInput(item)) return item;
+  for (auto it = children.crbegin(); it != children.crend(); ++it) {
+    if ((*it)->z() >= 0) continue;
+    if (const QQuickItem* hit = topmostInputItem(*it, windowPoint)) return hit;
+  }
+  return nullptr;
+}
+
+void QtTouchDispatcher::setRequiresTopmostRoot(bool required) {
+  requiresTopmostRoot_ = required;
+}
+
 Tag QtTouchDispatcher::hitTest(const QPointF& windowPoint) const {
   if (inputShielded(windowPoint)) return -1;
   // A surface added later (LogBox) is drawn above the app's.
@@ -227,6 +267,20 @@ Tag QtTouchDispatcher::hitTest(const QPointF& windowPoint) const {
       root = it->data();
       break;
     }
+  }
+  // A view laid out outside its surface is still in the item tree, but the
+  // surface's rectangle bounds what it owns: a point outside belongs to
+  // whatever else the window shows there.
+  // A window's content item can lag the window's size before it is shown,
+  // and it covers the whole window anyway, so only other roots are bounded.
+  const bool rootIsContentItem =
+      root->window() != nullptr && root == root->window()->contentItem();
+  if (!rootIsContentItem && !visiblyContains(root, windowPoint)) return -1;
+  // In a scene another application owns, an item of that scene drawn above
+  // the surface takes the press, as Qt would deliver it.
+  if (requiresTopmostRoot_ && rootItem_.window() != nullptr &&
+      !isOwnRoot(topmostInputItem(rootItem_.window()->contentItem(), windowPoint))) {
+    return -1;
   }
   // Walk down from the root taking the last (topmost) child that contains the
   // point, which matches Qt's own stacking order.
@@ -463,7 +517,7 @@ bool QtTouchDispatcher::eventFilter(QObject* watched, QEvent* event) {
     Touch touch;
     touch.identifier = 0;
     touch.target = activeTag_;
-    const auto page = inputLifecycleEnabled_ ? pagePointForTag(touch.target, windowPoint) : windowPoint;
+    const auto page = pagePointForTag(touch.target, windowPoint);
     const auto screen = inputLifecycleEnabled_ ? mouseEvent->globalPosition() : page;
     touch.pagePoint = {
         .x = static_cast<facebook::react::Float>(page.x()),
@@ -547,7 +601,7 @@ bool QtTouchDispatcher::eventFilter(QObject* watched, QEvent* event) {
         Touch touch;
         touch.identifier = id;
         touch.target = target;
-        const auto page = inputLifecycleEnabled_ ? pagePointForTag(touch.target, scenePos) : scenePos;
+        const auto page = pagePointForTag(touch.target, scenePos);
         const auto screen = inputLifecycleEnabled_ ? point.globalPosition() : page;
         touch.pagePoint = {
             .x = static_cast<facebook::react::Float>(page.x()),
@@ -581,7 +635,7 @@ bool QtTouchDispatcher::eventFilter(QObject* watched, QEvent* event) {
           continue;
         }
         Touch& touch = it.value();
-        const auto page = inputLifecycleEnabled_ ? pagePointForTag(touch.target, scenePos) : scenePos;
+        const auto page = pagePointForTag(touch.target, scenePos);
         const auto screen = inputLifecycleEnabled_ ? point.globalPosition() : page;
         touch.pagePoint = {
             .x = static_cast<facebook::react::Float>(page.x()),

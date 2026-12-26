@@ -14,6 +14,7 @@
 #include <QThread>
 #include <QtGlobal>
 
+#include <exception>
 #include <optional>
 
 namespace rnqnx::embed {
@@ -83,9 +84,17 @@ struct ReactRoot::Impl {
     follower.reset();
     if (host) {
       // Unmount while the runtime can still run React's cleanup, then let the
-      // removals it commits reach the item tree before Hermes goes.
-      host->stopSurface(kSurfaceId);
-      settle(*host);
+      // removals it commits reach the item tree before Hermes goes. A throw
+      // from an unmount effect must not reach this destructor's noexcept and
+      // terminate the shell that hosts the root; the host is released anyway.
+      try {
+        host->stopSurface(kSurfaceId);
+        settle(*host);
+      } catch (const std::exception& exception) {
+        qWarning("rnqnx embed: unmount failed: %s", exception.what());
+      } catch (...) {
+        qWarning("rnqnx embed: unmount failed");
+      }
     }
   }
 
@@ -143,6 +152,7 @@ MountResult ReactRoot::mount(QQuickItem& parent, QQmlEngine& engine, const Mount
   impl->factory = std::make_unique<views::QtQuickItemFactory>(engine);
   registerCoreViewTypes(*impl->factory);
   impl->surface = std::make_unique<SurfaceRoot>(*impl->factory, *root, kSurfaceId);
+  impl->surface->touchDispatcher().setRequiresTopmostRoot(true);
   impl->host = std::make_unique<runtime::QtReactHost>(impl->surface->adapter());
   runtime::QtReactHost& host = *impl->host;
   host.delegate().setTouchDispatcher(&impl->surface->touchDispatcher());

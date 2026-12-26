@@ -5,6 +5,7 @@
 #include <QJsonParseError>
 #include <QQmlEngine>
 #include <QQuickItem>
+#include <QThread>
 
 #include <cstdio>
 #include <exception>
@@ -85,7 +86,16 @@ rnqnx_embed_root* rnqnx_embed_create(void* parent_item, const char* bundle_path,
 }
 
 void rnqnx_embed_destroy(rnqnx_embed_root* root) {
-  delete root;
+  if (root == nullptr) return;
+  if (QThread::currentThread() != root->root->item().thread()) {
+    qWarning("rnqnx_embed_destroy called off the GUI thread; the root is not destroyed");
+    return;
+  }
+  try {
+    delete root;
+  } catch (...) {
+    qWarning("rnqnx_embed_destroy: unexpected exception");
+  }
 }
 
 }  // extern "C"

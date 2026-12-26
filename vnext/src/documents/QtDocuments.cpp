@@ -56,13 +56,13 @@ class DropTarget final : public QQuickItem {
 };
 } // namespace
 
-QtDocuments::QtDocuments(QQmlEngine& engine, QQuickWindow& window, Resolve resolve)
-    : engine_(engine), window_(window), shield_(window.contentItem()), resolve_(std::move(resolve)) {
+QtDocuments::QtDocuments(QQmlEngine& engine, QQuickItem& root, Resolve resolve)
+    : engine_(engine), window_(*root.window()), shield_(&root), resolve_(std::move(resolve)) {
   shield_.setVisible(false);
-  const auto resize = [this] { shield_.setSize(window_.contentItem()->size()); };
+  const auto resize = [this, &root] { shield_.setSize(root.size()); };
   resize();
-  connect(&window, &QWindow::widthChanged, this, resize);
-  connect(&window, &QWindow::heightChanged, this, resize);
+  connect(&root, &QQuickItem::widthChanged, this, resize);
+  connect(&root, &QQuickItem::heightChanged, this, resize);
 }
 
 QtDocuments::~QtDocuments() {

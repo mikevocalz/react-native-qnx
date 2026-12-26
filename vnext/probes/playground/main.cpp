@@ -871,7 +871,7 @@ int main(int argc, char** argv) {
   // Outlive every React host: the QnxDocuments Nitro class queues its calls
   // here from the JS thread until the host's teardown hook has run.
   rnqnx::runtime::QueuedCallTarget documentCalls;
-  rnqnx::documents::QtDocuments documents(engine, window,
+  rnqnx::documents::QtDocuments documents(engine, *mountRoot,
       [&layer](int tag) { return layer.itemForTag(tag); });
   const auto documentServices = rnqnx::documents::makeDocumentServices(documents, documentCalls);
   touchDispatcher.addInputShield(documents.inputShield());
