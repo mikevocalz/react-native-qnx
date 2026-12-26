@@ -21,6 +21,11 @@ option(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE "Enable experimental generic View Qt ac
 if(RNQNX_ENABLE_ACCESSIBILITY_BRIDGE AND NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
   message(FATAL_ERROR "RNQNX_ENABLE_ACCESSIBILITY_BRIDGE requires Linux, Darwin or QNX Qt host")
 endif()
+option(RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM
+  "Let a snapping ScrollView's flick carry past the next snap point (experimental until a device run)" OFF)
+if(RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM AND NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
+  message(FATAL_ERROR "RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM requires Linux, Darwin or QNX Qt host")
+endif()
 option(RNQNX_REQUIRE_FULL_HOST_RENDERER
   "Require the Qt/Hermes/React host graph instead of silently skipping it" OFF)
 option(RNQNX_G0_PROBE_ONLY "Build only the G0 C++20 probe on QNX" OFF)
@@ -576,6 +581,36 @@ else()
             ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
           )
 
+          # Deep-link input through the public Linking API (LinkingManager).
+          set(RNQNX_LINKING_BUNDLE "${CMAKE_BINARY_DIR}/rnqnx-linking.bundle.js")
+          add_custom_command(
+            OUTPUT "${RNQNX_LINKING_BUNDLE}"
+            COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/node_modules/.bin/metro" build
+                    linking-probe.js --platform qnx --dev false --max-workers 2
+                    --out "${RNQNX_LINKING_BUNDLE}"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/apps/rn-playground"
+            DEPENDS
+              "${CMAKE_CURRENT_SOURCE_DIR}/apps/rn-playground/linking-probe.js"
+              "${CMAKE_CURRENT_SOURCE_DIR}/apps/rn-playground/metro.config.js"
+              "${CMAKE_CURRENT_SOURCE_DIR}/packages/react-native-qnx/Libraries/Linking/Linking.js"
+              "${CMAKE_CURRENT_SOURCE_DIR}/pnpm-lock.yaml"
+            COMMENT "Bundling the Linking probe for qnx"
+            VERBATIM
+          )
+          add_custom_target(rnqnx_linking_bundle DEPENDS "${RNQNX_LINKING_BUNDLE}")
+          add_executable(rnqnx_linking_runtime_test tests/native/linking/LinkingRuntimeTest.cpp)
+          target_link_libraries(rnqnx_linking_runtime_test PRIVATE rnqnx_react_host)
+          rnqnx_enable_strict_warnings(rnqnx_linking_runtime_test)
+          set_target_properties(rnqnx_linking_runtime_test PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+          add_dependencies(rnqnx_linking_runtime_test rnqnx_linking_bundle)
+          add_test(NAME rnqnx_linking_runtime_test
+            COMMAND $<TARGET_FILE:rnqnx_linking_runtime_test> "${RNQNX_LINKING_BUNDLE}" -platform offscreen)
+          set_tests_properties(rnqnx_linking_runtime_test PROPERTIES
+            TIMEOUT 60
+            PASS_REGULAR_EXPRESSION "RNQNX_LINKING_RUNTIME_OK"
+            ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_QUICK_BACKEND=software")
+
           # ADR-0021: JavaScript on its own thread, opt-in. Host evidence only.
           # Own target, because the cases construct hosts with the flag on and
           # a five-second blocked-JS case.
@@ -613,6 +648,8 @@ else()
           rnqnx_add_expo_image_host_tests()
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxWorkletsHostTests.cmake)
           rnqnx_add_worklets_host_tests()
+          include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxLegendListHostTests.cmake)
+          rnqnx_add_legend_list_host_tests()
         endif()
 
         add_executable(rnqnx_rn_headers_probe

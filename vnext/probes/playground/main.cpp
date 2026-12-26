@@ -38,6 +38,7 @@
 #endif
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
+#include "react-native-qnx/runtime/QnxLinkingModule.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
 #if RNQNX_ENABLE_FRAME_TRACE
 #include "react-native-qnx/runtime/RuntimeTraceOutput.h"
@@ -175,9 +176,12 @@ constexpr facebook::react::SurfaceId kSurfaceId = 1;
 // React Native numbers surfaces 1, 11, 21...; the LogBox surface is the second.
 constexpr facebook::react::SurfaceId kLogBoxSurfaceId = 11;
 #endif
+// One Rectangle draws both uniform and per-corner radii (Rectangle's
+// topLeftRadius and siblings, Qt 6.7+). The QtQuick.Shapes module this used
+// before is not on every target: the Rabbit R1 image ships Qt Quick without it,
+// so every View failed to load there.
 constexpr const char* kViewSource =
     "import QtQuick\n"
-    "import QtQuick.Shapes\n"
     "Item {\n"
     "  id: root\n"
     "  visible: true\n"
@@ -193,57 +197,14 @@ constexpr const char* kViewSource =
     "  property bool usePerCornerRadius: false\n"
     "  Rectangle {\n"
     "    anchors.fill: parent\n"
-    "    visible: !root.usePerCornerRadius\n"
     "    color: root.backgroundColor\n"
     "    radius: root.radius\n"
+    "    topLeftRadius: root.usePerCornerRadius ? root.topLeftRadius : root.radius\n"
+    "    topRightRadius: root.usePerCornerRadius ? root.topRightRadius : root.radius\n"
+    "    bottomRightRadius: root.usePerCornerRadius ? root.bottomRightRadius : root.radius\n"
+    "    bottomLeftRadius: root.usePerCornerRadius ? root.bottomLeftRadius : root.radius\n"
     "    border.width: root.borderWidth\n"
     "    border.color: root.borderColor\n"
-    "  }\n"
-    "  Shape {\n"
-    "    anchors.fill: parent\n"
-    "    visible: root.usePerCornerRadius\n"
-    "    ShapePath {\n"
-    "      fillColor: root.backgroundColor\n"
-    "      strokeColor: root.borderColor\n"
-    "      strokeWidth: root.borderWidth\n"
-    "      startX: root.topLeftRadius; startY: 0\n"
-    "      PathLine { x: root.width - root.topRightRadius; y: 0 }\n"
-    "      PathArc {\n"
-    "        x: root.width;\n"
-    "        y: root.topRightRadius;\n"
-    "        radiusX: root.topRightRadius;\n"
-    "        radiusY: root.topRightRadius;\n"
-    "        useLargeArc: false;\n"
-    "        direction: PathArc.Clockwise\n"
-    "      }\n"
-    "      PathLine { x: root.width; y: root.height - root.bottomRightRadius }\n"
-    "      PathArc {\n"
-    "        x: root.width - root.bottomRightRadius;\n"
-    "        y: root.height;\n"
-    "        radiusX: root.bottomRightRadius;\n"
-    "        radiusY: root.bottomRightRadius;\n"
-    "        useLargeArc: false;\n"
-    "        direction: PathArc.Clockwise\n"
-    "      }\n"
-    "      PathLine { x: root.bottomLeftRadius; y: root.height }\n"
-    "      PathArc {\n"
-    "        x: 0;\n"
-    "        y: root.height - root.bottomLeftRadius;\n"
-    "        radiusX: root.bottomLeftRadius;\n"
-    "        radiusY: root.bottomLeftRadius;\n"
-    "        useLargeArc: false;\n"
-    "        direction: PathArc.Clockwise\n"
-    "      }\n"
-    "      PathLine { x: 0; y: root.topLeftRadius }\n"
-    "      PathArc {\n"
-    "        x: root.topLeftRadius;\n"
-    "        y: 0;\n"
-    "        radiusX: root.topLeftRadius;\n"
-    "        radiusY: root.topLeftRadius;\n"
-    "        useLargeArc: false;\n"
-    "        direction: PathArc.Clockwise\n"
-    "      }\n"
-    "    }\n"
     "  }\n"
     "}\n";
 constexpr const char* kTextSource = "import QtQuick\nText { visible: true }\n";
@@ -531,6 +492,11 @@ int main(int argc, char** argv) {
   parser.addOption(timingNotchesOption);
   parser.addOption(timingGapOption);
 #endif
+  // Deep-link input: Linking.getInitialURL() resolves it. With window chrome,
+  // a running copy of the app gets it as a Linking `url` event instead.
+  const QCommandLineOption urlOption(QStringLiteral("url"),
+      QStringLiteral("Open the app at this deep-link URL (scheme:...)."), QStringLiteral("url"));
+  parser.addOption(urlOption);
 #if RNQNX_ENABLE_WINDOW_CHROME
   // One instance per app (build variants share it). Default: a second launch
   // restores the running window and exits.
@@ -737,6 +703,16 @@ int main(int argc, char** argv) {
   }
 #endif
 
+  std::optional<std::string> launchURL;
+  if (parser.isSet(urlOption)) {
+    launchURL = parser.value(urlOption).toStdString();
+    if (!rnqnx::runtime::isAcceptableLinkURL(*launchURL)) {
+      std::fprintf(stderr, "RNQNX_LINK_URL_ERROR not an acceptable deep-link URL: %s\n",
+                   launchURL->c_str());
+      return 2;
+    }
+  }
+
 #if RNQNX_ENABLE_WINDOW_CHROME || RNQNX_ENABLE_DEV_SUPPORT
   // Set when a later `--replace` launch asked this instance to quit. Only the
   // window-chrome single-instance handler sets it, but the development loops
@@ -748,6 +724,11 @@ int main(int argc, char** argv) {
   // script) brings back the running copy, including after minimize, instead
   // of starting a second one. Screenshot runs are one-shot and skip this.
   std::unique_ptr<rnqnx::window::SingleInstance> singleInstance;
+  // A launch with --url hands it to the running copy; without, it restores it.
+  const auto forwardLaunch = [&](rnqnx::window::SingleInstance& instance) {
+    return launchURL ? instance.forwardedURLToRunningInstance(QString::fromStdString(*launchURL))
+                     : instance.forwardedToRunningInstance();
+  };
   // An app with no identity of its own (the playground) keys on a stable
   // default id, so --restore-only and --stop-running still find it. Its
   // one-shot timing runs stay outside, as screenshot runs do.
@@ -775,7 +756,7 @@ int main(int argc, char** argv) {
         std::printf("RNQNX_SINGLE_INSTANCE stopped %s\n", instanceId.toUtf8().constData());
         return 0;
       }
-    } else if (singleInstance->forwardedToRunningInstance()) {
+    } else if (forwardLaunch(*singleInstance)) {
       std::printf("RNQNX_SINGLE_INSTANCE restored the running %s\n",
                   instanceId.toUtf8().constData());
       return 0;
@@ -792,7 +773,7 @@ int main(int argc, char** argv) {
       bool restored = false;
       const int attempts = singleInstance->failedBecauseOwned() ? 10 : 1;
       for (int attempt = 0; attempt < attempts && !restored; ++attempt) {
-        restored = singleInstance->forwardedToRunningInstance();
+        restored = forwardLaunch(*singleInstance);
         if (!restored && attempt + 1 < attempts) QThread::msleep(300);
       }
       if (restored) {
@@ -1410,6 +1391,7 @@ int main(int argc, char** argv) {
 #ifdef RNQNX_ENABLE_GPU_BINDINGS
   rnqnx::gpu::attach(host, static_cast<float>(window.devicePixelRatio()));
 #endif
+  host.setInitialURL(launchURL);
   host.installTurboModuleBinding();
   host.installComponentProvider();
   host.installPlatformConstants();
@@ -1565,6 +1547,13 @@ int main(int argc, char** argv) {
   rnqnx::playground::followSurfaceSize(window, *mountRoot, host, adapter, kSurfaceId, surfaceResize);
 #if RNQNX_ENABLE_WINDOW_CHROME
   if (singleInstance) {
+    QObject::connect(singleInstance.get(), &rnqnx::window::SingleInstance::urlRequested, &window,
+        [&host](const QString& url) {
+          const bool accepted = host.deliverURL(url.toStdString());
+          std::printf("RNQNX_LINK_URL %s %s\n", accepted ? "delivered" : "rejected",
+                      url.toUtf8().constData());
+          std::fflush(stdout);
+        });
     const bool sizeKeepingManager = chrome && chrome->capabilities().clientMoveResize;
     QObject::connect(singleInstance.get(), &rnqnx::window::SingleInstance::restoreRequested,
         &window, [&window, sizeKeepingManager]() {
