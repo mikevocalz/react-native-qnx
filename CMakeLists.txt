@@ -858,6 +858,7 @@ if(BUILD_TESTING AND TARGET rnqnx_react_host AND CMAKE_CXX_COMPILER_ID MATCHES "
       PASS_REGULAR_EXPRESSION "Marathon-Shell owns ${_rnqnx_owned}")
   endforeach()
 endif()
+include(cmake/RnqnxNitroMmkv.cmake)
 include(cmake/RnqnxCuteKeyboard.cmake)
 include(cmake/RnqnxCommunityControls.cmake)
 include(cmake/RnqnxBenchmarks.cmake)

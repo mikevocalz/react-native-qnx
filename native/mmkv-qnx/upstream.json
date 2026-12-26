@@ -1,0 +1,32 @@
+{
+  "packages": {
+    "react-native-mmkv": {
+      "repository": "mikevocalz/react-native-mmkv-nitro-v1",
+      "commit": "59700c5f7b049e05911176797b6940eaebc7095c",
+      "path": "packages/react-native-mmkv",
+      "keep": ["nitro.json", "package.json", "tsconfig.json", "src", "cpp", "qnx"],
+      "treeSha256": "00417f33d93124b034f29f10721b17c513aadfe4525faa80864d30919aa3ce51"
+    },
+    "mmkv-core": {
+      "repository": "mikevocalz/Marathon-Shell",
+      "commit": "ba3a666f4030d95ef705ff445b3c570ee4bb2285",
+      "path": "platforms/rabbit-r1/qnx/src/devices/qnx/storage",
+      "keep": ["core", "LICENSE.TXT"],
+      "marker": "core/MMKV.h",
+      "treeSha256": "554f597d8ca2a173b3045457529cc9d87b41a629d0b452dc4dfa19063c163f1e",
+      "upstream": {
+        "repository": "Tencent/MMKV",
+        "commit": "23d652c17e8c2023bb50f1c92e862a2304eaa2a2",
+        "version": "2.4.0",
+        "patchedFiles": [
+          "MMKV.cpp",
+          "MMKVPredef.h",
+          "MMKV_IO.cpp",
+          "MemoryFile.cpp",
+          "MemoryFile.h",
+          "aes/openssl/openssl_arm_arch.h"
+        ]
+      }
+    }
+  }
+}
