@@ -20,17 +20,17 @@ This public contract passed a Node TypeScript syntax check. Type checking, Nitro
 
 ```ts
 interface AppSession {
-  dispose(): void
+  dispose(): void;
 }
 interface ApplicationHost {
-  openApplication(appId: string): Promise<AppSession>
+  openApplication(appId: string): Promise<AppSession>;
 }
 async function runApp(host: ApplicationHost, id: string, untilExit: Promise<void>) {
-  const app = await host.openApplication(id)
+  const app = await host.openApplication(id);
   try {
-    await untilExit
+    await untilExit;
   } finally {
-    app.dispose()
+    app.dispose();
   }
 }
 ```
@@ -43,11 +43,11 @@ Use RAII for surface and subscription ownership. Queue UI operations on the Qt o
 
 [Margelo revision 1e9e17be6f41c838db472d6a4b943fc26355a3be](https://github.com/margelo/react-native-skills/tree/1e9e17be6f41c838db472d6a4b943fc26355a3be/skills)
 
-| Guidance | Decision |
-| --- | --- |
-| api-design | Return a ready application handle and propagate startup errors. |
+| Guidance            | Decision                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| api-design          | Return a ready application handle and propagate startup errors.                                        |
 | build-nitro-modules | Verify the generated Nitro v1 C++ signatures before implementing the adapter. Keep wire types private. |
-| cpp | Tie surface release to host lifetime. |
+| cpp                 | Tie surface release to host lifetime.                                                                  |
 
 ## Integration and regression plan
 
