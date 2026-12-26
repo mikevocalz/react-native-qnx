@@ -60,6 +60,10 @@ when package manifests and independent release units are created.
   `autoCorrect` to Qt as input method hints, and `returnKeyType` as a
   single-line field's enter key type.
 
+- Boards can be saved by name with `rnqnx devices`. The default board and its
+  runner are used when `rnqnx run qnx` gets no options, and `runner install`
+  saves the runner's directory (docs/getting-started/cli-devices.md).
+
 ### Changed
 
 - `rnqnx start` serves React Native's inspector proxy: `j` opens React Native

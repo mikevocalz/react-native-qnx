@@ -27,7 +27,8 @@ reach a board.
   WebSockets. No QNX SDP and no board. See [desktop preview](cli-desktop.md).
 - For `run qnx`: a board reachable over SSH and a prebuilt runner on it
   (`rnqnx runner install`), or the QNX SDP for `--release` builds. See
-  [runner tiers](runner-tiers.md).
+  [runner tiers](runner-tiers.md). Boards can be
+  [saved by name](cli-devices.md).
 
 ## Status
 
