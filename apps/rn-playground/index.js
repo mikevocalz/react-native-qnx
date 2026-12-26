@@ -112,6 +112,10 @@ function PlaygroundApp() {
         // collapsed the scroll view to zero height without it.
         style: { width: 100, height: 50, flexShrink: 0 },
         collapsable: false,
+        // Long enough that no trailing emission fires during a host test:
+        // scrollEventThrottleCoalescesAndFlushes counts the events a burst of
+        // offset changes produces and then flushes the last one.
+        scrollEventThrottle: 10000,
         // The host test scrolls the Qt Flickable directly and reads these
         // back, which is how a scroll reaching JavaScript is proven.
         onScroll: (event) => {
@@ -131,7 +135,6 @@ function PlaygroundApp() {
         onMomentumScrollEnd: () => {
           globalThis.__momentumScrollEnd = (globalThis.__momentumScrollEnd ?? 0) + 1;
         },
-        scrollEventThrottle: 16,
       },
       React.createElement(View, {
         style: { width: 100, height: 300, backgroundColor: '#8800ff' },

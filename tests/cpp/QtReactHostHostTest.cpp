@@ -12,6 +12,7 @@
  */
 
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
+#include "react-native-qnx/fabric/QtScrollEventThrottle.h"
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/fabric/TextAttributesFont.h"
@@ -36,6 +37,8 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <QEventLoop>
+#include <QTimer>
 #include <QFont>
 #include <QGuiApplication>
 #include <QImage>
@@ -62,6 +65,7 @@
 #include <iterator>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -1921,6 +1925,98 @@ void scrollEventsReachJavaScript() {
   EXPECT(momentumEnd.getNumber() >= 1.0);
 }
 
+/// scrollEventThrottle rate-limits onScroll and the final offset still lands.
+///
+/// The playground ScrollView sets scrollEventThrottle to 10 s. Ten offset
+/// changes, each followed by a full event pump so React Native's unique-event
+/// coalescing cannot merge them, must reach JavaScript as one onScroll (the
+/// first). Ending the movement flushes the coalesced change, so JavaScript then
+/// sees the last offset. Counts only; nothing waits on the clock.
+void scrollEventThrottleCoalescesAndFlushes() {
+  Fixture fixture;
+  fixture.host().installTurboModuleBinding();
+  fixture.host().installComponentProvider();
+  fixture.host().installPlatformConstants();
+  fixture.host().installTimers();
+
+  std::ifstream bundleFile(RNQNX_PLAYGROUND_BUNDLE_PATH);
+  const std::string bundle(
+      (std::istreambuf_iterator<char>(bundleFile)),
+      std::istreambuf_iterator<char>());
+  EXPECT(fixture.host().evaluate(bundle, "rnqnx-playground.bundle.js"));
+
+  fixture.host().startSurface(kSurfaceId, "RNQnxPlayground", 640.0F, 480.0F);
+  const auto pump = [&fixture]() {
+    for (int i = 0; i < 20; ++i) {
+      fixture.host().runtime().drainMicrotasks();
+      fixture.host().pumpEvents();
+    }
+  };
+  pump();
+  EXPECT(fixture.rootChildCount() == 1);
+
+  QQuickItem* scroll = fixture.root().childItems().at(0)->childItems().at(5);
+  EXPECT(scroll->property("contentHeight").toDouble() > scroll->height());
+
+  auto& runtime = fixture.host().runtime();
+  for (int step = 1; step <= 10; ++step) {
+    scroll->setProperty("contentY", 10.0 * step);
+    pump();
+  }
+
+  const auto scrolls = runtime.global().getProperty(runtime, "__scrolls");
+  EXPECT(scrolls.isNumber());
+  if (scrolls.isNumber() && scrolls.getNumber() != 1.0) {
+    fail("one onScroll inside the throttle interval", __FILE__, __LINE__,
+         "got " + std::to_string(scrolls.getNumber()));
+  }
+  const auto firstY = runtime.global().getProperty(runtime, "__lastScrollY");
+  EXPECT(firstY.isNumber());
+  EXPECT_NEAR(firstY.getNumber(), 10.0);
+
+  QMetaObject::invokeMethod(scroll, "movementEnded", Qt::DirectConnection);
+  pump();
+
+  const auto flushed = runtime.global().getProperty(runtime, "__scrolls");
+  EXPECT(flushed.isNumber());
+  EXPECT_NEAR(flushed.getNumber(), 2.0);
+  const auto lastY = runtime.global().getProperty(runtime, "__lastScrollY");
+  EXPECT(lastY.isNumber());
+  EXPECT_NEAR(lastY.getNumber(), 100.0);
+}
+
+void scrollThrottleRetimesPendingChanges() {
+  QObject owner;
+  QEventLoop loop;
+  int count = 0;
+  rnqnx::fabric::QtScrollEventThrottle throttle([&] {
+    ++count;
+    if (count == 2) loop.quit();
+  }, &owner);
+
+  throttle.setIntervalMs(std::numeric_limits<double>::max());
+  EXPECT(throttle.intervalMs() == static_cast<double>(std::numeric_limits<int>::max()));
+  throttle.notify();
+  throttle.notify();
+  EXPECT(count == 1);
+
+  // Lowering the interval must rearm the existing pending notification.
+  throttle.setIntervalMs(20);
+  if (count == 1) {
+    QTimer::singleShot(2000, &loop, &QEventLoop::quit);
+    loop.exec();
+  }
+  EXPECT(count == 2);
+  throttle.flush();
+  EXPECT(count == 2);
+
+  throttle.setIntervalMs(10000);
+  throttle.notify();
+  EXPECT(count == 2);
+  throttle.setIntervalMs(0);
+  EXPECT(count == 3);
+}
+
 /// FlatList renders and virtualises on this platform.
 ///
 /// FlatList is upstream JavaScript over ScrollView rather than anything
@@ -3353,6 +3449,8 @@ int main(int argc, char** argv) {
       {"renderedTreeIsPainted", renderedTreeIsPainted},
       {"pointerEventsReachJavaScript", pointerEventsReachJavaScript},
       {"scrollEventsReachJavaScript", scrollEventsReachJavaScript},
+      {"scrollEventThrottleCoalescesAndFlushes", scrollEventThrottleCoalescesAndFlushes},
+      {"scrollThrottleRetimesPendingChanges", scrollThrottleRetimesPendingChanges},
       {"flatListRendersAndVirtualises", flatListRendersAndVirtualises},
       {"sectionListRenders", sectionListRenders},
       {"textInputMounts", textInputMounts},

@@ -8,6 +8,7 @@
  */
 
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
+#include "react-native-qnx/fabric/QtScrollSnap.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 
@@ -21,6 +22,8 @@
 #include <yoga/enums/Overflow.h>
 
 #include <QByteArray>
+#include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QList>
 #include <QQmlEngine>
@@ -28,10 +31,12 @@
 #include <QQuickWindow>
 #include <QString>
 
+#include <cmath>
 #include <cstdlib>
 #include <exception>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -288,6 +293,99 @@ void overflowLeavesAScrollViewClipAlone() {
   EXPECT(item->clip());
 }
 
+// Runs the event loop until `done` holds or two seconds pass. Snap animations
+// are driven by Qt's animation timer, so the test must let it tick.
+bool runUntil(const std::function<bool()>& done) {
+  QElapsedTimer clock;
+  clock.start();
+  while (!done() && clock.elapsed() < 2000) {
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+  }
+  return done();
+}
+
+bool near(double actual, double expected) { return std::abs(actual - expected) < 0.5; }
+
+/// ScrollView movement props reach the Flickable.
+///
+/// scrollEnabled, horizontal and decelerationRate become Flickable
+/// properties; snapToOffsets moves the content to a snap point when movement
+/// ends, honours snapToStart: false, and a flick goes to the next point in the
+/// drag's direction. Flickable's movement signals are invoked directly, as the
+/// QtReactHost scroll test does, so no real pointer input is needed.
+void scrollViewPropsDriveFlickableMovement() {
+  Fixture fixture;
+  auto props = std::make_shared<facebook::react::BaseScrollViewProps>();
+  props->scrollEnabled = false;
+  props->decelerationRate = 0.99F;  // 'fast'
+  props->snapToOffsets = {100.0F, 200.0F, 300.0F};
+  props->snapToStart = false;
+  ShadowView scrollView = makeShadowView(2, "ScrollView", 0, 0, 100, 50);
+  scrollView.props = props;
+  const ShadowView content = makeShadowView(3, "View", 0, 0, 100, 1000);
+  EXPECT_NO_FAILURES(fixture.adapter().apply({
+      ShadowViewMutation::CreateMutation(scrollView),
+      ShadowViewMutation::InsertMutation(kRootTag, scrollView, 0),
+      ShadowViewMutation::CreateMutation(content),
+      ShadowViewMutation::InsertMutation(2, content, 0)}));
+  QQuickItem* item = fixture.layer().itemForTag(2);
+  EXPECT(item != nullptr);
+  EXPECT(item->property("contentHeight").toDouble() == 1000.0);
+
+  EXPECT(!item->property("interactive").toBool());
+  EXPECT(item->property("flickableDirection").toInt() == 2);  // VerticalFlick
+  EXPECT(std::abs(item->property("flickDeceleration").toDouble() - 10050.3) < 1.0);
+
+  // Before the first offset with snapToStart: false the content scrolls freely.
+  item->setProperty("contentY", 40.0);
+  QMetaObject::invokeMethod(item, "movementEnded", Qt::DirectConnection);
+  QCoreApplication::processEvents();
+  EXPECT(near(item->property("contentY").toDouble(), 40.0));
+
+  // Between offsets, the nearest one wins.
+  item->setProperty("contentY", 130.0);
+  QMetaObject::invokeMethod(item, "movementEnded", Qt::DirectConnection);
+  EXPECT(runUntil([item] { return near(item->property("contentY").toDouble(), 100.0); }));
+
+  // A flick goes on to the next offset in the drag's direction, even when a
+  // nearer one is behind it.
+  QMetaObject::invokeMethod(item, "dragStarted", Qt::DirectConnection);
+  item->setProperty("contentY", 120.0);
+  QMetaObject::invokeMethod(item, "flickStarted", Qt::DirectConnection);
+  EXPECT(runUntil([item] { return near(item->property("contentY").toDouble(), 200.0); }));
+
+  // Updates change the behaviour: horizontal locks the other axis and
+  // scrollEnabled turns input back on.
+  auto horizontal = std::make_shared<facebook::react::BaseScrollViewProps>();
+  horizontal->horizontal = true;
+  ShadowView updated = scrollView;
+  updated.props = horizontal;
+  EXPECT_NO_FAILURES(fixture.adapter().apply({ShadowViewMutation::UpdateMutation(scrollView, updated, kRootTag)}));
+  EXPECT(item->property("interactive").toBool());
+  EXPECT(item->property("flickableDirection").toInt() == 1);  // HorizontalFlick
+}
+
+void scrollSnapIntervalUsesBoundedArithmetic() {
+  rnqnx::fabric::ScrollBehavior behavior;
+  behavior.snapToInterval = 100.0;
+  using rnqnx::fabric::snapTargetFor;
+  EXPECT(snapTargetFor(behavior, 130, 0, 50, 950) == 100);
+  EXPECT(snapTargetFor(behavior, 150, 0, 50, 950) == 100);
+  EXPECT(snapTargetFor(behavior, 930, 0, 50, 950) == 950);
+  EXPECT(snapTargetFor(behavior, 100, 1, 50, 950) == 200);
+  EXPECT(snapTargetFor(behavior, 100, -1, 50, 950) == 0);
+  EXPECT(snapTargetFor(behavior, 900, 1, 50, 950) == 950);
+  // Tiny intervals must not allocate one entry per snap point or hang the GUI.
+  behavior.snapToInterval = 1e-12;
+  EXPECT(std::abs(snapTargetFor(behavior, 1234.0, 0, 50, 1e12) - 1234.0) < 1e-6);
+  EXPECT(std::abs(snapTargetFor(behavior, 1234.0, 1, 50, 1e12) - 1234.5) < 1e-6);
+  EXPECT(std::abs(snapTargetFor(behavior, 1234.0, -1, 50, 1e12) - 1233.5) < 1e-6);
+  behavior.snapToOffsets = {std::numeric_limits<double>::quiet_NaN(), 100, 200};
+  EXPECT(snapTargetFor(behavior, 130, 0, 50, 950) == 100);
+  behavior.snapToOffsets = {std::numeric_limits<double>::infinity()};
+  EXPECT(snapTargetFor(behavior, 130, 0, 50, 950) == 130);
+}
+
 /// The initial contentOffset prop is reached once the content is mounted, and
 /// maintainVisibleContentPosition keeps the first visible child in place when
 /// rows are prepended.
@@ -433,6 +531,8 @@ int main(int argc, char** argv) {
       {"transparentAndRemovedBackgroundClearThePreviousFill", transparentAndRemovedBackgroundClearThePreviousFill},
       {"overflowDecidesWhetherAViewClips", overflowDecidesWhetherAViewClips},
       {"overflowLeavesAScrollViewClipAlone", overflowLeavesAScrollViewClipAlone},
+      {"scrollViewPropsDriveFlickableMovement", scrollViewPropsDriveFlickableMovement},
+      {"scrollSnapIntervalUsesBoundedArithmetic", scrollSnapIntervalUsesBoundedArithmetic},
       {"scrollViewKeepsInitialOffsetAndVisibleContentPosition",
        scrollViewKeepsInitialOffsetAndVisibleContentPosition},
       {"removeThenDeleteUnmountsAndFrees", removeThenDeleteUnmountsAndFrees},
