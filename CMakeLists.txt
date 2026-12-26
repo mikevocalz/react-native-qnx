@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(RNQNX_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
+# Before any target: the embed library turns on position-independent code.
+include(cmake/RnqnxEmbed.cmake)
 option(RNQNX_ENABLE_HOST_SANITIZERS "Enable ASan and UBSan for host tests" ON)
 option(RNQNX_ENABLE_INPUT_LIFECYCLE
   "Enable experimental Qt pointer cancellation and terminal payload fixes" OFF)
@@ -550,6 +552,7 @@ else()
             rnqnx_playground_rejects_stop_failure PROPERTIES TIMEOUT 30)
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxPlaygroundErrorTests.cmake)
           rnqnx_add_playground_error_tests()
+          rnqnx_add_embed_target()
 
           # ASan's allocator is installed process-wide by interposition, so
           # heap use-after-free is caught in the React Native and Qt libraries

@@ -1980,8 +1980,17 @@ void QtReactHost::startSurface(
     const std::string& moduleName,
     float width,
     float height) {
+  startSurface(surfaceId, moduleName, width, height, folly::dynamic::object());
+}
+
+void QtReactHost::startSurface(
+    SurfaceId surfaceId,
+    const std::string& moduleName,
+    float width,
+    float height,
+    folly::dynamic initialProps) {
   if (jsThread_ && !jsThread_->isCurrent()) {
-    onJs([&] { startSurface(surfaceId, moduleName, width, height); });
+    onJs([&] { startSurface(surfaceId, moduleName, width, height, std::move(initialProps)); });
     return;
   }
 #if RNQNX_ENABLE_FRAME_TRACE
@@ -1990,7 +1999,7 @@ void QtReactHost::startSurface(
 #endif
   auto handler = std::make_unique<SurfaceHandler>(moduleName, surfaceId);
   impl_->scheduler->registerSurface(*handler);
-  handler->setProps(folly::dynamic::object());
+  handler->setProps(initialProps);
   handler->constraintLayout(
       makeLayoutConstraints(width, height, impl_->i18n), makeLayoutContext(impl_->i18n));
   handler->start();
