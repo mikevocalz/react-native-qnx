@@ -28,3 +28,17 @@ add_subdirectory("${RNQNX_REPO_ROOT}/native/vision-camera-qnx"
 add_executable(rnqnx_nitro_package_link_test nitro_package_link_test.cpp
   "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/jsi/jsi/jsi.cpp")
 target_link_libraries(rnqnx_nitro_package_link_test PRIVATE rnqnx_nitro_pkg_VisionCamera)
+
+# react-native-mmkv over Marathon's QNX MMKV core, when its pinned sources are
+# given (native/mmkv-qnx/upstream.json).
+if(RNQNX_MMKV_PACKAGE_DIR)
+  add_subdirectory("${RNQNX_REPO_ROOT}/native/mmkv-qnx" "${CMAKE_BINARY_DIR}/mmkv-qnx")
+  add_executable(rnqnx_nitro_mmkv_host_test nitro_mmkv_host_test.cpp
+    "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/jsi/jsi/jsi.cpp")
+  target_link_libraries(rnqnx_nitro_mmkv_host_test PRIVATE rnqnx_nitro_pkg_NitroMmkv)
+  # Hosts only call registerNitroMmkv(), so the package keeps its headers
+  # private. This test has no JS runtime to construct objects through the
+  # registry, so it constructs the implementations directly.
+  target_include_directories(rnqnx_nitro_mmkv_host_test PRIVATE
+    "${RNQNX_MMKV_PACKAGE_DIR}/cpp" "${RNQNX_MMKV_PACKAGE_DIR}/qnx")
+endif()

@@ -160,6 +160,11 @@ pnpm prebuild:qnx               # rnqnx prebuild: bundle, native-app.json, icons
 pnpm qnx
 ```
 
+For an existing Expo app, run `rnqnx project add-qnx --project ../my-app --app-id org.example.notes --dry-run`
+from the checkout using the CLI path above. Review the plan, repeat without
+`--dry-run`, then install dependencies in the app. Existing `start` scripts stay intact.
+The development command requires a runner matching both React Native and Nitro.
+
 See [the app commands](docs/getting-started/cli-commands.md),
 [creating an Expo project](docs/getting-started/expo-project-create.md) and
 [adding QNX to an existing app](docs/getting-started/expo-add-to-existing.md). Nothing is on npm

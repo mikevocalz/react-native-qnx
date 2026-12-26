@@ -87,7 +87,14 @@ inline ApplicationIdentity readApplicationIdentity(
   return identity;
 }
 
+// Native modules without Qt read the app id from RNQNX_APP_ID. react-native-mmkv
+// keys its storage directory on it, so two apps never share MMKV files.
+inline void exportApplicationIdToNativeModules(const ApplicationIdentity& identity) {
+  qputenv("RNQNX_APP_ID", instanceApplicationId(identity).toUtf8());
+}
+
 inline void applyApplicationIdentity(const ApplicationIdentity& identity) {
+  exportApplicationIdToNativeModules(identity);
   if (!identity.custom) return; // Preserve the original playground defaults.
   validateApplicationIdentity(identity);
   QCoreApplication::setApplicationName(identity.appId);

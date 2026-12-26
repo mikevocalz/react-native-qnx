@@ -12,6 +12,9 @@ when package manifests and independent release units are created.
   runner published for the app's React Native version, checks it and starts
   Metro. New apps get a `desktop` script (docs/getting-started/cli-desktop.md).
 
+- `project add-qnx` shares the new app development and prebuild scripts and
+  preserves custom `start` commands in existing Expo apps.
+
 - New `rnqnx project create` apps include `.agents/skills/rnqnx/SKILL.md`
   with installation, bundling and runner troubleshooting steps.
 - `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF

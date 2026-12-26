@@ -33,10 +33,10 @@ pnpm qnx project add-qnx --project /path/to/your-app --app-id org.example.notes 
 With an Expo app, the dry run lists these changes and writes nothing:
 
 - `metro.qnx.config.js` is created. `metro.config.js` stays Expo's.
-- `package.json` gets a `scripts.qnx` entry and `file:` links to three `@rn-qnx` packages.
+- `package.json` gets `qnx`, `bundle:qnx` and `prebuild:qnx` scripts, a default `start` if absent, and `file:vendor/` links to three `@rn-qnx` packages.
 - `app.json` gets the `@rn-qnx/expo-qnx-config-plugins` plugin entry.
 
-Run it again without `--dry-run` to apply them. It adds entries and never replaces one. The `file:` links use absolute paths to your checkout, so moving the checkout breaks the install until you rerun the command.
+Run it again without `--dry-run` to apply them. It adds entries and never replaces one. The archives move with the app. Scripts generated from a checkout need its CLI path updated if the checkout moves. Use `pnpm prebuild:qnx` to generate the bundle and `pnpm qnx` to develop against a compatible board runner.
 
 If `expo` is declared but not installed, the command stops early. On a bare `package.json` plus `app.json` this printed `Cannot load @expo/config. Install expo in the app (npx expo install expo).` and named the three modules it could not find. Install `expo` in the app, then rerun.
 

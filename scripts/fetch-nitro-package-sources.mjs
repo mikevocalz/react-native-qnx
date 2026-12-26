@@ -12,13 +12,17 @@
 //         "repository": "owner/repo",       // GitHub
 //         "commit": "<40-hex sha>",
 //         "path": "packages/react-native-vision-camera",
-//         "treeSha256": "<hex>"              // over the files kept, see treeHash()
+//         "treeSha256": "<hex>",             // over the files kept, see treeHash()
+//         "keep": ["nitro.json", "src", "cpp"], // optional, default below
+//         "marker": "nitro.json"             // optional file that must exist
 //       }
 //     }
 //   }
 //
-// Only `nitro.json`, `package.json`, `tsconfig.json` and `src/` are kept. Each
-// package lands in <out>/<name>. A tree hash mismatch fails, so a moved tag or
+// By default only `nitro.json`, `package.json`, `tsconfig.json` and `src/` are
+// kept. `keep` replaces that list, for a package whose own C++ is built too or
+// for a plain source tree; `marker` then names the file that proves the path
+// is right. Each package lands in <out>/<name>. A tree hash mismatch fails, so a moved tag or
 // a rewritten archive cannot change what gets built. `--print-hashes` prints
 // the hashes instead of checking them, for updating a pin.
 
@@ -104,12 +108,18 @@ export async function run(argv) {
   /** @type {Record<string, string>} */
   const results = {};
   try {
-    /** @type {Record<string, { repository: string, commit: string, path: string, treeSha256: string }>} */
+    /** @type {Record<string, { repository: string, commit: string, path: string, treeSha256: string, keep?: string[], marker?: string }>} */
     const packages = manifest.packages ?? {};
     for (const [name, pin] of Object.entries(packages)) {
       if (!/^[\w.-]+\/[\w.-]+$/.test(pin.repository)) throw new Error(`${name}: bad repository`);
       if (!/^[0-9a-f]{40}$/.test(pin.commit)) throw new Error(`${name}: commit must be a full sha`);
       if (!pin.path || pin.path.includes('..')) throw new Error(`${name}: bad path`);
+      const keep = pin.keep ?? kept;
+      const marker = pin.marker ?? 'nitro.json';
+      for (const entry of [...keep, marker]) {
+        if (!entry || entry.startsWith('/') || entry.split('/').includes('..'))
+          throw new Error(`${name}: bad kept path ${entry}`);
+      }
       const archive = join(work, `${name}.tar.gz`);
       await download(`https://codeload.github.com/${pin.repository}/tar.gz/${pin.commit}`, archive);
       const extracted = join(work, name);
@@ -122,12 +132,12 @@ export async function run(argv) {
       const target = join(out, name);
       rmSync(target, { recursive: true, force: true });
       mkdirSync(target);
-      for (const entry of kept) {
+      for (const entry of keep) {
         if (existsSync(join(source, entry)))
           cpSync(join(source, entry), join(target, entry), { recursive: true });
       }
-      if (!existsSync(join(target, 'nitro.json')))
-        throw new Error(`${name}: no nitro.json at ${pin.path}`);
+      if (!existsSync(join(target, marker)))
+        throw new Error(`${name}: no ${marker} at ${pin.path}`);
       const hash = treeHash(target);
       results[name] = hash;
       if (!args.printHashes && hash !== pin.treeSha256) {
