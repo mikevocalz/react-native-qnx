@@ -1135,6 +1135,12 @@ void ShadowViewMutationAdapter::applyScrollBehavior(const ShadowView& view) {
   behavior.snapToOffsets.assign(props->snapToOffsets.begin(), props->snapToOffsets.end());
   behavior.snapToStart = props->snapToStart;
   behavior.snapToEnd = props->snapToEnd;
+  if (props->snapToAlignment == facebook::react::ScrollViewSnapToAlignment::Center) {
+    behavior.snapToAlignment = rnqnx::fabric::SnapAlignment::Center;
+  } else if (props->snapToAlignment == facebook::react::ScrollViewSnapToAlignment::End) {
+    behavior.snapToAlignment = rnqnx::fabric::SnapAlignment::End;
+  }
+  behavior.disableIntervalMomentum = props->disableIntervalMomentum;
   behavior.decelerationRate = props->decelerationRate;
   snap->apply(behavior);
 }

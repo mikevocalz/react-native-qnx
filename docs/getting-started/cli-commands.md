@@ -5,12 +5,13 @@ of `expo` for the QNX and Marathon targets. iOS, Android and web keep using
 Expo CLI. Why the commands are not `npx expo run:qnx`:
 [ADR-0026](../adr/0026-expo-commands-for-out-of-tree-platforms.md).
 
-| Step                    | Command                              | App script          | Page                        |
-| ----------------------- | ------------------------------------ | ------------------- | --------------------------- |
-| Create an app           | `npm create @rn-qnx/app my-app`      |                     | [create](cli-create.md)     |
-| Generate `build/qnx/`   | `rnqnx prebuild`                     | `pnpm prebuild:qnx` | [prebuild](cli-prebuild.md) |
-| Run on a board          | `rnqnx run qnx` (or `rnqnx run:qnx`) | `pnpm qnx`          | [run](cli-run.md)           |
-| Metro with Fast Refresh | `npx expo start` or `rnqnx start`    | `pnpm start`        | [start](cli-start.md)       |
+| Step                     | Command                              | App script          | Page                        |
+| ------------------------ | ------------------------------------ | ------------------- | --------------------------- |
+| Create an app            | `npm create @rn-qnx/app my-app`      |                     | [create](cli-create.md)     |
+| Generate `build/qnx/`    | `rnqnx prebuild`                     | `pnpm prebuild:qnx` | [prebuild](cli-prebuild.md) |
+| Preview on this computer | `rnqnx run desktop`                  | `pnpm desktop`      | [desktop](cli-desktop.md)   |
+| Run on a board           | `rnqnx run qnx` (or `rnqnx run:qnx`) | `pnpm qnx`          | [run](cli-run.md)           |
+| Metro with Fast Refresh  | `npx expo start` or `rnqnx start`    | `pnpm start`        | [start](cli-start.md)       |
 
 Every command takes `--help`, and `--dry-run` where it would change files or
 reach a board.
@@ -22,9 +23,12 @@ reach a board.
 - For `prebuild`: CMake 3.31.9+ and Qt 6.11.1+ (Core and Gui) on Linux or
   macOS, used once to build the icon and label tool. See
   [app identity](app-identity.md).
+- For `run desktop`: macOS arm64 or Linux x86-64 and a desktop Qt with Qt
+  WebSockets. No QNX SDP and no board. See [desktop preview](cli-desktop.md).
 - For `run qnx`: a board reachable over SSH and a prebuilt runner on it
   (`rnqnx runner install`), or the QNX SDP for `--release` builds. See
-  [runner tiers](runner-tiers.md).
+  [runner tiers](runner-tiers.md). Boards can be
+  [saved by name](cli-devices.md).
 
 ## Status
 

@@ -370,7 +370,8 @@ function(rnqnx_add_fabric_adapter_target)
       "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wno-unused-parameter;-Wno-unknown-pragmas>")
   endif()
   target_compile_definitions(rnqnx_fabric_adapter PUBLIC
-    RNQNX_ENABLE_INPUT_LIFECYCLE=$<BOOL:${RNQNX_ENABLE_INPUT_LIFECYCLE}>)
+    RNQNX_ENABLE_INPUT_LIFECYCLE=$<BOOL:${RNQNX_ENABLE_INPUT_LIFECYCLE}>
+    RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM=$<BOOL:${RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM}>)
   rnqnx_enable_strict_warnings(rnqnx_fabric_adapter)
 endfunction()
 

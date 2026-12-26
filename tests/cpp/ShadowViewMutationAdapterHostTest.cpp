@@ -8,6 +8,7 @@
  */
 
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
+#include "react-native-qnx/fabric/QtScrollEventThrottle.h"
 #include "react-native-qnx/fabric/QtScrollSnap.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
@@ -386,6 +387,90 @@ void scrollSnapIntervalUsesBoundedArithmetic() {
   EXPECT(snapTargetFor(behavior, 130, 0, 50, 950) == 130);
 }
 
+/// snapToAlignment shifts the snapToInterval grid against the viewport, as on
+/// iOS: center puts a point where an interval-wide item is centred, end where
+/// it ends at the viewport's far edge. The adapter maps the prop, so a mounted
+/// ScrollView snaps to the centred grid when movement ends.
+void scrollSnapAlignmentShiftsTheIntervalGrid() {
+  using rnqnx::fabric::SnapAlignment;
+  using rnqnx::fabric::snapTargetFor;
+  rnqnx::fabric::ScrollBehavior behavior;
+  behavior.snapToInterval = 120.0;
+  // Viewport 300: center shifts the grid by (300 - 120) / 2 = 90 (points 30,
+  // 150, 270, ...), end by 300 - 120 = 180 (points 60, 180, 300, ...).
+  EXPECT(snapTargetFor(behavior, 140, 0, 300, 1000) == 120);
+  behavior.snapToAlignment = SnapAlignment::Center;
+  EXPECT(snapTargetFor(behavior, 140, 0, 300, 1000) == 150);
+  EXPECT(snapTargetFor(behavior, 140, 1, 300, 1000) == 150);
+  EXPECT(snapTargetFor(behavior, 140, -1, 300, 1000) == 30);
+  behavior.snapToAlignment = SnapAlignment::End;
+  EXPECT(snapTargetFor(behavior, 140, 0, 300, 1000) == 180);
+  EXPECT(snapTargetFor(behavior, 140, -1, 300, 1000) == 60);
+  // The content's ends stay reachable.
+  EXPECT(snapTargetFor(behavior, 5, 0, 300, 1000) == 0);
+  EXPECT(snapTargetFor(behavior, 995, 0, 300, 1000) == 1000);
+
+  Fixture fixture;
+  auto props = std::make_shared<facebook::react::BaseScrollViewProps>();
+  props->snapToInterval = 120.0F;
+  props->snapToAlignment = facebook::react::ScrollViewSnapToAlignment::Center;
+  ShadowView scrollView = makeShadowView(2, "ScrollView", 0, 0, 100, 300);
+  scrollView.props = props;
+  const ShadowView content = makeShadowView(3, "View", 0, 0, 100, 1300);
+  EXPECT_NO_FAILURES(fixture.adapter().apply({
+      ShadowViewMutation::CreateMutation(scrollView),
+      ShadowViewMutation::InsertMutation(kRootTag, scrollView, 0),
+      ShadowViewMutation::CreateMutation(content),
+      ShadowViewMutation::InsertMutation(2, content, 0)}));
+  QQuickItem* item = fixture.layer().itemForTag(2);
+  EXPECT(item != nullptr);
+  item->setProperty("contentY", 140.0);
+  QMetaObject::invokeMethod(item, "movementEnded", Qt::DirectConnection);
+  EXPECT(runUntil([item] { return near(item->property("contentY").toDouble(), 150.0); }));
+}
+
+/// Without disableIntervalMomentum a fast flick carries past the next snap
+/// point to the one nearest where Flickable's deceleration would stop it; with
+/// it, the flick stops at the next point from where it was released.
+void scrollFlickMomentumHonoursDisableIntervalMomentum() {
+  using rnqnx::fabric::flickSnapTargetFor;
+  rnqnx::fabric::ScrollBehavior behavior;
+  behavior.snapToInterval = 100.0;
+  // 2000 px/s against 2000 px/s^2 travels 1000 px: from 120 it would stop at
+  // 1120, nearest point 1100.
+  EXPECT(flickSnapTargetFor(behavior, 120, 2000, 2000, 1, 50, 5000) == 1100);
+  EXPECT(flickSnapTargetFor(behavior, 1120, -2000, 2000, -1, 50, 5000) == 100);
+  // A slow flick still reaches the next point in its direction.
+  EXPECT(flickSnapTargetFor(behavior, 120, 50, 2000, 1, 50, 5000) == 200);
+  // Projection stops at the content's end.
+  EXPECT(flickSnapTargetFor(behavior, 120, 20000, 2000, 1, 50, 5000) == 5000);
+  behavior.disableIntervalMomentum = true;
+  EXPECT(flickSnapTargetFor(behavior, 120, 2000, 2000, 1, 50, 5000) == 200);
+  EXPECT(flickSnapTargetFor(behavior, 1120, -2000, 2000, -1, 50, 5000) == 1100);
+}
+
+/// A scroll that stops inside the scrollEventThrottle window still delivers
+/// its last offset: the trailing timer emits once when the window runs out.
+/// Waits on the event loop for the emission (bounded), then checks it did not
+/// fire early and fired once.
+void scrollThrottleTrailingEmissionFiresAfterTheWindow() {
+  QObject parent;
+  int emitted = 0;
+  rnqnx::fabric::QtScrollEventThrottle throttle([&emitted] { ++emitted; }, &parent);
+  throttle.setIntervalMs(80);
+  QElapsedTimer clock;
+  clock.start();
+  throttle.notify();
+  EXPECT(emitted == 1);
+  throttle.notify();
+  throttle.notify();
+  EXPECT(emitted == 1);
+  EXPECT(runUntil([&emitted] { return emitted == 2; }));
+  EXPECT(clock.elapsed() >= 70);
+  QCoreApplication::processEvents();
+  EXPECT(emitted == 2);
+}
+
 /// The initial contentOffset prop is reached once the content is mounted, and
 /// maintainVisibleContentPosition keeps the first visible child in place when
 /// rows are prepended.
@@ -533,6 +618,9 @@ int main(int argc, char** argv) {
       {"overflowLeavesAScrollViewClipAlone", overflowLeavesAScrollViewClipAlone},
       {"scrollViewPropsDriveFlickableMovement", scrollViewPropsDriveFlickableMovement},
       {"scrollSnapIntervalUsesBoundedArithmetic", scrollSnapIntervalUsesBoundedArithmetic},
+      {"scrollSnapAlignmentShiftsTheIntervalGrid", scrollSnapAlignmentShiftsTheIntervalGrid},
+      {"scrollFlickMomentumHonoursDisableIntervalMomentum", scrollFlickMomentumHonoursDisableIntervalMomentum},
+      {"scrollThrottleTrailingEmissionFiresAfterTheWindow", scrollThrottleTrailingEmissionFiresAfterTheWindow},
       {"scrollViewKeepsInitialOffsetAndVisibleContentPosition",
        scrollViewKeepsInitialOffsetAndVisibleContentPosition},
       {"removeThenDeleteUnmountsAndFrees", removeThenDeleteUnmountsAndFrees},
