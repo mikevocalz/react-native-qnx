@@ -79,6 +79,10 @@ when package manifests and independent release units are created.
 
 ### Fixed
 
+- Images from packages load from the dev server in pnpm apps. pnpm's directory
+  names contain `+`, which Metro read as a space, so LogBox's icons and other
+  package images were a 404 in development.
+
 - `scripts/qt-public/build-websockets-qnx.sh` links `libQt6WebSockets` with
   the install DT_RUNPATH `/data/qt612-public/lib`, as the QtSvg and image
   format builds already did. Before, it carried
