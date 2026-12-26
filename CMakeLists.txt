@@ -643,6 +643,8 @@ else()
           rnqnx_add_expo_image_host_tests()
           include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxWorkletsHostTests.cmake)
           rnqnx_add_worklets_host_tests()
+          include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxLegendListHostTests.cmake)
+          rnqnx_add_legend_list_host_tests()
         endif()
 
         add_executable(rnqnx_rn_headers_probe
