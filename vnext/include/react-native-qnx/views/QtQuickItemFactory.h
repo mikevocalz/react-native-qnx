@@ -62,6 +62,8 @@ class QtQuickItemFactory {
   /// Owned by the QML engine once registered, per QQmlEngine::addImageProvider.
   QnxImageProvider* imageProvider_{nullptr};
   QHash<QString, QByteArray> sources_;
+  /// Owned by the engine (see sharedComponent in the .cpp); shared by every
+  /// factory of that engine that registers the same source.
   QHash<QString, QQmlComponent*> components_;
   QString lastError_;
 };

@@ -62,6 +62,8 @@ try {
     { encoding: 'utf8', cwd: temporary }
   );
   ok(created.status === 0, `create from the packed CLI: ${created.stderr}`);
+  const skill = path.join(app, '.agents', 'skills', 'rnqnx', 'SKILL.md');
+  ok((await readFile(skill, 'utf8')).includes('name: rnqnx'), 'installed CLI ships the app skill');
   const appManifest = JSON.parse(await readFile(path.join(app, 'package.json'), 'utf8'));
   for (const name of [
     '@rn-qnx/react-native-qnx',

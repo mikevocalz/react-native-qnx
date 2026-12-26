@@ -14,29 +14,6 @@
 
 namespace rnqnx::playground {
 
-// A single layout pass uses the final content size after width and height change.
-inline void followSurfaceSize(QQuickWindow& window, QQuickItem& root, runtime::QtReactHost& host,
-                              fabric::ShadowViewMutationAdapter& adapter,
-                              facebook::react::SurfaceId surfaceId, QTimer& timer) {
-  timer.setSingleShot(true);
-  timer.setInterval(0);
-  QObject::connect(&timer, &QTimer::timeout, &timer, [&window, &root, &host, &adapter, surfaceId] {
-    const QSizeF size = &root == window.contentItem() ? QSizeF(window.size()) : root.size();
-    host.resizeSurface(surfaceId, static_cast<float>(size.width()), static_cast<float>(size.height()));
-    host.setWindowSize(static_cast<float>(size.width()), static_cast<float>(size.height()),
-                       static_cast<float>(window.devicePixelRatio()));
-    adapter.surfaceResized();
-  });
-  const auto schedule = [&timer] { timer.start(); };
-  if (&root == window.contentItem()) {
-    QObject::connect(&window, &QWindow::widthChanged, &timer, schedule);
-    QObject::connect(&window, &QWindow::heightChanged, &timer, schedule);
-  } else {
-    QObject::connect(&root, &QQuickItem::widthChanged, &timer, schedule);
-    QObject::connect(&root, &QQuickItem::heightChanged, &timer, schedule);
-  }
-}
-
 #if RNQNX_ENABLE_WINDOW_CHROME
 inline void bindTitleBarInset(window::WindowChrome& chrome, runtime::QtReactHost& host,
                               QObject& lifetime) {

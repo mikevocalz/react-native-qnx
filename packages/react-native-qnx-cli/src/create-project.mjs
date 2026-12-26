@@ -492,6 +492,13 @@ export async function createProjectMain(argv) {
     );
     // Default icon: a full-bleed 1024x1024 PNG. Replace it with your own; keep
     // corners square because each platform applies its own mask.
+    const skillDir = path.join(destination, '.agents', 'skills', 'rnqnx');
+    await mkdir(skillDir, { recursive: true });
+    await writeFile(
+      path.join(skillDir, 'SKILL.md'),
+      await smallSource(path.join(sourceRoot, 'template', 'skills', 'rnqnx', 'SKILL.md')),
+      { flag: 'wx' }
+    );
     const defaultIcon = path.join(sourceRoot, 'template', 'qnx', 'assets', 'icon.png');
     const iconInfo = await lstat(defaultIcon);
     if (!iconInfo.isFile() || iconInfo.isSymbolicLink() || iconInfo.size > 1024 * 1024) {

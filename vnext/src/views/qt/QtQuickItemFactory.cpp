@@ -19,14 +19,44 @@ QUrl syntheticUrlFor(const QString& componentName) {
   return QUrl(QStringLiteral("qrc:/react-native-qnx/%1.qml").arg(componentName));
 }
 
+// Compiled components live as long as the engine, not the factory, keyed by
+// component name and source. Qt keeps registration data for every compiled
+// inline component until its engine goes, so an application that mounts and
+// unmounts React roots in one engine would otherwise grow with each mount.
+QQmlComponent* sharedComponent(QQmlEngine& engine, const QString& componentName,
+                               const QByteArray& source) {
+  static const QString cacheName = QStringLiteral("rnqnxComponentCache");
+  auto* cache = engine.findChild<QObject*>(cacheName, Qt::FindDirectChildrenOnly);
+  if (cache == nullptr) {
+    cache = new QObject(&engine);
+    cache->setObjectName(cacheName);
+  }
+  const auto candidates =
+      cache->findChildren<QQmlComponent*>(componentName, Qt::FindDirectChildrenOnly);
+  for (auto* candidate : candidates) {
+    if (candidate->property("rnqnxSource").toByteArray() == source) return candidate;
+  }
+  auto* component = new QQmlComponent(&engine, cache);
+  component->setObjectName(componentName);
+  component->setProperty("rnqnxSource", source);
+  component->setData(source, syntheticUrlFor(componentName));
+  return component;
+}
+
 }  // namespace
 
 QtQuickItemFactory::QtQuickItemFactory(QQmlEngine& engine) : engine_(engine) {
   // The engine takes ownership. Registering here means every item this factory
-  // creates can be given an image:// source without further setup.
-  imageProvider_ = new QnxImageProvider();
-  engine_.addImageProvider(
-      QLatin1String(QnxImageProvider::providerId()), imageProvider_);
+  // creates can be given an image:// source without further setup. An engine
+  // that outlives a factory (an app embedding React Native mounts and unmounts
+  // roots in its own engine) keeps the first provider; adding a second would
+  // be refused and leak it.
+  const QString providerId = QLatin1String(QnxImageProvider::providerId());
+  imageProvider_ = dynamic_cast<QnxImageProvider*>(engine_.imageProvider(providerId));
+  if (imageProvider_ == nullptr) {
+    imageProvider_ = new QnxImageProvider();
+    engine_.addImageProvider(providerId, imageProvider_);
+  }
   setExtraItemEngine(engine_);
   registerType(QStringLiteral("RNQnxModal"), QByteArray(modalQml()));
   registerExtraQmlTypes(*this);
@@ -36,11 +66,7 @@ QString QtQuickItemFactory::resolveImageSource(const QString& uri) {
   return resolveImageUri(engine_, uri);
 }
 
-QtQuickItemFactory::~QtQuickItemFactory() {
-  for (auto* component : std::as_const(components_)) {
-    delete component;
-  }
-}
+QtQuickItemFactory::~QtQuickItemFactory() = default;
 
 void QtQuickItemFactory::registerType(
     const QString& componentName,
@@ -49,9 +75,7 @@ void QtQuickItemFactory::registerType(
 
   // Re-registering a type invalidates any component compiled from the previous
   // source, otherwise create() would keep returning the stale type.
-  if (auto* stale = components_.take(componentName)) {
-    delete stale;
-  }
+  components_.remove(componentName);
 }
 
 bool QtQuickItemFactory::isCompiled(const QString& componentName) const {
@@ -74,8 +98,7 @@ QQmlComponent* QtQuickItemFactory::componentFor(const QString& componentName) {
     return nullptr;
   }
 
-  auto* component = new QQmlComponent(&engine_);
-  component->setData(*source, syntheticUrlFor(componentName));
+  auto* component = sharedComponent(engine_, componentName, *source);
   if (component->isError()) {
     lastError_ = component->errorString();
     delete component;

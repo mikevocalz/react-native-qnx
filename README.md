@@ -153,11 +153,11 @@ Expo SDK 58 is pinned, and development builds replace Expo Go
 the QNX target ([ADR-0026](docs/adr/0026-expo-commands-for-out-of-tree-platforms.md)):
 
 ```bash
-npm create @rn-qnx/app my-app   # once the packages are on npm; from this checkout:
-                                # node packages/react-native-qnx-cli/src/bin.mjs create ../my-app
-cd my-app && pnpm install
+node packages/react-native-qnx-cli/src/bin.mjs create ../my-app
+cd ../my-app && pnpm install
 pnpm prebuild:qnx               # rnqnx prebuild: bundle, native-app.json, icons
-pnpm qnx                        # rnqnx run qnx: Metro + Fast Refresh on the board's runner
+# After configuring a board with a compatible runner:
+pnpm qnx
 ```
 
 For an existing Expo app, run `rnqnx project add-qnx --project ../my-app --app-id org.example.notes --dry-run`
@@ -171,8 +171,13 @@ See [the app commands](docs/getting-started/cli-commands.md),
 yet; [publishing](docs/releases/npm-publishing.md) waits for the owner.
 
 `pnpm qnx runner fetch` downloads and checksum-verifies a prebuilt development runner from a
-manifest. No manifest is published yet, so you pass the URL of your own with `--manifest`. See
-[ADR-0018](docs/adr/0018-runner-hosting-and-sdp-boundary.md).
+manifest, by default the
+[`runners-0.1.0-rc.1`](https://github.com/mikevocalz/react-native-qnx/releases/tag/runners-0.1.0-rc.1)
+prerelease (Pi 400, macOS arm64, Linux x86-64). Those runners are built for React Native 0.88.1 and
+Nitro nightly 141. Apps created from this checkout use 0.88.2 and nightly 145, so the CLI refuses
+them until a newer runner release is published
+([procedure](docs/releases/publish-runner-release.md),
+[ADR-0018](docs/adr/0018-runner-hosting-and-sdp-boundary.md)).
 
 ## How it works
 

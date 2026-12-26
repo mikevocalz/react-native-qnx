@@ -431,6 +431,15 @@ class QtReactHost {
       const std::string& moduleName,
       float width,
       float height);
+  /// Same, with `initialProps` as the root component's props (an object;
+  /// `runApplication` passes them to the component registered as
+  /// `moduleName`).
+  void startSurface(
+      facebook::react::SurfaceId surfaceId,
+      const std::string& moduleName,
+      float width,
+      float height,
+      folly::dynamic initialProps);
   void stopSurface(facebook::react::SurfaceId surfaceId);
   /// Lays a running surface out at a new size, for a window that was resized,
   /// maximized or restored. React sees it as a new layout of the root view

@@ -1,0 +1,99 @@
+name: Embed host
+
+# librnqnx-embed: React Native mounted in part of another application's Qt
+# Quick scene, loaded with dlopen() the way marathon-screen loads it on the R1.
+# Host evidence only (Linux, offscreen, software Qt Quick); not device proof.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: embed-host-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  embed:
+    name: Embed host (R1 profile, ASan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      QSG_RHI_BACKEND: software
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - name: Install native build dependencies
+        run: |
+          { grep -rl 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | xargs -r sudo rm -f
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y clang ninja-build libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libicu-dev
+          python3 -m pip install --user --break-system-packages cmake==3.31.10
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install host Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.12.1'
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          cache: true
+      - name: Restore the compiler cache
+        uses: ./.github/actions/ccache-restore
+        with:
+          family: embed-r1
+      - name: Configure the R1 profile
+        run: |
+          cmake --preset linux-host-renderer -B build/embed-r1 \
+            -DRNQNX_BUILD_EMBED=ON -DRNQNX_EMBED_R1_PROFILE=ON \
+            -DCMAKE_INSTALL_PREFIX="$PWD/build/embed-r1-install"
+      - name: Build the library and the embed host test
+        run: cmake --build build/embed-r1 --target rnqnx_embed rnqnx_embed_host_test rnqnx_playground_host
+      - name: Save the compiler cache
+        uses: ./.github/actions/ccache-save
+      - name: Mount, tap, resize and remount through dlopen
+        run: ctest --test-dir build/embed-r1 -R '^rnqnx_embed_host_test$' --output-on-failure
+      - name: Qt modules and QML imports are on the R1 image
+        run: scripts/ci/check-embed-qt-modules.sh build/embed-r1/lib/librnqnx-embed.so
+      - name: Only the C entry points and the C++ API are exported
+        run: |
+          set -euo pipefail
+          exported="$(nm -D --defined-only build/embed-r1/lib/librnqnx-embed.so | awk '{print $3}' | c++filt)"
+          printf '%s\n' "$exported" | grep -Fx rnqnx_embed_create
+          if printf '%s\n' "$exported" | grep -E '^(folly|facebook|hermes)::'; then
+            echo "librnqnx-embed exports folly, React Native or Hermes symbols"; exit 1
+          fi
+      - name: Install and build an outside project with find_package
+        run: |
+          set -euo pipefail
+          cmake --install build/embed-r1 --component rnqnx_embed
+          ls -l build/embed-r1-install/lib
+          # shellcheck disable=SC2016 # $ORIGIN is the literal runpath token
+          readelf -d build/embed-r1-install/lib/librnqnx-embed.so | grep -E 'RUNPATH|RPATH' | grep -F '$ORIGIN'
+          cmake -S tests/native/embed-consumer -B build/embed-consumer -G Ninja \
+            -DCMAKE_PREFIX_PATH="$PWD/build/embed-r1-install;$QT_ROOT_DIR"
+          cmake --build build/embed-consumer
+          ctest --test-dir build/embed-consumer --output-on-failure
+      - name: The standalone runner still renders through the shared surface code
+        run: |
+          set -euo pipefail
+          pnpm qnx bundle-qnx --app component-conformance --out build/component-conformance.bundle.js
+          timeout 30s build/embed-r1/bin/rnqnx_playground_host \
+            --bundle "$PWD/build/component-conformance.bundle.js" \
+            --screenshot "$PWD/build/embed-r1/conformance.png" 2>&1 | tee build/embed-r1/conformance.log
+          grep -F RNQNX_PLAYGROUND_SCREENSHOT build/embed-r1/conformance.log

@@ -15,6 +15,8 @@ when package manifests and independent release units are created.
 - `project add-qnx` shares the new app development and prebuild scripts and
   preserves custom `start` commands in existing Expo apps.
 
+- New `rnqnx project create` apps include `.agents/skills/rnqnx/SKILL.md`
+  with installation, bundling and runner troubleshooting steps.
 - `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
   executable and shared library under a directory. The public-source Qt
   scripts now run it with `--require-fortify` on every file they produce for

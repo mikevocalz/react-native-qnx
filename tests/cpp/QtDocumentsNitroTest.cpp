@@ -84,7 +84,7 @@ void exercise(bool jsThread) {
   dropView.setSize({200, 100});
   // Declared before the host so they outlive it, as in the playground.
   rnqnx::runtime::QueuedCallTarget gui;
-  rnqnx::documents::QtDocuments documents(engine, window,
+  rnqnx::documents::QtDocuments documents(engine, *window.contentItem(),
       [&dropView](int tag) { return tag == 7 ? &dropView : nullptr; });
   const auto services = rnqnx::documents::makeDocumentServices(documents, gui);
   rnqnx::views::QtQuickItemFactory factory(engine);

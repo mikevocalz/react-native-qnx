@@ -591,50 +591,62 @@ pnpm qnx project dev --device qnxuser@qnxpi.local --launcher /data/home/qnxuser/
 
 ## runner
 
-Command run: `node packages/react-native-qnx-cli/src/bin.mjs runner --help` (2026-11-19). See also [use the prebuilt runner](/docs/how-to/prebuilt-runner).
+Command run: `node packages/react-native-qnx-cli/src/bin.mjs runner --help` (2026-12-25). See also [use the prebuilt runner](/docs/how-to/prebuilt-runner).
 
 ```text
 React Native QNX prebuilt development runner
-  runner fetch --target <target> --manifest <url> [--cache <dir>]
+  runner fetch --target <target> [--manifest <url>] [--cache <dir>]
                [--react-native-qnx <v>] [--react-native <v>] [--hermes <v>]
                [--qt <v>] [--sdp <v>|none] [--target-libs <file>]
-  runner list  --manifest <url>
+  runner install --target qnx-aarch64-pi400 --device <user@host> [--dir <board dir>]
+               [--identity <ssh key>] [--known-hosts <file>] [fetch options]
+  runner list  [--manifest <url>]
+  runner pack  --stage <dir> --out <dir> --id <id> --target <target> --hermesc <path>
+               --hermes <v> --qt <v> --sdp <v>|none --builtins <json> [--nitro-abi <v>]
+               [--react-native-qnx <v>] [--react-native <v>] [--target-libs <file>]
+               (--published-at <ISO date> | SOURCE_DATE_EPOCH=<seconds>)
+  runner check --runtime <rnqnx-runtime.json> --project <dir> [--bundle <file>]
 
 Targets: qnx-aarch64-pi400, macos-arm64, macos-x86_64, linux-x86_64, linux-aarch64.
-The manifest URL comes from --manifest or RNQNX_RUNNER_MANIFEST. No runner
-manifest is published yet; until one is, pass the URL of your own manifest.
+The manifest URL comes from --manifest, then RNQNX_RUNNER_MANIFEST, then the
+runners published with this release:
+  https://github.com/mikevocalz/react-native-qnx/releases/download/runners-0.1.0-rc.1/rnqnx-runner-manifest.json
 fetch prints the cached archive path. It verifies size and SHA-256 against the
 manifest and deletes any download that does not match, then lists the
 archive and refuses a QNX runner that contains QNX SDP files. Redirects are
-refused, except GitHub Release downloads to githubusercontent.com. It does
-not unpack, install or launch the runner, and it does not contact a device.
+refused, except GitHub Release downloads to githubusercontent.com. fetch
+does not unpack, install or launch the runner, and it does not contact a device.
+install fetches the same way, checks that the board has the target libraries
+the runner loads from its image, then unpacks the archive into
+<dir>/<runner id> (default dir /data/home/qnxuser/rnqnx-runners) through a private
+staging directory. Launch apps on it with
+  rnqnx project dev --device <user@host> --runner <dir>/<runner id>
 A QNX runner loads the QNX libraries in its manifest entry's
 targetLibraries from the board. To check the board has them, run
   ls -1 /usr/lib /lib /proc/boot > target-libs.txt
 on the board, copy the file back and pass --target-libs target-libs.txt.
-Version flags default to the versions this checkout pins. Host runners use
---sdp none; QNX targets require --sdp <version>.
+React Native QNX and React Native default to the versions this checkout pins.
+Hermes, Qt and the SDP default to the one value the manifest publishes for
+the target; when it publishes more than one, pass the flag. Host runners
+have no SDP (--sdp none).
 ```
 
-| Option                   | Type   | Default                                                        | Meaning                                                                                                        |
-| ------------------------ | ------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `--manifest <url>`       | string | `RNQNX_RUNNER_MANIFEST`                                        | Manifest URL. https only, or http to `127.0.0.1`, `localhost` or `[::1]`. With neither set, the command fails. |
-| `--target <target>`      | string | none                                                           | `fetch` only. One of `qnx-aarch64-pi400`, `macos-arm64`, `macos-x86_64`, `linux-x86_64`, `linux-aarch64`.      |
-| `--cache <dir>`          | string | `$XDG_CACHE_HOME/rnqnx/runners`, else `~/.cache/rnqnx/runners` | Download cache.                                                                                                |
-| `--react-native-qnx <v>` | string | version in `packages/react-native-qnx/package.json` (`0.1.0`)  | Version to select.                                                                                             |
-| `--react-native <v>`     | string | `react-native` in root `devDependencies` (`0.88.2`)            | Version to select.                                                                                             |
-| `--hermes <v>`           | string | none                                                           | Required in practice, see below.                                                                               |
-| `--qt <v>`               | string | none                                                           | Required in practice, see below.                                                                               |
-| `--sdp <v>` or `none`    | string | none                                                           | Required for `qnx-` targets. `none` for host runners.                                                          |
-| `--target-libs <file>`   | string | none                                                           | Board library listing used to check the runner's `targetLibraries`.                                            |
+| Option                                            | Type   | Default                                                         | Meaning                                                                                                            |
+| ------------------------------------------------- | ------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `--manifest <url>`                                | string | `RNQNX_RUNNER_MANIFEST`, else the `runners-0.1.0-rc.1` manifest | Manifest URL. https only, or http to `127.0.0.1`, `localhost` or `[::1]`.                                          |
+| `--target <target>`                               | string | none                                                            | `fetch` and `install`. One of `qnx-aarch64-pi400`, `macos-arm64`, `macos-x86_64`, `linux-x86_64`, `linux-aarch64`. |
+| `--device <user@host>`                            | string | none                                                            | `install` only. The board, over SSH.                                                                               |
+| `--dir <board dir>`                               | string | `/data/home/qnxuser/rnqnx-runners`                              | `install` only. The runner is unpacked into `<dir>/<runner id>`.                                                   |
+| `--identity <ssh key>`, `--known-hosts <file>`    | string | none                                                            | `install` only. SSH key and known hosts file.                                                                      |
+| `--cache <dir>`                                   | string | `$XDG_CACHE_HOME/rnqnx/runners`, else `~/.cache/rnqnx/runners`  | Download cache.                                                                                                    |
+| `--react-native-qnx <v>`                          | string | version in `packages/react-native-qnx/package.json` (`0.1.0`)   | Version to select.                                                                                                 |
+| `--react-native <v>`                              | string | `react-native` in root `devDependencies` (`0.88.2`)             | Version to select.                                                                                                 |
+| `--hermes <v>`, `--qt <v>`, `--sdp <v>` or `none` | string | the one value the manifest publishes for the target             | Version to select. Pass the flag when the manifest publishes more than one.                                        |
+| `--target-libs <file>`                            | string | none                                                            | Board library listing used to check the runner's `targetLibraries`.                                                |
 
-The help says version flags default to the versions the checkout pins. The source pins only `react-native-qnx` and `react-native`: `checkoutRunnerVersions()` returns `null` for `hermes`, `qt` and `sdp`, and a `null` for `hermes` or `qt` fails with `Pass --hermes <version>; this checkout does not pin it.` `runner list` prints each manifest entry's `id`, `target`, `kind` and `versions` as JSON. `runner fetch` downloads one archive (at most 2 GiB, manifest at most 1 MiB, at most 5 redirects), deletes it if its size or SHA-256 differs from the manifest, and refuses a QNX runner archive that contains QNX SDP files. It does not unpack, install or launch anything. Per the help text, no runner manifest is published yet. Exit code 0, or 1 on error.
+`runner list` prints each manifest entry's `id`, `target`, `kind` and `versions` as JSON. `runner fetch` downloads one archive (at most 2 GiB, manifest at most 1 MiB, at most 5 redirects), deletes it if its size or SHA-256 differs from the manifest, and refuses a QNX runner archive that contains QNX SDP files. `runner pack` and `runner check` are described in [packaging](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/packaging.md#runner-runtime-descriptor). Exit code 0, or 1 on error.
 
-```bash
-pnpm qnx runner list --manifest https://example.org/runners.json
-```
-
-The URL is a placeholder; no manifest was fetched.
+On 2026-12-25, `runner list` printed three runners. `runner fetch --target linux-x86_64` exited 1 with `No prebuilt linux-x86_64 runner for ... reactNative 0.88.2`, because the published one is 0.88.1; with `--react-native 0.88.1` it downloaded and verified the archive.
 
 ## Other tools
 

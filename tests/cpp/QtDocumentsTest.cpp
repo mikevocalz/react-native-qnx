@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
   QQmlEngine engine;
   QList<Event> events;
   using rnqnx::documents::QtDocuments;
-  QtDocuments docs(engine, window, [&](int tag) { return tag == 7 ? window.contentItem() : nullptr; });
+  QtDocuments docs(engine, *window.contentItem(), [&](int tag) { return tag == 7 ? window.contentItem() : nullptr; });
   docs.setDeliver([&](int id, const QString& kind, const QString& message,
                       const QList<rnqnx::documents::LocalFile>& files) {
     events.append({id, kind, message, files});

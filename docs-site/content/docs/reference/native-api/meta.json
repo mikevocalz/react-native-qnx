@@ -3,6 +3,7 @@
   "pages": [
     "index",
     "app-identity",
+    "embed",
     "expo-modules",
     "fabric",
     "forge",
