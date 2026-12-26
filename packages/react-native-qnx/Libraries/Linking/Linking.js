@@ -1,41 +1,58 @@
 /**
  * Linking for QNX.
  *
- * React Native's Linking calls a `LinkingManager` TurboModule that the QNX
- * host does not provide, and its `getInitialURL` then fails on a null module
- * (`nullthrows`). expo-router reads the initial URL when it mounts, so the app
- * would not render at all. This version keeps the public API and answers from
- * what a desktop window has: no launch URL, no URL events, and no handler to
- * open another app's URL. `openURL` and `openSettings` reject; `canOpenURL`
- * resolves false. Opening a URL in the system browser needs a host module and
- * is not implemented.
+ * The host's LinkingManager module (vnext/src/runtime/QnxLinkingModule.cpp)
+ * supplies the launch URL and emits a `url` event for each URL the running
+ * app is handed: through QtReactHost::deliverURL, or by a second launch of the
+ * same app that forwards its URL over the one-instance socket. `canOpenURL`
+ * resolves false and `openURL` / `openSettings` reject with code
+ * `E_LINKING_UNSUPPORTED`: the host cannot start another app.
+ *
+ * On a host without the module (an older runtime) this keeps the earlier
+ * answers: no launch URL and no events. React Native's own Linking would fail
+ * there, because its `getInitialURL` reads the module through `nullthrows`,
+ * and expo-router reads the initial URL when it mounts.
  */
 
 'use strict';
 
 const EventEmitter = require('react-native/Libraries/vendor/emitter/EventEmitter').default;
+const NativeEventEmitter =
+  require('react-native/Libraries/EventEmitter/NativeEventEmitter').default;
+const TurboModuleRegistry = require('react-native/Libraries/TurboModule/TurboModuleRegistry');
 
-const emitter = new EventEmitter();
+const NativeLinking = TurboModuleRegistry.get('LinkingManager');
+const emitter = NativeLinking ? new NativeEventEmitter(NativeLinking) : new EventEmitter();
+
+function unsupported(message) {
+  const error = new Error(message);
+  error.code = 'E_LINKING_UNSUPPORTED';
+  return Promise.reject(error);
+}
 
 const Linking = {
   addEventListener(type, listener) {
     return emitter.addListener(type, listener);
   },
-  /** Test and host hook: deliver a `url` event as if the OS had opened one. */
+  /** Test hook for hosts without the module: deliver a `url` event. */
   _emitURL(url) {
-    emitter.emit('url', { url });
+    if (!NativeLinking) emitter.emit('url', { url });
   },
   getInitialURL() {
-    return Promise.resolve(null);
+    return NativeLinking ? NativeLinking.getInitialURL() : Promise.resolve(null);
   },
-  canOpenURL(_url) {
-    return Promise.resolve(false);
+  canOpenURL(url) {
+    return NativeLinking ? NativeLinking.canOpenURL(url) : Promise.resolve(false);
   },
   openURL(url) {
-    return Promise.reject(new Error(`Linking.openURL is not implemented on QNX (${url}).`));
+    return NativeLinking
+      ? NativeLinking.openURL(url)
+      : unsupported(`Linking.openURL is not implemented on QNX (${url}).`);
   },
   openSettings() {
-    return Promise.reject(new Error('Linking.openSettings is not implemented on QNX.'));
+    return NativeLinking
+      ? NativeLinking.openSettings()
+      : unsupported('Linking.openSettings is not implemented on QNX.');
   },
   sendIntent() {
     return Promise.reject(new Error('Linking.sendIntent is Android only.'));

@@ -26,6 +26,7 @@ class QQuickWindow;
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -309,6 +310,17 @@ class QtReactHost {
   /// `installTurboModuleBinding()`. Registered names win over the built-in
   /// table, so a library cannot be shadowed by a stub; a duplicate name throws.
   void registerTurboModule(std::string name, TurboModuleFactory factory);
+
+  /// Deep-link input for Linking (the built-in LinkingManager module).
+  /// `setInitialURL` sets what Linking.getInitialURL() resolves: the URL the
+  /// app was launched with. Call it before JavaScript reads it.
+  /// `deliverURL` hands a URL to the running app as a Linking `url` event; it
+  /// may be called from any thread, and URLs that arrive before JavaScript
+  /// listens are kept until it does. Both ignore a URL that
+  /// `isAcceptableLinkURL` (QnxLinkingModule.h) rejects; `deliverURL` then
+  /// returns false.
+  void setInitialURL(std::optional<std::string> url);
+  bool deliverURL(const std::string& url);
 
   /// Runs `hook` once, on the owner thread, while Hermes and the scheduler are
   /// still alive: after every surface has stopped and before the JavaScript
