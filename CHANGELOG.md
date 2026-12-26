@@ -7,6 +7,11 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- `rnqnx run desktop` previews an app in a window on a Mac or Linux computer,
+  with Fast Refresh and without the QNX SDP or a board. It downloads the host
+  runner published for the app's React Native version, checks it and starts
+  Metro. New apps get a `desktop` script (docs/getting-started/cli-desktop.md).
+
 - `scripts/check-qnx-binary-hardening.sh --tree <dir>` checks every ELF
   executable and shared library under a directory. The public-source Qt
   scripts now run it with `--require-fortify` on every file they produce for
