@@ -42,10 +42,9 @@ void QtScrollEventThrottle::notify() {
     return;
   }
   pending_ = true;
-  // RED-ONLY MUTATION: trailing timer disabled to prove the new test catches it.
-  // if (!trailing_.isActive()) {
-  //   trailing_.start(static_cast<int>(interval - (now - lastEmitMs_)));
-  // }
+  if (!trailing_.isActive()) {
+    trailing_.start(static_cast<int>(interval - (now - lastEmitMs_)));
+  }
 }
 
 void QtScrollEventThrottle::flush() {

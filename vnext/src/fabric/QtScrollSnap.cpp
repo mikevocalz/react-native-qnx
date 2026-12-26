@@ -15,6 +15,20 @@ constexpr int kVerticalFlick = 2;
 constexpr int kSnapDurationMs = 250;
 // Points closer than this count as the same position.
 constexpr double kEpsilon = 0.5;
+
+double alignmentShift(const ScrollBehavior& behavior, double viewport, double interval) {
+  // iOS applies snapToAlignment to snapToInterval only, not to paging.
+  if (behavior.snapToInterval <= 0 || !std::isfinite(viewport)) return 0;
+  switch (behavior.snapToAlignment) {
+    case SnapAlignment::Center:
+      return (viewport - interval) / 2;
+    case SnapAlignment::End:
+      return viewport - interval;
+    case SnapAlignment::Start:
+      break;
+  }
+  return 0;
+}
 }  // namespace
 
 double flickDecelerationFor(double decelerationRate) {
@@ -47,27 +61,36 @@ double snapTargetFor(const ScrollBehavior& behavior, double current, int directi
                             : behavior.pagingEnabled   ? viewport
                                                        : 0;
     if (!std::isfinite(interval) || interval <= 0) return current;
-    // There may be billions of interval points (or more than floating-point
-    // precision can enumerate). Compute the neighboring offsets directly.
-    // fmod avoids overflow from dividing a large offset by a tiny interval.
+    // Grid points are k * interval - shift: snapToAlignment moves them so an
+    // interval-wide item lines up with the viewport's start, centre or end.
+    const double shift = alignmentShift(behavior, viewport, interval);
+    // Distance from `offset` back to the grid point at or below it. There may
+    // be billions of points (or more than floating-point precision can
+    // enumerate), so neighbours are computed directly; fmod avoids overflow
+    // from dividing a large offset by a tiny interval.
+    const auto below = [&](double offset) {
+      double r = std::fmod(offset + shift, interval);
+      if (r < 0) r += interval;
+      return r;
+    };
     if (direction > 0) {
       const double threshold = current + kEpsilon;
       if (threshold < 0) return 0;
       if (threshold >= maxOffset) return maxOffset;
-      const double remainder = std::fmod(threshold, interval);
-      return std::min(maxOffset, threshold + (interval - remainder));
+      return std::min(maxOffset, std::max(0.0, threshold - below(threshold) + interval));
     }
     if (direction < 0) {
       const double threshold = current - kEpsilon;
       if (threshold <= 0) return 0;
       if (threshold > maxOffset) return maxOffset;
-      const double remainder = std::fmod(threshold, interval);
-      return std::max(0.0, threshold - (remainder == 0 ? interval : remainder));
+      const double r = below(threshold);
+      return std::max(0.0, std::min(maxOffset, threshold - (r == 0 ? interval : r)));
     }
     const double clamped = std::clamp(current, 0.0, maxOffset);
-    const double remainder = std::fmod(clamped, interval);
-    const double lower = clamped - remainder;
-    const double upper = std::min(maxOffset, clamped + (interval - remainder));
+    const double lowerPoint = clamped - below(clamped);
+    // The content's ends count as snap points, as when iOS clamps a target.
+    const double lower = std::max(0.0, lowerPoint);
+    const double upper = std::min(maxOffset, lowerPoint + interval);
     return clamped - lower <= upper - clamped ? lower : upper;
   }
   for (double& p : points) p = std::clamp(p, 0.0, maxOffset);
@@ -88,9 +111,20 @@ double snapTargetFor(const ScrollBehavior& behavior, double current, int directi
   return best;
 }
 
-double flickSnapTargetFor(const ScrollBehavior& behavior, double current, double /*velocity*/,
-                          double /*deceleration*/, int direction, double viewport, double maxOffset) {
-  return snapTargetFor(behavior, current, direction, viewport, maxOffset);
+double flickSnapTargetFor(const ScrollBehavior& behavior, double current, double velocity, double deceleration,
+                          int direction, double viewport, double maxOffset) {
+  const double next = snapTargetFor(behavior, current, direction, viewport, maxOffset);
+  if (behavior.disableIntervalMomentum || !std::isfinite(velocity) || velocity == 0 ||
+      !std::isfinite(deceleration) || deceleration <= 0 || !std::isfinite(current)) {
+    return next;
+  }
+  // Constant deceleration a stops a flick at v0 after v0^2 / 2a.
+  const double travel = velocity * velocity / (2 * deceleration);
+  const double stop = std::clamp(current + std::copysign(travel, velocity), 0.0, std::max(0.0, maxOffset));
+  const double nearest = snapTargetFor(behavior, stop, 0, viewport, maxOffset);
+  if (direction > 0) return std::max(nearest, next);
+  if (direction < 0) return std::min(nearest, next);
+  return nearest;
 }
 
 QtScrollSnap::QtScrollSnap(QQuickItem* flickable)
@@ -135,14 +169,20 @@ void QtScrollSnap::onFlickStarted() {
   if (flickable_.isNull() || !behavior_.snaps()) return;
   const double moved = offset() - dragStartOffset_;
   const int direction = moved > kEpsilon ? 1 : moved < -kEpsilon ? -1 : 0;
+  const double velocity =
+      flickable_->property(behavior_.horizontal ? "horizontalVelocity" : "verticalVelocity").toDouble();
+  const double deceleration = flickable_->property("flickDeceleration").toDouble();
+  const double current = offset();
+  const double target =
+      flickSnapTargetFor(behavior_, current, velocity, deceleration, direction, viewport(), maxOffset());
   // Stop Flickable's own momentum, then ease to the snap point instead. Queued
   // so the flick that is starting has finished setting itself up first.
   QMetaObject::invokeMethod(
       this,
-      [this, direction]() {
+      [this, target]() {
         if (flickable_.isNull()) return;
         QMetaObject::invokeMethod(flickable_.data(), "cancelFlick");
-        snapTo(direction);
+        animateTo(target);
       },
       Qt::QueuedConnection);
 }
@@ -154,8 +194,11 @@ void QtScrollSnap::onMovementEnded() {
 }
 
 void QtScrollSnap::snapTo(int direction) {
+  animateTo(snapTargetFor(behavior_, offset(), direction, viewport(), maxOffset()));
+}
+
+void QtScrollSnap::animateTo(double target) {
   const double current = offset();
-  const double target = snapTargetFor(behavior_, current, direction, viewport(), maxOffset());
   if (std::abs(target - current) <= kEpsilon) return;
   animation_.stop();
   animation_.setStartValue(current);

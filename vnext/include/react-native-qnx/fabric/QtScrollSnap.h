@@ -84,6 +84,7 @@ class QtScrollSnap final : public QObject {
   double viewport() const;
   double maxOffset() const;
   void snapTo(int direction);
+  void animateTo(double target);
 
   QPointer<QQuickItem> flickable_;
   ScrollBehavior behavior_;
