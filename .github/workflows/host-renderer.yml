@@ -110,6 +110,7 @@ jobs:
             -DRNQNX_ENABLE_INPUT_LIFECYCLE=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_TEXT_INPUT_CONTRACT=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_ACCESSIBILITY_BRIDGE=${{ matrix.input-lifecycle }} \
+            -DRNQNX_ENABLE_SCROLL_FLICK_MOMENTUM=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_FRAME_TRACE=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_WINDOW_CHROME=${{ matrix.input-lifecycle }} \
             -DRNQNX_ENABLE_WINDOW_API=${{ matrix.input-lifecycle }} \
