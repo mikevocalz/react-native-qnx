@@ -891,6 +891,10 @@ const PAGES = {
   'qt-svg': ['Qt SVG headers', 'Qt SVG item and SVG document, path and transform validation.'],
   'qt-rive': ['Qt Rive headers', 'Rive animation playback and state machine inputs.'],
   'qt-video': ['Qt video headers', 'Qt video item.'],
+  embed: [
+    'Embed headers',
+    'librnqnx-embed: the C entry point, its dlopen loader, ReactRoot, and the surface wiring the standalone runner shares.',
+  ],
   rnsvg: [
     'react-native-svg renderer headers',
     'Model, items, path and renderer for react-native-svg elements.',
@@ -1242,6 +1246,16 @@ const rules = [
         'cmake/RnqnxWorklets.cmake',
         /^\s*target_include_directories\(rnqnx_worklets\s*$/.source
       ),
+    ],
+  },
+  {
+    re: new RegExp(`^${INC}embed/`),
+    cls: 'public',
+    page: 'embed',
+    why: `${PUB('vnext/include')}; the rnqnx_embed install component also installs rnqnx_embed.h, rnqnx_embed_loader.h and ReactRoot.h.`,
+    ev: [
+      line('cmake/RnqnxEmbed.cmake', /target_include_directories\(rnqnx_embed PUBLIC/.source),
+      line('cmake/RnqnxReactQt.cmake', /target_include_directories\(rnqnx_views_qt PUBLIC/.source),
     ],
   },
   {

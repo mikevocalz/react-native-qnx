@@ -30,7 +30,9 @@ class QtDocuments final : public QObject {
   // "drop" or "error" for a drop target.
   using Deliver = std::function<void(int id, const QString& kind, const QString& message,
                                      const QList<LocalFile>& files)>;
-  QtDocuments(QQmlEngine& engine, QQuickWindow& window, Resolve resolve);
+  // `root` is the React surface's root item, in a window. The picker's input
+  // shield covers it, not the whole window.
+  QtDocuments(QQmlEngine& engine, QQuickItem& root, Resolve resolve);
   ~QtDocuments() override;
 
   // Replaces the receiver of every result. Unset, results are dropped.

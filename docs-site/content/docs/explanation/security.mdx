@@ -75,5 +75,5 @@ The ADR's consequences section concedes that a compromised repository could publ
 - No per-app permission model for native APIs was found.
 - No security review or penetration test of the renderer, the Nitro boundary or the runner is recorded.
 - The target CA store is unprovisioned for `wss://`.
-- The runner's exact SDP identity is unchecked, and no runner has been published.
+- The runner's exact SDP identity is unchecked. Check the [published runner versions](/docs/how-to/prebuilt-runner) before installation.
 - Hosted CI checks run on GitHub-hosted Linux runners and compile nothing for QNX (see [releases](/docs/explanation/releases)).

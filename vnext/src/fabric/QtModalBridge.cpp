@@ -25,9 +25,11 @@ QString QtModalBridge::modalObjectName() {
 QtModalBridge::QtModalBridge(
     QQuickItem& modal,
     std::function<void()> onRequestClose,
-    std::function<void()> onShow)
+    std::function<void()> onShow,
+    QQuickItem* focusScope)
     : QObject(&modal),
       modal_(modal),
+      focusScope_(focusScope),
       onRequestClose_(std::move(onRequestClose)),
       onShow_(std::move(onShow)) {
   connect(&modal_, SIGNAL(requestClose()), this, SLOT(requestClose()));
@@ -49,6 +51,14 @@ QtModalBridge* QtModalBridge::topModal(QQuickWindow* window) {
     }
   }
   return nullptr;
+}
+
+bool QtModalBridge::inFocusScope(const QQuickItem* item) const {
+  if (focusScope_ == nullptr) return true;
+  for (; item != nullptr; item = item->parentItem()) {
+    if (item == focusScope_) return true;
+  }
+  return false;
 }
 
 bool QtModalBridge::contains(const QQuickItem* item) const {
@@ -135,7 +145,7 @@ bool QtModalBridge::eventFilter(QObject* watched, QEvent* event) {
   }
   auto reason = static_cast<QFocusEvent*>(event)->reason();
   auto* target = window_->activeFocusItem();
-  if (target == nullptr || contains(target) ||
+  if (target == nullptr || contains(target) || !inFocusScope(target) ||
       (reason != Qt::TabFocusReason && reason != Qt::BacktabFocusReason)) {
     return false;
   }
@@ -162,7 +172,7 @@ void QtModalBridge::activeFocusChanged() {
   }
   QQuickItem* focused = window_->activeFocusItem();
   watchFocus(contains(focused) ? focused : nullptr);
-  if (reclaiming_ || focused == nullptr || contains(focused)) {
+  if (reclaiming_ || focused == nullptr || contains(focused) || !inFocusScope(focused)) {
     return;
   }
   reclaiming_ = true;

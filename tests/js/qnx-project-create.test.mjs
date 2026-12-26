@@ -48,6 +48,14 @@ try {
   assert.equal(created.status, 0, created.stderr);
   assert.equal(JSON.parse(created.stdout).action, 'created');
   const qnxManifest = JSON.parse(await readFile(path.join(qnx, 'package.json'), 'utf8'));
+  const skillPath = path.join('.agents', 'skills', 'rnqnx', 'SKILL.md');
+  const skill = await readFile(path.join(qnx, skillPath), 'utf8');
+  assert.equal(skill, await readFile(path.join('template', 'skills', 'rnqnx', 'SKILL.md'), 'utf8'));
+  assert.match(skill, /^---\nname: rnqnx\ndescription: .+\n---\n/);
+  for (const command of ['bundle:qnx', 'qnx']) {
+    assert.ok(qnxManifest.scripts[command]);
+    assert.ok(skill.includes('pnpm run ' + command));
+  }
   assert.equal(qnxManifest.private, true);
   assert.equal((await lstat(path.join(qnx, 'build', 'qnx'))).isDirectory(), true);
   assert.equal(qnxManifest.dependencies.expo, '58.1.4');
@@ -206,6 +214,7 @@ try {
   assert.equal(dualManifest.dependencies['nitro-core'], '1.0.0-nightly.145.g8bde43445887');
   assert.equal((await lstat(path.join(marathon, 'build', 'qnx'))).isDirectory(), true);
   assert.equal((await lstat(path.join(marathon, 'build', 'marathon'))).isDirectory(), true);
+  assert.equal(await readFile(path.join(marathon, skillPath), 'utf8'), skill);
   assert.ok(dualManifest.dependencies['@rn-qnx/react-native-marathon']);
   assert.ok(dualManifest.dependencies['@rn-qnx/metro-config-marathon']);
   assert.ok(dualManifest.scripts['bundle:marathon']);

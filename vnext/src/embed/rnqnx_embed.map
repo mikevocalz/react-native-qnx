@@ -1,0 +1,12 @@
+/* Symbols librnqnx-embed exports: the C entry points and the rnqnx::embed C++
+ * API. Everything else, including the folly, React Native and Hermes code
+ * linked in, stays local. */
+{
+  global:
+    rnqnx_embed_*;
+    extern "C++" {
+      rnqnx::embed::*;
+    };
+  local:
+    *;
+};
