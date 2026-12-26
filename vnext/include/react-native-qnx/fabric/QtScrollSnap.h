@@ -11,6 +11,10 @@ class QQuickItem;
 
 namespace rnqnx::fabric {
 
+/// Where `snapToInterval` points sit relative to the viewport, as React
+/// Native's `snapToAlignment`.
+enum class SnapAlignment { Start, Center, End };
+
 /// ScrollView props that change how a Flickable moves, as the host applies them.
 struct ScrollBehavior {
   bool horizontal{false};
@@ -20,6 +24,11 @@ struct ScrollBehavior {
   std::vector<double> snapToOffsets;
   bool snapToStart{true};
   bool snapToEnd{true};
+  /// Applies to `snapToInterval` only, as on iOS.
+  SnapAlignment snapToAlignment{SnapAlignment::Start};
+  /// When true a flick stops at the next snap point from where it was
+  /// released, however fast it was.
+  bool disableIntervalMomentum{false};
   /// React Native's per-millisecond velocity multiplier: 0.998 is `normal`,
   /// 0.99 is `fast`.
   double decelerationRate{0.998};
@@ -41,13 +50,22 @@ double flickDecelerationFor(double decelerationRate);
 double snapTargetFor(const ScrollBehavior& behavior, double current, int direction, double viewport,
                      double maxOffset);
 
+/// Where a flick released at `current` with `velocity` (px/s along the scroll
+/// axis, positive towards larger offsets) should come to rest, given the
+/// Flickable's `deceleration` (px/s^2). Unless `disableIntervalMomentum` is set,
+/// the stopping point the flick would reach is projected and the snap point
+/// nearest it is chosen, but never one short of the next point in `direction`.
+double flickSnapTargetFor(const ScrollBehavior& behavior, double current, double velocity, double deceleration,
+                          int direction, double viewport, double maxOffset);
+
 /// Applies ScrollBehavior to one Flickable and snaps it when movement ends.
 ///
 /// `scrollEnabled` sets `interactive`; `horizontal` locks
 /// `flickableDirection`; `decelerationRate` sets `flickDeceleration`. With
 /// snapping on (`snapToOffsets`, `snapToInterval` or `pagingEnabled`), a flick
 /// is cancelled as it starts and the content eases to the next snap point in
-/// the drag's direction; a drag or wheel movement that ends without a flick
+/// the drag's direction, or, when built with RNQNX_ENABLE_SCROLL_FLICK_MOMENTUM,
+/// to the point flickSnapTargetFor picks; a drag or wheel movement that ends without a flick
 /// eases to the nearest point. Parented to the Flickable.
 class QtScrollSnap final : public QObject {
   Q_OBJECT
@@ -67,6 +85,7 @@ class QtScrollSnap final : public QObject {
   double viewport() const;
   double maxOffset() const;
   void snapTo(int direction);
+  void animateTo(double target);
 
   QPointer<QQuickItem> flickable_;
   ScrollBehavior behavior_;
