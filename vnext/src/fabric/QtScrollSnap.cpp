@@ -88,6 +88,11 @@ double snapTargetFor(const ScrollBehavior& behavior, double current, int directi
   return best;
 }
 
+double flickSnapTargetFor(const ScrollBehavior& behavior, double current, double /*velocity*/,
+                          double /*deceleration*/, int direction, double viewport, double maxOffset) {
+  return snapTargetFor(behavior, current, direction, viewport, maxOffset);
+}
+
 QtScrollSnap::QtScrollSnap(QQuickItem* flickable)
     : QObject(flickable), flickable_(flickable) {
   animation_.setTargetObject(flickable);
