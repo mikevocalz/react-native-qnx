@@ -2,6 +2,16 @@
 
 Status: experimental. The Marathon JS platform, the Linux Qt host and the Nitro v1 adapter compile are verified in host CI. The host also created an `xdg_toplevel` with the expected app_id against a generic headless Weston in CI ([run 44646133204](https://github.com/mikevocalz/react-native-qnx/actions/runs/44646133204)). No run on a Marathon shell or a Marathon device exists, so there is **no claim of shipped MarathonOS support**. Last reviewed 2026-11-19. The evidence ledger is [marathon-finish-2026-11-19](../validation/marathon-finish-2026-11-19.md).
 
+## Production device ownership proposal
+
+The [Marathon device roadmap](https://github.com/mikevocalz/Marathon-Shell/pull/120) tracks firmware, recovery, board drivers and image qualification.
+The [runtime proposal](https://github.com/mikevocalz/react-native-qnx/pull/354)
+keeps standalone runners usable without Marathon. The embedded host would
+expose capabilities through Nitro v1 and own the application session across
+route changes. Test standalone startup, native mounting, screen teardown
+and physical input independently. The Linux and Weston results below apply
+only to the configurations tested.
+
 ## Existing repository evidence
 
 - `rnqnx_views_qt`: Qt Quick view/item factory and image provider.

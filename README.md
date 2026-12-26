@@ -35,6 +35,8 @@ The packages are not on npm yet; the CLI and templates run from a checkout of th
 Go does not run on QNX, and no stock Raspberry Pi 4 or Pi 5 (QSTI) result exists.
 
 [Rabbit R1 bring-up](docs/getting-started/rabbit-r1.md) tracks stock firmware findings and the first native boot milestone.
+The [Marathon device roadmap](https://github.com/mikevocalz/Marathon-Shell/pull/120) tracks proposed board support,
+lightweight profiles, companion devices and the [runtime boundary](https://github.com/mikevocalz/react-native-qnx/pull/354).
 
 ## Quick start (host preview)
 
