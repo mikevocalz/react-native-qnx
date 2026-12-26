@@ -103,4 +103,6 @@ Inactive tabs are `display: none`, so they take no layout and no touches.
 - Inactive tab and drawer screens stay mounted.
 - The drawer's edge swipe needs a pointer. The JavaScript drawer also opens from the header
   button, `DrawerActions.toggleDrawer()` and the developer menu entries the gallery adds.
-- `Linking.openURL` rejects, and there is no deep-link input.
+- Deep links come in: the runner's `--url` sets `Linking.getInitialURL()`, and launching a running
+  app again with `--url` hands it a `url` event (QtReactHost `deliverURL`). `Linking.openURL`
+  cannot start another app and rejects with code `E_LINKING_UNSUPPORTED`.

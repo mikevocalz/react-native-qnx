@@ -576,6 +576,36 @@ else()
             ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
           )
 
+          # Deep-link input through the public Linking API (LinkingManager).
+          set(RNQNX_LINKING_BUNDLE "${CMAKE_BINARY_DIR}/rnqnx-linking.bundle.js")
+          add_custom_command(
+            OUTPUT "${RNQNX_LINKING_BUNDLE}"
+            COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/node_modules/.bin/metro" build
+                    linking-probe.js --platform qnx --dev false --max-workers 2
+                    --out "${RNQNX_LINKING_BUNDLE}"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/apps/rn-playground"
+            DEPENDS
+              "${CMAKE_CURRENT_SOURCE_DIR}/apps/rn-playground/linking-probe.js"
+              "${CMAKE_CURRENT_SOURCE_DIR}/apps/rn-playground/metro.config.js"
+              "${CMAKE_CURRENT_SOURCE_DIR}/packages/react-native-qnx/Libraries/Linking/Linking.js"
+              "${CMAKE_CURRENT_SOURCE_DIR}/pnpm-lock.yaml"
+            COMMENT "Bundling the Linking probe for qnx"
+            VERBATIM
+          )
+          add_custom_target(rnqnx_linking_bundle DEPENDS "${RNQNX_LINKING_BUNDLE}")
+          add_executable(rnqnx_linking_runtime_test tests/native/linking/LinkingRuntimeTest.cpp)
+          target_link_libraries(rnqnx_linking_runtime_test PRIVATE rnqnx_react_host)
+          rnqnx_enable_strict_warnings(rnqnx_linking_runtime_test)
+          set_target_properties(rnqnx_linking_runtime_test PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+          add_dependencies(rnqnx_linking_runtime_test rnqnx_linking_bundle)
+          add_test(NAME rnqnx_linking_runtime_test
+            COMMAND $<TARGET_FILE:rnqnx_linking_runtime_test> "${RNQNX_LINKING_BUNDLE}" -platform offscreen)
+          set_tests_properties(rnqnx_linking_runtime_test PROPERTIES
+            TIMEOUT 60
+            PASS_REGULAR_EXPRESSION "RNQNX_LINKING_RUNTIME_OK"
+            ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_QUICK_BACKEND=software")
+
           # ADR-0021: JavaScript on its own thread, opt-in. Host evidence only.
           # Own target, because the cases construct hosts with the flag on and
           # a five-second blocked-JS case.
