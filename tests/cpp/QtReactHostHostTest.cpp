@@ -2879,14 +2879,20 @@ void imageGetSize() {
   fixture.window().show();
   fixture.host().startSurface(
       kSurfaceId, "RNQnxImageGetSize", 640.0F, 480.0F);
-  for (int i = 0; i < 30; ++i) {
-    fixture.host().runtime().drainMicrotasks();
+  // Decoding completes on a worker; a fixed number of event passes can
+  // finish before the ImageLoader promise settles on a busy runner.
+  auto& rt = fixture.host().runtime();
+  QElapsedTimer deadline;
+  deadline.start();
+  while (deadline.elapsed() < 5000 &&
+         rt.global().getProperty(rt, "__imageGetSize").isUndefined() &&
+         rt.global().getProperty(rt, "__imageGetSizeError").isUndefined()) {
+    rt.drainMicrotasks();
     fixture.host().pumpEvents();
   }
 
   EXPECT(fixture.host().delegate().lastFailures().empty());
 
-  auto& rt = fixture.host().runtime();
   const auto result = rt.global().getProperty(rt, "__imageGetSize");
   EXPECT(result.isObject());
   const auto obj = result.getObject(rt);
