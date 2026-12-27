@@ -43,6 +43,8 @@ jobs:
           node tests/js/expo-commands.test.mjs
       - name: Pack
         run: node scripts/release-pack.mjs --out "$RUNNER_TEMP/release"
+      - name: Clean install of exact release archives
+        run: node scripts/verify-release-install.mjs "$RUNNER_TEMP/release"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-release
