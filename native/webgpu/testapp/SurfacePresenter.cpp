@@ -53,6 +53,15 @@ bool SurfacePresenter::configure(uint32_t width, uint32_t height, std::string& e
   configuration.device = gpu_.device();
   configuration.format = format_;
   configuration.usage = wgpu::TextureUsage::RenderAttachment | wgpu::TextureUsage::CopySrc;
+#ifdef RNQNX_SKIA_GRAPHITE
+  if (window_.usesVulkan()) {
+    if (!(capabilities.usages & wgpu::TextureUsage::TextureBinding)) {
+      error = "Vulkan Screen swapchain cannot provide a shader-bindable Graphite texture";
+      return false;
+    }
+    configuration.usage |= wgpu::TextureUsage::TextureBinding;
+  }
+#endif
   configuration.width = width;
   configuration.height = height;
   configuration.presentMode = wgpu::PresentMode::Fifo;
@@ -105,5 +114,23 @@ bool SurfacePresenter::drawFrame(wgpu::Color clear, bool triangle, Image& pixels
   }
   return true;
 }
+
+#ifdef RNQNX_SKIA_GRAPHITE
+bool SurfacePresenter::drawGraphiteFrame(Image& pixels, std::string& error) {
+  wgpu::SurfaceTexture current{};
+  surface_.GetCurrentTexture(&current);
+  if (current.status != wgpu::SurfaceGetCurrentTextureStatus::SuccessOptimal &&
+      current.status != wgpu::SurfaceGetCurrentTextureStatus::SuccessSuboptimal) {
+    error = "Graphite GetCurrentTexture status " + std::to_string(static_cast<int>(current.status));
+    return false;
+  }
+  if (!drawGraphiteToTexture(gpu_, current.texture, pixels, error)) return false;
+  if (surface_.Present() != wgpu::Status::Success) {
+    error = "Graphite Screen Present failed";
+    return false;
+  }
+  return true;
+}
+#endif
 
 }  // namespace rnqnx::webgpu

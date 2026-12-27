@@ -64,5 +64,10 @@ from the same patched build. On a compatible QNX image use an external watchdog
 and run `rnqnx_webgpu_test --backend=vulkan` without `--headless`. Require
 `vulkan-screen-swapchain-present` to pass and verify the Screen capture separately
 from the swapchain texture dump. The test keeps both borrowed Screen handles
-alive through Dawn teardown. This is a Dawn triangle, not a mounted Fabric
+alive through Dawn teardown. With Graphite enabled, the next stage draws directly
+into the acquired Screen swapchain texture on the same Dawn queue, checks a red
+circle and blue background, and requires a successful present. Use
+`--hold-seconds=5` for the on-screen capture. Require
+`graphite-dawn-vulkan-screen-present` and keep the capture separate from the
+readback BMP. This is a native Graphite surface test, not a mounted Fabric
 Canvas. No physical Vulkan 1.4 result is recorded.

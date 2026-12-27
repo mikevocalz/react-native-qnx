@@ -394,16 +394,36 @@ int main(int argc, char** argv) {
     report.begin("vulkan-screen-swapchain-present");
     SurfacePresenter presenter(*gpu, *vulkanWindow);
     Image image;
-    if (!presenter.create(error) || !presenter.drawFrame(kGreen, true, image, error)) {
+    const bool configured = presenter.create(error);
+    if (!configured || !presenter.drawFrame(kGreen, true, image, error)) {
       report.fail(error);
     } else {
       checkFrame(report, image, kGreen8, true, "Vulkan Screen triangle");
       if (!writeBmp(options.outDir + "/vulkan-screen-triangle.bmp", image, error))
         report.fail(error);
     }
-    presenter.dropSurface();
     expectNoUncapturedErrors(*gpu, report, "while presenting to Vulkan Screen");
     report.end();
+#ifdef RNQNX_SKIA_GRAPHITE
+    report.begin("graphite-dawn-vulkan-screen-present");
+    if (!configured) {
+      report.fail("Vulkan Screen swapchain was not configured");
+    } else if (!presenter.drawGraphiteFrame(image, error) ||
+               !writeBmp(options.outDir + "/graphite-vulkan-screen.bmp", image, error)) {
+      report.fail(error);
+    }
+    expectNoUncapturedErrors(*gpu, report, "while presenting Graphite to Vulkan Screen");
+    report.end();
+#endif
+    // Give the on-device capture harness a window to capture the last frame.
+    if (configured && options.holdSeconds > 0) {
+      logLine("WINDOW", "holding Vulkan Screen frame for %d seconds", options.holdSeconds);
+      const auto deadline =
+          std::chrono::steady_clock::now() + std::chrono::seconds(options.holdSeconds);
+      while (std::chrono::steady_clock::now() < deadline && vulkanWindow->pumpEvents())
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    presenter.dropSurface();
   }
   if (!options.headless && options.backend == BackendChoice::OpenGLES) {
     if (!windowStages(*gpu, report, options)) {
