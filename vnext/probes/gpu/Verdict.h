@@ -25,7 +25,7 @@ constexpr const char *name(Verdict verdict) {
   case Verdict::Software:
     return "cpu-device";
   case Verdict::OldApi:
-    return "vulkan-below-1.1";
+    return "vulkan-below-1.4";
   case Verdict::Ready:
     return "ready";
   case Verdict::MissingQueue:
@@ -40,10 +40,10 @@ constexpr const char *name(Verdict verdict) {
   return "unknown";
 }
 
-// Prefer the highest loader version covered by this integration.
-// Physical device support is checked separately after Qt selects a GPU.
-constexpr unsigned requestedMinor(unsigned major, unsigned minor) {
-  return major > 1 ? 4 : major == 1 && minor > 4 ? 4 : major == 1 ? minor : 0;
+// Both the loader and the selected physical device must support 1.4.
+constexpr unsigned targetMinor = 4;
+constexpr bool supportsTarget(int major, int minor) {
+  return major > 1 || (major == 1 && minor >= static_cast<int>(targetMinor));
 }
 
 constexpr Verdict classify(bool vulkan, bool handles, bool cpu, unsigned major,
@@ -54,7 +54,7 @@ constexpr Verdict classify(bool vulkan, bool handles, bool cpu, unsigned major,
     return Verdict::MissingDevice;
   if (cpu)
     return Verdict::Software;
-  if (major < 1 || (major == 1 && minor < 1))
+  if (!supportsTarget(major, minor))
     return Verdict::OldApi;
   return Verdict::Ready;
 }

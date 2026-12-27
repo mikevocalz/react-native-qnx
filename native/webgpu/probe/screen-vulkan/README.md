@@ -1,6 +1,6 @@
 # Direct Vulkan on QNX Screen
 
-This standalone executable owns a temporary Screen window. It requires a Vulkan loader with VK_KHR_surface and VK_QNX_screen_surface, a non-CPU physical device with VK_KHR_swapchain, and a graphics queue capable of presenting to that window. It uses Vulkan 1.0 calls. The system loader must discover a compatible driver. No ICD or system configuration is changed.
+This standalone executable owns a temporary Screen window. It requires a Vulkan loader with VK_KHR_surface and VK_QNX_screen_surface, a non-CPU physical device with VK_KHR_swapchain, and a graphics queue capable of presenting to that window. Both loader and device must expose Vulkan 1.4. Older versions fail before drawing. The system loader must discover a compatible driver. No ICD or system configuration is changed.
 
 From this directory with the ARM64 SDP active, build with `q++ -Vgcc_ntoaarch64le -std=c++17 main.cpp -lscreen -lvulkan -o screen-vulkan`. Run `./screen-vulkan` as an ordinary Screen client on a test display. Expect a mint square moving on navy with no old squares left behind. Record the image revision, driver, device, stderr, stdout and a display capture. Repeat separately on R1 and Pi. A missing extension, zero extent, device loss or timeout is a failure. An out-of-date swapchain discards all image histories.
 

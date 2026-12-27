@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <vector>
 #include "Damage.h"
+#include "../../../../vnext/probes/gpu/Verdict.h"
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -80,7 +81,19 @@ struct Session {
 
   void open() {
     const char *extensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_QNX_SCREEN_SURFACE_EXTENSION_NAME};
+    auto enumerate = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(
+        vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceVersion"));
+    uint32_t version = VK_API_VERSION_1_0;
+    if (enumerate) VK(enumerate(&version));
+    std::fprintf(stderr, "Vulkan loader %u.%u.%u\n", VK_VERSION_MAJOR(version),
+                 VK_VERSION_MINOR(version), VK_VERSION_PATCH(version));
+    if (!rnqnx::gpu::supportsTarget(VK_VERSION_MAJOR(version), VK_VERSION_MINOR(version)))
+      throw std::runtime_error("Vulkan 1.4 loader required");
+    VkApplicationInfo app{};
+    app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+    app.apiVersion = VK_MAKE_API_VERSION(0, 1, rnqnx::gpu::targetMinor, 0);
     VkInstanceCreateInfo info{};
+    info.pApplicationInfo = &app;
     info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
     info.enabledExtensionCount = 2;
     info.ppEnabledExtensionNames = extensions;
@@ -105,7 +118,9 @@ struct Session {
       vkGetPhysicalDeviceProperties(candidate, &props);
       std::fprintf(stderr, "%s Vulkan %u.%u\n", props.deviceName,
                    VK_VERSION_MAJOR(props.apiVersion), VK_VERSION_MINOR(props.apiVersion));
-      if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) continue;
+      if (rnqnx::gpu::classify(true, true, props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU,
+                               VK_VERSION_MAJOR(props.apiVersion), VK_VERSION_MINOR(props.apiVersion))
+          != rnqnx::gpu::Verdict::Ready) continue;
       uint32_t n = 0;
       vkGetPhysicalDeviceQueueFamilyProperties(candidate, &n, nullptr);
       std::vector<VkQueueFamilyProperties> queues(n);
@@ -138,7 +153,7 @@ struct Session {
       }
       if (device) break;
     }
-    if (!device) throw std::runtime_error("No non-CPU graphics + Screen presentation queue with swapchain");
+    if (!device) throw std::runtime_error("No Vulkan 1.4 non-CPU graphics + Screen presentation queue with swapchain");
     vkGetDeviceQueue(device, family, 0, &queue);
     VkCommandPoolCreateInfo ci{};
     ci.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;

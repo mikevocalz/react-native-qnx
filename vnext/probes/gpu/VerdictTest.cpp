@@ -7,15 +7,18 @@ static_assert(classify(true, true, true, 1, 3) == Verdict::Software);
 static_assert(classify(true, true, false, 1, 0) == Verdict::OldApi);
 static_assert(!passed(Verdict::Pending, true));
 static_assert(!passed(Verdict::Ready, false));
-static_assert(passed(classify(true, true, false, 1, 1), true));
+static_assert(classify(true, true, false, 1, 1) == Verdict::OldApi);
+static_assert(classify(true, true, false, 1, 2) == Verdict::OldApi);
+static_assert(classify(true, true, false, 1, 3) == Verdict::OldApi);
+static_assert(passed(classify(true, true, false, 1, 4), true));
+static_assert(classify(true, true, true, 1, 4) == Verdict::Software);
 static_assert(passed(classify(true, true, false, 2, 0), true));
 static_assert(classify(true, true, false, 0, 99) == Verdict::OldApi);
-static_assert(requestedMinor(1, 0) == 0);
-static_assert(requestedMinor(1, 1) == 1);
-static_assert(requestedMinor(1, 3) == 3);
-static_assert(requestedMinor(1, 4) == 4);
-static_assert(requestedMinor(1, 5) == 4);
-static_assert(requestedMinor(2, 0) == 4);
+static_assert(!supportsTarget(-1, -1));
+static_assert(!supportsTarget(1, 3));
+static_assert(supportsTarget(1, 4));
+static_assert(supportsTarget(1, 5));
+static_assert(supportsTarget(2, 0));
 int main() {
   for (const Verdict rejected :
        {Verdict::Pending, Verdict::WrongBackend, Verdict::MissingDevice,
