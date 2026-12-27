@@ -17,6 +17,7 @@ test(
       mkdirSync(build + '/icons', { recursive: true });
       const bundle = build + '/app.bundle.js';
       const png = build + '/icons/icon-128.png';
+      /** @param {string} file */
       const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
       writeFileSync(bundle, 'console.log(42)');
       writeFileSync(png, readFileSync('template/qnx/assets/icon.png'));

@@ -46,7 +46,10 @@ if (app.nitroModules?.length || app.expoModules?.length)
 
 const appDir = '/usr/lib/rnqnx/' + appId;
 const entry = marathonEntry(app, { appDir, exec: 'sh ' + appDir + '/launch' });
-const icon = app.icon.sizes.find((item) => item.size === 128);
+/** @type {{size: number, sha256: string}[]} */
+const iconSizes = app.icon.sizes;
+const icon = iconSizes.find((item) => item.size === 128);
+if (!icon) throw new Error('Missing 128px icon. Run prepare-native again.');
 const bundle = await projectPath(build, path.relative(build, app.bundle));
 const png = await projectPath(build, 'icons/icon-128.png');
 await boundedFile(host, 1024 ** 3);
@@ -54,6 +57,7 @@ const stage = await mkdtemp(path.join(tmpdir(), 'rnqnx-deb-'));
 const tree = path.join(stage, 'root');
 const target = tree + appDir;
 
+/** @param {string} source @param {string} destination @param {string} digest */
 async function checkedCopy(source, destination, digest) {
   await boundedFile(source, 256 * 1024 * 1024);
   await copyFile(source, destination);
@@ -80,6 +84,7 @@ try {
   ]).get(elf.readUInt16LE(18));
   if (!arch || !elf.subarray(0, 6).equals(Buffer.from([127, 69, 76, 70, 2, 1])))
     throw new Error('Expected a 64-bit x86 or ARM Linux ELF host');
+  /** @param {string} value */
   const quote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
   const args = [
     appDir + '/host',
