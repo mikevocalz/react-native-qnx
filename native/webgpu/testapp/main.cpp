@@ -66,8 +66,7 @@ bool parseArgs(int argc, char** argv, Options& options) {
       return false;
     }
   }
-  // Vulkan presentation to QNX Screen needs a separate surface implementation.
-  return options.backend != BackendChoice::Vulkan || options.headless;
+  return true;
 }
 
 bool near(Rgba8 got, Rgba8 want, int tolerance = 3) {
@@ -357,9 +356,21 @@ int main(int argc, char** argv) {
   }
 
   Report report;
-  report.begin("adapter-device");
   std::string error;
-  auto gpu = GpuContext::create(options.backend, error);
+  // The Screen context and window must outlive Dawn's deferred surface cleanup.
+  std::unique_ptr<ScreenWindow> vulkanWindow;
+  if (options.backend == BackendChoice::Vulkan && !options.headless) {
+    ScreenWindow::Options windowOptions;
+    windowOptions.vulkan = true;
+    windowOptions.idString = "org.rnqnx.webgpu-vulkan";
+    vulkanWindow = ScreenWindow::create(windowOptions, error);
+    if (!vulkanWindow) {
+      logLine("RESULT", "FAIL %s", error.c_str());
+      return 1;
+    }
+  }
+  report.begin("adapter-device");
+  auto gpu = GpuContext::create(options.backend, error, vulkanWindow.get());
   if (!gpu) {
     report.fail(error);
     report.end();
@@ -379,6 +390,21 @@ int main(int argc, char** argv) {
     report.end();
   }
 #endif
+  if (vulkanWindow) {
+    report.begin("vulkan-screen-swapchain-present");
+    SurfacePresenter presenter(*gpu, *vulkanWindow);
+    Image image;
+    if (!presenter.create(error) || !presenter.drawFrame(kGreen, true, image, error)) {
+      report.fail(error);
+    } else {
+      checkFrame(report, image, kGreen8, true, "Vulkan Screen triangle");
+      if (!writeBmp(options.outDir + "/vulkan-screen-triangle.bmp", image, error))
+        report.fail(error);
+    }
+    presenter.dropSurface();
+    expectNoUncapturedErrors(*gpu, report, "while presenting to Vulkan Screen");
+    report.end();
+  }
   if (!options.headless && options.backend == BackendChoice::OpenGLES) {
     if (!windowStages(*gpu, report, options)) {
       report.begin("window-run-completed");

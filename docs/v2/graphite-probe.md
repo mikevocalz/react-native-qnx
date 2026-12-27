@@ -3,7 +3,8 @@
 The Linux project uses [Ganesh on Wayland](https://github.com/react-native-linux/react-native-linux).
 This experiment uses [react-native-skia v3.10.1](https://github.com/wcandillon/react-native-skia/tree/v3.10.1)'s
 Skia Graphite headers and a single Dawn device. It does not register a React Native Canvas,
-replace Qt Quick, or implement Vulkan presentation on Screen.
+replace Qt Quick, or connect Graphite Canvas to Screen. A separate Dawn WebGPU
+window test checks the native Screen presentation path.
 
 ## Check a board
 
@@ -56,3 +57,12 @@ a red center and blue background after drawing a circle on a shared Dawn texture
 A generic WebGPU pass alone cannot qualify Graphite. No physical run is recorded.
 
 Use fresh build directories without the two flags to return to the existing GLES build.
+
+For the Screen test, fetch Dawn with the numbered patch series, apply the
+Vulkan 1.4 patch, and rebuild Dawn and the app together. Their headers must come
+from the same patched build. On a compatible QNX image use an external watchdog
+and run `rnqnx_webgpu_test --backend=vulkan` without `--headless`. Require
+`vulkan-screen-swapchain-present` to pass and verify the Screen capture separately
+from the swapchain texture dump. The test keeps both borrowed Screen handles
+alive through Dawn teardown. This is a Dawn triangle, not a mounted Fabric
+Canvas. No physical Vulkan 1.4 result is recorded.
