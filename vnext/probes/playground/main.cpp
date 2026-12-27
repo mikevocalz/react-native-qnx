@@ -340,12 +340,14 @@ int main(int argc, char** argv) {
   const QCommandLineOption unavailableControlsOption(QStringLiteral("unavailable-controls"),
       QStringLiteral("Controls this platform cannot run: hide (default) or disable (drawn grey)."),
       QStringLiteral("mode"));
-  const QCommandLineOption windowIconOption(QStringLiteral("window-icon"),
-      QStringLiteral("Image drawn beside the title."), QStringLiteral("path"));
   parser.addOption(windowControlsOption);
   parser.addOption(titleBarStyleOption);
   parser.addOption(windowSizeOption);
   parser.addOption(unavailableControlsOption);
+#endif
+#if RNQNX_ENABLE_WINDOW_CHROME || defined(RNQNX_MARATHON_HOST)
+  const QCommandLineOption windowIconOption(QStringLiteral("window-icon"),
+      QStringLiteral("Path to the application window icon."), QStringLiteral("path"));
   parser.addOption(windowIconOption);
 #endif
   parser.addOption(bundleOption);
@@ -484,7 +486,7 @@ int main(int argc, char** argv) {
     }
   }
 #endif
-#if RNQNX_ENABLE_WINDOW_CHROME && !defined(RNQNX_CONSUMER_APP_HEADER)
+#if (RNQNX_ENABLE_WINDOW_CHROME || defined(RNQNX_MARATHON_HOST)) && !defined(RNQNX_CONSUMER_APP_HEADER)
   // A prebuilt runner has no compiled icon set. The app's own icon arrives
   // with --window-icon; use it for the window as well as the title bar.
   if (parser.isSet(windowIconOption) && QFile::exists(parser.value(windowIconOption))) {
