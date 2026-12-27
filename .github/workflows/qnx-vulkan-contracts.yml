@@ -1,0 +1,25 @@
+name: QNX Vulkan host contracts
+on:
+  pull_request:
+    paths:
+      - native/webgpu/probe/screen-vulkan/**
+      - vnext/probes/gpu/Verdict*
+      - scripts/webgpu/*screen-vulkan.py
+      - .github/workflows/qnx-vulkan-contracts.yml
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libvulkan-dev
+      - run: |
+          g++ -std=c++17 -Wall -Wextra -Werror vnext/probes/gpu/VerdictTest.cpp -o /tmp/verdict
+          /tmp/verdict
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined native/webgpu/probe/screen-vulkan/DamageTest.cpp -o /tmp/damage
+          /tmp/damage
+          python3 scripts/webgpu/test-screen-vulkan.py

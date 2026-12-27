@@ -7,3 +7,19 @@ From this directory with the ARM64 SDP active, build with `q++ -Vgcc_ntoaarch64l
 The 300 intervals after warmup measure host time between successful FIFO present calls returning. The 16.67 ms count is a 60 Hz diagnostic. Actual scanout timing requires compositor or display measurements. This executable does not exercise Fabric, Graphite, Dawn or Qt.
 
 With Vulkan headers installed on a host, run `c++ -std=c++17 DamageTest.cpp -o damage-test && ./damage-test`. The test checks damage bounds across image reuse, wraps and first use.
+
+## Capture regression test
+
+Save one successful run's stdout as `probe.log`. During that same run, capture
+two unscaled Screen BMPs at different tile positions with the window unobscured.
+From the repository root run:
+
+```sh
+python3 scripts/webgpu/check-screen-vulkan.py probe.log early.bmp late.bmp
+```
+
+For a windowed test add `--window X Y WIDTH HEIGHT` in physical pixels.
+The checker requires a complete 48px tile in both images, no trails, distinct
+positions and a p95 queue interval within 16.67 ms. Use `--budget-ms` for
+a different display budget. A pass cannot establish scanout timing or app FPS.
+The synthetic tests run with `python3 scripts/webgpu/test-screen-vulkan.py`.
