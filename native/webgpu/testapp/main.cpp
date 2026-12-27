@@ -1,6 +1,6 @@
 // Stage 5 test app for react-native-qnx: proves a Dawn WebGPU device on QNX.
 //
-//   rnqnx_webgpu_test [--backend=opengles|null] [--headless] [--out-dir=DIR]
+//   rnqnx_webgpu_test [--backend=opengles|null|vulkan] [--headless] [--out-dir=DIR]
 //                     [--hold-seconds=N] [--skip-loss]
 //
 // Headless stages: adapter/limits, compute, offscreen clear+triangle+readback.
@@ -51,6 +51,7 @@ bool parseArgs(int argc, char** argv, Options& options) {
     if (startsWith(arg, "--backend=")) {
       const char* value = arg + 10;
       if (!std::strcmp(value, "opengles")) options.backend = BackendChoice::OpenGLES;
+      else if (!std::strcmp(value, "vulkan")) options.backend = BackendChoice::Vulkan;
       else if (!std::strcmp(value, "null")) options.backend = BackendChoice::Null;
       else return false;
     } else if (!std::strcmp(arg, "--headless")) {
@@ -65,7 +66,8 @@ bool parseArgs(int argc, char** argv, Options& options) {
       return false;
     }
   }
-  return true;
+  // Vulkan presentation to QNX Screen needs a separate surface implementation.
+  return options.backend != BackendChoice::Vulkan || options.headless;
 }
 
 bool near(Rgba8 got, Rgba8 want, int tolerance = 3) {
@@ -348,7 +350,7 @@ int main(int argc, char** argv) {
   Options options;
   if (!parseArgs(argc, argv, options)) {
     std::fprintf(stderr,
-                 "usage: %s [--backend=opengles|null] [--headless] [--skip-loss] "
+                 "usage: %s [--backend=opengles|null|vulkan] [--headless] [--skip-loss] "
                  "[--hold-seconds=N] [--out-dir=DIR]\n",
                  argv[0]);
     return 2;
@@ -369,6 +371,14 @@ int main(int argc, char** argv) {
   report.end();
 
   headlessStages(*gpu, report, options);
+#ifdef RNQNX_SKIA_GRAPHITE
+  if (options.backend == BackendChoice::Vulkan) {
+    report.begin("graphite-dawn-vulkan-readback");
+    if (!drawGraphite(*gpu, error)) report.fail(error);
+    expectNoUncapturedErrors(*gpu, report, "in Graphite");
+    report.end();
+  }
+#endif
   if (!options.headless && options.backend == BackendChoice::OpenGLES) {
     if (!windowStages(*gpu, report, options)) {
       report.begin("window-run-completed");
