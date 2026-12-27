@@ -34,7 +34,14 @@ The archives must exclude a second Dawn. Set RNQNX_SKIA_ROOT to the Skia source
 root and RNQNX_SKIA_LIBRARIES to absolute archive paths separated by semicolons.
 The npm packages provide no QNX binaries. Cross-compiling Skia is still outstanding.
 
+Use a dedicated checkout of the pinned Dawn revision. Apply the patch once.
+It raises Dawn's loader requirement and instance request to 1.4 and rejects
+older physical devices during enumeration, including in Release builds.
+Reverse with `git -C "$DAWN_SRC" apply -R "$PWD/scripts/webgpu/dawn-vulkan14.patch"`
+after retiring this build tree.
+
 ```sh
+git -C "$DAWN_SRC" apply "$PWD/scripts/webgpu/dawn-vulkan14.patch"
 RNQNX_DAWN_VULKAN=ON scripts/webgpu/build-dawn.sh "$DAWN_SRC" "$DAWN_VK_BUILD"
 RNQNX_SKIA_GRAPHITE=ON scripts/webgpu/build-testapp.sh "$DAWN_SRC" "$DAWN_VK_BUILD" "$TEST_BUILD"
 ```
