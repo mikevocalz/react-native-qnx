@@ -201,13 +201,13 @@ Read the [architecture decisions](docs/adr/index.md) and the
 - Every device result comes from one Pi 400. Stock Pi 4 and Pi 5 (QSTI) are unproven.
 - `View`, `Text` and `TextInput` are `partial`: non-uniform borders collapse to the top edge,
   `transformOrigin`, skew, perspective and matrix transforms are not applied, children are not
-  clipped to rounded corners, Qt Quick's screen-reader output is not connected, inline views in
+  clipped to rounded corners, the optional Qt accessibility bridge has no QNX screen reader, inline views in
   `Text` lay out at zero size, and no IME or software keyboard exists on the QNX image.
 - 1920x1080 is unproven on current builds. The Pi ran at 1024x768 because its monitor EDID is
   unreadable. An earlier 2026-11-07 Hello World capture is 1920x1080.
 - Two touch contacts reached React at once on the Pi 400, injected through QNX Screen's input
-  layer; no touchscreen panel was attached. Gesture Handler's Pinch, Rotation, Native and Hover
-  recognizers are not implemented. The opt-in JS-thread suite passed on the Pi 400, including resize
+  layer; no touchscreen panel was attached. Pinch and Rotation pass [host tests](docs/reanimated-gesture-handler-qnx.md#gesture-handler) and still need
+  device validation. Native and Hover are unimplemented. The opt-in JS-thread suite passed on the Pi 400, including resize
   while JS was blocked. That does not qualify every gesture under JS load.
 - A real USB keyboard held down is unproven.
 - Video and Audio cards do not run in the current showcase build, because QtVideo was off in it.
