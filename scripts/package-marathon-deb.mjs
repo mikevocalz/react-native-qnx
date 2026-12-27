@@ -1,4 +1,4 @@
-// Build a local Debian package for a prepared Marathon bundle and a matching Linux host.
+// Build a local Debian, RPM or Flatpak package for a prepared Marathon bundle and a matching Linux host.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
@@ -19,8 +19,11 @@ import { boundedFile, projectPath } from '../packages/react-native-qnx-cli/src/p
 
 const [project, host, version, output] = process.argv.slice(2);
 if (!output || !/^\d+(\.\d+)*$/.test(version) || process.argv.length !== 6)
-  throw new Error('Usage: node scripts/package-marathon-deb.mjs PROJECT HOST 1.0.0 OUTPUT.deb');
+  throw new Error('Usage: node scripts/package-marathon-deb.mjs PROJECT HOST 1.0.0 OUTPUT.{deb,rpm,flatpak}');
 
+const format = path.extname(output);
+if (!['.deb', '.rpm', '.flatpak'].includes(format)) throw new Error('Expected .deb, .rpm or .flatpak');
+const sandbox = format === '.flatpak';
 const root = await realpath(project);
 const build = await projectPath(root, 'build/marathon');
 const descriptor = await projectPath(build, 'native-app.json');
@@ -44,7 +47,7 @@ if (
 if (app.nitroModules?.length || app.expoModules?.length)
   throw new Error('Custom module sets need a separately qualified runner');
 
-const appDir = '/usr/lib/rnqnx/' + appId;
+const appDir = sandbox ? '/app' : '/usr/lib/rnqnx/' + appId;
 const entry = marathonEntry(app, { appDir, exec: 'sh ' + appDir + '/launch' });
 /** @type {{size: number, sha256: string}[]} */
 const iconSizes = app.icon.sizes;
@@ -53,9 +56,10 @@ if (!icon) throw new Error('Missing 128px icon. Run prepare-native again.');
 const bundle = await projectPath(build, path.relative(build, app.bundle));
 const png = await projectPath(build, 'icons/icon-128.png');
 await boundedFile(host, 1024 ** 3);
-const stage = await mkdtemp(path.join(tmpdir(), 'rnqnx-deb-'));
+const stage = await mkdtemp(path.join(format === '.rpm' ? '/tmp' : tmpdir(), 'rnqnx-package-'));
 const tree = path.join(stage, 'root');
-const target = tree + appDir;
+const target = sandbox ? tree + '/files' : tree + appDir;
+const share = (sandbox ? target : tree + '/usr') + '/share';
 
 /** @param {string} source @param {string} destination @param {string} digest */
 async function checkedCopy(source, destination, digest) {
@@ -71,10 +75,10 @@ async function checkedCopy(source, destination, digest) {
 try {
   process.umask(0o022);
   await mkdir(target + '/icons', { recursive: true });
-  await mkdir(tree + '/usr/share/applications', { recursive: true });
-  await mkdir(tree + '/DEBIAN');
+  await mkdir(share + '/applications', { recursive: true });
+
   await checkedCopy(bundle, target + '/app.bundle.js', app.bundleSha256);
-  await checkedCopy(png, tree + entry.icon, icon.sha256);
+  await checkedCopy(png, target + '/icons/icon-128.png', icon.sha256);
   await copyFile(host, target + '/host');
   await chmod(target + '/host', 0o755);
   const elf = await readFile(target + '/host');
@@ -100,19 +104,80 @@ try {
     entry.icon,
   ];
   await writeFile(target + '/launch', '#!/bin/sh\nexec ' + args.map(quote).join(' ') + '\n');
-  await writeFile(tree + '/usr/share/applications/' + entry.fileName, entry.desktop);
-  const control = [
-    'Package: rnqnx-' + appId.toLowerCase().replaceAll('_', '-'),
-    'Version: ' + version,
-    'Architecture: ' + arch,
-    'Maintainer: Local build <local@localhost>',
-    'Description: Local React Native Marathon application ' + appId,
-    '',
-  ];
-  await writeFile(tree + '/DEBIAN/control', control.join('\n'));
-  const deb = stage + '/app.deb';
-  execFileSync('dpkg-deb', ['--build', '--root-owner-group', tree, deb]);
-  await copyFile(deb, output, constants.COPYFILE_EXCL);
+
+  const desktop = share + '/applications/' + entry.fileName;
+  const name = 'rnqnx-' + appId.toLowerCase().replaceAll('_', '-');
+  const machine = arch === 'amd64' ? 'x86_64' : 'aarch64';
+  const artifact = stage + '/app' + format;
+  if (sandbox) {
+    if (appId.split('.').length < 3) throw new Error('Flatpak requires a reverse DNS application ID');
+    const runtime = process.env.RNQNX_FLATPAK_RUNTIME;
+    if (!runtime || !/^[A-Za-z][A-Za-z0-9_.]+\/[A-Za-z0-9_.-]+$/.test(runtime))
+      throw new Error('Set RNQNX_FLATPAK_RUNTIME to the matching runtime ID/branch');
+    const [id, branch] = runtime.split('/');
+    const icons = share + '/icons/hicolor/128x128/apps';
+    await mkdir(icons, { recursive: true });
+    await copyFile(target + '/icons/icon-128.png', icons + '/' + appId + '.png');
+    await chmod(target + '/launch', 0o755);
+    const exported = entry.desktop
+      .replace(/^Exec=.*$/m, 'Exec=/app/launch')
+      .replace(/^Icon=.*$/m, 'Icon=' + appId);
+    await writeFile(desktop, exported);
+    const metadata = [
+      '[Application]',
+      'name=' + appId,
+      'runtime=' + id + '/' + machine + '/' + branch,
+      'command=/app/launch',
+      '',
+    ];
+    await writeFile(tree + '/metadata', metadata.join('\n'));
+    execFileSync('flatpak', ['build-finish', '--socket=wayland', '--device=dri', tree]);
+    const repo = stage + '/repo';
+    execFileSync('flatpak', ['build-export', '--arch=' + machine, repo, tree, 'stable']);
+    execFileSync('flatpak', ['build-bundle', '--arch=' + machine, repo, artifact, appId, 'stable']);
+  } else if (format === '.rpm') {
+    await writeFile(desktop, entry.desktop);
+    const spec = [
+      'Name: ' + name,
+      'Version: ' + version,
+      'Release: 1',
+      'Summary: Local Marathon application ' + appId,
+      'License: LicenseRef-Local',
+      'Source0: payload.tar',
+      '%global debug_package %{nil}',
+      '%description',
+      'Local Marathon application ' + appId,
+      '%install',
+      'mkdir -p "%{buildroot}"',
+      'tar -xf "%{SOURCE0}" -C "%{buildroot}"',
+      '%files',
+      appDir,
+      '/usr/share/applications/' + entry.fileName,
+      '',
+    ];
+    await writeFile(stage + '/app.spec', spec.join('\n'));
+    await mkdir(stage + '/SOURCES');
+    execFileSync('tar', ['-cf', stage + '/SOURCES/payload.tar', '-C', tree, 'usr']);
+    execFileSync('rpmbuild', [
+      '-bb', '--target', machine, '--define', '_topdir ' + stage,
+      '--define', '_rpmfilename app.rpm', stage + '/app.spec',
+    ]);
+    await copyFile(stage + '/RPMS/app.rpm', artifact);
+  } else {
+    await writeFile(desktop, entry.desktop);
+    await mkdir(tree + '/DEBIAN');
+    const control = [
+      'Package: rnqnx-' + appId.toLowerCase().replaceAll('_', '-'),
+      'Version: ' + version,
+      'Architecture: ' + arch,
+      'Maintainer: Local build <local@localhost>',
+      'Description: Local React Native Marathon application ' + appId,
+      '',
+    ];
+    await writeFile(tree + '/DEBIAN/control', control.join('\n'));
+    execFileSync('dpkg-deb', ['--build', '--root-owner-group', tree, artifact]);
+  }
+  await copyFile(artifact, output, constants.COPYFILE_EXCL);
 } finally {
   await rm(stage, { recursive: true, force: true });
 }

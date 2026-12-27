@@ -1,0 +1,13 @@
+# Local Marathon Linux packages
+
+Use the [Debian preparation steps](debian-package.md) for the identity, icons, bundle and matching Linux runner. The output extension selects the packaging tool. Use a runner built for the target distribution or Flatpak runtime with all its dependencies available there. The ELF header check identifies the machine architecture only.
+
+```sh
+node scripts/package-marathon-deb.mjs "$PROJECT" "$HOST" 1.0.0 notes.deb
+node scripts/package-marathon-deb.mjs "$PROJECT" "$HOST" 1.0.0 notes.rpm
+RNQNX_FLATPAK_RUNTIME=org.kde.Platform/6.10 node scripts/package-marathon-deb.mjs "$PROJECT" "$HOST" 1.0.0 notes.flatpak
+```
+
+Choose an installed compatible runtime ID and branch for the actual host. The example identifies the argument format only. Flatpak uses the stable application branch, Wayland and DRI. No network, home directory or host filesystem permission is granted. The application ID must have at least three components. RPM uses rpmbuild and tar. Use these unsigned artifacts for local testing. The script neither installs nor publishes them.
+
+Run `RNQNX_REQUIRE_PACKAGERS=1 node --test tests/js/marathon-deb.test.mjs tests/js/marathon-formats.test.mjs` with dpkg-deb, rpm, rpmbuild, flatpak and ostree. The fixtures inspect package contents with an echo executable. Separately launch the actual app in Marathon to qualify Qt and runtime dependencies.

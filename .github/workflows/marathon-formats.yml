@@ -1,0 +1,24 @@
+name: Marathon package formats
+on:
+  pull_request:
+    paths:
+      - scripts/package-marathon-deb.mjs
+      - tests/js/marathon-*.test.mjs
+      - .github/workflows/marathon-formats.yml
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: sudo apt-get update && sudo apt-get install -y rpm flatpak ostree
+      - run: node --test tests/js/marathon-deb.test.mjs tests/js/marathon-formats.test.mjs
+        env:
+          RNQNX_REQUIRE_PACKAGERS: '1'
