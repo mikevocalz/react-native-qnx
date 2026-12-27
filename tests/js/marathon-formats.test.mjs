@@ -87,6 +87,7 @@ for (const [format, tool] of [
             .split('\n')
             .find((line) => line.startsWith('app/org.example.Notes/'));
           assert.ok(ref);
+          /** @param {string} file */
           const cat = (file) =>
             execFileSync('ostree', ['--repo=' + repo, 'cat', ref, file], { encoding: 'utf8' });
           assert.match(cat('/metadata'), /command=\/app\/launch/);
