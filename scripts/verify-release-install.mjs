@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
 // Install the exact release artifacts outside the monorepo before publishing.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
