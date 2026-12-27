@@ -19,10 +19,13 @@ import { boundedFile, projectPath } from '../packages/react-native-qnx-cli/src/p
 
 const [project, host, version, output] = process.argv.slice(2);
 if (!output || !/^\d+(\.\d+)*$/.test(version) || process.argv.length !== 6)
-  throw new Error('Usage: node scripts/package-marathon-deb.mjs PROJECT HOST 1.0.0 OUTPUT.{deb,rpm,flatpak}');
+  throw new Error(
+    'Usage: node scripts/package-marathon-deb.mjs PROJECT HOST 1.0.0 OUTPUT.{deb,rpm,flatpak}'
+  );
 
 const format = path.extname(output);
-if (!['.deb', '.rpm', '.flatpak'].includes(format)) throw new Error('Expected .deb, .rpm or .flatpak');
+if (!['.deb', '.rpm', '.flatpak'].includes(format))
+  throw new Error('Expected .deb, .rpm or .flatpak');
 const sandbox = format === '.flatpak';
 const root = await realpath(project);
 const build = await projectPath(root, 'build/marathon');
@@ -110,7 +113,8 @@ try {
   const machine = arch === 'amd64' ? 'x86_64' : 'aarch64';
   const artifact = stage + '/app' + format;
   if (sandbox) {
-    if (appId.split('.').length < 3) throw new Error('Flatpak requires a reverse DNS application ID');
+    if (appId.split('.').length < 3)
+      throw new Error('Flatpak requires a reverse DNS application ID');
     const runtime = process.env.RNQNX_FLATPAK_RUNTIME;
     if (!runtime || !/^[A-Za-z][A-Za-z0-9_.]+\/[A-Za-z0-9_.-]+$/.test(runtime))
       throw new Error('Set RNQNX_FLATPAK_RUNTIME to the matching runtime ID/branch');
@@ -159,8 +163,14 @@ try {
     await mkdir(stage + '/SOURCES');
     execFileSync('tar', ['-cf', stage + '/SOURCES/payload.tar', '-C', tree, 'usr']);
     execFileSync('rpmbuild', [
-      '-bb', '--target', machine, '--define', '_topdir ' + stage,
-      '--define', '_rpmfilename app.rpm', stage + '/app.spec',
+      '-bb',
+      '--target',
+      machine,
+      '--define',
+      '_topdir ' + stage,
+      '--define',
+      '_rpmfilename app.rpm',
+      stage + '/app.spec',
     ]);
     await copyFile(stage + '/RPMS/app.rpm', artifact);
   } else {
