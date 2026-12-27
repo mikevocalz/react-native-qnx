@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Reject incompatible static archives before linking the QNX Graphite probe."""
 
 import argparse

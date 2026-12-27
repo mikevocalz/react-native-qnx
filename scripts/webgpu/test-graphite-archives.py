@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Archive preflight regression tests, without a QNX SDK or GPU."""
 
 import runpy
