@@ -1,3 +1,14 @@
+diff --git a/src/dawn/native/vulkan/BackendVk.cpp b/src/dawn/native/vulkan/BackendVk.cpp
+index f55dc87..fe27c24 100644
+--- a/src/dawn/native/vulkan/BackendVk.cpp
++++ b/src/dawn/native/vulkan/BackendVk.cpp
+@@ -68,4 +68,6 @@ constexpr char kVulkanLibName[] = "vulkan-1.dll";
+ #elif DAWN_PLATFORM_IS(MACOS)
+ constexpr char kVulkanLibName[] = "libvulkan.dylib";
++#elif defined(__QNXNTO__) || defined(__QNX__)
++constexpr char kVulkanLibName[] = "libvulkan.so.1";
+ #elif DAWN_PLATFORM_IS(FUCHSIA)
+ constexpr char kVulkanLibName[] = "libvulkan.so";
 diff --git a/src/dawn/native/vulkan/BackendVk.h b/src/dawn/native/vulkan/BackendVk.h
 index 625ad92..ed1f1b8 100644
 --- a/src/dawn/native/vulkan/BackendVk.h
