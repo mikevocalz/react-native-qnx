@@ -1,0 +1,21 @@
+name: QNX entropy ports
+on:
+  pull_request:
+    paths:
+      - 'tests/native/qnx-entropy-ports/**'
+      - '.github/workflows/qnx-entropy-ports.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests/native/qnx-entropy-ports
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.101.0 --profile minimal --component rust-src
+      - run: cargo +1.101.0 test --locked
+      - run: RUSTC_BOOTSTRAP=1 cargo +1.101.0 build --locked --lib --release -Zbuild-std=core --target aarch64-unknown-qnx
