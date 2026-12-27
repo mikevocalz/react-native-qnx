@@ -34,4 +34,9 @@ app="$root/native/webgpu/testapp"
 "${CXX:-c++}" "${flags[@]}" "$app"/{GpuContext,SurfacePresenter,ScreenWindow,main}.cpp
 # Select the consumer's QNX descriptor branch without claiming a QNX SDK build.
 "${CXX:-c++}" "${flags[@]}" -D__QNX__ "$app"/{GpuContext,SurfacePresenter,main}.cpp
+if [[ -n "${RNQNX_SKIA_INCLUDE_DIR:-}" ]]; then
+  graphite=(-I"$RNQNX_SKIA_INCLUDE_DIR" -DSK_GRAPHITE -DSK_RELEASE -DRNQNX_SKIA_GRAPHITE)
+  "${CXX:-c++}" "${flags[@]}" "${graphite[@]}" "$app"/{Graphite,SurfacePresenter,main}.cpp
+  "${CXX:-c++}" "${flags[@]}" "${graphite[@]}" -D__QNX__ "$app"/{Graphite,SurfacePresenter,main}.cpp
+fi
 echo "Generated Dawn QNX Screen C API and Stage 5 consumer syntax passed"

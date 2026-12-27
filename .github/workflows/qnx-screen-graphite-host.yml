@@ -1,0 +1,33 @@
+name: QNX Screen Graphite host syntax
+on:
+  pull_request:
+    paths:
+      - 'native/webgpu/**'
+      - 'scripts/webgpu/**'
+      - 'patches/webgpu/dawn/**'
+      - '.github/workflows/qnx-screen-graphite-host.yml'
+permissions:
+  contents: read
+jobs:
+  host-syntax:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Generate pinned Dawn headers and compile the host checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python3 -m venv "$work/venv"
+          "$work/venv/bin/pip" install --disable-pip-version-check 'jinja2==3.1.6'
+          bash scripts/webgpu/fetch-dawn.sh "$work/dawn"
+          git -C "$work/dawn" apply "$PWD/scripts/webgpu/dawn-vulkan14.patch"
+          npm pack --ignore-scripts --silent --pack-destination "$work" react-native-skia@3.10.1
+          echo "af12e64a7af7b6359bd6f9e4a466488aa506d0a98e68f5b504de75888669e149  $work/react-native-skia-3.10.1.tgz" | sha256sum -c -
+          tar -xf "$work/react-native-skia-3.10.1.tgz" -C "$work"
+          PYTHON="$work/venv/bin/python" RNQNX_SKIA_INCLUDE_DIR="$work/package/cpp/skia" \
+            bash scripts/webgpu/test-dawn-screen-api.sh "$work/dawn"
