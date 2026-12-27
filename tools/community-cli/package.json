@@ -1,0 +1,14 @@
+{
+  "name": "@rn-qnx/community-cli-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React Native Community CLI commands for the QNX toolchain",
+  "license": "MIT",
+  "main": "react-native.config.js",
+  "files": [
+    "react-native.config.js"
+  ],
+  "engines": {
+    "node": ">=26"
+  }
+}
