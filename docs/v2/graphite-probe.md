@@ -15,7 +15,8 @@ python3 scripts/webgpu/check-vulkan.py docs/evidence/webgpu-qnx-2026-11-13/gpu-p
 
 The Pi 400 receipt should exit 1. The system loader failed, the compatibility driver
 only exposed Vulkan 1.0.182, and the other driver enumerated zero devices.
-Exit 0 indicates a candidate with Vulkan 1.1+, graphics and compute on one queue,
+Rebuild qnx_gpu_probe before collecting evidence. Older logs lack the requested API field.
+Exit 0 indicates a non-CPU candidate with a Vulkan 1.4 request, loader and device API 1.4+, graphics and compute on one queue,
 and the QNX surface and swapchain extensions. A direct ICD result does not prove
 that Dawn's system loader can find it. Presentation support, formats, limits
 and actual device creation still require independent testing.
