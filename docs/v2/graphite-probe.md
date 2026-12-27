@@ -32,7 +32,10 @@ Supply a QNX aarch64 release build of Skia revision `75584a96` with Graphite and
 Dawn enabled, compiled against the same Dawn revision (`1716e88c`), STL and ABI.
 The archives must exclude a second Dawn. Set RNQNX_SKIA_ROOT to the Skia source
 root and RNQNX_SKIA_LIBRARIES to absolute archive paths separated by semicolons.
-The npm packages provide no QNX binaries. Cross-compiling Skia is still outstanding.
+The npm packages provide no QNX binaries. Cross-compiling Skia is still outstanding. The build
+checks every archive member before linking to reject host objects, thin archives,
+and a second Dawn C implementation. This check cannot establish QNX ABI
+compatibility or GPU execution.
 
 Use a dedicated checkout of the pinned Dawn revision. Apply the patch once.
 It selects the same `libvulkan.so.1` loader as qnx_gpu_probe, raises Dawn's loader requirement and instance request to 1.4 and rejects
