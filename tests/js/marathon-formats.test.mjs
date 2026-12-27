@@ -6,6 +6,32 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import { crc32, deflateSync } from 'node:zlib';
+
+// Flatpak validates the actual image dimensions during export.
+function testIcon() {
+  /** @param {string} type @param {Buffer} payload */
+  function chunk(type, payload) {
+    const bytes = Buffer.concat([Buffer.from(type), payload]);
+    const length = Buffer.alloc(4);
+    const checksum = Buffer.alloc(4);
+    length.writeUInt32BE(payload.length);
+    checksum.writeUInt32BE(crc32(bytes));
+    return Buffer.concat([length, bytes, checksum]);
+  }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(128, 0);
+  header.writeUInt32BE(128, 4);
+  header[8] = 8;
+  header[9] = 2;
+  return Buffer.concat([
+    Buffer.from('89504e470d0a1a0a', 'hex'),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.alloc((128 * 3 + 1) * 128))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 for (const [format, tool] of [['rpm', 'rpmbuild'], ['flatpak', 'flatpak']]) {
   const installed = spawnSync(tool, ['--version']).status === 0;
   test('Marathon ' + format + ' packages a prepared Linux application', {
@@ -20,7 +46,7 @@ for (const [format, tool] of [['rpm', 'rpmbuild'], ['flatpak', 'flatpak']]) {
       /** @param {string} file */
       const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
       writeFileSync(bundle, 'console.log(42)');
-      writeFileSync(png, readFileSync('template/qnx/assets/icon.png'));
+      writeFileSync(png, testIcon());
       const app = {
         platform: 'marathon',
         schemaVersion: 1,
