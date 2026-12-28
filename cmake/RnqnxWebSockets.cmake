@@ -62,7 +62,9 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon"
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/jsi"
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/callinvoker"
-      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/nativemodule/core")
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/nativemodule/core"
+      # RN 0.89: TurboModule.h pulls in <React/Bridging.h> from react/bridging.
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/bridging")
     target_link_libraries(${target} PRIVATE rnqnx_hermes Qt6::Core)
     target_compile_definitions(${target} PRIVATE QT_NO_KEYWORDS)
     if(mode STREQUAL "enabled")

@@ -90,6 +90,11 @@ foreach(platform_dir IN ITEMS
   # TurboModule headers are addressed as <ReactCommon/TurboModule.h>, which
   # resolves from the module's own root rather than from ReactCommon.
   react/nativemodule/core
+  # RN 0.89 split bridging headers into react/bridging and the component
+  # registry into react/renderer/componentregistry; both address their public
+  # headers as <React/...> from the module root.
+  react/bridging
+  react/renderer/componentregistry
 )
   include_directories(SYSTEM "${REACT_COMMON_DIR}/${platform_dir}")
 endforeach()
