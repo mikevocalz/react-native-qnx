@@ -191,7 +191,13 @@ class Fixture {
     int count = 0;
     std::function<void(QQuickItem*)> walk = [&](QQuickItem* item) {
       for (QQuickItem* child : item->childItems()) {
-        if (std::abs(child->height() - kRow) < 0.5) ++count;
+        // A mounted row and everything it nests (the cell View plus each
+        // registered view type's own decoration) share the row height, so a
+        // matched subtree is one cell and is not walked further.
+        if (std::abs(child->height() - kRow) < 0.5) {
+          ++count;
+          continue;
+        }
         walk(child);
       }
     };
