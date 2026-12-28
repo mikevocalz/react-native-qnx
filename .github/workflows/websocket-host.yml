@@ -70,6 +70,8 @@ jobs:
             qnx_websocket_module_enabled_host_test \
             qnx_websocket_module_disabled_host_test
       - name: Run actual loopback and Hermes contracts
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1
         run: ctest --test-dir build/websocket -R websocket --output-on-failure --no-tests=error
       - name: Verify default dependency isolation and target acceptance guard
         run: |

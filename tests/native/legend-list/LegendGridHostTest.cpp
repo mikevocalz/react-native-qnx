@@ -87,6 +87,7 @@ class Fixture {
                           QByteArray("import QtQuick\nFlickable { visible: true; clip: true }\n"));
     adapter_.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
     adapter_.mapComponent(QStringLiteral("ScrollView"), QStringLiteral("ScrollView"));
+    adapter_.mapComponent(QStringLiteral("ScrollContentView"), QStringLiteral("View"));
     QObject::connect(&window_, &QQuickWindow::frameSwapped, &window_, [this] {
       if (recording_) {
         if (clock_.isValid()) intervals_.push_back(static_cast<double>(clock_.nsecsElapsed()) / 1e6);

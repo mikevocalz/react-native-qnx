@@ -127,6 +127,7 @@ class Fixture {
     adapter_.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
     factory_.registerType(QStringLiteral("ScrollView"), QByteArray(kScrollViewSource));
     adapter_.mapComponent(QStringLiteral("ScrollView"), QStringLiteral("ScrollView"));
+    adapter_.mapComponent(QStringLiteral("ScrollContentView"), QStringLiteral("View"));
   }
 
   ShadowViewMutationAdapter& adapter() { return adapter_; }
