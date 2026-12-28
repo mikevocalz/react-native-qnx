@@ -22,7 +22,8 @@ const Switch = forwardRef(function Switch(props, ref) {
   const trackColorForTrue = props.trackColor != null ? props.trackColor.true : null;
   const accessibilityState = props.accessibilityState;
   // Upstream 0.89: the disabled flag also comes from accessibilityState.disabled.
-  const _disabled = props.disabled != null ? props.disabled : accessibilityState && accessibilityState.disabled;
+  const _disabled =
+    props.disabled != null ? props.disabled : accessibilityState && accessibilityState.disabled;
   const _accessibilityState =
     _disabled !== (accessibilityState && accessibilityState.disabled)
       ? Object.assign({}, accessibilityState, { disabled: _disabled })

@@ -45,10 +45,7 @@
           "/ios/WeakScriptMessageHandler.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -75,9 +72,7 @@
         "files": [],
         "moduleConfig": null
       },
-      "tests": [
-        "tests/js/qnx-project-create.test.mjs"
-      ]
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "@expo/ui",
@@ -344,10 +339,7 @@
           "/ios/ZStackView.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -854,9 +846,7 @@
           "/RNSentry.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "android"
-          ]
+          "platforms": ["android"]
         }
       },
       "tests": []
@@ -1844,10 +1834,7 @@
           "/ios/ExpoAI/LanguageModelVision.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -1925,9 +1912,7 @@
           "/ios/ExpoAppIntentsModule.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple"
-          ]
+          "platforms": ["apple"]
         }
       },
       "tests": []
@@ -1977,9 +1962,7 @@
           "/ios/FullNameFormatStyle.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple"
-          ]
+          "platforms": ["apple"]
         }
       },
       "tests": []
@@ -2005,11 +1988,7 @@
           "/ios/ExpoApplicationObjC/include/ExpoApplication/EXProvisioningProfile.h"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -2032,11 +2011,7 @@
           "/ios/ExpoAsset.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -2098,10 +2073,7 @@
           "/ios/ExpoAudioObjC/include/ExpoAudio/AudioTapProcessor.h"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -2139,10 +2111,7 @@
           "/ios/ExpoBackgroundFetch.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -2177,10 +2146,7 @@
           "/ios/ExpoBackgroundTaskObjC/include/ExpoBackgroundTask/EXTaskServiceHelper.h"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -2204,11 +2170,7 @@
           "/ios/ExpoBattery.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -2238,10 +2200,7 @@
           "/ios/TintStyle.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -2264,10 +2223,7 @@
           "/ios/ExpoBrightness.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -2300,11 +2256,7 @@
           "/ios/State.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -2490,10 +2442,7 @@
           "/ios/SharedEventStore.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -2565,11 +2514,7 @@
           "/ios/ExpoCameraBarcodeScanning/ExpoCameraZXingProvider.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -2591,11 +2536,7 @@
           "/ios/ExpoCellular.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -2642,11 +2583,7 @@
           "/ios/UIPasteboard+html.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -2673,11 +2610,7 @@
           "/ios/PrivacyInfo.xcprivacy"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": [
@@ -2959,10 +2892,7 @@
           "/ios/Serialization.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3007,10 +2937,7 @@
           "/ios/ExpoCrypto.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3029,10 +2956,7 @@
           "/ios/expo-dev-client.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3058,11 +2982,7 @@
           "/ios/ExpoDevice/UIDevice.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -3091,10 +3011,7 @@
           "/ios/ExpoDocumentPicker.podspec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3118,10 +3035,7 @@
           "/ios/EASClient/PrivacyInfo.xcprivacy"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3220,10 +3134,7 @@
           "/ios/PrivacyInfo.xcprivacy"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3261,11 +3172,7 @@
           "/ios/UIFont+FontFamilyAlias.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -3306,10 +3213,7 @@
           "/ios/ExpoGLObjC/include/ExpoGL/EXGLObjectManager.h"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3330,9 +3234,7 @@
           "/ios/GlassView.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple"
-          ]
+          "platforms": ["apple"]
         }
       },
       "tests": []
@@ -3367,10 +3269,7 @@
           "/ios/HapticsModule.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3395,10 +3294,7 @@
           "/ios/HingeWorkletListeners.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3520,15 +3416,10 @@
           "/ios/ExpoImage/Utils/Thumbhash.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
-      "tests": [
-        "tests/js/helpers/gallery-loader.cjs"
-      ]
+      "tests": ["tests/js/helpers/gallery-loader.cjs"]
     },
     {
       "name": "expo-image-loader",
@@ -3546,9 +3437,7 @@
           "/expo-module.config.json"
         ],
         "moduleConfig": {
-          "platforms": [
-            "android"
-          ]
+          "platforms": ["android"]
         }
       },
       "tests": []
@@ -3592,10 +3481,7 @@
           "/ios/ExpoImageManipulator/Transformers/ImageRotateTransformer.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3649,10 +3535,7 @@
           "/ios/VideoUtils.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3680,10 +3563,7 @@
           "/ios/ExpoInsightsObjC/include/ExpoInsights/EXReactMarker.h"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3705,9 +3585,7 @@
           "/expo-module.config.json"
         ],
         "moduleConfig": {
-          "platforms": [
-            "android"
-          ]
+          "platforms": ["android"]
         }
       },
       "tests": []
@@ -3729,10 +3607,7 @@
           "/ios/KeepAwakeModule.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3756,10 +3631,7 @@
           "/ios/LinearGradientView.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3784,16 +3656,10 @@
           "/ios/LinkingAppDelegateSubscriber.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
-      "tests": [
-        "tests/js/qnx-project-create.test.mjs"
-      ]
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "expo-live-photo",
@@ -3812,9 +3678,7 @@
           "/ios/PHLivePhoto+Async.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple"
-          ]
+          "platforms": ["apple"]
         }
       },
       "tests": []
@@ -3837,10 +3701,7 @@
           "/ios/LocalAuthenticationOptions.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -3866,10 +3727,7 @@
           "/ios/ExpoLocalization/PrivacyInfo.xcprivacy"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -4024,10 +3882,7 @@
           "/ios/TaskConsumers/MotionActivityTaskConsumer.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -4057,10 +3912,7 @@
           "/ios/MailComposingSession.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -4087,10 +3939,7 @@
           "/ios/EXManifests/ManifestFactory.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -4126,10 +3975,7 @@
           "/ios/MapUtils.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -4300,10 +4146,7 @@
           "/ios/TestSupport.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -4366,11 +4209,7 @@
           "/ios/SystemEventSource.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -4397,10 +4236,7 @@
           "/ios/MeshGradientView.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5250,10 +5086,7 @@
           "/ios/ExpoModulesWorkletsObjC/WorkletRuntimeResolver.mm"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5275,9 +5108,7 @@
           "/expo-module.config.json"
         ],
         "moduleConfig": {
-          "platforms": [
-            "android"
-          ]
+          "platforms": ["android"]
         }
       },
       "tests": []
@@ -5302,11 +5133,7 @@
           "/ios/NetworkType.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -5430,10 +5257,7 @@
           "/ios/ExpoNotifications/ServerRegistration/ServerRegistrationModule.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5703,10 +5527,7 @@
           "/ios/ExpoObserveTests/SpanWriterTests.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5728,10 +5549,7 @@
           "/ios/ExpoObserveInterface/ObserveIntegrationRegistry.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5768,10 +5586,7 @@
           "/ios/PrintResponse.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5815,11 +5630,7 @@
           "/ios/Toolbar/RouterToolbarModule.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": [
@@ -5854,11 +5665,7 @@
           "/ios/SecureWindowCanvas.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "web"
-          ]
+          "platforms": ["apple", "android", "web"]
         }
       },
       "tests": []
@@ -5891,10 +5698,7 @@
           "/ios/ScreenOrientationViewController.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5930,10 +5734,7 @@
           "/ios/SecureStoreOptions.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -5979,10 +5780,7 @@
           "/ios/SensorsUtils.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6034,10 +5832,7 @@
           "/ios/SharingRecords.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6063,10 +5858,7 @@
           "/ios/SMSOptions.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6095,10 +5887,7 @@
           "/ios/SpeechOptions.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6125,10 +5914,7 @@
           "/ios/SplashScreenOptions.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6212,11 +5998,7 @@
           "/ios/vec.xcframework/ios-arm64_x86_64-simulator/vec.framework/vec"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android",
-            "devtools"
-          ]
+          "platforms": ["apple", "android", "devtools"]
         }
       },
       "tests": []
@@ -6240,10 +6022,7 @@
           "/ios/VerticalBarBehaviorOverride.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6266,10 +6045,7 @@
           "/ios/StoreReviewModule.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6290,9 +6066,7 @@
           "/ios/SymbolView.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple"
-          ]
+          "platforms": ["apple"]
         }
       },
       "tests": []
@@ -6318,10 +6092,7 @@
           "/ios/ExpoSystemUI/PrivacyInfo.xcprivacy"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6370,10 +6141,7 @@
           "/ios/ExpoTaskManagerObjC/include/ExpoTaskManager/EXTaskService.h"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6395,10 +6163,7 @@
           "/ios/TrackingTransparencyPermissionRequester.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6670,10 +6435,7 @@
           "/ios/PrivacyInfo.xcprivacy"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6834,10 +6596,7 @@
           "/ios/VideoView.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6869,10 +6628,7 @@
           "/ios/WebBrowserSession.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6949,10 +6705,7 @@
           "/ios/WidgetsStorage.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
@@ -6964,10 +6717,7 @@
       "status": "host-tooling",
       "reason": "Test preset; runs on the development host.",
       "evidence": {
-        "files": [
-          "/android/jest-preset.js",
-          "/ios/jest-preset.js"
-        ],
+        "files": ["/android/jest-preset.js", "/ios/jest-preset.js"],
         "moduleConfig": null
       },
       "tests": []
@@ -7071,9 +6821,7 @@
         "files": [],
         "moduleConfig": null
       },
-      "tests": [
-        "tests/js/qnx-project-create.test.mjs"
-      ]
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "react-native",
@@ -7417,9 +7165,7 @@
         ],
         "moduleConfig": null
       },
-      "tests": [
-        "tests/js/qnx-project-create.test.mjs"
-      ]
+      "tests": ["tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "react-native-keyboard-controller",
@@ -8097,10 +7843,7 @@
         ],
         "moduleConfig": null
       },
-      "tests": [
-        "tests/js/qnx-project-create.test.mjs",
-        "tests/js/worklets-idle-wake.test.mjs"
-      ]
+      "tests": ["tests/js/qnx-project-create.test.mjs", "tests/js/worklets-idle-wake.test.mjs"]
     },
     {
       "name": "react-native-safe-area-context",
@@ -8180,10 +7923,7 @@
         ],
         "moduleConfig": null
       },
-      "tests": [
-        "tests/js/expo-router-qnx.test.mjs",
-        "tests/js/qnx-router-keyboard-space.test.mjs"
-      ]
+      "tests": ["tests/js/expo-router-qnx.test.mjs", "tests/js/qnx-router-keyboard-space.test.mjs"]
     },
     {
       "name": "react-native-screens",
@@ -8827,10 +8567,7 @@
         ],
         "moduleConfig": null
       },
-      "tests": [
-        "tests/js/expo-router-qnx.test.mjs",
-        "tests/js/qnx-project-create.test.mjs"
-      ]
+      "tests": ["tests/js/expo-router-qnx.test.mjs", "tests/js/qnx-project-create.test.mjs"]
     },
     {
       "name": "react-native-skia",
@@ -10135,10 +9872,7 @@
           "/ios/UMAppLoaderTests/UMAppLoaderProviderTests.swift"
         ],
         "moduleConfig": {
-          "platforms": [
-            "apple",
-            "android"
-          ]
+          "platforms": ["apple", "android"]
         }
       },
       "tests": []
