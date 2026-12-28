@@ -36,7 +36,7 @@ if(RNQNX_ENABLE_WEBSOCKETS)
       COMMAND qt_websocket_transport_host_test)
     set_tests_properties(qt_websocket_transport_host_test PROPERTIES
       TIMEOUT 30
-      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1")
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
   endif()
 endif()
 
@@ -94,6 +94,6 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
     endif()
     add_test(NAME ${target} COMMAND ${target})
     set_tests_properties(${target} PROPERTIES TIMEOUT 30
-      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1")
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
   endforeach()
 endif()
