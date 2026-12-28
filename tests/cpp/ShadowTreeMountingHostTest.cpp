@@ -129,9 +129,6 @@ class PassThroughShadowTreeDelegate final : public ShadowTreeDelegate {
 
   void shadowTreeDidFinishReactCommit(
       const ShadowTree& /*shadowTree*/) const override {}
-
-  void shadowTreeDidPromoteReactRevision(
-      const ShadowTree& /*shadowTree*/) const override {}
 };
 
 /// Yoga style helper.

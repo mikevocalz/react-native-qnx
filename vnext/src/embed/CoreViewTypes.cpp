@@ -208,6 +208,9 @@ void mapCoreComponents(fabric::ShadowViewMutationAdapter& adapter) {
   adapter.mapComponent(QStringLiteral("Paragraph"), QStringLiteral("Text"));
   adapter.mapComponent(QStringLiteral("Image"), QStringLiteral("Image"));
   adapter.mapComponent(QStringLiteral("ScrollView"), QStringLiteral("ScrollView"));
+  // RN 0.89 registers ScrollContentView as a Fabric descriptor; it is the
+  // scrollable content container inside the Flickable and renders as a view.
+  adapter.mapComponent(QStringLiteral("ScrollContentView"), QStringLiteral("View"));
   adapter.mapComponent(QStringLiteral("TextInput"), QStringLiteral("TextInput"));
   adapter.mapComponent(QStringLiteral("ActivityIndicatorView"), QStringLiteral("ActivityIndicatorView"));
   adapter.mapComponent(QStringLiteral("Switch"), QStringLiteral("Switch"));
