@@ -9,10 +9,9 @@
  */
 
 #include <react/renderer/components/rnsvg/Props.h>
+#include <React/Image.h>
+#include <React/RendererCore.h>
 #include <folly/dynamic.h>
-#include <react/renderer/components/image/conversions.h>
-#include <react/renderer/core/PropsParserContext.h>
-#include <react/renderer/core/propsConversions.h>
 
 namespace facebook::react {
 

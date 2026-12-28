@@ -92,9 +92,13 @@ foreach(platform_dir IN ITEMS
   react/nativemodule/core
   # RN 0.89 split bridging headers into react/bridging and the component
   # registry into react/renderer/componentregistry; both address their public
-  # headers as <React/...> from the module root.
+  # headers as <React/...> from the module root. The codegen output also
+  # addresses the view, image and image-manager umbrella headers that way.
   react/bridging
   react/renderer/componentregistry
+  react/renderer/components/view
+  react/renderer/components/image
+  react/renderer/imagemanager
 )
   include_directories(SYSTEM "${REACT_COMMON_DIR}/${platform_dir}")
 endforeach()

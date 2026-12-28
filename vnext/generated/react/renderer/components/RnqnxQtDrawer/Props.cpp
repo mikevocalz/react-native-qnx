@@ -9,9 +9,8 @@
  */
 
 #include <react/renderer/components/RnqnxQtDrawer/Props.h>
+#include <React/RendererCore.h>
 #include <folly/dynamic.h>
-#include <react/renderer/core/PropsParserContext.h>
-#include <react/renderer/core/propsConversions.h>
 
 namespace facebook::react {
 

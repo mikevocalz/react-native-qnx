@@ -9,10 +9,8 @@
  */
 #pragma once
 
-#include <react/renderer/components/view/ViewProps.h>
-#include <react/renderer/core/PropsParserContext.h>
-#include <react/renderer/core/propsConversions.h>
-#include <react/renderer/debug/DebugStringConvertible.h>
+#include <React/RendererCore.h>
+#include <React/View.h>
 #include <vector>
 
 namespace facebook::react {
