@@ -99,6 +99,15 @@ foreach(platform_dir IN ITEMS
   react/renderer/components/view
   react/renderer/components/image
   react/renderer/imagemanager
+  cxxreact
+  react/debug
+  react/renderer/core
+  react/renderer/debug
+  react/renderer/graphics
+  react/renderer/mapbuffer
+  react/timing
+  react/utils
+  runtimeexecutor
 )
   include_directories(SYSTEM "${REACT_COMMON_DIR}/${platform_dir}")
 endforeach()

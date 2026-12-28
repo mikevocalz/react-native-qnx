@@ -64,9 +64,21 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon"
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/jsi"
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/callinvoker"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/cxxreact"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/bridging"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/debug"
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/nativemodule/core"
-      # RN 0.89: TurboModule.h pulls in <React/Bridging.h> from react/bridging.
-      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/bridging")
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/componentregistry"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/components/image"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/components/view"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/core"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/debug"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/graphics"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/imagemanager"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/mapbuffer"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/timing"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/utils"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/runtimeexecutor")
     target_link_libraries(${target} PRIVATE rnqnx_hermes rnqnx_folly_runtime Qt6::Core)
     target_compile_definitions(${target} PRIVATE QT_NO_KEYWORDS)
     if(mode STREQUAL "enabled")
