@@ -121,6 +121,10 @@ jobs:
           name: macos-runner-failure-${{ github.event.pull_request.head.sha || github.sha }}
           path: build/macos-runner/evidence/
   debug-sanitizers:
+    # Keep this PR's macOS runner requests sequential. A failed Release
+    # check must not suppress independent Debug sanitizer evidence.
+    needs: verify
+    if: ${{ !cancelled() }}
     runs-on: macos-26
     timeout-minutes: 90
     steps:
