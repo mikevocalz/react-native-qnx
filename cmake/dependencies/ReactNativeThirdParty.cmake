@@ -277,5 +277,13 @@ target_include_directories(rnqnx_react_native_headers SYSTEM INTERFACE
   "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/graphics/platform/cxx"
   "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/textlayoutmanager/platform/cxx"
   "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/imagemanager/platform/cxx"
+  # RN 0.89: public headers are addressed as <React/...> from each module root.
+  "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/bridging"
+  "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/componentregistry"
+  "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/components/view"
+  "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/components/image"
+  "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/imagemanager"
+  "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/core"
+  "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/graphics"
 )
 target_link_libraries(rnqnx_react_native_headers INTERFACE rnqnx_folly)

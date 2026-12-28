@@ -51,6 +51,8 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
   endif()
   set(RNQNX_NO_UPSTREAM_BUILD "rnqnx-not-a-cmake-project")
   include(${CMAKE_CURRENT_LIST_DIR}/dependencies/Hermes.cmake)
+  # RN 0.89: TurboModule.h reaches folly/dynamic.h through <React/Bridging.h>.
+  include(${CMAKE_CURRENT_LIST_DIR}/dependencies/ReactNativeThirdParty.cmake)
   foreach(mode enabled disabled)
     set(target qnx_websocket_module_${mode}_host_test)
     add_executable(${target}
@@ -65,7 +67,7 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/nativemodule/core"
       # RN 0.89: TurboModule.h pulls in <React/Bridging.h> from react/bridging.
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/bridging")
-    target_link_libraries(${target} PRIVATE rnqnx_hermes Qt6::Core)
+    target_link_libraries(${target} PRIVATE rnqnx_hermes rnqnx_folly_runtime Qt6::Core)
     target_compile_definitions(${target} PRIVATE QT_NO_KEYWORDS)
     if(mode STREQUAL "enabled")
       target_compile_definitions(${target} PRIVATE RNQNX_ENABLE_WEBSOCKETS)
