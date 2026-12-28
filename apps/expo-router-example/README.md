@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm qnx bundle-qnx --app expo-router-example
 ```
 
-Host checks (macOS or Linux, no QNX SDP): `tests/js/expo-router-example.test.mjs` bundles the app for `qnx`, and `pnpm validate:expo-sdk58-support` checks the support list.
+Host checks (macOS or Linux, no QNX SDP): `tests/js/expo-router-example.test.mjs` bundles the app for `qnx`, and `pnpm validate:expo-sdk59-support` checks the support list.
 
 Not shown by anything in this directory: the app running on the Pi 400, the QNX VM or a release board, and Fast Refresh on a device. The `expo` gate keeps those as pending.
 

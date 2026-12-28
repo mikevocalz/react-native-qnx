@@ -1,4 +1,4 @@
-name: SDK 58 validation
+name: SDK 59 validation
 
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
 # github.workflow is the caller's name when v1-candidate.yml calls this file,
 # so a push to main does not cancel the candidate's copy of these jobs.
 concurrency:
-  group: sdk58-validation-${{ github.workflow }}-${{ github.ref }}
+  group: sdk59-validation-${{ github.workflow }}-${{ github.ref }}
   # Cancel superseded pull request runs only; every push to main runs to the end.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -77,10 +77,10 @@ jobs:
           pnpm typecheck
           pnpm peers check
 
-      - name: Expo SDK 58 package support list matches installed expo
-        run: pnpm validate:expo-sdk58-support
+      - name: Expo SDK 59 package support list matches installed expo
+        run: pnpm validate:expo-sdk59-support
 
-      - name: Expo SDK 58 capability table matches the support list
+      - name: Expo SDK 59 capability table matches the support list
         run: pnpm validate:expo-capability-table
 
       - name: Bundle playground for QNX

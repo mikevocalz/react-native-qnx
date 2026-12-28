@@ -9,7 +9,7 @@
  * Deliberately minimal. It renders React Native's own native image component
  * and resolves `source`, `defaultSource`, and `loadingIndicatorSource` through
  * React Native's `resolveAssetSource` before normalising the list the native
- * side expects. Static loader methods preserve React Native 0.88.2's
+ * side expects. Static loader methods preserve React Native 0.89.1's
  * Promise/callback contract and call the existing QNX ImageLoader module.
  * QNX prefetch uses the backend's bounded memory cache, not a disk cache.
  * Remaining component limits are recorded in `docs/component-support.md`.
@@ -75,7 +75,7 @@ function resolveImageSource(source) {
 
 /**
  * Metro serves an asset outside the project root from a query parameter
- * (`/assets/?unstable_path=./node_modules/.pnpm/react-native@0.88.2_@babel+core...`)
+ * (`/assets/?unstable_path=./node_modules/.pnpm/react-native@0.89.1_@babel+core...`)
  * and reads it with URLSearchParams, where `+` means a space. pnpm's directory
  * names contain `+`, so without this the asset is a 404. React Native builds the
  * URL without encoding it.

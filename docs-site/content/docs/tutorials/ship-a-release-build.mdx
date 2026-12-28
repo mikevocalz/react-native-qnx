@@ -32,7 +32,7 @@ node packages/react-native-qnx-cli/src/bin.mjs bundle-qnx \
   build/gallery/app.bundle.js
 ```
 
-`$HERMESC` is the `hermesc` of the pinned `hermes-compiler@260318099.0.5` package. The bytecode must come from the same Hermes version as `libhermesvmlean.so` on the board.
+`$HERMESC` is the `hermesc` of the pinned `hermes-compiler@260318099.0.9` package. The bytecode must come from the same Hermes version as `libhermesvmlean.so` on the board.
 
 On a Mac, the `hermesc` that the host build makes compiled a 724,054-byte Metro bundle to 1,060,496 bytes of bytecode with exit code 0, and the host renderer loaded that `.hbc` and drew the same picture as the JavaScript bundle (a 19,075-byte PNG in both cases). That checks the bytecode path on the host. It does not check the QNX Hermes build.
 

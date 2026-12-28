@@ -19,7 +19,7 @@
     "@rn-qnx/react-native-qnx": "workspace:*"
   },
   "peerDependencies": {
-    "@react-native/metro-config": "0.88.2",
+    "@react-native/metro-config": "0.89.1",
     "metro-config": "0.88.2"
   },
   "scripts": {

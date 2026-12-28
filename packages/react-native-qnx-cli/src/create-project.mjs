@@ -519,7 +519,7 @@ export async function createProjectMain(argv) {
     const patches = [...policy.matchAll(/^  [^\n]+: (patches\/[A-Za-z0-9@._-]+\.patch)$/gm)];
     const reviewedPatches = new Set([
       'patches/braces@3.0.3.patch',
-      'patches/expo-modules-autolinking@58.1.0.patch',
+      'patches/expo-modules-autolinking@59.0.7.patch',
       'patches/nitro-core@1.0.0-nightly.145.g8bde43445887.patch',
     ]);
     if (

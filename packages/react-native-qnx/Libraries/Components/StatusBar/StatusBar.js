@@ -30,6 +30,10 @@ StatusBar.replaceStackEntry = function () {
 };
 
 StatusBar.currentHeight = 0;
+// Upstream 0.89 adds getVerticalBarEdgeIOS; QNX has no vertical bar.
+StatusBar.getVerticalBarEdgeIOS = function () {
+  return null;
+};
 
 module.exports = StatusBar;
 module.exports.default = StatusBar;

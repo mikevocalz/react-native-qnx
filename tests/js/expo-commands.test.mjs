@@ -205,7 +205,7 @@ try {
   checks++;
   const workspace = await readFile(path.join(created, 'pnpm-workspace.yaml'), 'utf8');
   ok(
-    workspace.includes('expo-modules-autolinking@58.1.0.patch') &&
+    workspace.includes('expo-modules-autolinking@59.0.7.patch') &&
       !workspace.includes('file:vendor'),
     'registry app keeps the reviewed patches without vendor overrides'
   );
@@ -366,7 +366,7 @@ try {
   const withExpo = await fixture('expo-app');
   await writeFile(
     path.join(withExpo, 'package.json'),
-    JSON.stringify({ name: 'expo-app', dependencies: { expo: '58.1.1' } })
+    JSON.stringify({ name: 'expo-app', dependencies: { expo: '59.0.7' } })
   );
   ok(
     (await planPrebuild({ project: withExpo })).steps.at(-1)?.detail === 'build/qnx/expo-modules',
@@ -398,7 +398,7 @@ try {
   await mkdir(path.join(project, 'node_modules/expo/bin'), { recursive: true });
   await writeFile(
     path.join(project, 'node_modules/expo/package.json'),
-    JSON.stringify({ name: 'expo', version: '58.1.1' })
+    JSON.stringify({ name: 'expo', version: '59.0.7' })
   );
   await writeFile(path.join(project, 'node_modules/expo/bin/cli'), '');
   const board = {

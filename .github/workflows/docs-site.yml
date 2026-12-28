@@ -13,7 +13,7 @@ on:
       - '**/*.hpp'
       - '**/*.nitro.ts'
       - 'docs/component-support.json'
-      - 'docs/expo-delivery/sdk58-support.json'
+      - 'docs/expo-delivery/sdk59-support.json'
       - 'scripts/expo-capability-table.mjs'
       - 'docs/releases/v1-readiness.json'
       - 'docs/adr/**'

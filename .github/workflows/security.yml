@@ -2,7 +2,7 @@ name: Security
 
 # Secrets in history, and advisories in every lockfile. CodeQL runs in
 # codeql.yml, action pinning in workflow-lint.yml, and the pnpm audit in
-# sdk58-validation.yml; this file does not repeat them. What each check proves
+# sdk59-validation.yml; this file does not repeat them. What each check proves
 # is in docs/security/README.md.
 
 on:

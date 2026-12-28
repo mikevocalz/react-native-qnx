@@ -5,9 +5,9 @@ set -euo pipefail
 # The lockfile must be regenerated on an npm-connected development/CI machine
 # before it is merged. Never hand-edit pnpm-lock.yaml to fake a successful install.
 cd "$(dirname "$0")/.."
-echo "SDK58 stable/RN0.88 exact-pin upgrade: regenerate and verify pnpm lockfile"
+echo "SDK59 stable/RN0.89 exact-pin upgrade: regenerate and verify pnpm lockfile"
 
-node -e 'const p=require("./package.json"); if(p.devDependencies["react-native"] !== "0.88.1" || p.devDependencies.expo !== "58.0.22") throw Error("wrong upgrade branch");'
+node -e 'const p=require("./package.json"); if(p.devDependencies["react-native"] !== "0.89.1" || p.devDependencies.expo !== "59.0.7") throw Error("wrong upgrade branch");'
 corepack pnpm install --lockfile-only
 corepack pnpm install --frozen-lockfile
 corepack pnpm validate:dependencies

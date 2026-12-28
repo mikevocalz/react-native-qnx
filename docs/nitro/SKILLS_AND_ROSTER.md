@@ -60,7 +60,7 @@ Pin the source SHA in the actual working environment and record how each skill c
 - **Nitrogen/codegen engineer:** compare v0.37/v1 alpha generator, propose QNX/Marathon target extensions without faking generated output; own source/determinism tests.
 - **C++ Nitro/JSI engineer:** shared HybridClass registry, correct v1 includes/sources, RAII, no cross-runtime stale pointers; own `qnx-nitro-runtime/cpp`.
 - **Qt/event-loop engineer:** typed Promise/dispatcher callbacks, cancellation, JS-thread dispatch and app freeze/resume; own separate native adapter (not yet implemented).
-- **Expo Modules engineer:** validate SDK58 v2 beta Swift/Kotlin and Linux/QNX JSI boundaries independently; own separate PR.
+- **Expo Modules engineer:** validate SDK59 v2 beta Swift/Kotlin and Linux/QNX JSI boundaries independently; own separate PR.
 - **QNX systems engineer:** CMake QNX SDP 8.0.5, Pi/QSTI SDK, libscreen and physical hardware proof.
 - **Marathon/Wayland engineer:** separate Linux/musl build, Wayland app identity, runner/sandbox/permission contracts; coordinate with upstream.
 - **QA/security/performance:** ASan/UBSan, reentrancy, memory, runtime disposal, installer errors, no fake disabled permission, cold/warm frame metrics.

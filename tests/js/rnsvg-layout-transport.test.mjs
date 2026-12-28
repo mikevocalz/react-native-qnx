@@ -82,11 +82,22 @@ for (const platform of ['qnx', 'android', 'ios']) {
   const generated = load(
     path.join(svgRoot, 'src/fabric/RectNativeComponent.ts'),
     {
-      'react-native': {},
+      // The preset lowers codegenNativeComponent to NativeComponentRegistry.get.
+      'react-native': {
+        NativeComponentRegistry: {
+          get: (/** @type {string} */ name) => name,
+        },
+      },
       'react-native/Libraries/NativeComponent/NativeComponentRegistry': {
         get: (/** @type {string} */ name) => name,
       },
       'react-native/Libraries/NativeComponent/ViewConfigIgnore': ignore,
+      // react-native 0.89's babel preset splits the react-native import into the
+      // public entry plus this internals entry for the codegen helpers.
+      'react-native/unstable-internals-do-not-use': {
+        ConditionallyIgnoredEventHandlers: ignore.ConditionallyIgnoredEventHandlers,
+        colorAttribute: { process: (/** @type {unknown} */ value) => value },
+      },
       'react-native/Libraries/Components/View/ReactNativeStyleAttributes': {},
     },
     platform

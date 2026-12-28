@@ -61,7 +61,7 @@ const hermesc = path.join(
   hermescDirectory,
   'hermesc'
 );
-// hermes-compiler 260318099.0.5 writes bytecode version 99 (measured by
+// hermes-compiler 260318099.0.9 writes bytecode version 99 (measured by
 // reading the header of a hermesc-compiled file, 2026-11-20, macOS host).
 const PINNED_BYTECODE_VERSION = 99;
 const NITRO = '1.0.0-nightly.145.g8bde43445887';
@@ -154,7 +154,7 @@ await writeFile(path.join(stage, 'licenses/LGPL-3.0-only.txt'), 'synthetic notic
 const versions = {
   reactNativeQnx: '0.1.0',
   reactNative: '0.88.1',
-  hermes: 'hermes-v260318099.0.5',
+  hermes: 'hermes-v260318099.0.9',
   qt: '6.12.0',
   sdp: null,
 };

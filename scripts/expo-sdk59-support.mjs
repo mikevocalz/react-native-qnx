@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Expo SDK 58 package support list for the QNX target.
+// Expo SDK 59 package support list for the QNX target.
 //
-//   node scripts/expo-sdk58-support.mjs --write        regenerate (network: jsDelivr)
-//   node scripts/expo-sdk58-support.mjs --write-tests  refresh only the test columns (offline)
-//   node scripts/expo-sdk58-support.mjs --check        offline drift check
+//   node scripts/expo-sdk59-support.mjs --write        regenerate (network: jsDelivr)
+//   node scripts/expo-sdk59-support.mjs --write-tests  refresh only the test columns (offline)
+//   node scripts/expo-sdk59-support.mjs --check        offline drift check
 //
 // --write takes every package in the installed expo's bundledNativeModules.json,
 // resolves its SDK range to a version, lists that version's published files and
@@ -23,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SUPPORT_FILE = path.join(root, 'docs/expo-delivery/sdk58-support.json');
+export const SUPPORT_FILE = path.join(root, 'docs/expo-delivery/sdk59-support.json');
 const SCHEMA = 'rnqnx-expo-sdk-support/v1';
 
 // Packages whose role cannot be read from their files. Each has a reason.
@@ -93,9 +93,9 @@ export function classifyPackage(name, evidence) {
 const TEST_SOURCE = /\.(m?js|cjs|ts|tsx|cpp|h)$/;
 // Tests about the SDK lists themselves name packages as data, not to load them.
 const LIST_TESTS = new Set([
-  'tests/js/expo-sdk58-support.test.mjs',
+  'tests/js/expo-sdk59-support.test.mjs',
   'tests/js/expo-capability-table.test.mjs',
-  'tests/js/sdk58-stable-manifest-pins.test.mjs',
+  'tests/js/sdk59-stable-manifest-pins.test.mjs',
 ]);
 
 /** Every test source under tests/, relative to the repository root.
@@ -221,7 +221,7 @@ async function generate() {
     schema: SCHEMA,
     sdk: 58,
     expoVersion,
-    generatedBy: 'scripts/expo-sdk58-support.mjs --write',
+    generatedBy: 'scripts/expo-sdk59-support.mjs --write',
     evidenceScope: EVIDENCE_SCOPE,
     counts,
     tested: testedCount(tested),
@@ -294,12 +294,12 @@ async function main() {
     const problems = driftProblems(committed, await installedSdk(), coverage);
     if (problems.length) {
       console.error(
-        `Expo SDK 58 support list drifted:\n  ${problems.join('\n  ')}\nRegenerate: node scripts/expo-sdk58-support.mjs --write (or --write-tests when only tests changed)`
+        `Expo SDK 59 support list drifted:\n  ${problems.join('\n  ')}\nRegenerate: node scripts/expo-sdk59-support.mjs --write (or --write-tests when only tests changed)`
       );
       process.exitCode = 1;
     } else
       console.log(
-        `Expo SDK 58 support list matches expo ${committed.expoVersion} and the test suite (${committed.tested} packages have tests).`
+        `Expo SDK 59 support list matches expo ${committed.expoVersion} and the test suite (${committed.tested} packages have tests).`
       );
   } else {
     console.error('Use --write or --check.');

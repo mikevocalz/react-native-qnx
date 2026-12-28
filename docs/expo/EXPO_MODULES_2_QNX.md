@@ -1,10 +1,10 @@
 # Expo Modules API 2.0 beta and QNX/Marathon integration
 
-**Date:** November 2, 2026. **Status:** SDK 58 native-JSI compatibility gate; Expo Modules 2.0 for QNX or Marathon is **NOT implemented** in this PR.
+**Date:** November 2, 2026. **Status:** SDK 59 native-JSI compatibility gate; Expo Modules 2.0 for QNX or Marathon is **NOT implemented** in this PR.
 
 ## Verified upstream contract
 
-Expo's [SDK 58 release](https://expo.dev/changelog/sdk-58) describes
+Expo's [SDK 59 release](https://expo.dev/changelog/sdk-58) describes
 **Expo Modules API 2.0** as a beta annotation/binding approach for native
 **Swift and Kotlin** classes. The package `expo-modules-core` remains on
 its SDK-aligned `58.x` version line, **not** `2.x`.
@@ -50,9 +50,9 @@ no change is made to the JSI native module installer ABI or registry behavior.
 
 ## Current capability matrix
 
-| Surface                                               | QNX                                               | Marathon Linux/Wayland                            | Android / Apple SDK 58                 |
+| Surface                                               | QNX                                               | Marathon Linux/Wayland                            | Android / Apple SDK 59                 |
 | ----------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
-| Expo Modules SDK 58 JavaScript imports                | existing QNX JSI bootstrap; runtime proof pending | no native Expo installer yet                      | supported SDK 58                       |
+| Expo Modules SDK 59 JavaScript imports                | existing QNX JSI bootstrap; runtime proof pending | no native Expo installer yet                      | supported SDK 59                       |
 | Legacy Expo definition DSL binding                    | custom QNX C++ registry only                      | not implemented                                   | supported                              |
 | Expo Modules API **2.0** annotation binding generator | **unsupported**, needs upstream/compiler design   | **unsupported**, needs Linux/Wayland integration  | beta Swift/Kotlin                      |
 | Synchronous `ExpoQnxPlatform` getter                  | existing C++ module, physical run pending         | not implemented                                   | QNX-only API not applicable            |
@@ -61,7 +61,7 @@ no change is made to the JSI native module installer ABI or registry behavior.
 
 ## Implementation sequencing
 
-1. Keep Expo SDK 58 and _verified installed_ RN 0.88 and
+1. Keep Expo SDK 59 and _verified installed_ RN 0.88 and
    `expo-modules-core@58.x` patch aligned. PR #36 has exact proposed pins
    but the lockfile and native ABI remain pending.
 2. Add required-vs-optional public API as in this PR without modifying the
@@ -107,7 +107,7 @@ QEMU/Wayland evidence; an SDK source-test does not prove runtime support.
 - `callstackincubator/agent-skills:react-native-testing`:
   required and missing module behavior.
 - `callstackincubator/agent-skills:upgrading-react-native`:
-  RN 0.88/Expo SDK 58 compatibility.
+  RN 0.88/Expo SDK 59 compatibility.
 - Roles: Expo native module owner, C++/JSI owner, platform/toolchain owners,
   external-review and device QA. Actual installed skill invocation/test results
   require separate evidence rows.

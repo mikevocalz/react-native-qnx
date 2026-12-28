@@ -10,10 +10,10 @@ rnqnx project add-qnx --project /path/to/your-app --app-id org.example.notes
 `rnqnx` is the packed CLI (`npm install --global
 ./rn-qnx-react-native-qnx-cli-<version>.tgz`) or, in this checkout,
 `node packages/react-native-qnx-cli/src/bin.mjs`. The app must depend on the
-React Native release the QNX packages are built for (0.88.2). A stock Expo
-SDK 58 app may already be on a later patch; add-qnx then stops before writing
+React Native release the QNX packages are built for (0.89.1). A stock Expo
+SDK 59 app may already be on a later patch; add-qnx then stops before writing
 anything and prints the pin command, for example
-`npm install --save-exact react-native@0.88.2`.
+`npm install --save-exact react-native@0.89.1`.
 
 What it changes:
 

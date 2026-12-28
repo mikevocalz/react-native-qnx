@@ -3,16 +3,16 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-// Inspected RN 0.88.1 standard config/event sources. A dependency change needs
+// Inspected RN 0.89.1 standard config/event sources. A dependency change needs
 // renewed API inspection, rather than silently assuming these event semantics.
 for (const [file, sha256] of [
   [
     'Libraries/NativeComponent/BaseViewConfig.android.js',
-    '7f652698d8805d356fb9c946d0796d3ab3e20902d33c8b241a95d5e23fe25b8b',
+    'c9fd9d3b6965eb0c5c40e68a4a841b3360a6e7058f3a89411443549888e7e6fa',
   ],
   [
     'ReactCommon/react/renderer/components/view/BaseViewEventEmitter.cpp',
-    'cce179fe49fb45ce831ca61deff4dbc97c5ae623406c932f72fe311d261e1f75',
+    'a6a1dc73dd856d92fb6582e41e7bbdb69ba0bb8aaef2dfe0baae67c07abaf6f1',
   ],
 ]) {
   assert.equal(
