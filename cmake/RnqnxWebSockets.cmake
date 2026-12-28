@@ -88,8 +88,14 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
     rnqnx_enable_strict_warnings(${target})
     if(RNQNX_ENABLE_HOST_SANITIZERS AND
        CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+      # -fno-sanitize=vptr: GCC's UBSan member-access/vptr check uses dladdr()
+      # to resolve vtables. libhermesvm is built with hidden visibility, so the
+      # _Sp_counted_ptr<Runtime> control-block vtable is a local symbol dladdr
+      # cannot find, making the interposed instrumented _M_release report a
+      # false-positive "invalid vptr" on valid control blocks.
       target_compile_options(${target} PRIVATE -fsanitize=address,undefined
-        -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+        -fno-sanitize=vptr -fno-sanitize-recover=undefined
+        -fno-omit-frame-pointer)
       target_link_options(${target} PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME ${target} COMMAND ${target})
