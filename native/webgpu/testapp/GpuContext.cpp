@@ -71,8 +71,11 @@ std::unique_ptr<GpuContext> GpuContext::create(BackendChoice backend, std::strin
   }
 
   wgpu::RequestAdapterOptions options{};
-  options.backendType =
-      backend == BackendChoice::OpenGLES ? wgpu::BackendType::OpenGLES : wgpu::BackendType::Null;
+  switch (backend) {
+    case BackendChoice::OpenGLES: options.backendType = wgpu::BackendType::OpenGLES; break;
+    case BackendChoice::Vulkan: options.backendType = wgpu::BackendType::Vulkan; break;
+    case BackendChoice::Null: options.backendType = wgpu::BackendType::Null; break;
+  }
   // Dawn's OpenGL ES backend only offers the WebGPU compatibility feature level.
   options.featureLevel = backend == BackendChoice::OpenGLES ? wgpu::FeatureLevel::Compatibility
                                                             : wgpu::FeatureLevel::Core;
@@ -105,6 +108,14 @@ std::unique_ptr<GpuContext> GpuContext::create(BackendChoice backend, std::strin
     return nullptr;
   }
   context->adapter_ = std::move(adapterResult->adapter);
+  if (backend == BackendChoice::Vulkan) {
+    wgpu::AdapterInfo info{};
+    context->adapter_.GetInfo(&info);
+    if (info.backendType != wgpu::BackendType::Vulkan || info.adapterType == wgpu::AdapterType::CPU) {
+      error = "expected a hardware Vulkan adapter";
+      return nullptr;
+    }
+  }
   if (!context->requestDevice(error)) return nullptr;
   return context;
 }
