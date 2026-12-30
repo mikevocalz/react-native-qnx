@@ -335,6 +335,8 @@ mounted item, and calls that shadow view's emitter.
 | `TouchEvent` (touches/changed/target lists) | `components/view/TouchEvent.h:20-38`               |
 | `Touch` fields                              | `components/view/BaseTouch.h:26,31,36,41,48,53,59` |
 | `ShadowView::eventEmitter`                  | `mounting/ShadowView.h:45`                         |
+| `ViewProps::pointerEvents`                  | `components/view/BaseViewProps.h:103`              |
+| `PointerEventsMode`                         | `components/view/primitives.h:24`                  |
 
 Scope is one pointer — press, move, release. Multi-touch, pointer capture, and
 the JS responder negotiation are not implemented, and

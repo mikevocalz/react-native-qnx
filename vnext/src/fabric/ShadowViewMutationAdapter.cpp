@@ -245,6 +245,22 @@ ViewOverflow toViewOverflow(facebook::yoga::Overflow overflow) {
   return ViewOverflow::Visible;
 }
 
+// Hands the view's pointerEvents to the hit test (QtTouchDispatcher.cpp). The
+// `pointerEvents` prop and `style.pointerEvents` both arrive here as
+// ViewProps::pointerEvents (BaseViewProps.h:103). `auto`, and props that are
+// not ViewProps, remove the property, so an update that drops the prop leaves
+// nothing behind. Items are created per tag and deleted with it, never reused.
+void applyPointerEvents(QQuickItem* item, const ShadowView& view) {
+  if (item == nullptr) return;
+  const auto* viewProps = dynamic_cast<const facebook::react::ViewProps*>(view.props.get());
+  const auto mode =
+      viewProps != nullptr ? viewProps->pointerEvents : facebook::react::PointerEventsMode::Auto;
+  item->setProperty(kPointerEventsProperty,
+                    mode == facebook::react::PointerEventsMode::Auto
+                        ? QVariant()
+                        : QVariant(static_cast<int>(mode)));
+}
+
 }  // namespace
 
 ViewStyle toViewStyle(const ShadowView& view) {
@@ -1314,6 +1330,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       applySvgDocument(view);
 #endif
       applyExtraComponentProps(layer_.itemForTag(view.tag), view);
+      applyPointerEvents(layer_.itemForTag(view.tag), view);
 #if RNQNX_ENABLE_QT_RNSVG
       rnsvg_bridge::SvgLayoutReporter::setNativeEventInterest(layer_.itemForTag(view.tag), svgLayoutNativeEventInterest_);
 #endif
@@ -1422,6 +1439,7 @@ MountError ShadowViewMutationAdapter::applyOne(
       applySvgDocument(view);
 #endif
       applyExtraComponentProps(layer_.itemForTag(view.tag), view);
+      applyPointerEvents(layer_.itemForTag(view.tag), view);
 #if RNQNX_ENABLE_QT_RNSVG
       rnsvg_bridge::SvgLayoutReporter::setNativeEventInterest(layer_.itemForTag(view.tag), svgLayoutNativeEventInterest_);
 #endif

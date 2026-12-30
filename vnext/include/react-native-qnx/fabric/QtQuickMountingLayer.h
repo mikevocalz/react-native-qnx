@@ -359,6 +359,9 @@ class QtQuickMountingLayer {
 
   /// Borrowed; nullptr when the tag is not mounted.
   QQuickItem* itemForTag(Tag tag) const;
+  /// True for an item this layer mounted for a tag, and for a surface root.
+  /// False for the items a view's QML type creates inside itself.
+  bool isMounted(const QQuickItem* item) const;
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   bool isGenericView(Tag tag) const;
   /// React Native's sendAccessibilityEvent for a mounted tag ("focus",

@@ -1,6 +1,7 @@
 #include "react-native-qnx/fabric/QtTouchDispatcher.h"
 
 #include <react/renderer/components/view/TouchEvent.h>
+#include <react/renderer/components/view/primitives.h>
 
 #include <QEvent>
 #include <QList>
@@ -174,10 +175,26 @@ bool visiblyContains(const QQuickItem* item, const QPointF& windowPoint) {
 }  // namespace
 
 namespace {
+using facebook::react::PointerEventsMode;
+
+PointerEventsMode pointerEventsOf(const QQuickItem* item) {
+  const QVariant mode = item->property(kPointerEventsProperty);
+  return mode.isValid() ? static_cast<PointerEventsMode>(mode.toInt()) : PointerEventsMode::Auto;
+}
+
 // The deepest visible item under the point, taking the topmost sibling at each
 // level (paint order is z, then sibling order, which matches Qt's own stacking
 // and lets the drawer's panel and scrim win by z).
-const QQuickItem* deepestItemAt(const QQuickItem* current, const QPointF& windowPoint) {
+//
+// A mounted view's pointerEvents decides what can be returned, as in React
+// Native: `none` hides the view and everything under it, `box-none` hides the
+// view but not its subviews, `box-only` hides the subviews but not the view.
+// When a view is passed over, the search goes on with the siblings below it.
+// `ownerIsTarget` carries that answer down to the items a view's QML type
+// creates inside itself (a Rectangle for the background, a Flickable's content
+// item): they stand for the view that owns them.
+const QQuickItem* deepestItemAt(const QtQuickMountingLayer& layer, const QQuickItem* current,
+                                const QPointF& windowPoint, bool ownerIsTarget = true) {
   QList<QQuickItem*> children = current->childItems();
   std::stable_sort(children.begin(), children.end(),
                    [](const QQuickItem* a, const QQuickItem* b) { return a->z() < b->z(); });
@@ -195,12 +212,20 @@ const QQuickItem* deepestItemAt(const QQuickItem* current, const QPointF& window
       // pointerEvents none or box-only, and display:none, shield the live
       // views below this element (and so on up through ancestor groups).
       if (!element->passesTouchesToChildren()) continue;
-      if (const QQuickItem* inner = deepestItemAt(child, windowPoint)) return inner;
+      if (const QQuickItem* inner = deepestItemAt(layer, child, windowPoint)) return inner;
       continue;
     }
 #endif
-    if (const QQuickItem* inner = deepestItemAt(child, windowPoint)) return inner;
-    return child;
+    const bool mounted = layer.isMounted(child);
+    const PointerEventsMode mode = mounted ? pointerEventsOf(child) : PointerEventsMode::Auto;
+    if (mode == PointerEventsMode::None) continue;
+    const bool childIsTarget = mounted ? mode != PointerEventsMode::BoxNone : ownerIsTarget;
+    if (mode != PointerEventsMode::BoxOnly) {
+      if (const QQuickItem* inner = deepestItemAt(layer, child, windowPoint, childIsTarget)) {
+        return inner;
+      }
+    }
+    if (childIsTarget) return child;
   }
   return nullptr;
 }
@@ -284,7 +309,7 @@ Tag QtTouchDispatcher::hitTest(const QPointF& windowPoint) const {
   }
   // Walk down from the root taking the last (topmost) child that contains the
   // point, which matches Qt's own stacking order.
-  const QQuickItem* target = deepestItemAt(root, windowPoint);
+  const QQuickItem* target = deepestItemAt(layer_, root, windowPoint);
   if (target == nullptr) {
     return -1;
   }
