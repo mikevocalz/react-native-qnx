@@ -171,7 +171,7 @@ jobs:
           test "$after_mtime" -gt "$before_mtime"
       - name: Install a headless Wayland compositor
         run: |
-          sudo apt-get install -y weston wayland-utils libwayland-client0 libwayland-cursor0 libwayland-egl1
+          sudo apt-get install -y weston wayland-utils libwayland-client0 libwayland-cursor0 libwayland-egl1 rpm flatpak ostree dbus-x11
           weston --version
       - name: Qt Wayland client against generic headless Weston (not a MarathonOS device proof)
         env:
@@ -258,6 +258,11 @@ jobs:
           fi
           sudo dpkg -r "$package_name"
           test ! -e "$launcher"
+
+          # The same real host and bundle must also install, render and uninstall
+          # as an RPM and a Flatpak. Flatpak keeps its declared sandbox.
+          dbus-run-session -- bash tests/native/marathon-wayland/check-installed-formats.sh \
+            "$package_root" build/marathon-host/bin/rnqnx_marathon_host "$evidence" "$socket"
       - name: Preserve CI evidence (offscreen and generic headless Wayland, no device)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
