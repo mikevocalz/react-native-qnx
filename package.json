@@ -88,7 +88,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "expo": "58.1.4",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "metro": "0.88.2",
     "nitro-core": "1.0.0-nightly.145.g8bde43445887",
     "nitrogen": "1.0.0-nightly.145.g8bde43445887",
@@ -101,9 +101,9 @@
     "react-native-svg": "15.16.2",
     "react-native-worklets": "0.14.2",
     "react-test-renderer": "19.3.0",
-    "typescript": "7.0.2",
-    "typescript-eslint": "8.76.0",
+    "typescript": "7.1.2",
+    "typescript-eslint": "8.77.0",
     "yoga-layout": "3.2.1",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   }
 }
