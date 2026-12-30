@@ -1,7 +1,7 @@
 # Worklets on QNX
 
 Stage 2 of the [v2 plan](v2/README.md). The workspace pins
-`react-native-worklets` 0.14.2. Its compatibility table includes React Native
+`react-native-worklets` 0.15.0. Its compatibility table includes React Native
 0.87 through 0.89. The UI Worklet Runtime runs on a dedicated thread of the Qt
 host. The upstream C++ is compiled from the installed npm package; nothing from
 it is vendored. The bootstrap exception is recorded in
@@ -26,7 +26,7 @@ cmake ... -DRNQNX_ENABLE_WORKLETS=ON \
 ```
 
 The switch defaults to OFF and the CMake step rejects any version outside
-0.14.x. `babel-preset-expo` adds the `react-native-worklets/plugin` Babel plugin
+0.15.x. `babel-preset-expo` adds the `react-native-worklets/plugin` Babel plugin
 by itself when the package is installed, so an app needs no Babel change.
 
 ## Linked Linux host validation, November 17
@@ -147,8 +147,8 @@ Not measured: frame pacing against the display, behavior while JS is busy.
 
 ## Drawer idle and wake
 
-Worklets 0.14.2 schedules a native frame when a callback or finalizer needs one.
-Reanimated 4.8.1 requests mapper passes when inputs change. QNX uses these
+Worklets 0.15.0 schedules a native frame when a callback or finalizer needs one.
+Reanimated 4.9.0 requests mapper passes when inputs change. QNX uses these
 published implementations directly. Its native scheduler preserves the
 Worklets FIFO and defers jobs queued during inline execution to a later Qt
 turn. Worklets drains UI microtasks at its task checkpoint without waking the

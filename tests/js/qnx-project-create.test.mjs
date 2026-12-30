@@ -94,8 +94,8 @@ try {
   // The qnx-only project is the expo-router drawer and tabs starter.
   assert.equal(qnxManifest.dependencies['expo-router'], '58.1.1');
   assert.equal(qnxManifest.dependencies['react-native-screens'], '4.31.0');
-  assert.equal(qnxManifest.dependencies['react-native-reanimated'], '4.8.1');
-  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.14.2');
+  assert.equal(qnxManifest.dependencies['react-native-reanimated'], '4.9.0');
+  assert.equal(qnxManifest.dependencies['react-native-worklets'], '0.15.0');
   assert.equal(qnxManifest.dependencies['react-native-gesture-handler'], '3.5.1');
   const layout = await readFile(path.join(qnx, 'app', '_layout.js'), 'utf8');
   assert.match(layout, /expo-router\/drawer/);
