@@ -17,6 +17,7 @@ class ScreenWindow {
     int y = 90;
     int width = 640;
     int height = 480;
+    bool vulkan = false;
   };
 
   // Returns null (with `error`) when Screen or EGL is unavailable, which is the
@@ -29,6 +30,8 @@ class ScreenWindow {
 
   // The screen_window_t, as the opaque pointer WebGPU's surface source carries.
   void* nativeHandle() const;
+  void* nativeContext() const;
+  bool usesVulkan() const;
   int width() const;
   int height() const;
 

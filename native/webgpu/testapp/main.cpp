@@ -19,12 +19,14 @@
 #include <thread>
 
 #include "Check.h"
+#include "FrameChecks.h"
 #include "GpuContext.h"
 #include "ImageWriter.h"
 #include "Log.h"
 #include "Scenarios.h"
 #include "ScreenWindow.h"
 #include "SurfacePresenter.h"
+#include "VulkanScreenStage.h"
 
 using namespace rnqnx::webgpu;
 
@@ -66,50 +68,7 @@ bool parseArgs(int argc, char** argv, Options& options) {
       return false;
     }
   }
-  // Vulkan presentation to QNX Screen needs a separate surface implementation.
-  if (options.backend == BackendChoice::Vulkan && !options.headless) {
-    std::fprintf(stderr, "--backend=vulkan requires --headless: presenting Vulkan to QNX Screen is not implemented\n");
-    return false;
-  }
   return true;
-}
-
-bool near(Rgba8 got, Rgba8 want, int tolerance = 3) {
-  auto d = [](int a, int b) { return a > b ? a - b : b - a; };
-  return d(got.r, want.r) <= tolerance && d(got.g, want.g) <= tolerance &&
-         d(got.b, want.b) <= tolerance && d(got.a, want.a) <= tolerance;
-}
-
-std::string describe(Rgba8 p) {
-  return "(" + std::to_string(p.r) + "," + std::to_string(p.g) + "," + std::to_string(p.b) + "," +
-         std::to_string(p.a) + ")";
-}
-
-// Checks the corner holds the clear color and the center the triangle's red.
-void checkFrame(Report& report, const Image& image, Rgba8 clear, bool triangle, const char* what) {
-  const Rgba8 corner = image.at(2, 2);
-  if (!near(corner, clear)) {
-    report.fail(std::string(what) + ": corner " + describe(corner) + " != clear " + describe(clear));
-    return;
-  }
-  const Rgba8 center = image.at(image.width / 2, image.height / 2);
-  const Rgba8 want = triangle ? Rgba8{255, 0, 0, 255} : clear;
-  if (!near(center, want)) {
-    report.fail(std::string(what) + ": center " + describe(center) + " != " + describe(want));
-    return;
-  }
-  report.note(std::string(what) + " corner=" + describe(corner) + " center=" + describe(center));
-}
-
-constexpr wgpu::Color kBlue{0.0, 0.0, 1.0, 1.0};
-constexpr Rgba8 kBlue8{0, 0, 255, 255};
-constexpr wgpu::Color kGreen{0.0, 0.5, 0.0, 1.0};
-constexpr Rgba8 kGreen8{0, 128, 0, 255};
-
-// Drains and reports Dawn's uncaptured errors; fails the open stage if any.
-void expectNoUncapturedErrors(GpuContext& gpu, Report& report, const char* where) {
-  const int count = gpu.takeUncapturedErrors();
-  if (count != 0) report.fail(std::to_string(count) + " uncaptured errors " + where);
 }
 
 void headlessStages(GpuContext& gpu, Report& report, const Options& options) {
@@ -361,9 +320,18 @@ int main(int argc, char** argv) {
   }
 
   Report report;
-  report.begin("adapter-device");
   std::string error;
-  auto gpu = GpuContext::create(options.backend, error);
+  // The Screen context and window must outlive Dawn's deferred surface cleanup.
+  std::unique_ptr<ScreenWindow> vulkanWindow;
+  if (options.backend == BackendChoice::Vulkan && !options.headless) {
+    vulkanWindow = createVulkanScreenWindow(report);
+    if (!vulkanWindow) {
+      logLine("RESULT", "FAIL stages=%zu", report.stages().size());
+      return 1;
+    }
+  }
+  report.begin("adapter-device");
+  auto gpu = GpuContext::create(options.backend, error, vulkanWindow.get());
   if (!gpu) {
     report.fail(error);
     report.end();
@@ -383,6 +351,7 @@ int main(int argc, char** argv) {
     report.end();
   }
 #endif
+  if (vulkanWindow) runVulkanScreenStage(*gpu, *vulkanWindow, report, options.outDir);
   if (!options.headless && options.backend == BackendChoice::OpenGLES) {
     if (!windowStages(*gpu, report, options)) {
       report.begin("window-run-completed");
