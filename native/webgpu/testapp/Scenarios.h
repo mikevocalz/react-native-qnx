@@ -13,6 +13,10 @@
 
 namespace rnqnx::webgpu {
 
+#ifdef RNQNX_SKIA_GRAPHITE
+bool drawGraphite(const GpuContext& gpu, std::string& error);
+#endif
+
 struct Rgba8 {
   uint8_t r, g, b, a;
 };

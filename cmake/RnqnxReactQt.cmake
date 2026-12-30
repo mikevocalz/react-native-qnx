@@ -48,6 +48,10 @@ endfunction()
 
 # Add the opt-in consumer only after the existing runtime and optional native
 # adapters have been declared. The OFF path leaves all original targets alone.
+option(RNQNX_ENABLE_WHEEL_KEYS "Route rotary Up/Down detents to focused Qt scroll views" OFF)
+if(RNQNX_ENABLE_WHEEL_KEYS AND NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin|QNX)$")
+  message(FATAL_ERROR "RNQNX_ENABLE_WHEEL_KEYS requires Linux, Darwin or QNX Qt host")
+endif()
 option(RNQNX_BUILD_CONSUMER_APP "Build an external configured consumer application" OFF)
 option(RNQNX_CONSUMER_HOST_PREVIEW "Explicitly preview a QNX consumer on Linux (not QNX proof)" OFF)
 set(RNQNX_CONSUMER_CONFIG "" CACHE FILEPATH "Generated consumer native-app.json")
@@ -436,6 +440,9 @@ function(rnqnx_add_react_host_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/embed/CoreViewTypes.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/embed/SurfaceRoot.cpp"
   )
+  if(RNQNX_ENABLE_WHEEL_KEYS)
+    target_compile_definitions(rnqnx_react_host PUBLIC RNQNX_ENABLE_WHEEL_KEYS)
+  endif()
   target_link_libraries(rnqnx_react_host PUBLIC
     rnqnx_fabric_adapter
     rnqnx_react_native_renderer

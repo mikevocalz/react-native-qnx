@@ -68,6 +68,9 @@ jobs:
             scripts/validate-qnx-vm.sh \
             tools/qnx-winmgr/swap-winmgr.sh
 
+      - name: Vulkan probe checker regression
+        run: python3 -I scripts/webgpu/test-vulkan.py
+
       - name: Qt distribution clean-tree regression
         run: |
           bash -n scripts/qt-public/assert-clean-tree.sh tests/scripts/qt-public-clean-tree.test.sh
