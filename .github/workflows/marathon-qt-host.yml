@@ -217,7 +217,7 @@ jobs:
           trap 'kill "$weston_pid" 2>/dev/null || true; sudo dpkg -r "$package_name" >/dev/null 2>&1 || true; rm -rf "$package_root" "$XDG_RUNTIME_DIR"' EXIT
           export RNQNX_SMOKE_PACKAGE_ROOT="$package_root"
           python3 - <<'PY'
-          import hashlib, json, os, shutil
+          import hashlib, json, os, shutil, struct, zlib
           from pathlib import Path
           
           build = Path(os.environ["RNQNX_SMOKE_PACKAGE_ROOT"]) / "build/marathon"
@@ -226,7 +226,16 @@ jobs:
           bundle = build / "app.bundle.js"
           shutil.copyfile("build/marathon-host/rnqnx-marathon-playground.bundle.js", bundle)
           icon = icons / "icon-128.png"
-          shutil.copyfile("template/qnx/assets/icon.png", icon)
+          # The real prepare-native output is a 128x128 PNG; the 1024px template is over the Flatpak 512px limit.
+          def chunk(kind, payload):
+              body = kind + payload
+              return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+          icon.write_bytes(
+              b"\x89PNG\r\n\x1a\n"
+              + chunk(b"IHDR", struct.pack(">IIBBBBB", 128, 128, 8, 2, 0, 0, 0))
+              + chunk(b"IDAT", zlib.compress(bytes((128 * 3 + 1) * 128)))
+              + chunk(b"IEND", b"")
+          )
           (build / "native-app.json").write_text(json.dumps({
               "schemaVersion": 1,
               "platform": "marathon",

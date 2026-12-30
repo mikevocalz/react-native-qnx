@@ -50,6 +50,8 @@ if (
 if (app.nitroModules?.length || app.expoModules?.length)
   throw new Error('Custom module sets need a separately qualified runner');
 
+// Sizes the freedesktop hicolor theme and `flatpak build-export` accept.
+const hicolorSizes = [16, 20, 22, 24, 32, 36, 48, 64, 72, 96, 128, 192, 256, 512];
 const appDir = sandbox ? '/app' : '/usr/lib/rnqnx/' + appId;
 const entry = marathonEntry(app, { appDir, exec: 'sh ' + appDir + '/launch' });
 /** @type {{size: number, sha256: string}[]} */
@@ -58,11 +60,47 @@ const icon = iconSizes.find((item) => item.size === 128);
 if (!icon) throw new Error('Missing 128px icon. Run prepare-native again.');
 const bundle = await projectPath(build, path.relative(build, app.bundle));
 const png = await projectPath(build, 'icons/icon-128.png');
+const iconEdge = pngEdge(await readIconHeader(png), 'icons/icon-128.png');
 await boundedFile(host, 1024 ** 3);
 const stage = await mkdtemp(path.join(tmpdir(), 'rnqnx-package-'));
 const tree = path.join(stage, 'root');
 const target = sandbox ? tree + '/files' : tree + appDir;
 const share = (sandbox ? target : tree + '/usr') + '/share';
+
+/** @param {string} file First 24 bytes of a PNG: signature, IHDR length and type, width, height. */
+async function readIconHeader(file) {
+  await boundedFile(file, 256 * 1024 * 1024);
+  return (await readFile(file)).subarray(0, 24);
+}
+
+/** Pixel edge of a square PNG that Flatpak, deb and rpm can all install.
+ * @param {Buffer} header @param {string} name */
+function pngEdge(header, name) {
+  if (
+    header.length < 24 ||
+    !header.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ||
+    header.toString('latin1', 12, 16) !== 'IHDR'
+  )
+    throw new Error(name + ' is not a PNG image');
+  const width = header.readUInt32BE(16);
+  const height = header.readUInt32BE(20);
+  if (width !== height)
+    throw new Error(name + ' is ' + width + 'x' + height + '; icons must be square');
+  if (width > 512)
+    throw new Error(
+      name +
+        ' is ' +
+        width +
+        'x' +
+        height +
+        '; the largest supported size is 512x512. Run prepare-native again.'
+    );
+  if (!hicolorSizes.includes(width))
+    throw new Error(
+      name + ' is ' + width + 'x' + height + '; supported sizes are ' + hicolorSizes.join(', ')
+    );
+  return width;
+}
 
 /** @param {string} source @param {string} destination @param {string} digest */
 async function checkedCopy(source, destination, digest) {
@@ -119,7 +157,7 @@ try {
     if (!runtime || !/^[A-Za-z][A-Za-z0-9_.]+\/[A-Za-z0-9_.-]+$/.test(runtime))
       throw new Error('Set RNQNX_FLATPAK_RUNTIME to the matching runtime ID/branch');
     const [id, branch] = runtime.split('/');
-    const icons = share + '/icons/hicolor/128x128/apps';
+    const icons = share + '/icons/hicolor/' + iconEdge + 'x' + iconEdge + '/apps';
     await mkdir(icons, { recursive: true });
     await copyFile(target + '/icons/icon-128.png', icons + '/' + appId + '.png');
     await chmod(target + '/launch', 0o755);
