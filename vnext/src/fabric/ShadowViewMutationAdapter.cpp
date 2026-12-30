@@ -1373,9 +1373,11 @@ MountError ShadowViewMutationAdapter::applyOne(
       if (touchDispatcher_ != nullptr) {
         touchDispatcher_->forgetTag(mutation.oldChildShadowView.tag);
       }
-#if RNQNX_ENABLE_TEXT_INPUT_CONTRACT
+      // The bridges are parented to the item and die with it. Fabric can
+      // create a view again under the same tag (a subtree that goes
+      // display: 'none' and back), and the new item has to be connected.
       textInputConnected_.remove(mutation.oldChildShadowView.tag);
-#endif
+      scrollConnected_.remove(mutation.oldChildShadowView.tag);
       switchBridges_.remove(mutation.oldChildShadowView.tag);
       scrollThrottles_.remove(mutation.oldChildShadowView.tag);
       scrollStates_.remove(mutation.oldChildShadowView.tag);
