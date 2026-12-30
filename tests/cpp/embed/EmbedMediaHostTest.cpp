@@ -326,7 +326,8 @@ int main(int argc, char** argv) {
     check(passed(kLibraryTrash), "trash reaches the host and the change listener hears it");
     check(passed(kLibraryErase), "deletePermanently reaches the host and the change listener hears it");
     check(passed(kLibraryCapability),
-          "capacity is the host's, and a change the host cannot make rejects with its code");
+          "capacity is the host's, canFavorite is false without the favourites bit, and a change the host "
+          "cannot make rejects with its code");
     const std::vector<std::pair<uint64_t, uint32_t>> expectedChanges = {
         {2, RNQNX_HOST_PHOTO_TRASH}, {3, RNQNX_HOST_PHOTO_ERASE}, {77, RNQNX_HOST_PHOTO_TRASH}};
     check(fake.changes == expectedChanges, "the host saw exactly the trash and erase calls, and no favourite call");

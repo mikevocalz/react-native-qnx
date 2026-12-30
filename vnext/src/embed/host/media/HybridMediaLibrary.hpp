@@ -19,6 +19,7 @@ class HybridMediaLibrary final : public HybridMediaLibrarySpec {
  public:
   HybridMediaLibrary();
 
+  bool getCanFavorite() override;
   Promise<MediaPage> queryAssets(const MediaQuery& query) override;
   Promise<std::vector<MediaAlbum>> getAlbums() override;
   Promise<void> setFavorite(const std::vector<std::string>& assetIds, bool isFavorite) override;

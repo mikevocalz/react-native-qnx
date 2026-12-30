@@ -109,6 +109,7 @@ async function checkLibrary(library) {
     capacity.totalBytes === 1000 &&
       capacity.freeBytes === 400 &&
       capacity.libraryBytes === 600 &&
+      library.canFavorite === false &&
       (await rejectionCode(library.setFavorite(['1'], true))) === 'library/favorite-failed' &&
       (await rejectionCode(library.trash(['77']))) === 'library/file-missing' &&
       (await library.getAlbums()).length === 0

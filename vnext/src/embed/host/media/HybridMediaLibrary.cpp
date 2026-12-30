@@ -146,6 +146,10 @@ Promise<std::vector<MediaAlbum>> HybridMediaLibrary::getAlbums() {
   return Promise<std::vector<MediaAlbum>>::resolved({});
 }
 
+bool HybridMediaLibrary::getCanFavorite() {
+  return table().photo_change != nullptr && rnqnx::embedhost::hasFeature(RNQNX_HOST_FEATURE_FAVORITES);
+}
+
 Promise<void> HybridMediaLibrary::setFavorite(const std::vector<std::string>& assetIds, bool isFavorite) {
   return change(assetIds, isFavorite ? RNQNX_HOST_PHOTO_FAVORITE_ON : RNQNX_HOST_PHOTO_FAVORITE_OFF,
                 RNQNX_HOST_FEATURE_FAVORITES, "library/favorite-failed");

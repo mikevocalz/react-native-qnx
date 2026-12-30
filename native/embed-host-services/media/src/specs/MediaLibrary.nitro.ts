@@ -27,6 +27,12 @@ import type { StorageCapacity } from '../types/StorageCapacity';
 export declare class MediaLibrary extends HybridObject {
   constructor();
 
+  /**
+   * Whether the host can keep a favourite mark. When false, `setFavorite`
+   * always rejects with `library/favorite-failed`.
+   */
+  readonly canFavorite: boolean;
+
   queryAssets(query: MediaQuery): Promise<MediaPage>;
   /** The host keeps no albums, so this resolves with an empty list. */
   getAlbums(): Promise<MediaAlbum[]>;
