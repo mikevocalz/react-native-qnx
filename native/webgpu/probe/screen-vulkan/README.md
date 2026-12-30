@@ -9,3 +9,19 @@ The 300 intervals after warmup measure host time between successful FIFO present
 With Vulkan headers installed on a host, run `c++ -std=c++17 DamageTest.cpp -o damage-test && ./damage-test`. The test checks damage bounds across image reuse, wraps and first use.
 
 The sources split by responsibility: `GpuSession` owns the Screen window, instance, surface and device, `Swapchain` owns the swapchain and per-image state, `Check` holds the error helpers, `Vulkan.h` sets the Screen platform macro before the Vulkan include. To check that all four translation units compile without the SDP, run `c++ -std=c++17 -fsyntax-only -Wall -Wextra -Werror -Ihost-stub main.cpp GpuSession.cpp Swapchain.cpp Check.cpp` with the Vulkan headers installed. The stub declares Screen only. It proves syntax and types against the Khronos headers, not behavior or the QNX Screen ABI.
+
+## Capture regression test
+
+Save one successful run's stdout as `probe.log`. During that same run, capture
+two unscaled Screen BMPs at different tile positions with the window unobscured.
+From the repository root run:
+
+```sh
+python3 scripts/webgpu/check-screen-vulkan.py probe.log early.bmp late.bmp
+```
+
+For a windowed test add `--window X Y WIDTH HEIGHT` in physical pixels.
+The checker requires a complete 48px tile in both images, no trails, distinct
+positions and a p95 queue interval within 16.67 ms. Use `--budget-ms` for
+a different display budget. A pass cannot establish scanout timing or app FPS.
+The synthetic tests run with `python3 scripts/webgpu/test-screen-vulkan.py`.
