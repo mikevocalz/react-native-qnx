@@ -142,8 +142,11 @@ assert not items("shared"), "unexpected shared namespaces"
 # org.kde.Platform declares this read-only grant itself; the app adds none.
 assert items("filesystems") <= {"xdg-config/kdeglobals:ro"}, "unexpected filesystem permissions"
 PYTHON
+# LeakSanitizer traces the process with ptrace, which the sandbox forbids, so it
+# aborts the ASan host on exit. The unsandboxed deb and rpm runs still check leaks.
 fp_env=(--env=QT_QPA_PLATFORM=wayland --env=QT_QUICK_BACKEND=software
-        --env=QSG_RHI_BACKEND=software --env=WAYLAND_DEBUG=client)
+        --env=QSG_RHI_BACKEND=software --env=WAYLAND_DEBUG=client
+        --env=ASAN_OPTIONS=detect_leaks=0)
 run_launcher flatpak-wayland flatpak run "${fp_env[@]}" "$app_id"
 flatpak kill "$app_id" 2>/dev/null || true
 timeout 120 flatpak run "${fp_env[@]}" --command=/app/host "$app_id" \
