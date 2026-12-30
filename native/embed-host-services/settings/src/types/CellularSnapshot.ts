@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /** Whether the modem is on a network. */
-export type CellularRegistration = 'no-sim' | 'searching' | 'registered' | 'denied';
+export type CellularRegistration = 'off' | 'starting' | 'no-sim' | 'searching' | 'registered' | 'denied' | 'paused' | 'failed';
 
 /** The modem's state, from {@linkcode CellularStatus.getSnapshot}. */
 export interface CellularSnapshot {

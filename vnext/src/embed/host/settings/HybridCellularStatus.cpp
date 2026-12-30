@@ -14,7 +14,11 @@ CellularSnapshot snapshot() {
   const rnqnx::embedhost::SettingsJson json(kCellularStatus, rnqnx::embedhost::readSettings(kCellularStatus));
   return CellularSnapshot(
       json.boolean("isModemPresent"),
-      json.oneOf<CellularRegistration>("registration", {{"no-sim", CellularRegistration::NO_SIM},
+      json.oneOf<CellularRegistration>("registration", {{"off", CellularRegistration::OFF},
+                                                        {"starting", CellularRegistration::STARTING},
+                                                        {"paused", CellularRegistration::PAUSED},
+                                                        {"failed", CellularRegistration::FAILED},
+                                                        {"no-sim", CellularRegistration::NO_SIM},
                                                         {"searching", CellularRegistration::SEARCHING},
                                                         {"registered", CellularRegistration::REGISTERED},
                                                         {"denied", CellularRegistration::DENIED}}),
