@@ -129,7 +129,8 @@ items = lambda key: set(filter(None, context.get(key, "").split(";")))
 assert items("sockets") == {"wayland"}, "unexpected socket permissions"
 assert items("devices") == {"dri"}, "unexpected device permissions"
 assert not items("shared"), "unexpected shared namespaces"
-assert not items("filesystems"), "unexpected filesystem permissions"
+# org.kde.Platform declares this read-only grant itself; the app adds none.
+assert items("filesystems") <= {"xdg-config/kdeglobals:ro"}, "unexpected filesystem permissions"
 PYTHON
 fp_env=(--env=QT_QPA_PLATFORM=wayland --env=QT_QUICK_BACKEND=software
         --env=QSG_RHI_BACKEND=software --env=WAYLAND_DEBUG=client)
