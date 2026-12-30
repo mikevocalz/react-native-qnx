@@ -29,6 +29,22 @@ The switch defaults to OFF and the CMake step rejects any version outside
 0.15.x. `babel-preset-expo` adds the `react-native-worklets/plugin` Babel plugin
 by itself when the package is installed, so an app needs no Babel change.
 
+## Departure from the Expo SDK 59 version set
+
+`bundledNativeModules.json` in `expo@59.0.7` pins `react-native-worklets`
+0.14.1 and `react-native-reanimated` 4.8.1. This workspace uses 0.15.0 and
+4.9.0, so it is one minor ahead of the SDK 59 set on both packages. The
+CMake gates in `cmake/RnqnxWorklets.cmake` and `cmake/RnqnxReanimated.cmake`
+accept only 0.15.x and 4.9.x, and the Worklets target defines
+`WORKLETS_STABLE_API_TARGET="0.14.0"`, the API level upstream builds Worklets
+0.15 and Reanimated 4.9 against. An Expo app that installs the SDK 59 versions
+fails those gates.
+
+`expo install --check` and `expo-doctor` report the two packages as
+mismatched with SDK 59. Treat that report as expected for an app on this
+branch. No test here runs React Native 0.89.1 (the SDK 59 pin) with Worklets
+0.15 and Reanimated 4.9 together.
+
 ## Linked Linux host validation, November 17
 
 The opt-in host fixture now links Worklets, Reanimated and Gesture Handler into
