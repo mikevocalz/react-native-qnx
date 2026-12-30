@@ -1,0 +1,10 @@
+{
+  "name": "rnqnx-embed-marathon-camera",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nitro specs for the part of VisionCamera's CameraFactory that librnqnx-embed backs with its host's camera.",
+  "source": "src/index",
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  }
+}
