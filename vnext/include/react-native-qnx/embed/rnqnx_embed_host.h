@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: MIT */
 /*
  * Services the host process lends the apps librnqnx-embed draws for it: its
- * photo library, its camera, and its hardware controls. The library turns
- * them into the Nitro objects the apps call (marathon.MediaLibrary,
- * marathon.PhotoEditor, marathon.MediaInput, marathon.R1CameraStatus,
- * camera.CameraFactory).
+ * photo library, its camera, its hardware controls and its settings. The
+ * library turns them into the Nitro objects the apps call
+ * (marathon.MediaLibrary, marathon.PhotoEditor, marathon.MediaInput,
+ * marathon.R1CameraStatus, camera.CameraFactory, marathon.ShellSettings,
+ * marathon.WifiSettings, marathon.BluetoothSettings, marathon.CellularStatus).
  *
  * The host stays the only owner of the camera and the only writer of the
  * photo store. The library never opens either: every read, write and capture
@@ -41,7 +42,10 @@ enum {
   RNQNX_HOST_CORRUPT = -3,      /* The photo is stored but cannot be decoded. */
   RNQNX_HOST_FULL = -4,         /* No room for another photo. */
   RNQNX_HOST_BUSY = -5,         /* A capture is already running. */
-  RNQNX_HOST_UNREACHABLE = -6   /* The store or the camera is not there at all. */
+  RNQNX_HOST_UNREACHABLE = -6,  /* The store, the camera or the service is not there at all. */
+  RNQNX_HOST_NOT_SAVED = -7,    /* A setting was not saved; the old value still holds. */
+  RNQNX_HOST_OUT_OF_RANGE = -8, /* A value outside its documented range; nothing changed. */
+  RNQNX_HOST_RADIO_OFF = -9     /* The radio the command needs is off or absent. */
 };
 
 /* rnqnx_host_photo.flags */
@@ -191,7 +195,65 @@ typedef struct rnqnx_embed_host {
 
   /* RNQNX_HOST_FEATURE_* bits. */
   uint32_t features;
+
+  /* ---- Settings ---- */
+
+  /* Writes the state of one settings service (RNQNX_HOST_SETTINGS_*) into
+   * `json` as one JSON object, UTF-8 and NUL-terminated, and returns its
+   * length without the NUL. A return of json_len or more means it did not
+   * fit and nothing useful was written: call again with a buffer one larger
+   * than the return. RNQNX_HOST_UNREACHABLE when the host has no such
+   * service. The members of each object are listed below. */
+  int (*settings_read)(void* context, uint32_t service, char* json, size_t json_len);
+
+  /* Runs one command (RNQNX_HOST_SETTINGS_COMMAND_*) on a service. `args` is
+   * a JSON object, "{}" when the command takes none. It can hold a Wi-Fi
+   * passphrase: neither side logs it or keeps it after the call. Returns
+   * RNQNX_HOST_OK when the command was taken; what it did arrives as
+   * RNQNX_HOST_EVENT_SETTINGS and the next settings_read. */
+  int (*settings_call)(void* context, uint32_t service, uint32_t command, const char* args);
 } rnqnx_embed_host;
+
+/* settings_read and settings_call services, and the `a` of
+ * RNQNX_HOST_EVENT_SETTINGS. */
+enum {
+  /* marathon.ShellSettings. {"clockFormat":"12h"|"24h", "brightnessStep":0-5
+   * (absent without a backlight control), "volumePercent":0-100,
+   * "isWheelReversed":bool, "lockDelay":"15-seconds"|"30-seconds"|"1-minute"|
+   * "2-minutes"|"never", "isStoragePersistent":bool, "batteryMillivolts":n
+   * (absent without a reading)} */
+  RNQNX_HOST_SETTINGS_SHELL = 1,
+  /* marathon.WifiSettings. {"isRadioOn":bool, "scan":"idle"|"scanning"|
+   * "results"|"failed", "networks":[{"id":n, "name":"", "detail":"",
+   * "isJoinable":bool, "isSecured":bool}], "connectedName":"" (absent when
+   * not connected), "join":"idle"|"joining"|"joined"|"wrong-passphrase"|
+   * "failed"} */
+  RNQNX_HOST_SETTINGS_WIFI = 2,
+  /* marathon.BluetoothSettings. {"isRadioOn":bool, "scan": as Wi-Fi,
+   * "devices":[{"name":"", "detail":""}]} */
+  RNQNX_HOST_SETTINGS_BLUETOOTH = 3,
+  /* marathon.CellularStatus. {"isModemPresent":bool, "registration":"no-sim"|
+   * "searching"|"registered"|"denied", "signalLevel":0-4, "operatorName":""
+   * (absent when unknown)} */
+  RNQNX_HOST_SETTINGS_CELLULAR = 4
+};
+
+enum {
+  /* Shell. args: any of clockFormat, brightnessStep, volumePercent,
+   * isWheelReversed, lockDelay, as in the snapshot. Applies and saves them.
+   * RNQNX_HOST_NOT_SAVED, RNQNX_HOST_OUT_OF_RANGE. */
+  RNQNX_HOST_SETTINGS_COMMAND_UPDATE = 1,
+  /* Wi-Fi and Bluetooth. RNQNX_HOST_RADIO_OFF, RNQNX_HOST_BUSY. */
+  RNQNX_HOST_SETTINGS_COMMAND_SCAN = 2,
+  /* Wi-Fi and Bluetooth. Gives the radio back; the last results stay. */
+  RNQNX_HOST_SETTINGS_COMMAND_SCAN_RELEASE = 3,
+  /* Wi-Fi. args: {"networkId":n, "passphrase":""}. Progress arrives as
+   * "join". RNQNX_HOST_RADIO_OFF, RNQNX_HOST_BUSY, RNQNX_HOST_MISSING for an
+   * id that is not in the current scan. */
+  RNQNX_HOST_SETTINGS_COMMAND_JOIN = 4,
+  /* Wi-Fi. */
+  RNQNX_HOST_SETTINGS_COMMAND_JOIN_CANCEL = 5
+};
 
 enum {
   RNQNX_HOST_FEATURE_WHEEL = 1u << 0,          /* A scroll wheel sends RNQNX_INPUT_WHEEL. */
@@ -218,7 +280,9 @@ enum {
   RNQNX_HOST_EVENT_CAMERA = 2,
   /* A capture finished: a = the token given to camera_capture, b = the new
    * photo's id, or minus an RNQNX_HOST_CAPTURE_* reason. */
-  RNQNX_HOST_EVENT_CAPTURED = 3
+  RNQNX_HOST_EVENT_CAPTURED = 3,
+  /* What settings_read reports for a service changed: a = RNQNX_HOST_SETTINGS_*. */
+  RNQNX_HOST_EVENT_SETTINGS = 4
 };
 
 enum {
