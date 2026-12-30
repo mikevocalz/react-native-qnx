@@ -56,11 +56,27 @@ export function readDynamic(elf) {
   };
 }
 
+/** Where the build machine keeps shared libraries. */
+export const systemLibraryDirs = [
+  '/usr/lib/x86_64-linux-gnu',
+  '/usr/lib/aarch64-linux-gnu',
+  '/lib/x86_64-linux-gnu',
+  '/lib/aarch64-linux-gnu',
+  '/usr/lib64',
+  '/usr/lib',
+];
+
+/** ICU's soname carries its major version, and the host takes whichever one the
+ * build machine has. Flatpak runtimes and other distributions ship another, so
+ * it travels with the application. */
+const versionedSystemLibrary = /^libicu[a-z0-9]+\.so\.\d+$/;
+
 /** Libraries the host and its libraries need that sit in the host's build tree
- * (the directory above the host's own), found through the host's RUNPATH.
- * Qt and the C runtime resolve outside that tree and are left to the target.
- * @param {string} host @returns {string[]} Absolute library paths. */
-export function buildTreeLibraries(host) {
+ * (the directory above the host's own), found through the host's RUNPATH, plus
+ * the build machine's ICU. Qt and the C runtime are left to the target.
+ * @param {string} host @param {string[]} [systemDirs]
+ * @returns {string[]} Absolute library paths. */
+export function buildTreeLibraries(host, systemDirs = systemLibraryDirs) {
   const hostDir = path.dirname(path.resolve(host));
   const treeRoot = path.dirname(hostDir);
   const inTree = (/** @type {string} */ dir) => dir === treeRoot || dir.startsWith(treeRoot + '/');
@@ -74,7 +90,8 @@ export function buildTreeLibraries(host) {
       .filter(inTree);
     for (const name of needed) {
       if (found.has(name)) continue;
-      const dir = dirs.find((item) => existsSync(path.join(item, name)));
+      const searched = versionedSystemLibrary.test(name) ? [...dirs, ...systemDirs] : dirs;
+      const dir = searched.find((item) => existsSync(path.join(item, name)));
       if (!dir) continue;
       const library = path.join(dir, name);
       found.set(name, library);

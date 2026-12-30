@@ -31,14 +31,31 @@ function fixture() {
     fakeElf({ needed: ['libjsi.so'], runpath: '$ORIGIN:$ORIGIN/../../lib' })
   );
   writeFileSync(tree + '/lib/libjsi.so', fakeElf());
+  // The build machine's ICU, which neither the target nor a Flatpak runtime has at this version.
+  mkdirSync(root + '/system', { recursive: true });
+  writeFileSync(root + '/system/libicuuc.so.74', fakeElf({ needed: ['libicudata.so.74'] }));
+  writeFileSync(root + '/system/libicudata.so.74', fakeElf());
+  writeFileSync(root + '/system/libz.so.1', fakeElf());
+  writeFileSync(
+    host,
+    fakeElf({
+      needed: ['libhermesvm.so', 'libQt6Core.so.6', 'libc.so.6', 'libicuuc.so.74', 'libz.so.1'],
+      runpath: '$ORIGIN/../hermes/lib:$ORIGIN/../lib:/opt/Qt/6.12/gcc_64/lib',
+    })
+  );
   return { root, host };
 }
 
-test('buildTreeLibraries returns the build-tree libraries and not Qt or libc', () => {
+test('buildTreeLibraries returns build-tree libraries and ICU, not Qt, libc or zlib', () => {
   const { root, host } = fixture();
   try {
-    const names = buildTreeLibraries(host).map((file) => path.basename(file));
-    assert.deepEqual(names.sort(), ['libhermesvm.so', 'libjsi.so']);
+    const names = buildTreeLibraries(host, [root + '/system']).map((file) => path.basename(file));
+    assert.deepEqual(names.sort(), [
+      'libhermesvm.so',
+      'libicudata.so.74',
+      'libicuuc.so.74',
+      'libjsi.so',
+    ]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
