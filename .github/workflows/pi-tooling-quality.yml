@@ -34,6 +34,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check Graphite archive admission
+        run: python3 scripts/webgpu/test-graphite-archives.py
+
       - name: Install ShellCheck
         run: |
           # The image ships a packages.microsoft.com source these jobs never use;

@@ -70,6 +70,27 @@ if(RNQNX_SKIA_GRAPHITE)
   if(NOT vk_enabled)
     message(FATAL_ERROR "Rebuild Dawn with RNQNX_DAWN_VULKAN=ON")
   endif()
+  list(LENGTH _rnqnx_dawn_libs _rnqnx_dawn_count)
+  if(NOT _rnqnx_dawn_count EQUAL 1)
+    message(FATAL_ERROR "Graphite requires exactly one Dawn archive in the build tree")
+  endif()
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  find_program(RNQNX_GRAPHITE_NM
+    NAMES ntoaarch64-nm ntoaarch64-nm.exe llvm-nm
+    HINTS "$ENV{QNX_HOST}/usr/bin")
+  if(NOT RNQNX_GRAPHITE_NM)
+    set(RNQNX_GRAPHITE_NM "${CMAKE_NM}")
+  endif()
+  if(NOT RNQNX_GRAPHITE_NM)
+    message(FATAL_ERROR "Graphite archive preflight requires a target-compatible nm")
+  endif()
+  add_custom_target(rnqnx_graphite_archive_preflight
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_LIST_DIR}/../../scripts/webgpu/verify-graphite-archives.py"
+      --nm "${RNQNX_GRAPHITE_NM}" --dawn "${RNQNX_WEBGPU_DAWN_LIB}"
+      --skia ${RNQNX_SKIA_LIBRARIES}
+    VERBATIM)
+  add_dependencies(rnqnx_webgpu_test rnqnx_graphite_archive_preflight)
   target_sources(rnqnx_webgpu_test PRIVATE testapp/Graphite.cpp)
   target_include_directories(rnqnx_webgpu_test PRIVATE "${RNQNX_SKIA_ROOT}")
   target_compile_definitions(rnqnx_webgpu_test PRIVATE RNQNX_SKIA_GRAPHITE SK_GRAPHITE SK_RELEASE)
