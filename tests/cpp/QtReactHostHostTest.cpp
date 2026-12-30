@@ -2078,7 +2078,6 @@ void recreatedScrollViewStillEmitsScroll() {
   first->setProperty("contentY", 30.0);
   flushTouchEvents(fixture);
   EXPECT(scrolls > 0);
-  const int scrollsBeforeHiding = scrolls;
 
   EXPECT(fixture.host().evaluate("commitScroll(false);", "scroll-hide.js"));
   flushTouchEvents(fixture);
@@ -2089,9 +2088,12 @@ void recreatedScrollViewStillEmitsScroll() {
   EXPECT(fixture.host().delegate().lastFailures().empty());
   QQuickItem* second = fixture.layer().itemForTag(572);
   EXPECT(second != nullptr);
+  // Counted from here: unmounting empties the old Flickable, which moves its
+  // offset back and sends one last event of its own.
+  const int scrollsBeforeMoving = scrolls;
   second->setProperty("contentY", 40.0);
   flushTouchEvents(fixture);
-  EXPECT(scrolls > scrollsBeforeHiding);
+  EXPECT(scrolls > scrollsBeforeMoving);
 }
 
 /// scrollEventThrottle rate-limits onScroll and the final offset still lands.
