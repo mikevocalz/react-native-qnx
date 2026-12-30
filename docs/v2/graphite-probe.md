@@ -1,0 +1,47 @@
+# Graphite and Vulkan on QNX
+
+The Linux project uses [Ganesh on Wayland](https://github.com/react-native-linux/react-native-linux).
+This experiment uses [react-native-skia v3.10.1](https://github.com/wcandillon/react-native-skia/tree/v3.10.1)'s
+Skia Graphite headers and a single Dawn device. It does not register a React Native Canvas,
+replace Qt Quick, or implement Vulkan presentation on Screen.
+
+## Check a board
+
+Run the [existing probe](webgpu-qnx.md) on each candidate image, then check the captured text.
+
+```sh
+python3 scripts/webgpu/check-vulkan.py docs/evidence/webgpu-qnx-2026-11-13/gpu-probe-pi400.txt
+```
+
+The Pi 400 receipt should exit 1. The system loader failed, the compatibility driver
+only exposed Vulkan 1.0.182, and the other driver enumerated zero devices.
+Exit 0 indicates a candidate with Vulkan 1.1+, graphics and compute on one queue,
+and the QNX surface and swapchain extensions. A direct ICD result does not prove
+that Dawn's system loader can find it. Presentation support, formats, limits
+and actual device creation still require independent testing.
+
+## Build and verify
+
+Run `python3 scripts/webgpu/test-vulkan.py` for log handling and
+`bash scripts/webgpu/test-graphite-host.sh` on Linux with npm and a C++20 compiler
+for header compatibility. The latter verifies archive hashes and compiles host objects.
+
+For a QNX Release build use the [Dawn build environment](webgpu-qnx.md).
+Supply a QNX aarch64 release build of Skia revision `75584a96` with Graphite and
+Dawn enabled, compiled against the same Dawn revision (`1716e88c`), STL and ABI.
+The archives must exclude a second Dawn. Set RNQNX_SKIA_ROOT to the Skia source
+root and RNQNX_SKIA_LIBRARIES to absolute archive paths separated by semicolons.
+The npm packages provide no QNX binaries. Cross-compiling Skia is still outstanding.
+
+```sh
+RNQNX_DAWN_VULKAN=ON scripts/webgpu/build-dawn.sh "$DAWN_SRC" "$DAWN_VK_BUILD"
+RNQNX_SKIA_GRAPHITE=ON scripts/webgpu/build-testapp.sh "$DAWN_SRC" "$DAWN_VK_BUILD" "$TEST_BUILD"
+```
+
+On the target, run `rnqnx_webgpu_test --backend=vulkan --headless` under an external
+watchdog. Require the Vulkan adapter log, the `graphite-dawn-vulkan-readback` stage,
+a passing result with verified values, and no uncaptured errors. The test checks
+a red center and blue background after drawing a circle on a shared Dawn texture.
+A generic WebGPU pass alone cannot qualify Graphite. No physical run is recorded.
+
+Use fresh build directories without the two flags to return to the existing GLES build.

@@ -11,7 +11,7 @@
 
 namespace rnqnx::webgpu {
 
-enum class BackendChoice { OpenGLES, Null };
+enum class BackendChoice { OpenGLES, Null, Vulkan };
 
 class GpuContext {
  public:
