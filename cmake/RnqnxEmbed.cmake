@@ -21,6 +21,9 @@ if(RNQNX_BUILD_EMBED)
   # Every static library folded into the shared object must be position
   # independent; set before any target is declared.
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+  # See QnxImageProvider.cpp: the library's image provider must not share an
+  # id with a copy of React Native the host links itself.
+  add_compile_definitions(RNQNX_IMAGE_PROVIDER_ID="rnqnx-embed")
 endif()
 
 function(rnqnx_check_embed_r1_profile)
