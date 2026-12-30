@@ -109,7 +109,14 @@ fi
 flatpak_installed=1
 flatpak install --user --noninteractive --bundle "$work/smoke.flatpak"
 flatpak info --user --show-permissions "$app_id" > "$evidence/flatpak-permissions.txt"
-flatpak info --user "$app_id" > "$evidence/flatpak-installed.txt"
+# The unfiltered `flatpak info` aborts in flatpak_run (assertion on a bundle
+# without appdata) on the hosted flatpak; the ref and commit are what the
+# evidence needs.
+{
+  flatpak info --user --show-ref "$app_id"
+  flatpak info --user --show-commit "$app_id"
+  flatpak info --user --show-location "$app_id"
+} > "$evidence/flatpak-installed.txt"
 python3 - "$evidence/flatpak-permissions.txt" <<'PYTHON'
 import configparser
 import sys
