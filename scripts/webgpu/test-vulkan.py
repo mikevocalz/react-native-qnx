@@ -1,11 +1,12 @@
-"""Run with python3 scripts/webgpu/test-vulkan.py from the repository root."""
+"""Run with python3 scripts/webgpu/test-vulkan.py (any working directory)."""
 
 import runpy
 import unittest
 from pathlib import Path
 
 check = runpy.run_path(str(Path(__file__).with_name("check-vulkan.py")))["check"]
-LOG = Path("docs/evidence/webgpu-qnx-2026-11-13/gpu-probe-pi400.txt").read_text()
+REPO_ROOT = Path(__file__).resolve().parents[2]
+LOG = (REPO_ROOT / "docs/evidence/webgpu-qnx-2026-11-13/gpu-probe-pi400.txt").read_text()
 # Synthetic positive control using the recorded probe's exact wire format.
 CONTROL = LOG.replace("1.0.182", "1.4.182").replace(
     "VK instance_version=1.4.182", "VK instance_version=1.4.182\nVK requested_api=1.4.0"
