@@ -28,24 +28,24 @@ graph. The same table appears in the README and the
 
 | Component              | Pinned / resolved version         |
 | ---------------------- | --------------------------------- |
-| reactNative            | `0.88.2`                          |
+| reactNative            | `0.89.1`                          |
 | react                  | `19.3.0`                          |
-| expo                   | `58.1.4`                          |
+| expo                   | `59.0.7`                          |
 | metro                  | `0.88.2`                          |
-| reactNativeMetroConfig | `0.88.2`                          |
-| babelPresetExpo        | `58.0.31`                         |
+| reactNativeMetroConfig | `0.89.1`                          |
+| babelPresetExpo        | `59.0.6`                          |
 | nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
 | nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
 | nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
-| typescript             | `7.0.2`                           |
+| typescript             | `7.1.2`                           |
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |
 | packageManager         | `pnpm@12.26.0`                    |
-| expoModulesCore        | `58.2.3`                          |
+| expoModulesCore        | `59.0.6`                          |
 | expoMetro              | `58.1.1`                          |
-| expoMetroConfig        | `58.0.28`                         |
-| hermesCompiler         | `260318099.0.5`                   |
-| hermesSource           | `hermes-v260318099.0.5`           |
+| expoMetroConfig        | `59.0.6`                          |
+| hermesCompiler         | `260318099.0.9`                   |
+| hermesSource           | `hermes-v260318099.0.9`           |
 
 <!-- generated:dependencies:end -->
 
@@ -75,7 +75,7 @@ lists every receipt by target.
 - Performance: all six ADR-0025 ceilings pass on the Pi 400 for Hello World and
   the 1,000-row list
   ([qualification](../evidence/pi400-v1-qualification-2026-12-08/README.md)).
-- Expo SDK 58: a clean host created an app, ran it on the Pi 400 in the
+- Expo SDK 59: a clean host created an app, ran it on the Pi 400 in the
   downloaded runner with Fast Refresh, and built it as a standalone package
   ([Expo receipt](../evidence/expo-v1-2026-12-16/README.md)).
 - App identity and window chrome: launcher name and icon on the Pi 400

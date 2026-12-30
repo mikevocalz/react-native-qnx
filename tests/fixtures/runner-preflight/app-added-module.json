@@ -1,6 +1,6 @@
 {
   "schema": "rnqnx-app/v1",
-  "reactNative": "0.88.1",
+  "reactNative": "0.89.1",
   "nitroAbi": "1.0.0-nightly.145.g8bde43445887",
   "requires": {
     "nitroModules": [

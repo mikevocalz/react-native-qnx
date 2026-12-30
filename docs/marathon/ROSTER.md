@@ -47,6 +47,6 @@ Each agent records: goal; relevant exact files; version/skill source + commit; p
 - **SDK/API design:** Own the TypeScript contract and 2–3 caller examples before C++ code is changed.
 - **Nitrogen/codegen:** Verify that the platform generator supports QNX/Marathon. Until upstream support exists, a hand-built `HybridClass` is only an isolated proof, not a public generated Nitro module.
 - **Qt/JSI lifetime:** Review dispatcher shutdown, module disposal, and no callbacks after Hermes teardown.
-- **Expo Modules:** Separate SDK 58 API 2.0 beta Swift/Kotlin annotation bindings from the QNX and Marathon JSI host.
+- **Expo Modules:** Separate SDK 59 API 2.0 beta Swift/Kotlin annotation bindings from the QNX and Marathon JSI host.
 
 All owners must use the exact Margelo `api-design`, `build-nitro-modules` and `cpp` skills where applicable. Do not silently substitute a generic native-module tutorial. See `docs/marathon/SKILLS.md` and Nitro v1 PR #38.

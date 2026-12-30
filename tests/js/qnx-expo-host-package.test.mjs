@@ -7,7 +7,7 @@ const expoRequire = createRequire(require.resolve('expo/package.json'));
 const metadata = JSON.parse(
   fs.readFileSync(expoRequire.resolve('expo-modules-autolinking/package.json'), 'utf8')
 );
-assert.equal(metadata.version, '58.1.0', 're-audit the SDK integration before moving this patch');
+assert.equal(metadata.version, '59.0.7', 're-audit the SDK integration before moving this patch');
 const { getSupportPackageForPlatform, getLinkingImplementationForPlatform } = expoRequire(
   'expo/internal/unstable-autolinking-exports'
 );

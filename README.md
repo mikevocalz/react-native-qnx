@@ -6,10 +6,10 @@
 
 [Documentation](https://mikevocalz.github.io/react-native-qnx/)
 
-[![SDK 58 validation](https://github.com/mikevocalz/react-native-qnx/actions/workflows/sdk58-validation.yml/badge.svg)](https://github.com/mikevocalz/react-native-qnx/actions/workflows/sdk58-validation.yml)
+[![SDK 59 validation](https://github.com/mikevocalz/react-native-qnx/actions/workflows/sdk59-validation.yml/badge.svg)](https://github.com/mikevocalz/react-native-qnx/actions/workflows/sdk59-validation.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![QNX SDP 8.0.5](https://img.shields.io/badge/QNX%20SDP-8.0.5-black)
-![React Native 0.88.2](https://img.shields.io/badge/React%20Native-0.88.2-61dafb)
+![React Native 0.89.1](https://img.shields.io/badge/React%20Native-0.89.1-61dafb)
 [![Release: v1.0.0](https://img.shields.io/badge/release-v1.0.0-2ea44f)](https://github.com/mikevocalz/react-native-qnx/releases/tag/v1.0.0)
 
 ![The component gallery app in a QNX window on a Raspberry Pi 400 desktop, with a sidebar of Components, Advanced, Documents, Controls and More tabs](docs/evidence/pr149-pi400-run2-2026-11-19/gallery-first-screen.png)
@@ -150,7 +150,7 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 
 ## Expo and the prebuilt runner
 
-Expo SDK 58 is pinned, and development builds replace Expo Go
+Expo SDK 59 is pinned, and development builds replace Expo Go
 ([ADR-0006](docs/adr/0006-expo-dev-builds.md)). An app uses the Expo steps with `rnqnx` for
 the QNX target ([ADR-0026](docs/adr/0026-expo-commands-for-out-of-tree-platforms.md)):
 
@@ -176,7 +176,7 @@ yet; [publishing](docs/releases/npm-publishing.md) waits for the owner.
 manifest, by default the
 [`runners-0.1.0-rc.1`](https://github.com/mikevocalz/react-native-qnx/releases/tag/runners-0.1.0-rc.1)
 prerelease (Pi 400, macOS arm64, Linux x86-64). Those runners are built for React Native 0.88.1 and
-Nitro nightly 141. Apps created from this checkout use 0.88.2 and nightly 145, so the CLI refuses
+Nitro nightly 141. Apps created from this checkout use 0.89.1 and nightly 145, so the CLI refuses
 them until a newer runner release is published
 ([procedure](docs/releases/publish-runner-release.md),
 [ADR-0018](docs/adr/0018-runner-hosting-and-sdp-boundary.md)).
@@ -229,24 +229,24 @@ Read the [architecture decisions](docs/adr/index.md) and the
 
 | Component              | Pinned / resolved version         |
 | ---------------------- | --------------------------------- |
-| reactNative            | `0.88.2`                          |
+| reactNative            | `0.89.1`                          |
 | react                  | `19.3.0`                          |
-| expo                   | `58.1.4`                          |
+| expo                   | `59.0.7`                          |
 | metro                  | `0.88.2`                          |
-| reactNativeMetroConfig | `0.88.2`                          |
-| babelPresetExpo        | `58.0.31`                         |
+| reactNativeMetroConfig | `0.89.1`                          |
+| babelPresetExpo        | `59.0.6`                          |
 | nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
 | nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
 | nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
-| typescript             | `7.0.2`                           |
+| typescript             | `7.1.2`                           |
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |
 | packageManager         | `pnpm@12.26.0`                    |
-| expoModulesCore        | `58.2.3`                          |
+| expoModulesCore        | `59.0.6`                          |
 | expoMetro              | `58.1.1`                          |
-| expoMetroConfig        | `58.0.28`                         |
-| hermesCompiler         | `260318099.0.5`                   |
-| hermesSource           | `hermes-v260318099.0.5`           |
+| expoMetroConfig        | `59.0.6`                          |
+| hermesCompiler         | `260318099.0.9`                   |
+| hermesSource           | `hermes-v260318099.0.9`           |
 
 <!-- generated:dependencies:end -->
 

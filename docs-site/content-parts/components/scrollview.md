@@ -1,15 +1,23 @@
 ## Props
 
-`ScrollView` is a QNX copy of React Native 0.88.2's JavaScript component (`packages/react-native-qnx/Libraries/Components/ScrollView/ScrollView.js`; its one functional change is pull-to-refresh: touch detection and mounting the control, see `refreshControl`) over the Fabric `ScrollView` descriptor (`ScrollViewComponentDescriptor`, registered in `vnext/src/runtime/QtReactHost.cpp`). The adapter mounts it as a Qt Quick `Flickable`. The Flickable QML I read is `kScrollViewSource` in `vnext/probes/playground/main.cpp`; other hosts may register their own source, which I did not read.
+`ScrollView` is a QNX copy of React Native 0.89.1's JavaScript component (`packages/react-native-qnx/Libraries/Components/ScrollView/ScrollView.js`; its one functional change is pull-to-refresh: touch detection and mounting the control, see `refreshControl`) over the Fabric `ScrollView` descriptor (`ScrollViewComponentDescriptor`, registered in `vnext/src/runtime/QtReactHost.cpp`). The adapter mounts it as a Qt Quick `Flickable`. The shared Qt host registers the production Flickable in `vnext/src/embed/CoreViewTypes.cpp`.
+
+## Rotary input
+
+For hardware that reports each detent as an Up or Down key pair, configure the Qt host with `-DRNQNX_ENABLE_WHEEL_KEYS=ON` and rebuild. The option defaults to OFF. Use one event source per detent. Mouse wheels already use Qt wheel events.
+
+The first interactive list can claim idle focus. Tap or drag a different list to select it. Each unmodified key press moves the focused ScrollView along its axis by up to 100 logical units or one third of the viewport, whichever is smaller. Auto-repeat and release do not add steps. At the edge the focused list keeps the turn. LegendList uses the same path when backed by this ScrollView. The host must deliver the events to the app window.
+
+## Scroll properties
 
 | Prop                                                                                               | Type     | Status          | Source-backed note                                                                                                                            |
 | -------------------------------------------------------------------------------------------------- | -------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `style`, `contentContainerStyle`                                                                   | style    | supported       | Laid out by Yoga; children go into the Flickable's `contentItem`.                                                                             |
 | `style.backgroundColor`                                                                            | color    | supported       | The QML draws it behind the content (`backgroundColor` property).                                                                             |
-| `horizontal`                                                                                       | boolean  | partial         | JavaScript lays children out in a row. Native reads it only in `scrollToEnd` (`ShadowViewMutationAdapter.cpp:1368-1380`).                     |
+| `horizontal`                                                                                       | boolean  | partial         | JavaScript lays children out in a row. Native sets the Flickable axis.                                                                        |
 | `zoomScale`                                                                                        | number   | partial         | Echoed in scroll events; visible content scale stays 1.                                                                                       |
 | `onScroll`, `onScrollBeginDrag`, `onScrollEndDrag`, `onMomentumScrollBegin`, `onMomentumScrollEnd` | function | supported       | See Events.                                                                                                                                   |
-| `scrollEnabled`                                                                                    | boolean  | ignored         | Not read by the adapter; the QML Flickable keeps its default `interactive`.                                                                   |
+| `scrollEnabled`                                                                                    | boolean  | supported       | Controls the Flickable’s `interactive` property.                                                                                              |
 | `pagingEnabled`                                                                                    | boolean  | ignored         | React Native computes it with `Platform.select` keyed on `ios` and `android`, which returns undefined on `qnx`. Native never reads it either. |
 | `snapToInterval`                                                                                   | number   | ignored         | Passed through as a prop; no native reader.                                                                                                   |
 | `showsVerticalScrollIndicator`, `showsHorizontalScrollIndicator`                                   | boolean  | ignored         | The QML has no scroll bar item at all, so no indicator is drawn for either value.                                                             |
@@ -40,10 +48,9 @@ Yoga collapsed a ScrollView to zero height in an early host test until the app s
 
 ## Unsupported or partial props
 
-What the adapter reads from a ScrollView is two values: `horizontal` (`ShadowViewMutationAdapter.cpp:1375`, in the `scrollToEnd` command) and `zoomScale` (line 915, echoed in scroll events). Nothing else in `BaseScrollViewProps` is read. The QML (`vnext/probes/playground/main.cpp:193-232`) fixes `clip: true` and `boundsBehavior: Flickable.StopAtBounds`, sets no `interactive`, no `flickableDirection`, no snapping and no scroll bar. The host test fixture uses a bare `Flickable { visible: true; clip: true }` (`tests/cpp/QtReactHostHostTest.cpp:104-105`). No test sets any of the props below on a ScrollView.
+`ShadowViewMutationAdapter::applyScrollBehavior` forwards the axis and interaction settings to `QtScrollSnap`. Setting `scrollEnabled={false}` disables drag and wheel handling on that view.
 
-- `scrollEnabled`: ignored. `BaseScrollViewProps::scrollEnabled` defaults to true and has no reader, so `scrollEnabled={false}` leaves the Flickable draggable and wheel-scrollable.
-- `pagingEnabled`: dropped before it reaches native. `ScrollView.js` (React Native 0.88.2, lines 1902-1915) sets it with `Platform.select` over `ios` and `android` only. The QNX `Platform.select` (`packages/react-native-qnx/Libraries/Utilities/Platform.js:65`) falls back to `native` or `default`, and neither key is given, so the value is `undefined`. `snapToInterval`, `snapToOffsets` and `snapToAlignment` pass through unchanged and no native code reads them.
+- `pagingEnabled`: dropped before it reaches native. `ScrollView.js` (React Native 0.89.1, lines 1902-1915) sets it with `Platform.select` over `ios` and `android` only. The QNX `Platform.select` (`packages/react-native-qnx/Libraries/Utilities/Platform.js:65`) falls back to `native` or `default`, and neither key is given, so the value is `undefined`. `snapToInterval`, `snapToOffsets` and `snapToAlignment` pass through unchanged and are read by the native scroll adapter.
 - `showsVerticalScrollIndicator`, `showsHorizontalScrollIndicator`: ignored in both directions. The QML contains no `ScrollBar` or `ScrollIndicator`, so there is no indicator to show or hide.
 - `contentInset`: ignored. No `contentInset` reader exists in `vnext/` for ScrollView (the other hits are in `native/window-chrome`, a different quantity).
 - `bounces`: ignored; the QML sets `StopAtBounds`.

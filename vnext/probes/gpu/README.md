@@ -8,16 +8,16 @@ qualifies the next one. The consumer has its own npm lockfile.
 
 The [existing Pi 400 evidence](../../../docs/v2/webgpu-qnx.md) records a
 Vulkan 1.0.182 driver and a missing system ICD binary. That image cannot
-pass the Vulkan 1.1 checks. Its earlier OpenGL ES Dawn build passed native
+pass the Vulkan 1.4 checks. Its earlier OpenGL ES Dawn build passed native
 render and compute tests. That build used the same Dawn revision, without Graphite.
 Keep the existing scripts/webgpu path for that baseline. Do not stack its
 patch set on this one. The QNX consumer below selects experimental OpenGL ES
 when RNQNX_ENABLE_VULKAN is OFF. This needs a matching EGL-enabled Dawn build.
 Verify Graphite compatibility on the board before relying on it.
 
-For a Vulkan-capable image, start with steps 1 and 2. Qt requests the
-highest loader API up to Vulkan 1.4. The device must separately expose at
-least 1.1 for the pinned Dawn backend. A loader version alone cannot
+For a Vulkan-capable image, start with steps 1 and 2. Qt requests Vulkan 1.4.
+Both the loader and the selected GPU must support 1.4. This is stricter
+than the pinned Dawn backend's 1.1 minimum. A loader version alone cannot
 qualify the graphics driver. See the [December target check](CHECKS.md). The optional
 [Qt Quick 3D diagnostic](quick3d/README.md) is a separate executable.
 It is never linked to the React Native playground.
@@ -57,7 +57,7 @@ cmake --build build/qnx-vulkan-probe --target rnqnx_vulkan_probe
 Use the existing deployment procedure. Record the board, image, driver, Qt
 build and commit. Run vulkaninfo, then rnqnx_vulkan_probe with QSG_INFO=1
 and an external 20-second watchdog. Expect a blue window and a JSON record
-with platform qnx, Vulkan 1.1+ and a frame swap. Exit 2 means scene graph
+with platform qnx, Vulkan 1.4+ and a frame swap. Exit 2 means scene graph
 failure, 3 rejected frame, 4 timeout. A crash or a missing record fails.
 A frame swap is not a physical display measurement. Compare device IDs with
 the next check. Linux is a separate host run. The QNX playground also requests

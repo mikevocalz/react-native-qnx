@@ -16,7 +16,7 @@ const qnxPeerManifest = JSON.parse(
   await readFile(path.join(root, 'packages/expo-modules-core-qnx/package.json'), 'utf8')
 );
 const requiredVersion = qnxPeerManifest.peerDependencies?.['expo-modules-core'];
-if (core.version !== requiredVersion || !core.version.startsWith('58.')) {
+if (core.version !== requiredVersion || !core.version.startsWith('59.')) {
   throw new Error(
     `QNX Expo Modules peer requires ${requiredVersion}; installed expo-modules-core is ${core.version}`
   );

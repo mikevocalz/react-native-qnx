@@ -7,10 +7,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
   message(FATAL_ERROR "HermesQNX.cmake is only for QNX cross-builds")
 endif()
 
-set(RNQNX_HERMES_QNX_TAG "hermes-v260318099.0.5"
+set(RNQNX_HERMES_QNX_TAG "hermes-v260318099.0.9"
   CACHE STRING "Hermes source tag audited for QNX")
 set(RNQNX_HERMES_QNX_SOURCE_DIR
-  "${CMAKE_CURRENT_SOURCE_DIR}/third-party/hermes-260318099.0.5"
+  "${CMAKE_CURRENT_SOURCE_DIR}/third-party/hermes-260318099.0.9"
   CACHE PATH "Patched Hermes source tree for QNX")
 # cmake/toolchains/qnx-8.0.cmake sets QNX_TARGET_ARCH; the aarch64le toolchain
 # behind the qnx-aarch64-* presets sets only CMAKE_SYSTEM_PROCESSOR.

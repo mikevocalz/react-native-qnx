@@ -8,7 +8,7 @@ import {
   classifyPackage,
   driftProblems,
   testCoverage,
-} from '../../scripts/expo-sdk58-support.mjs';
+} from '../../scripts/expo-sdk59-support.mjs';
 
 // Offline: the committed list must match the installed expo's SDK package set,
 // and the classifier must keep its rules. Regenerating needs the network.
@@ -33,7 +33,7 @@ ok(
   committed.packages.find((/** @type {any} */ p) => p.name === 'expo-router').tests.length > 0,
   'expo-router lists its tests'
 );
-const fakeRoot = await mkdtemp(path.join(tmpdir(), 'rnqnx-sdk58-tests-'));
+const fakeRoot = await mkdtemp(path.join(tmpdir(), 'rnqnx-sdk59-tests-'));
 try {
   await mkdir(path.join(fakeRoot, 'tests/js'), { recursive: true });
   await writeFile(
@@ -108,5 +108,5 @@ ok(
   'every row has a reason and version'
 );
 console.log(
-  `Expo SDK 58 support list: ${checks} checks passed (${JSON.stringify(committed.counts)}).`
+  `Expo SDK 59 support list: ${checks} checks passed (${JSON.stringify(committed.counts)}).`
 );

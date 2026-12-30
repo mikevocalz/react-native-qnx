@@ -291,6 +291,8 @@ class Fixture {
     adapter_.mapComponent(
         QStringLiteral("ScrollView"), QStringLiteral("ScrollView"));
     adapter_.mapComponent(
+        QStringLiteral("ScrollContentView"), QStringLiteral("View"));
+    adapter_.mapComponent(
         QStringLiteral("TextInput"), QStringLiteral("TextInput"));
     adapter_.mapComponent(
         QStringLiteral("ActivityIndicatorView"),

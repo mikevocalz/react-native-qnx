@@ -4,7 +4,7 @@ The development client can make its JavaScript debuggable with
 [React Native DevTools](https://reactnative.dev/docs/react-native-devtools),
 the debugger the official platforms use: breakpoints, stepping, the console,
 `Runtime.evaluate`, the Memory and Performance panels, and reload from
-DevTools. It is the same stack as iOS and Android: React Native 0.88.2's
+DevTools. It is the same stack as iOS and Android: React Native 0.89.1's
 `jsinspector-modern` (`HostTarget`, `InstanceTarget`, `RuntimeTarget`, the
 `InspectorPackagerConnection`) and Hermes's CDP agent through
 `HermesRuntimeTargetDelegate`, connected to Metro's inspector proxy at
@@ -69,7 +69,7 @@ same for one device. The page is titled `<app id> (<host name>)`.
 
 | Feature                                      | State                                                                                                                                                       |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page listed by Metro, DevTools opens         | Implemented; checked against `@react-native/dev-middleware` 0.88.2 without a runtime (see Evidence)                                                         |
+| Page listed by Metro, DevTools opens         | Implemented; checked against `@react-native/dev-middleware` 0.89.1 without a runtime (see Evidence)                                                         |
 | Reload from DevTools                         | Implemented: `Page.reload` reaches `onReload`, and the playground reloads as for `r` (that wiring is syntax-checked only)                                   |
 | Breakpoints, stepping, console, evaluate     | Wired to Hermes's CDP agent (`HermesRuntimeTargetDelegate`); not yet run with Hermes                                                                        |
 | "Paused in debugger" banner                  | Shown in the development client's banner. With JavaScript on the GUI thread (the default) the window cannot draw while paused, so the banner is not seen    |
@@ -124,7 +124,7 @@ unless the dev server is `https://`.
 On 2026-12-24, on a Linux host with Qt 6.4 (below the 6.12 floor, so in a
 scratch copy, never in the repository build):
 
-- `qnx_inspector_host_test` built against React Native 0.88.2's real
+- `qnx_inspector_host_test` built against React Native 0.89.1's real
   `jsinspector-modern` (Debug, so with the debugger compiled in) and passed,
   also under AddressSanitizer with leak detection and UndefinedBehaviorSanitizer.
   It covers the device URL and id, getPages, connect and disconnect,
@@ -132,7 +132,7 @@ scratch copy, never in the repository build):
   `Overlay.setPausedInDebuggerMessage`, errors for unimplemented methods,
   malformed proxy input, reconnecting after the proxy drops the socket,
   teardown with a session open, and the WebSocket adapter on its own.
-- A scratch program ran `QnxInspector` against React Native 0.88.2's real
+- A scratch program ran `QnxInspector` against React Native 0.89.1's real
   inspector proxy (`@react-native/dev-middleware`): the page appeared in
   `/json/list` with `nativePageReloads`, a frontend connection through
   `/inspector/debug` received `ReactNativeApplication.metadataUpdated`,
@@ -149,5 +149,5 @@ scratch copy, never in the repository build):
 - `ReactCommon/jsinspector-modern/HostTarget.h`, `InstanceTarget.h`,
   `RuntimeTarget.h`, `InspectorPackagerConnection.h` and
   `ReactCommon/hermes/inspector-modern/chrome/HermesRuntimeTargetDelegate.h`
-  in the installed `react-native` 0.88.2 package
+  in the installed `react-native` 0.89.1 package
 - [Development workflow](dev-workflow.md)

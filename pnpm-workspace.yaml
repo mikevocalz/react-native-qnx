@@ -21,18 +21,15 @@ overrides:
   '@expo/cli>compression': 1.8.2
   'react-devtools-core>shell-quote': 1.12.0
   'nitrogen>zod': 4.6.6
-  'glob>minimatch': 11.0.25
   '@expo/fingerprint>minimatch': 11.0.25
   '@ts-morph/common>minimatch': 11.0.25
   'eslint>minimatch': 11.0.25
   '@eslint/config-array>minimatch': 11.0.25
   '@typescript-eslint/typescript-estree>minimatch': 11.0.25
-  'glob': 14.0.3
   'cross-spawn@7': 7.1.1
   'terser@5': 5.51.3
   'ws@7': 7.5.14
   'ws@8': 8.23.0
-  'node-forge': 1.5.0
   # GHSA-rwwr-mcmf-whxp: plist below 5.0.1 recurses without a limit in its
   # binary parser. xcode -> simple-plist still asks for ^3, and simple-plist's
   # require('plist') loads the ESM 5.x line through Node's require(esm).
@@ -43,9 +40,9 @@ overrides:
   # helper css-select 5's default adapter calls. css-select 7 takes domutils 4
   # and keeps the adapter interface react-native-svg passes in.
   'react-native-svg>css-select': 7.0.0
-  # Exact pin: patches/expo-modules-autolinking@58.1.0.patch must apply, and pnpm
+  # Exact pin: patches/expo-modules-autolinking@59.0.7.patch must apply, and pnpm
   # rejects a patch whose version is not installed.
-  'expo-modules-autolinking': 58.1.0
+  'expo-modules-autolinking': 59.0.7
 
 # Do not suppress moderate-or-higher advisories. The source-verified braces
 # backport below is the sole separately documented exception.
@@ -53,4 +50,4 @@ overrides:
 patchedDependencies:
   nitro-core@1.0.0-nightly.145.g8bde43445887: patches/nitro-core@1.0.0-nightly.145.g8bde43445887.patch
   braces@3.0.3: patches/braces@3.0.3.patch
-  expo-modules-autolinking@58.1.0: patches/expo-modules-autolinking@58.1.0.patch
+  expo-modules-autolinking@59.0.7: patches/expo-modules-autolinking@59.0.7.patch

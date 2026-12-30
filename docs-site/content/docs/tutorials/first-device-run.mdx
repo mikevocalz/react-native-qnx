@@ -30,7 +30,7 @@ That screenshot is from the run 2 receipt. It is what step 7 should leave you wi
 | Node, pnpm     | 26 or newer, 12.26.0           | On the build host.                                                                                                               |
 | CMake, Ninja   | 3.31.9 or newer, 1.11 or newer | `pnpm qnx doctor` checks both.                                                                                                   |
 | Qt for QNX     | 6.12.0                         | Public-source build from [`scripts/qt-public/`](https://github.com/mikevocalz/react-native-qnx/tree/main/scripts/qt-public).     |
-| Hermes for QNX | `hermes-v260318099.0.5`        | `pnpm hermes:qnx:prepare`, `pnpm hermes:qnx:configure`, then `cmake --build build/hermes-qnx-aarch64 --target hermesvmlean jsi`. |
+| Hermes for QNX | `hermes-v260318099.0.9`        | `pnpm hermes:qnx:prepare`, `pnpm hermes:qnx:configure`, then `cmake --build build/hermes-qnx-aarch64 --target hermesvmlean jsi`. |
 | The board      | Pi 400, custom image           | Reachable over SSH as `qnxuser`. The recorded runs used a USB Ethernet link, board `192.168.2.2`.                                |
 
 A Mac is a fine place to edit and run the host render from the [quick start](/docs/tutorials/quick-start). QNX builds run on the Ubuntu host. The repository's own Mac setup does that inside a Colima container named `qnx805-build`. See [cross-build](/docs/how-to/cross-build).
@@ -100,7 +100,7 @@ pnpm qnx project build-native --project apps/component-gallery --window-chrome \
   --qt "$QT_PUBLIC_BUILD/qnx-build/qtbase" --qt-host "$QT_PUBLIC_BUILD/host-build/qtbase"
 ```
 
-`$HERMESC` is the `hermesc` from the pinned `hermes-compiler@260318099.0.5` package. The bytecode must come from the same Hermes version as `libhermesvmlean.so` on the board. The `hermesc` that the host build makes in `build/playground/bin/` is the same Hermes source, and it compiled a 724 KB sample bundle to 1 MB of bytecode, which the host renderer then loaded and drew, on a Mac with exit 0. That is a host check only.
+`$HERMESC` is the `hermesc` from the pinned `hermes-compiler@260318099.0.9` package. The bytecode must come from the same Hermes version as `libhermesvmlean.so` on the board. The `hermesc` that the host build makes in `build/playground/bin/` is the same Hermes source, and it compiled a 724 KB sample bundle to 1 MB of bytecode, which the host renderer then loaded and drew, on a Mac with exit 0. That is a host check only.
 
 What you should see: an executable named after the app id, `app.bundle.js` and `icons/` under `apps/component-gallery/build/qnx/native/consumer/qnx/org.rnqnx.showcase/`.
 

@@ -367,8 +367,9 @@ ViewStyle toViewStyle(const ShadowView& view) {
   if (viewProps->accessibilityState.has_value()) {
     style.accessibilityStateDisabled =
         viewProps->accessibilityState->disabled;
+    // RN 0.89 made `selected` optional; the QNX style keeps a plain bool.
     style.accessibilityStateSelected =
-        viewProps->accessibilityState->selected;
+        viewProps->accessibilityState->selected.value_or(false);
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
     style.accessibilityStateCheckable = viewProps->accessibilityState->checked != facebook::react::AccessibilityState::None;
     style.accessibilityStateMixed = viewProps->accessibilityState->checked == facebook::react::AccessibilityState::Mixed;
@@ -382,8 +383,10 @@ ViewStyle toViewStyle(const ShadowView& view) {
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   // Role::None is both "unset" and role="none"; either way accessibilityRole
   // decides, as RCTViewComponentView does.
-  if (viewProps->role != facebook::react::Role::None) {
-    style.role = QString::fromStdString(facebook::react::toString(viewProps->role));
+  // RN 0.89 made `role` optional; unset keeps the accessibilityRole fallback.
+  if (viewProps->role.has_value() &&
+      *viewProps->role != facebook::react::Role::None) {
+    style.role = QString::fromStdString(facebook::react::toString(*viewProps->role));
   }
   style.accessibilityValueMin = viewProps->accessibilityValue.min;
   style.accessibilityValueMax = viewProps->accessibilityValue.max;
