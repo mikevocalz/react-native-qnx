@@ -168,7 +168,7 @@ class ShadowViewMutationAdapter {
 #endif
   QHash<QString, QString> componentTypes_;
   /// Tags whose scroll signals are already connected, so a second Update does
-  /// not attach a duplicate handler.
+  /// not attach a duplicate handler. Cleared when the view is deleted.
   QSet<Tag> scrollConnected_;
   /// Each ScrollView's onScroll rate limiter, so prop updates can change it.
   QHash<Tag, QPointer<QtScrollEventThrottle>> scrollThrottles_;
