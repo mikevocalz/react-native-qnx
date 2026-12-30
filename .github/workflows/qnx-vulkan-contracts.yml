@@ -16,8 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Probe runner image for Vulkan headers
-        run: dpkg -s libvulkan-dev | head -3 || true; ls -l /usr/include/vulkan/vulkan.h /usr/include/vulkan/vulkan_screen.h
+      - run: sudo apt-get install -y --no-install-recommends libvulkan-dev
       - run: |
           g++ -std=c++17 -Wall -Wextra -Werror vnext/probes/gpu/VerdictTest.cpp -o /tmp/verdict
           /tmp/verdict
