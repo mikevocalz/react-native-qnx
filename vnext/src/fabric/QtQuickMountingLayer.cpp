@@ -118,6 +118,12 @@ QQuickItem* QtQuickMountingLayer::itemForTag(Tag tag) const {
   return items_.value(tag, MountedItem{}).item;
 }
 
+bool QtQuickMountingLayer::isMounted(const QQuickItem* item) const {
+  // QSet<QQuickItem*> is keyed on the non-const pointer; the lookup only
+  // compares addresses.
+  return mountedPointers_.contains(const_cast<QQuickItem*>(item));
+}
+
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
 bool QtQuickMountingLayer::isGenericView(Tag tag) const {
   const auto mounted = items_.constFind(tag);
