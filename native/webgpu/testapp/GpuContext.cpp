@@ -1,4 +1,5 @@
 #include "GpuContext.h"
+#include "ScreenWindow.h"
 
 #include <mutex>
 
@@ -53,7 +54,8 @@ std::string toString(wgpu::StringView view) {
 
 }  // namespace
 
-std::unique_ptr<GpuContext> GpuContext::create(BackendChoice backend, std::string& error) {
+std::unique_ptr<GpuContext> GpuContext::create(BackendChoice backend, std::string& error,
+                                               const ScreenWindow* window) {
   std::unique_ptr<GpuContext> context(new GpuContext());
   context->state_ = std::make_shared<SharedState>();
 
@@ -71,8 +73,33 @@ std::unique_ptr<GpuContext> GpuContext::create(BackendChoice backend, std::strin
   }
 
   wgpu::RequestAdapterOptions options{};
-  options.backendType =
-      backend == BackendChoice::OpenGLES ? wgpu::BackendType::OpenGLES : wgpu::BackendType::Null;
+  switch (backend) {
+    case BackendChoice::OpenGLES: options.backendType = wgpu::BackendType::OpenGLES; break;
+    case BackendChoice::Vulkan: options.backendType = wgpu::BackendType::Vulkan; break;
+    case BackendChoice::Null: options.backendType = wgpu::BackendType::Null; break;
+  }
+  if (window) {
+#if defined(__QNX__)
+    if (backend != BackendChoice::Vulkan || !window->usesVulkan()) {
+      error = "expected a Vulkan Screen window";
+      return nullptr;
+    }
+    wgpu::SurfaceSourceQNXScreenWindow source{};
+    source.context = window->nativeContext();
+    source.window = window->nativeHandle();
+    wgpu::SurfaceDescriptor descriptor{};
+    descriptor.nextInChain = &source;
+    context->screenSurface_ = context->instance_.CreateSurface(&descriptor);
+    if (!context->screenSurface_) {
+      error = "could not create the Vulkan Screen surface";
+      return nullptr;
+    }
+    options.compatibleSurface = context->screenSurface_;
+#else
+    error = "Vulkan Screen presentation is only available on QNX";
+    return nullptr;
+#endif
+  }
   // Dawn's OpenGL ES backend only offers the WebGPU compatibility feature level.
   options.featureLevel = backend == BackendChoice::OpenGLES ? wgpu::FeatureLevel::Compatibility
                                                             : wgpu::FeatureLevel::Core;
@@ -105,6 +132,14 @@ std::unique_ptr<GpuContext> GpuContext::create(BackendChoice backend, std::strin
     return nullptr;
   }
   context->adapter_ = std::move(adapterResult->adapter);
+  if (backend == BackendChoice::Vulkan) {
+    wgpu::AdapterInfo info{};
+    context->adapter_.GetInfo(&info);
+    if (info.backendType != wgpu::BackendType::Vulkan || info.adapterType == wgpu::AdapterType::CPU) {
+      error = "expected a hardware Vulkan adapter";
+      return nullptr;
+    }
+  }
   if (!context->requestDevice(error)) return nullptr;
   return context;
 }

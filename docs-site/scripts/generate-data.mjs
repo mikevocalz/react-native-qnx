@@ -271,14 +271,14 @@ componentPages['content/docs/reference/components/meta.json'] =
     2
   ) + '\n';
 
-// Expo SDK 58 capability table, rendered by the same function that writes
-// docs/expo-delivery/sdk58-capability-table.md.
-const expoSupportPath = 'docs/expo-delivery/sdk58-support.json';
+// Expo SDK 59 capability table, rendered by the same function that writes
+// docs/expo-delivery/sdk59-capability-table.md.
+const expoSupportPath = 'docs/expo-delivery/sdk59-support.json';
 const expoSupport = JSON.parse(readFileSync(join(repo, expoSupportPath), 'utf8'));
 const expoCapabilityPage = [
   '---',
   'title: Expo package capabilities',
-  'description: Per-package capability of the Expo SDK 58 packages on QNX, generated from the support list.',
+  'description: Per-package capability of the Expo SDK 59 packages on QNX, generated from the support list.',
   '---',
   '',
   renderCapabilityTable(expoSupport, {

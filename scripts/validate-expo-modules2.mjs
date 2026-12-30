@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Expo Modules SDK58 JSI bridge and API 2.0 readiness check.
-// Requires a genuine frozen Expo SDK58 install. This verifies the npm package
+// Expo Modules SDK59 JSI bridge and API 2.0 readiness check.
+// Requires a genuine frozen Expo SDK59 install. This verifies the npm package
 // source/API contract, not a QNX hardware or Swift/Kotlin v2 runtime.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -13,7 +13,7 @@ const expoRequire = createRequire(expoPath);
 const modulesPath = expoRequire.resolve('expo-modules-core/package.json');
 const modules = JSON.parse(await readFile(modulesPath, 'utf8'));
 
-assert.equal(Number(modules.version.split('.')[0]), 58, 'SDK 58 Expo Modules Core required');
+assert.equal(Number(modules.version.split('.')[0]), 59, 'SDK 59 Expo Modules Core required');
 
 const root = path.dirname(modulesPath);
 const contract = await readFile(path.join(root, 'src/requireNativeModule.ts'), 'utf8');

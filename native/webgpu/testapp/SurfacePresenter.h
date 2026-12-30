@@ -31,6 +31,9 @@ class SurfacePresenter {
   // Renders one frame, reads the surface texture back before presenting and
   // returns it in `pixels`. Returns false on any failure.
   bool drawFrame(wgpu::Color clear, bool triangle, Image& pixels, std::string& error);
+#ifdef RNQNX_SKIA_GRAPHITE
+  bool drawGraphiteFrame(Image& pixels, std::string& error);
+#endif
 
   uint32_t width() const { return width_; }
   uint32_t height() const { return height_; }

@@ -14,7 +14,7 @@ lists each change with its reference, starting files, skills and finish line.
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Create an app   | Works from a checkout. `npm create @rn-qnx/app` is a 404: the npm organization does not exist                                                                       |
 | Install         | Works with pnpm only, because the app carries reviewed patches to `nitro-core`, `braces` and `expo-modules-autolinking`                                             |
-| Get a runner    | Fails. The published set, `runners-0.1.0-rc.1`, is React Native 0.88.1 and Nitro nightly 141; new apps are 0.88.2 and nightly 145, and the CLI refuses the mismatch |
+| Get a runner    | Fails. The published set, `runners-0.1.0-rc.1`, is React Native 0.88.1 and Nitro nightly 141; new apps are 0.89.1 and nightly 145, and the CLI refuses the mismatch |
 | See the app     | Works on a Linux computer with a current CI runner and [#341](https://github.com/mikevocalz/react-native-qnx/pull/341), Fast Refresh included                       |
 | First screen    | Opens with a warning: the runner has no `ExponentConstants` module                                                                                                  |
 | Run on a Pi 400 | Works with a matching runner. `rnqnx run qnx` itself has no recorded board run ([ADR-0026](../adr/0026-expo-commands-for-out-of-tree-platforms.md))                 |
@@ -55,7 +55,7 @@ Everything else can be built in pull requests. These two hold back every new use
 
 ## Where QNX stands against the references
 
-React Native versions are npm's `latest` on 2026-12-25. QNX pins 0.88.2, which is
+React Native versions are npm's `latest` on 2026-12-25. QNX pins 0.89.1, which is
 newer than macOS (0.83.2) and Windows (0.85.4) and one minor behind tvOS
 (0.89.0-0) and React Native (0.89.1).
 

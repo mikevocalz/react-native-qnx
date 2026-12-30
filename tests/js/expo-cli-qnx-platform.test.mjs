@@ -7,7 +7,7 @@ import path from 'node:path';
 // HTTP 500 "No support package is known for platform "qnx"". Expo CLI asks
 // expo-modules-autolinking for the React Native host package of every Metro platform on each
 // resolve, and 58.1.0 hard-codes the platforms it knows in a switch with no registration hook.
-// patches/expo-modules-autolinking@58.1.0.patch adds qnx and marathon; this test fails on the
+// patches/expo-modules-autolinking@59.0.7.patch adds qnx and marathon; this test fails on the
 // unpatched package.
 
 const root = process.cwd();
@@ -15,7 +15,7 @@ const appRequire = createRequire(path.join(root, 'apps', 'expo-router-example', 
 const expoRequire = createRequire(appRequire.resolve('expo/package.json'));
 const autolinkingManifest = expoRequire.resolve('expo-modules-autolinking/package.json');
 const { version } = JSON.parse(await readFile(autolinkingManifest, 'utf8'));
-assert.equal(version, '58.1.0', 'the patch targets exactly expo-modules-autolinking@58.1.0');
+assert.equal(version, '59.0.7', 'the patch targets exactly expo-modules-autolinking@59.0.7');
 
 // Same entry point Expo CLI uses (`expo/internal/unstable-autolinking-exports`).
 const { getSupportPackageForPlatform } = appRequire('expo/internal/unstable-autolinking-exports');
@@ -36,8 +36,8 @@ assert.throws(
 const workspace = await readFile(path.join(root, 'pnpm-workspace.yaml'), 'utf8');
 assert.match(
   workspace,
-  /^ {2}expo-modules-autolinking@58\.1\.0: patches\/expo-modules-autolinking@58\.1\.0\.patch$/m
+  /^ {2}expo-modules-autolinking@59\.0\.7: patches\/expo-modules-autolinking@59\.0\.7\.patch$/m
 );
-assert.match(workspace, /^ {2}'expo-modules-autolinking': 58\.1\.0$/m);
+assert.match(workspace, /^ {2}'expo-modules-autolinking': 59\.0\.7$/m);
 
 console.log('expo-cli-qnx-platform: ok');

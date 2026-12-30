@@ -1,0 +1,283 @@
+diff --git a/src/dawn/common/vulkan_platform.h b/src/dawn/common/vulkan_platform.h
+index dbab8fadd..b3389d488 100644
+--- a/src/dawn/common/vulkan_platform.h
++++ b/src/dawn/common/vulkan_platform.h
+@@ -186,6 +186,10 @@ const HandleType* AsVkArray(const detail::VkHandle<Tag, HandleType>* handle) {
+ #endif
+ #endif  // DAWN_PLATFORM_IS(FUCHSIA)
+ 
++#if DAWN_PLATFORM_IS(QNX) && !defined(VK_USE_PLATFORM_SCREEN_QNX)
++#define VK_USE_PLATFORM_SCREEN_QNX
++#endif
++
+ // The actual inclusion of vulkan.h!
+ #define VK_NO_PROTOTYPES
+ #include <vulkan/vulkan.h>
+diff --git a/src/dawn/dawn.json b/src/dawn/dawn.json
+index 7ef401365..b44fb1ee5 100644
+--- a/src/dawn/dawn.json
++++ b/src/dawn/dawn.json
+@@ -4036,6 +4036,16 @@
+             {"name": "window", "type": "uint64_t"}
+         ]
+     },
++    "surface source QNX screen window": {
++        "category": "structure",
++        "chained": "in",
++        "chain roots": ["surface descriptor"],
++        "tags": ["dawn", "native"],
++        "members": [
++            {"name": "context", "type": "void", "annotation": "*"},
++            {"name": "window", "type": "void", "annotation": "*"}
++        ]
++    },
+     "surface source wayland surface": {
+         "category": "structure",
+         "chained": "in",
+@@ -4214,7 +4224,8 @@
+             {"value": 83, "name": "dawn shader source SPIRV", "tags": ["dawn"]},
+             {"value": 84, "name": "shared buffer memory host pointer descriptor", "tags": ["dawn", "native"]},
+             {"value": 85, "name": "request adapter options vulkan UUIDs", "tags": ["dawn", "native"]},
+-            {"value": 86, "name": "adapter properties vulkan UUIDs", "tags": ["dawn", "native"]}
++            {"value": 86, "name": "adapter properties vulkan UUIDs", "tags": ["dawn", "native"]},
++            {"value": 87, "name": "surface source QNX screen window", "tags": ["dawn", "native"]}
+         ]
+     },
+     "texture": {
+diff --git a/src/dawn/native/Surface.cpp b/src/dawn/native/Surface.cpp
+index 9085c52ef..1ede52e5d 100644
+--- a/src/dawn/native/Surface.cpp
++++ b/src/dawn/native/Surface.cpp
+@@ -67,6 +67,9 @@ absl::FormatConvertResult<absl::FormatConversionCharSet::kString> AbslFormatConv
+         case Surface::Type::MetalLayer:
+             s->Append("MetalLayer");
+             break;
++        case Surface::Type::QNXScreenWindow:
++            s->Append("QNXScreenWindow");
++            break;
+         case Surface::Type::WaylandSurface:
+             s->Append("WaylandSurface");
+             break;
+@@ -116,7 +119,8 @@ ResultOrValError<UnpackedPtr<SurfaceDescriptor>> ValidateSurfaceDescriptor(
+                   Branch<SurfaceSourceWindowsHWND>, Branch<SurfaceDescriptorFromWindowsCoreWindow>,
+                   Branch<SurfaceDescriptorFromWindowsUWPSwapChainPanel>,
+                   Branch<SurfaceDescriptorFromWindowsWinUISwapChainPanel>,
+-                  Branch<SurfaceSourceXlibWindow>, Branch<SurfaceSourceWaylandSurface>>()));
++                  Branch<SurfaceSourceXlibWindow>, Branch<SurfaceSourceWaylandSurface>,
++                  Branch<SurfaceSourceQNXScreenWindow>>()));
+     switch (type) {
+ // react-native-qnx: on QNX the SurfaceSourceAndroidNativeWindow::window member carries a
+ // screen_window_t (the EGLNativeWindowType of the QNX EGL implementation).
+@@ -179,6 +183,15 @@ ResultOrValError<UnpackedPtr<SurfaceDescriptor>> ValidateSurfaceDescriptor(
+             return descriptor;
+         }
+ #endif  // defined(DAWN_USE_WINDOWS_UI)
++#if DAWN_PLATFORM_IS(QNX) && defined(DAWN_ENABLE_BACKEND_VULKAN)
++        case wgpu::SType::SurfaceSourceQNXScreenWindow: {
++            auto* subDesc = descriptor.Get<SurfaceSourceQNXScreenWindow>();
++            DAWN_ASSERT(subDesc != nullptr);
++            DAWN_INVALID_IF(subDesc->context == nullptr, "QNX Screen context is not set.");
++            DAWN_INVALID_IF(subDesc->window == nullptr, "QNX Screen window is not set.");
++            return descriptor;
++        }
++#endif
+ #if defined(DAWN_USE_WAYLAND)
+         case wgpu::SType::SurfaceSourceWaylandSurface: {
+             auto* subDesc = descriptor.Get<SurfaceSourceWaylandSurface>();
+@@ -308,7 +321,8 @@ Surface::Surface(InstanceBase* instance, const UnpackedPtr<SurfaceDescriptor>& d
+                 Branch<SurfaceSourceWindowsHWND>, Branch<SurfaceDescriptorFromWindowsCoreWindow>,
+                 Branch<SurfaceDescriptorFromWindowsUWPSwapChainPanel>,
+                 Branch<SurfaceDescriptorFromWindowsWinUISwapChainPanel>,
+-                Branch<SurfaceSourceXlibWindow>, Branch<SurfaceSourceWaylandSurface>>()
++                Branch<SurfaceSourceXlibWindow>, Branch<SurfaceSourceWaylandSurface>,
++                Branch<SurfaceSourceQNXScreenWindow>>()
+             .AcquireSuccess();
+     switch (type) {
+         case wgpu::SType::SurfaceSourceAndroidNativeWindow: {
+@@ -350,6 +364,13 @@ Surface::Surface(InstanceBase* instance, const UnpackedPtr<SurfaceDescriptor>& d
+             break;
+         }
+ #endif  // defined(DAWN_USE_WINDOWS_UI)
++        case wgpu::SType::SurfaceSourceQNXScreenWindow: {
++            auto* subDesc = descriptor.Get<SurfaceSourceQNXScreenWindow>();
++            mType = Type::QNXScreenWindow;
++            mQNXScreenContext = subDesc->context;
++            mQNXScreenWindow = subDesc->window;
++            break;
++        }
+         case wgpu::SType::SurfaceSourceWaylandSurface: {
+             auto* subDesc = descriptor.Get<SurfaceSourceWaylandSurface>();
+             mType = Type::WaylandSurface;
+@@ -405,6 +426,16 @@ void* Surface::GetMetalLayer() const {
+     return mMetalLayer;
+ }
+ 
++void* Surface::GetQNXScreenContext() const {
++    DAWN_CHECK(mType == Type::QNXScreenWindow);
++    return mQNXScreenContext;
++}
++
++void* Surface::GetQNXScreenWindow() const {
++    DAWN_CHECK(mType == Type::QNXScreenWindow);
++    return mQNXScreenWindow;
++}
++
+ void* Surface::GetWaylandDisplay() const {
+     DAWN_CHECK(mType == Type::WaylandSurface);
+     return mWaylandDisplay;
+diff --git a/src/dawn/native/Surface.h b/src/dawn/native/Surface.h
+index 04c54f77d..98ed797c8 100644
+--- a/src/dawn/native/Surface.h
++++ b/src/dawn/native/Surface.h
+@@ -80,6 +80,7 @@ class Surface final : public ErrorMonad {
+         AndroidWindow,
+         MetalLayer,
+         WaylandSurface,
++        QNXScreenWindow,
+         WindowsHWND,
+         WindowsCoreWindow,
+         WindowsUWPSwapChainPanel,
+@@ -96,6 +97,10 @@ class Surface final : public ErrorMonad {
+     // Valid to call if the type is Android
+     void* GetAndroidNativeWindow() const;
+ 
++    // Borrowed Screen objects must outlive the surface and its swapchain.
++    void* GetQNXScreenContext() const;
++    void* GetQNXScreenWindow() const;
++
+     // Valid to call if the type is WaylandSurface
+     void* GetWaylandDisplay() const;
+     void* GetWaylandSurface() const;
+@@ -167,6 +172,10 @@ class Surface final : public ErrorMonad {
+     // ANativeWindow
+     raw_ptr<void> mAndroidNativeWindow = nullptr;
+ 
++    // QNX Screen
++    raw_ptr<void> mQNXScreenContext = nullptr;
++    raw_ptr<void> mQNXScreenWindow = nullptr;
++
+     // Wayland
+     raw_ptr<void> mWaylandDisplay = nullptr;
+     raw_ptr<void> mWaylandSurface = nullptr;
+diff --git a/src/dawn/native/vulkan/SwapChainVk.cpp b/src/dawn/native/vulkan/SwapChainVk.cpp
+index e08cc728b..842d05eb4 100644
+--- a/src/dawn/native/vulkan/SwapChainVk.cpp
++++ b/src/dawn/native/vulkan/SwapChainVk.cpp
+@@ -702,6 +702,24 @@ ResultOrUnknownError<VkSurfaceKHR> CreateVulkanSurface(InstanceBase* instance,
+ 
+ #endif  // DAWN_PLATFORM_IS(ANDROID)
+ 
++#if defined(VK_USE_PLATFORM_SCREEN_QNX)
++        case Surface::Type::QNXScreenWindow: {
++            if (!info.HasExt(InstanceExt::QNXScreenSurface)) {
++                break;
++            }
++            VkScreenSurfaceCreateInfoQNX createInfo = {};
++            createInfo.sType = VK_STRUCTURE_TYPE_SCREEN_SURFACE_CREATE_INFO_QNX;
++            createInfo.context = static_cast<struct _screen_context*>(surface->GetQNXScreenContext());
++            createInfo.window = static_cast<struct _screen_window*>(surface->GetQNXScreenWindow());
++
++            VkSurfaceKHR vkSurface = VK_NULL_HANDLE;
++            DAWN_TRY(CheckVkSuccess(
++                fn.CreateScreenSurfaceQNX(vkInstance, &createInfo, nullptr, &*vkSurface),
++                "CreateScreenSurfaceQNX"));
++            return vkSurface;
++        }
++#endif
++
+ #if defined(DAWN_USE_WAYLAND)
+         case Surface::Type::WaylandSurface: {
+             if (info.HasExt(InstanceExt::WaylandSurface)) {
+diff --git a/src/dawn/native/vulkan/VulkanExtensions.cpp b/src/dawn/native/vulkan/VulkanExtensions.cpp
+index 2e4be1b9f..ac6d41bf5 100644
+--- a/src/dawn/native/vulkan/VulkanExtensions.cpp
++++ b/src/dawn/native/vulkan/VulkanExtensions.cpp
+@@ -45,6 +45,7 @@ static constexpr std::array<InstanceExtInfo, kInstanceExtCount> sInstanceExtInfo
+     {InstanceExt::FuchsiaImagePipeSurface, "VK_FUCHSIA_imagepipe_surface"},
+     {InstanceExt::MetalSurface, "VK_EXT_metal_surface"},
+     {InstanceExt::WaylandSurface, "VK_KHR_wayland_surface"},
++    {InstanceExt::QNXScreenSurface, "VK_QNX_screen_surface"},
+     {InstanceExt::Win32Surface, "VK_KHR_win32_surface"},
+     {InstanceExt::XcbSurface, "VK_KHR_xcb_surface"},
+     {InstanceExt::XlibSurface, "VK_KHR_xlib_surface"},
+@@ -95,6 +96,12 @@ InstanceExtSet EnsureDependencies(const InstanceExtSet& advertisedExts) {
+                 hasDependencies = true;
+                 break;
+ 
++            case InstanceExt::QNXScreenSurface:
++#if DAWN_PLATFORM_IS(QNX)
++                hasDependencies = HasDep(InstanceExt::Surface);
++#endif
++                break;
++
+             case InstanceExt::AndroidSurface:
+             case InstanceExt::FuchsiaImagePipeSurface:
+             case InstanceExt::MetalSurface:
+diff --git a/src/dawn/native/vulkan/VulkanExtensions.h b/src/dawn/native/vulkan/VulkanExtensions.h
+index eafb86872..89cfaafee 100644
+--- a/src/dawn/native/vulkan/VulkanExtensions.h
++++ b/src/dawn/native/vulkan/VulkanExtensions.h
+@@ -43,6 +43,7 @@ enum class InstanceExt : uint32_t {
+     FuchsiaImagePipeSurface,
+     MetalSurface,
+     WaylandSurface,
++    QNXScreenSurface,
+     Win32Surface,
+     XcbSurface,
+     XlibSurface,
+diff --git a/src/dawn/native/vulkan/VulkanFunctions.cpp b/src/dawn/native/vulkan/VulkanFunctions.cpp
+index 1406c7633..007672585 100644
+--- a/src/dawn/native/vulkan/VulkanFunctions.cpp
++++ b/src/dawn/native/vulkan/VulkanFunctions.cpp
+@@ -173,6 +173,12 @@ MaybeError VulkanFunctions::LoadInstanceProcs(VkInstance instance,
+     }
+ #endif  // defined(DAWN_ENABLE_BACKEND_METAL)
+ 
++#if defined(VK_USE_PLATFORM_SCREEN_QNX)
++    if (globalInfo.HasExt(InstanceExt::QNXScreenSurface)) {
++        GET_INSTANCE_PROC(CreateScreenSurfaceQNX);
++    }
++#endif
++
+ #if defined(DAWN_USE_WAYLAND)
+     if (globalInfo.HasExt(InstanceExt::WaylandSurface)) {
+         GET_INSTANCE_PROC(CreateWaylandSurfaceKHR);
+diff --git a/src/dawn/native/vulkan/VulkanFunctions.h b/src/dawn/native/vulkan/VulkanFunctions.h
+index 5f50822de..35a83c984 100644
+--- a/src/dawn/native/vulkan/VulkanFunctions.h
++++ b/src/dawn/native/vulkan/VulkanFunctions.h
+@@ -166,6 +166,10 @@ struct VulkanFunctions {
+     VkFn<PFN_vkCreateMetalSurfaceEXT> CreateMetalSurfaceEXT = nullptr;
+ #endif  // defined(DAWN_ENABLE_BACKEND_METAL)
+ 
++#if defined(VK_USE_PLATFORM_SCREEN_QNX)
++    VkFn<PFN_vkCreateScreenSurfaceQNX> CreateScreenSurfaceQNX = nullptr;
++#endif
++
+ #if defined(DAWN_USE_WAYLAND)
+     // KHR_wayland_surface
+     VkFn<PFN_vkCreateWaylandSurfaceKHR> CreateWaylandSurfaceKHR = nullptr;
+diff --git a/src/dawn/native/webgpu/SwapChainWGPU.cpp b/src/dawn/native/webgpu/SwapChainWGPU.cpp
+index 570607892..8570ab912 100644
+--- a/src/dawn/native/webgpu/SwapChainWGPU.cpp
++++ b/src/dawn/native/webgpu/SwapChainWGPU.cpp
+@@ -56,6 +56,7 @@ ResultOrError<WGPUSurface> CreateWGPUSurface(const DawnProcTable& procs,
+     WGPUSurfaceSourceMetalLayer metalDesc = WGPU_SURFACE_SOURCE_METAL_LAYER_INIT;
+     WGPUSurfaceSourceWindowsHWND hwndDesc = WGPU_SURFACE_SOURCE_WINDOWS_HWND_INIT;
+     WGPUSurfaceSourceWaylandSurface waylandDesc = WGPU_SURFACE_SOURCE_WAYLAND_SURFACE_INIT;
++    WGPUSurfaceSourceQNXScreenWindow screenDesc = WGPU_SURFACE_SOURCE_QNX_SCREEN_WINDOW_INIT;
+     WGPUSurfaceSourceXlibWindow xlibDesc = WGPU_SURFACE_SOURCE_XLIB_WINDOW_INIT;
+     WGPUSurfaceDescriptorFromWindowsCoreWindow coreWindowDesc =
+         WGPU_SURFACE_DESCRIPTOR_FROM_WINDOWS_CORE_WINDOW_INIT;
+@@ -96,6 +97,11 @@ ResultOrError<WGPUSurface> CreateWGPUSurface(const DawnProcTable& procs,
+             winuiDesc.swapChainPanel = surface->GetWinUISwapChainPanel();
+             descriptor.nextInChain = &winuiDesc.chain;
+             break;
++        case Surface::Type::QNXScreenWindow:
++            screenDesc.context = surface->GetQNXScreenContext();
++            screenDesc.window = surface->GetQNXScreenWindow();
++            descriptor.nextInChain = &screenDesc.chain;
++            break;
+         case Surface::Type::WaylandSurface:
+             waylandDesc.chain.sType = WGPUSType_SurfaceSourceWaylandSurface;
+             waylandDesc.display = surface->GetWaylandDisplay();

@@ -6,7 +6,9 @@ import path from 'node:path';
 
 const root = process.cwd();
 const EXPECTED_PNPM = '12.26.0';
-const EXPECTED_EXPO_SDK_MAJOR = 58;
+const EXPECTED_EXPO_SDK_MAJOR = 59;
+// expo 59 still ships its Metro fork on the 58.x line.
+const EXPECTED_EXPO_METRO_MAJOR = 58;
 
 /** @param {string} file */
 async function readJson(file) {
@@ -193,7 +195,7 @@ async function main() {
 
   const rnMetroRequire = createRequire(manifests.get('@react-native/metro-config').manifestPath);
   const metroConfig = await readJson(rnMetroRequire.resolve('metro-config/package.json'));
-  // RN 0.88 loads its own Metro 0.87 config. Expo 58.1 bundles with Metro 0.88.
+  // RN 0.89 loads its own Metro 0.88 config. Expo 59 bundles with Metro 0.88.
   // Check each toolchain against the dependency range its publisher declares.
 
   const expoRequire = createRequire(manifests.get('expo').manifestPath);
@@ -217,12 +219,12 @@ async function main() {
     minimatchRequire.resolve('brace-expansion/package.json')
   );
 
-  for (const [label, manifest] of [
-    ['expo-modules-core', expoModules],
-    ['@expo/metro', expoMetro],
-    ['@expo/metro-config', expoMetroConfig],
+  for (const [label, manifest, expectedMajor] of [
+    ['expo-modules-core', expoModules, EXPECTED_EXPO_SDK_MAJOR],
+    ['@expo/metro', expoMetro, EXPECTED_EXPO_METRO_MAJOR],
+    ['@expo/metro-config', expoMetroConfig, EXPECTED_EXPO_SDK_MAJOR],
   ]) {
-    assertEqual(majorVersion(manifest.version), EXPECTED_EXPO_SDK_MAJOR, `${label} SDK major`);
+    assertEqual(majorVersion(manifest.version), expectedMajor, `${label} SDK major`);
     console.log(`RESOLVED: ${label}@${manifest.version}`);
   }
 

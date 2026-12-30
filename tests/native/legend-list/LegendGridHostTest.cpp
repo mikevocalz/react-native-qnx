@@ -8,6 +8,7 @@
 // bounded, and nothing may be logged or rejected. Frame intervals during the
 // fling are compared with the host list-1000 ceilings in
 // docs/releases/performance-budgets.json. Host evidence only, not QNX.
+#include "react-native-qnx/embed/CoreViewTypes.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
@@ -19,6 +20,7 @@
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeyEvent>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -80,13 +82,10 @@ class Fixture {
  public:
   Fixture(const std::string& bundle, const char* component, int columns, bool sticky)
       : columns_(columns), sticky_(sticky), component_(component) {
-    factory_.registerType(QStringLiteral("View"), QByteArray(
-        "import QtQuick\n"
-        "Rectangle { id: root; visible: true; color: 'transparent'; property alias backgroundColor: root.color }\n"));
-    factory_.registerType(QStringLiteral("ScrollView"),
-                          QByteArray("import QtQuick\nFlickable { visible: true; clip: true }\n"));
+    rnqnx::embed::registerCoreViewTypes(factory_);
     adapter_.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
     adapter_.mapComponent(QStringLiteral("ScrollView"), QStringLiteral("ScrollView"));
+    adapter_.mapComponent(QStringLiteral("ScrollContentView"), QStringLiteral("View"));
     QObject::connect(&window_, &QQuickWindow::frameSwapped, &window_, [this] {
       if (recording_) {
         if (clock_.isValid()) intervals_.push_back(static_cast<double>(clock_.nsecsElapsed()) / 1e6);
@@ -193,7 +192,13 @@ class Fixture {
     int count = 0;
     std::function<void(QQuickItem*)> walk = [&](QQuickItem* item) {
       for (QQuickItem* child : item->childItems()) {
-        if (std::abs(child->height() - kRow) < 0.5) ++count;
+        // A mounted row and everything it nests (the cell View plus each
+        // registered view type's own decoration) share the row height, so a
+        // matched subtree is one cell and is not walked further.
+        if (std::abs(child->height() - kRow) < 0.5) {
+          ++count;
+          continue;
+        }
         walk(child);
       }
     };
@@ -232,6 +237,24 @@ class Fixture {
     require(std::abs(contentY() - want) < 1.0, label(step + ": offset " + std::to_string(contentY()) +
                                                      ", expected " + std::to_string(want)));
   }
+
+#ifdef RNQNX_ENABLE_WHEEL_KEYS
+  void wheelRoundTrip() {
+    window_.requestActivate();
+    pumpFor(50);
+    require(flick_->hasActiveFocus(), label("list lacks initial wheel focus"));
+    for (const auto key : {Qt::Key_Down, Qt::Key_Up}) {
+      for (const auto type : {QEvent::KeyPress, QEvent::KeyRelease}) {
+        QKeyEvent event(type, key, Qt::NoModifier);
+        QCoreApplication::sendEvent(&window_, &event);
+      }
+      pumpFor(250);
+      settle("wheel detent");
+      const double expected = key == Qt::Key_Down ? 100.0 : 0.0;
+      require(std::abs(contentY() - expected) < 1.0, label("unexpected wheel offset"));
+    }
+  }
+#endif
 
   /// Stepped native offsets from top to bottom, 20 rows per step: the whole
   /// 10,000 items pass through the window, far faster than any fling.
@@ -326,6 +349,9 @@ void runVariant(const std::string& bundle, const char* component, int columns, b
                 const FrameBudget& budget) {
   Fixture fixture(bundle, component, columns, sticky);
   fixture.settle("first render");
+#ifdef RNQNX_ENABLE_WHEEL_KEYS
+  fixture.wheelRoundTrip();
+#endif
   fixture.stepToBottom();
   fixture.evaluate("__rnqnxLegendGrid.scrollToOffset(0);");
   fixture.settle("scrollToOffset(0)");

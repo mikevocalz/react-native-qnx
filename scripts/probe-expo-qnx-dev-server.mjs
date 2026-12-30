@@ -210,7 +210,7 @@ try {
     if (socketFailed) throw new Error('Host reload observer failed to connect');
     return reloadSocket?.readyState === WebSocket.OPEN;
   }, 5000);
-  // SDK58 reload is a v2 message-socket command. An arbitrary HTTP 200
+  // SDK59 reload is a v2 message-socket command. An arbitrary HTTP 200
   // from /reload is insufficient: Expo may answer it through fallback routing.
   reloadSocket.send(JSON.stringify({ version: 2, method: 'reload' }));
   await until(async () => reloadObserved, 5000);

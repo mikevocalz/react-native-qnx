@@ -37,9 +37,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sdk58-validation:
+  sdk59-validation:
     if: ${{ github.event_name == 'push' || inputs.run_hosted }}
-    uses: ./.github/workflows/sdk58-validation.yml
+    uses: ./.github/workflows/sdk59-validation.yml
   host-renderer:
     if: ${{ github.event_name == 'push' || inputs.run_hosted }}
     uses: ./.github/workflows/host-renderer.yml
@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs:
-      - sdk58-validation
+      - sdk59-validation
       - host-renderer
       - image-loader
       - nitro-v1-host

@@ -51,7 +51,11 @@ static int probe_vulkan(const char *path) {
   PFN_vkCreateInstance ci = (PFN_vkCreateInstance)gipa(NULL, "vkCreateInstance");
   VkApplicationInfo app = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
   app.pApplicationName = "rnqnx-gpu-probe";
-  app.apiVersion = iv >= VK_API_VERSION_1_1 ? VK_API_VERSION_1_1 : VK_API_VERSION_1_0;
+  // Inventory older drivers too, but never qualify a downgraded request.
+  const uint32_t target = VK_MAKE_API_VERSION(0, 1, 4, 0);
+  app.apiVersion = iv < target ? iv : target;
+  printf("VK requested_api=%u.%u.%u\n", VK_VERSION_MAJOR(app.apiVersion),
+         VK_VERSION_MINOR(app.apiVersion), VK_VERSION_PATCH(app.apiVersion));
   const char *want[] = {"VK_KHR_surface", "VK_QNX_screen_surface",
                         "VK_KHR_get_physical_device_properties2"};
   const char *have[3];

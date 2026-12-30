@@ -68,7 +68,7 @@ device. The later physical rendering result below supersedes that limitation. Th
 on the device. The seven available macOS CTests passed; they do not include a
 full Hermes/React Native application rendering pass.
 
-The pinned Hermes `hermes-v260318099.0.5` lean library and JSI cross-built
+The pinned Hermes `hermes-v260318099.0.9` lean library and JSI cross-built
 with QNX SDP 8.0.5. The physical `rnqnx_hermes_qnx_probe` then passed as
 `qnxuser`, including main-thread execution and worker stacks of 256 KiB and
 1 MiB. See [the captured output](../evidence/pi400-hermes-2026-11-06.txt).

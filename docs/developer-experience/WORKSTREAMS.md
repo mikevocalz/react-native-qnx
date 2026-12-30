@@ -51,7 +51,7 @@ registration) and [#338](https://github.com/mikevocalz/react-native-qnx/pull/338
 ## W4. React Native 0.89 and Expo SDK 59 (P0)
 
 - **Problem:** React Native 0.89.1 is `latest`; SDK 59 needs it and is on `next`.
-- **Start in:** `packages/react-native-qnx-cli/src/consumer-contract.mjs`, `docs/expo-delivery/sdk58-support.json`, [ADR-0008](../adr/0008-version-pinning.md).
+- **Start in:** `packages/react-native-qnx-cli/src/consumer-contract.mjs`, `docs/expo-delivery/sdk59-support.json`, [ADR-0008](../adr/0008-version-pinning.md).
 - **Do:** Expo 58.1.5 now. Port the renderer to 0.89.1, then move to SDK 59 when `latest` points to it. Re-check each patch and send it upstream. Rebuild the runners in the same release (W1).
 - **Done when:** the full candidate workflow passes and no app-level patch is carried without an upstream link.
 - **Skills:** `upgrading-react-native`, `expo-upgrade`, `cpp`, `testing-strategy`.
@@ -110,7 +110,7 @@ registration) and [#338](https://github.com/mikevocalz/react-native-qnx/pull/338
 ## W11. Packages people expect (P1)
 
 - **Order:** clipboard, file system, async storage and MMKV, network info, fetch, Skia, WebGPU, Vision Camera, video and audio, FlashList and Legend List checks, NYC Tron UI.
-- **Start in:** `docs/expo-delivery/sdk58-support.json`, `native/vision-camera-qnx`, `cmake/RnqnxNitroPackage.cmake`.
+- **Start in:** `docs/expo-delivery/sdk59-support.json`, `native/vision-camera-qnx`, `cmake/RnqnxNitroPackage.cmake`.
 - **Do:** ask upstream for a QNX target before forking, and move the package's row only with a test.
 - **Done when:** each package installs through W5 with no platform source change.
 - **Skills:** `react-native-mmkv`, `react-native-nitro-fetch`, `react-native-vision-camera`, `react-native-vision-camera-realtime`, `react-native-nitro-sqlite`, `react-native-best-practices`, `typegpu`, `expo-module`.

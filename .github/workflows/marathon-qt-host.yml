@@ -18,6 +18,7 @@ on:
       - 'tests/cpp/TextInputImeHintsTest.cpp'
       - 'tests/fixtures/nitro-qt/**'
       - 'scripts/package-marathon-deb.mjs'
+      - 'scripts/marathon-flatpak-runtime.mjs'
       - 'tests/native/marathon-wayland/**'
       - 'tests/js/marathon-native-host-contract.test.mjs'
       - 'tests/js/marathon-keyboard-avoiding-view.test.mjs'
@@ -41,6 +42,7 @@ on:
       - 'tests/cpp/TextInputImeHintsTest.cpp'
       - 'tests/fixtures/nitro-qt/**'
       - 'scripts/package-marathon-deb.mjs'
+      - 'scripts/marathon-flatpak-runtime.mjs'
       - 'tests/native/marathon-wayland/**'
       - 'tests/js/marathon-native-host-contract.test.mjs'
       - 'tests/js/marathon-keyboard-avoiding-view.test.mjs'
@@ -68,7 +70,7 @@ jobs:
           node-version: 26.14.0
           package-manager-cache: false
       - run: npm install --global pnpm@12.26.0
-      - name: Frozen SDK58 workspace
+      - name: Frozen SDK59 workspace
         run: |
           pnpm install --frozen-lockfile
           pnpm test:js
@@ -171,7 +173,7 @@ jobs:
           test "$after_mtime" -gt "$before_mtime"
       - name: Install a headless Wayland compositor
         run: |
-          sudo apt-get install -y weston wayland-utils libwayland-client0 libwayland-cursor0 libwayland-egl1
+          sudo apt-get install -y weston wayland-utils libwayland-client0 libwayland-cursor0 libwayland-egl1 rpm flatpak ostree dbus-x11
           weston --version
       - name: Qt Wayland client against generic headless Weston (not a MarathonOS device proof)
         env:
@@ -217,7 +219,7 @@ jobs:
           trap 'kill "$weston_pid" 2>/dev/null || true; sudo dpkg -r "$package_name" >/dev/null 2>&1 || true; rm -rf "$package_root" "$XDG_RUNTIME_DIR"' EXIT
           export RNQNX_SMOKE_PACKAGE_ROOT="$package_root"
           python3 - <<'PY'
-          import hashlib, json, os, shutil
+          import hashlib, json, os, shutil, struct, zlib
           from pathlib import Path
           
           build = Path(os.environ["RNQNX_SMOKE_PACKAGE_ROOT"]) / "build/marathon"
@@ -226,7 +228,16 @@ jobs:
           bundle = build / "app.bundle.js"
           shutil.copyfile("build/marathon-host/rnqnx-marathon-playground.bundle.js", bundle)
           icon = icons / "icon-128.png"
-          shutil.copyfile("template/qnx/assets/icon.png", icon)
+          # The real prepare-native output is a 128x128 PNG; the 1024px template is over the Flatpak 512px limit.
+          def chunk(kind, payload):
+              body = kind + payload
+              return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+          icon.write_bytes(
+              b"\x89PNG\r\n\x1a\n"
+              + chunk(b"IHDR", struct.pack(">IIBBBBB", 128, 128, 8, 2, 0, 0, 0))
+              + chunk(b"IDAT", zlib.compress(bytes((128 * 3 + 1) * 128)))
+              + chunk(b"IEND", b"")
+          )
           (build / "native-app.json").write_text(json.dumps({
               "schemaVersion": 1,
               "platform": "marathon",
@@ -258,6 +269,11 @@ jobs:
           fi
           sudo dpkg -r "$package_name"
           test ! -e "$launcher"
+
+          # The same real host and bundle must also install, render and uninstall
+          # as an RPM and a Flatpak. Flatpak keeps its declared sandbox.
+          dbus-run-session -- bash tests/native/marathon-wayland/check-installed-formats.sh \
+            "$package_root" build/marathon-host/bin/rnqnx_marathon_host "$evidence" "$socket"
       - name: Preserve CI evidence (offscreen and generic headless Wayland, no device)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

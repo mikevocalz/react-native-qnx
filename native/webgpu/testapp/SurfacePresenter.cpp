@@ -5,13 +5,16 @@
 namespace rnqnx::webgpu {
 
 bool SurfacePresenter::create(std::string& error) {
-  // On QNX, Dawn reads the screen_window_t from the Android-native-window
-  // surface source (see patches/webgpu/dawn/0002-qnx-screen-window-surface.patch).
-  wgpu::SurfaceSourceAndroidNativeWindow source{};
-  source.window = window_.nativeHandle();
-  wgpu::SurfaceDescriptor descriptor{};
-  descriptor.nextInChain = &source;
-  surface_ = gpu_.instance().CreateSurface(&descriptor);
+  if (window_.usesVulkan()) {
+    surface_ = gpu_.screenSurface();
+  } else {
+    // Only the existing EGL path uses Dawn's Android-shaped window descriptor.
+    wgpu::SurfaceSourceAndroidNativeWindow source{};
+    source.window = window_.nativeHandle();
+    wgpu::SurfaceDescriptor descriptor{};
+    descriptor.nextInChain = &source;
+    surface_ = gpu_.instance().CreateSurface(&descriptor);
+  }
   if (!surface_) {
     error = "CreateSurface returned null";
     return false;
@@ -22,8 +25,8 @@ bool SurfacePresenter::create(std::string& error) {
 
 bool SurfacePresenter::configure(uint32_t width, uint32_t height, std::string& error) {
   wgpu::SurfaceCapabilities capabilities{};
-  surface_.GetCapabilities(gpu_.adapter(), &capabilities);
-  if (capabilities.formatCount == 0 || capabilities.presentModeCount == 0) {
+  if (surface_.GetCapabilities(gpu_.adapter(), &capabilities) != wgpu::Status::Success ||
+      capabilities.formatCount == 0 || capabilities.presentModeCount == 0) {
     error = "surface reports no formats or present modes";
     return false;
   }
@@ -50,6 +53,15 @@ bool SurfacePresenter::configure(uint32_t width, uint32_t height, std::string& e
   configuration.device = gpu_.device();
   configuration.format = format_;
   configuration.usage = wgpu::TextureUsage::RenderAttachment | wgpu::TextureUsage::CopySrc;
+#ifdef RNQNX_SKIA_GRAPHITE
+  if (window_.usesVulkan()) {
+    if (!(capabilities.usages & wgpu::TextureUsage::TextureBinding)) {
+      error = "Vulkan Screen swapchain cannot provide a shader-bindable Graphite texture";
+      return false;
+    }
+    configuration.usage |= wgpu::TextureUsage::TextureBinding;
+  }
+#endif
   configuration.width = width;
   configuration.height = height;
   configuration.presentMode = wgpu::PresentMode::Fifo;
@@ -102,5 +114,23 @@ bool SurfacePresenter::drawFrame(wgpu::Color clear, bool triangle, Image& pixels
   }
   return true;
 }
+
+#ifdef RNQNX_SKIA_GRAPHITE
+bool SurfacePresenter::drawGraphiteFrame(Image& pixels, std::string& error) {
+  wgpu::SurfaceTexture current{};
+  surface_.GetCurrentTexture(&current);
+  if (current.status != wgpu::SurfaceGetCurrentTextureStatus::SuccessOptimal &&
+      current.status != wgpu::SurfaceGetCurrentTextureStatus::SuccessSuboptimal) {
+    error = "Graphite GetCurrentTexture status " + std::to_string(static_cast<int>(current.status));
+    return false;
+  }
+  if (!drawGraphiteToTexture(gpu_, current.texture, pixels, error)) return false;
+  if (surface_.Present() != wgpu::Status::Success) {
+    error = "Graphite Screen Present failed";
+    return false;
+  }
+  return true;
+}
+#endif
 
 }  // namespace rnqnx::webgpu

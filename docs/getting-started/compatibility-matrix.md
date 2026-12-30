@@ -8,12 +8,12 @@ with `pnpm docs:sync`; check with `pnpm validate:docs`.
 
 | Component              | Pinned / resolved version         |
 | ---------------------- | --------------------------------- |
-| reactNative            | `0.88.2`                          |
+| reactNative            | `0.89.1`                          |
 | react                  | `19.3.0`                          |
-| expo                   | `58.1.4`                          |
+| expo                   | `59.0.7`                          |
 | metro                  | `0.88.2`                          |
-| reactNativeMetroConfig | `0.88.2`                          |
-| babelPresetExpo        | `58.0.31`                         |
+| reactNativeMetroConfig | `0.89.1`                          |
+| babelPresetExpo        | `59.0.6`                          |
 | nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
 | nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
 | nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
@@ -21,11 +21,11 @@ with `pnpm docs:sync`; check with `pnpm validate:docs`.
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |
 | packageManager         | `pnpm@12.26.0`                    |
-| expoModulesCore        | `58.2.3`                          |
+| expoModulesCore        | `59.0.6`                          |
 | expoMetro              | `58.1.1`                          |
-| expoMetroConfig        | `58.0.28`                         |
-| hermesCompiler         | `260318099.0.5`                   |
-| hermesSource           | `hermes-v260318099.0.5`           |
+| expoMetroConfig        | `59.0.6`                          |
+| hermesCompiler         | `260318099.0.9`                   |
+| hermesSource           | `hermes-v260318099.0.9`           |
 
 <!-- generated:dependencies:end -->
 
@@ -39,12 +39,12 @@ evidence it links.
 | ------------------ | -------------- | -------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
 | `react-native-svg` | `15.16.2`      | `RNQNX_ENABLE_QT_RNSVG=ON` | Fabric fixture with the QNX Metro overlay and golden-pixel renderer tests | Earlier pin, gallery Advanced tab, see [the receipt](../v2/validation.md#react-native-svg) | [Supported elements and limits](../v2/react-native-svg.md#supported) |
 
-Expo 58.1.4 lists `15.16.0` in `bundledNativeModules.json`. The QNX Metro overlay requires `15.16.2`.
+Expo 59.0.7 lists `15.16.0` in `bundledNativeModules.json`. The QNX Metro overlay requires `15.16.2`.
 
 ### Held: react 19.3.1
 
 `react` stays at `19.3.0` until the owner decides. React 19.3.1 is published,
-but `react-native` 0.88.2 ships its Fabric renderer prebuilt from React
+but `react-native` 0.89.1 ships its Fabric renderer prebuilt from React
 `19.3.0` (`version` and `reconcilerVersion` in
 `Libraries/Renderer/implementations/ReactFabric-*.js`). React requires the
 `react` package and the renderer to be the same version, so bumping `react`
@@ -54,20 +54,20 @@ to carry a mismatched pair.
 
 ### Metro toolchains
 
-Expo 58.1.4 and the workspace CLI use Metro 0.88.2. React Native 0.88.2 resolves its own Metro configuration and runtime on its declared 0.87.x line.
+Expo 59.0.7 and the workspace CLI use Metro 0.88.2. React Native 0.89.1 resolves its own Metro configuration and runtime on its declared 0.88.x line.
 
 ### Held: react-native 0.89
 
-`react-native` is `0.88.2`, the release Expo SDK 58 tests (`expo` 58.1.4
+`react-native` is `0.89.1`, the release Expo SDK 59 tests (`expo` 59.0.7
 `devDependencies`). npm `latest` is `0.89.1` (checked 2026-12-22), and it
 pairs with Expo SDK 59, which is still on the `next` tag (`59.0.5`), so
 `scripts/validate-dependencies.mjs` rejects it with Expo 58. The move to
-0.89 waits for SDK 59 to reach `latest`. 0.88.2 fixes the removed-target
+0.89 waits for SDK 59 to reach `latest`. 0.89.1 fixes the removed-target
 touch cancellation upstream, so `patches/react-native@0.88.1.patch` is gone.
 
 ### Held: hermes-compiler
 
-`hermes-compiler` stays at `260318099.0.5`. `react-native` 0.88.2 pins that
+`hermes-compiler` stays at `260318099.0.9`. `react-native` 0.89.1 pins that
 exact version in its `dependencies`. The `latest-v1` tag is
 `260318099.0.8` (checked 2026-11-21); it belongs to the next React Native
 release and the QNX Hermes transforms are audited against `.0.5` only.
@@ -79,21 +79,21 @@ prerelease.
 
 ### Native package versions
 
-The QNX runner and app must be rebuilt together for Nitro nightly 145, Reanimated 4.8.1, Worklets 0.14.2, Gesture Handler 3.5.1, Screens 4.31.0 and SVG 15.16.2. Expo Router is 58.1.1. The original Pi 400 animation and navigation receipts cover earlier builds. Device qualification for these pins is pending.
+The QNX runner and app must be rebuilt together for Nitro nightly 145, Reanimated 4.8.1, Worklets 0.14.2, Gesture Handler 3.5.1, Screens 4.31.0 and SVG 15.16.2. Expo Router is 59.0.7. The original Pi 400 animation and navigation receipts cover earlier builds. Device qualification for these pins is pending.
 
 Qt 6.12.1 is available from the [public Qt release archive](https://download.qt.io/official_releases/qt/6.12/6.12.1/). The public-source QNX runner receipts used Qt 6.12.0. Producing a new device runtime requires the matching host tools and a QNX SDP 8 build.
 
 ### Held: React 19.3.1
 
-React stays at `19.3.0`. React Native 0.88.2 bundles a 19.3.0 renderer, and
-Expo 58.1.4 tests React 19.3.0, so React moves with the next React Native
+React stays at `19.3.0`. React Native 0.89.1 bundles a 19.3.0 renderer, and
+Expo 59.0.7 tests React 19.3.0, so React moves with the next React Native
 release.
 
 ### Held: Babel 8
 
 `@babel/core` is `7.29.21`, `@babel/runtime` `7.29.20`, and the two Babel plugins
 `7.29.17`, the newest 7.x of each (npm `latest-7`).
-`@react-native/babel-preset` 0.88.2 depends on `@babel/core` `^7.25.2`, and
+`@react-native/babel-preset` 0.89.1 depends on `@babel/core` `^7.25.2`, and
 Babel 8 is outside that range.
 
 These versions do not imply upstream QNX support. The platform supplies the
@@ -116,9 +116,9 @@ calls its initializer before `globalThis.expo` is installed.
 
 | Package                                 | QNX status    | Implementation or reason                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `expo-modules-core` 58.2.3              | works         | QNX host: `modules`, `uuidv4`, `uuidv5`, `getViewConfig` (returns null), `expoModulesCoreVersion`; JS classes from the QNX polyfill                                                                                                                                                                                           |
+| `expo-modules-core` 59.0.6              | works         | QNX host: `modules`, `uuidv4`, `uuidv5`, `getViewConfig` (returns null), `expoModulesCoreVersion`; JS classes from the QNX polyfill                                                                                                                                                                                           |
 | `expo-constants` 58.0.16                | works         | `@rn-qnx/expo-constants-qnx`: embedded app config, `uname` device and system fields, `executionEnvironment: bare`                                                                                                                                                                                                             |
-| `expo-router` 58.1.1                    | works (JS)    | Runs unchanged through `@rn-qnx/expo-router-qnx` (Metro resolver). `Tabs` and `Drawer` render through the native QtTabBar and QtDrawer when the host has them, else from React Native views. Not supported: native-tabs, native-stack screens (react-native-screens), `expo-router/ui` web tabs, API routes, server rendering |
+| `expo-router` 59.0.7                    | works (JS)    | Runs unchanged through `@rn-qnx/expo-router-qnx` (Metro resolver). `Tabs` and `Drawer` render through the native QtTabBar and QtDrawer when the host has them, else from React Native views. Not supported: native-tabs, native-stack screens (react-native-screens), `expo-router/ui` web tabs, API routes, server rendering |
 | `expo-linking` 58.0.17                  | works (JS)    | `ExpoLinking` is a JavaScript stub: no launch URL, no URL events. `Linking.openURL` rejects on QNX                                                                                                                                                                                                                            |
 | `expo-status-bar` 58.0.6                | pinned        | expo-router depends on it. Nothing in the gallery renders it, and `StatusBar` has no effect on a QNX window                                                                                                                                                                                                                   |
 | `react-native-safe-area-context` 5.11.1 | replaced      | Metro substitutes a JavaScript module with zero insets; the host's title bar sits outside the React surface                                                                                                                                                                                                                   |

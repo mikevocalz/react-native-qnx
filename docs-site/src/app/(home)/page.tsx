@@ -281,7 +281,7 @@ export default function HomePage() {
               </p>
               <p className="not">No stock Pi 4 or Pi 5 result.</p>
             </div>
-            <p className="pins">React Native 0.88.1 / QNX SDP 8.0.5 / Expo SDK 58 / MIT</p>
+            <p className="pins">React Native 0.88.1 / QNX SDP 8.0.5 / Expo SDK 59 / MIT</p>
 
             <div className="lower">
               <div id="components">

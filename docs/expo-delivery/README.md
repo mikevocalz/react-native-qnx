@@ -43,13 +43,13 @@ Preserve PRs74-79 and [integration PR80](https://github.com/mikevocalz/react-nat
 
 Use the [v1 gates](../releases/v1-readiness.json), [component matrix](../component-support.md), [source handoff](../handoff/CURRENT_STATE.md) and [eligible open-source Qt decision](../adr/0013-open-source-qt.md). No readiness status is changed by this series. No runtime, dependency version, lockfile, recovery boot, package publication or premium-product contents are changed.
 
-## Expo SDK 58 package support list
+## Expo SDK 59 package support list
 
-[sdk58-support.json](sdk58-support.json) lists every package in the installed
+[sdk59-support.json](sdk59-support.json) lists every package in the installed
 `expo` package's `bundledNativeModules.json` with the version its SDK range
 resolved to and a QNX status read from that version's published files:
 
-- `qnx-native`: `expo-module.config.json` declares `qnx`. No SDK 58 package does.
+- `qnx-native`: `expo-module.config.json` declares `qnx`. No SDK 59 package does.
 - `partial`: a package whose native half this repo supplies out of tree: `expo-modules-core` (`packages/expo-modules-core-qnx`, the QNX JSI host contract, host tests only), `expo-constants` (`packages/expo-constants-qnx`), `expo-image` (`packages/expo-image-qnx`) and `expo-router` (`packages/expo-router-qnx`, Tabs and Drawer, no stack navigator). `expo-video`, `expo-audio` and `react-native-keyboard-controller` have no QNX package and stay `unsupported`.
 - `js-only`: no native code published; it bundles as JavaScript. This says only that nothing native is missing. It is not a claim that the package works on QNX.
 - `no-op`: web-only or iOS/Android build configuration; nothing runs on QNX.
@@ -63,10 +63,10 @@ whether it works depends on the React Native and Expo APIs it calls.
 Each row's `evidence.files` lists every published file the classifier reads
 (native directories, podspecs, `expo-module.config.json`), uncapped.
 
-`node scripts/expo-sdk58-support.mjs --write` regenerates the file (network:
-jsDelivr). `pnpm validate:expo-sdk58-support` and
-`tests/js/expo-sdk58-support.test.mjs` fail offline when the installed `expo`
+`node scripts/expo-sdk59-support.mjs --write` regenerates the file (network:
+jsDelivr). `pnpm validate:expo-sdk59-support` and
+`tests/js/expo-sdk59-support.test.mjs` fail offline when the installed `expo`
 version, its package list or a range changes, or when a row no longer follows
-the classifier for its recorded evidence. The `SDK 58 validation` workflow
+the classifier for its recorded evidence. The `SDK 59 validation` workflow
 runs the check on every pull request. An `expo` bump therefore needs a
 regenerated list in the same PR.

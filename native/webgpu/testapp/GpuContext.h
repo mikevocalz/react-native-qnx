@@ -11,17 +11,20 @@
 
 namespace rnqnx::webgpu {
 
-enum class BackendChoice { OpenGLES, Null };
+enum class BackendChoice { OpenGLES, Null, Vulkan };
+class ScreenWindow;
 
 class GpuContext {
  public:
   // Returns null and fills `error` when no adapter or device could be made.
-  static std::unique_ptr<GpuContext> create(BackendChoice backend, std::string& error);
+  static std::unique_ptr<GpuContext> create(BackendChoice backend, std::string& error,
+                                            const ScreenWindow* window = nullptr);
 
   const wgpu::Instance& instance() const { return instance_; }
   const wgpu::Adapter& adapter() const { return adapter_; }
   const wgpu::Device& device() const { return device_; }
   const wgpu::Queue& queue() const { return queue_; }
+  const wgpu::Surface& screenSurface() const { return screenSurface_; }
 
   // Logs adapter info, the limits the device actually got, and its features.
   void logCapabilities() const;
@@ -52,6 +55,7 @@ class GpuContext {
   wgpu::Adapter adapter_;
   wgpu::Device device_;
   wgpu::Queue queue_;
+  wgpu::Surface screenSurface_;
   std::atomic<bool> deviceLost_{false};
 };
 

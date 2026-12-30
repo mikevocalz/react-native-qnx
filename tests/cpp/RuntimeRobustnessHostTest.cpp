@@ -576,6 +576,15 @@ void raiseSegmentationFault() {
   std::raise(SIGSEGV);
 }
 
+bool exitedAfterSegmentationFault(const ChildResult& child) {
+  // macOS AddressSanitizer can report SIGSEGV and end the child with
+  // SIGABRT rather than its normal nonzero exit code.
+  const bool sanitizerReportedSegv =
+      child.stderrText.find("ERROR: AddressSanitizer: SEGV ") != std::string::npos;
+  return child.signal == SIGSEGV || child.exitCode > 0 ||
+      (child.signal == SIGABRT && sanitizerReportedSegv);
+}
+
 void raiseWithHandlerDisabled() {
   ::setenv(rnqnx::runtime::kDisableCrashHandlerVariable, "1", 1);
   if (rnqnx::runtime::installCrashReporting()) ::_exit(70);
@@ -601,12 +610,12 @@ void crashReportingWritesMarkersAndKeepsTheSignal() {
   EXPECT_DETAIL(faulted.stderrText.find("RNQNX_FATAL signal " + std::to_string(SIGSEGV) +
                                         " (SIGSEGV) pid ") != std::string::npos,
                 faulted.stderrText);
-  EXPECT_DETAIL(faulted.signal == SIGSEGV || faulted.exitCode > 0, faulted.stderrText);
+  EXPECT_DETAIL(exitedAfterSegmentationFault(faulted), faulted.stderrText);
 
   const auto disabled = runChild(raiseWithHandlerDisabled);
   EXPECT_DETAIL(disabled.exitCode != 70, "installCrashReporting ignored the variable");
   EXPECT_DETAIL(disabled.stderrText.find("RNQNX_FATAL") == std::string::npos, disabled.stderrText);
-  EXPECT(disabled.signal == SIGSEGV || disabled.exitCode > 0);
+  EXPECT_DETAIL(exitedAfterSegmentationFault(disabled), disabled.stderrText);
 
   EXPECT(rnqnx::runtime::terminateReport(nullptr).rfind("RNQNX_FATAL terminate: no active exception", 0) == 0);
 }

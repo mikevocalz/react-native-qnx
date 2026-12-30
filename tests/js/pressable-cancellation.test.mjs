@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const rnRoot = path.dirname(require.resolve('react-native/package.json'));
-// React Native 0.88.2 ships the null-target cancellation upstream: the Fabric
+// React Native 0.89.1 ships the null-target cancellation upstream: the Fabric
 // renderer calls dispatchNativeEvent even when the event's target unmounted,
 // and dispatchNativeEvent runs the responder step, then returns before DOM
 // dispatch. 0.88.1 needed patches/react-native@0.88.1.patch, an opt-in
@@ -18,7 +18,7 @@ const identities = {
   'Libraries/Renderer/implementations/ReactFabric-prod.js':
     'acea16f570697b8a1c271b3e523b008938989f4925c4b0d13b2b468001b82fea',
   'src/private/renderer/events/dispatchNativeEvent.js':
-    '1b473db1db1a2e9e1fb932c1ff252c4d25377427762c836a41bab3f7eb3c76ba',
+    '99ad55541afa36f831cf236bb45b1241e34df2470dbc42844f084d90ce587da3',
 };
 for (const [file, expected] of Object.entries(identities)) {
   const source = readFileSync(path.join(rnRoot, file), 'utf8');
@@ -42,7 +42,10 @@ const source = readFileSync(
   path.join(rnRoot, 'src/private/renderer/events/dispatchNativeEvent.js'),
   'utf8'
 );
-const transformed = babel.transformSync(source, {
+// RN 0.89 sources use Flow `as ?T` casts, which the Flow-strip plugin cannot
+// parse. The cast is type-only, so remove it before the transform.
+const castStripped = source.replace(/(\w+) as \??[A-Za-z_][A-Za-z0-9_.<>]*/g, '$1');
+const transformed = babel.transformSync(castStripped, {
   babelrc: false,
   configFile: false,
   plugins: [

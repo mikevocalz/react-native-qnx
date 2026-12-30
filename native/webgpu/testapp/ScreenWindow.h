@@ -17,6 +17,7 @@ class ScreenWindow {
     int y = 90;
     int width = 640;
     int height = 480;
+    bool vulkan = false;
   };
 
   // Returns null (with `error`) when Screen or EGL is unavailable, which is the
@@ -29,6 +30,8 @@ class ScreenWindow {
 
   // The screen_window_t, as the opaque pointer WebGPU's surface source carries.
   void* nativeHandle() const;
+  void* nativeContext() const;
+  bool usesVulkan() const;
   int width() const;
   int height() const;
 
@@ -43,6 +46,11 @@ class ScreenWindow {
   // Drains pending Screen events. Returns false once the window manager asked
   // the window to close.
   bool pumpEvents();
+
+  // Blocks in Screen's event wait for up to `timeoutMs`, with no polling. Returns
+  // true if the window manager asked the window to close first, false on timeout
+  // or when events cannot be read.
+  bool waitForClose(int timeoutMs);
 
  private:
   struct Impl;

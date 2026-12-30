@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import { solidPng } from './helpers/png.mjs';
+
 const enabled = process.platform === 'linux' && spawnSync('dpkg-deb', ['--version']).status === 0;
 test(
   'Marathon deb packs a checked bundle and launcher without installing it',
@@ -20,7 +22,7 @@ test(
       /** @param {string} file */
       const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
       writeFileSync(bundle, 'console.log(42)');
-      writeFileSync(png, readFileSync('template/qnx/assets/icon.png'));
+      writeFileSync(png, solidPng(128));
       const app = {
         platform: 'marathon',
         schemaVersion: 1,

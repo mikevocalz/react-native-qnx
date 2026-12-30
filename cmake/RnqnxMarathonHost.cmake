@@ -121,6 +121,9 @@ function(rnqnx_add_marathon_host)
     RNQNX_MARATHON_HOST=1
     RNQNX_PLAYGROUND_BUNDLE_PATH="${RNQNX_MARATHON_BUNDLE}"
   )
+  # Packages ship Hermes and JSI in lib/ beside the host; see
+  # scripts/package-marathon-deb.mjs.
   set_target_properties(rnqnx_marathon_host PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    BUILD_RPATH "\$ORIGIN/lib")
 endfunction()

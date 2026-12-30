@@ -5,6 +5,8 @@
 #if defined(__QNX__)
 
 #include <EGL/egl.h>
+#include <chrono>
+#include <cstdint>
 #include <screen/screen.h>
 
 namespace rnqnx::webgpu {
@@ -15,6 +17,7 @@ struct ScreenWindow::Impl {
   screen_event_t event = nullptr;
   int width = 0;
   int height = 0;
+  bool vulkan = false;
 };
 
 namespace {
@@ -58,14 +61,19 @@ std::unique_ptr<ScreenWindow> ScreenWindow::create(const Options& options, std::
   if (screen_create_window(&impl->window, impl->context) != 0) {
     return fail("screen_create_window failed");
   }
-  const int visual = visualIdForEs3Window();
-  logLine("WINDOW", "egl_native_visual_id=%d", visual);
-  int format = visual > 0 ? visual : SCREEN_FORMAT_RGBA8888;
-  int usage = SCREEN_USAGE_OPENGL_ES2 | SCREEN_USAGE_OPENGL_ES3;
+  impl->vulkan = options.vulkan;
+  int usage = SCREEN_USAGE_VULKAN;
+  if (!options.vulkan) {
+    const int visual = visualIdForEs3Window();
+    logLine("WINDOW", "egl_native_visual_id=%d", visual);
+    int format = visual > 0 ? visual : SCREEN_FORMAT_RGBA8888;
+    if (screen_set_window_property_iv(impl->window, SCREEN_PROPERTY_FORMAT, &format) != 0)
+      return fail("setting the EGL window format failed");
+    usage = SCREEN_USAGE_OPENGL_ES2 | SCREEN_USAGE_OPENGL_ES3;
+  }
   int size[2] = {options.width, options.height};
   int position[2] = {options.x, options.y};
-  if (screen_set_window_property_iv(impl->window, SCREEN_PROPERTY_FORMAT, &format) != 0 ||
-      screen_set_window_property_iv(impl->window, SCREEN_PROPERTY_USAGE, &usage) != 0 ||
+  if (screen_set_window_property_iv(impl->window, SCREEN_PROPERTY_USAGE, &usage) != 0 ||
       screen_set_window_property_iv(impl->window, SCREEN_PROPERTY_SIZE, size) != 0 ||
       screen_set_window_property_iv(impl->window, SCREEN_PROPERTY_BUFFER_SIZE, size) != 0 ||
       screen_set_window_property_iv(impl->window, SCREEN_PROPERTY_POSITION, position) != 0) {
@@ -76,9 +84,12 @@ std::unique_ptr<ScreenWindow> ScreenWindow::create(const Options& options, std::
                                 options.idString.c_str());
   // libEGL creates its surface on the window's render buffers and aborts the
   // process when there are none, so they have to exist first.
-  if (screen_create_window_buffers(impl->window, 2) != 0) {
+  // The Vulkan WSI allocates and owns its swapchain buffers instead.
+  if (!options.vulkan && screen_create_window_buffers(impl->window, 2) != 0) {
     return fail("screen_create_window_buffers failed");
   }
+  if (options.vulkan && screen_flush_context(impl->context, 0) != 0)
+    return fail("flushing the Vulkan Screen window failed");
   if (screen_create_event(&impl->event) != 0) return fail("screen_create_event failed");
   impl->width = options.width;
   impl->height = options.height;
@@ -93,10 +104,16 @@ ScreenWindow::~ScreenWindow() {
 }
 
 void* ScreenWindow::nativeHandle() const { return impl_->window; }
+void* ScreenWindow::nativeContext() const { return impl_->context; }
+bool ScreenWindow::usesVulkan() const { return impl_->vulkan; }
 int ScreenWindow::width() const { return impl_->width; }
 int ScreenWindow::height() const { return impl_->height; }
 
 bool ScreenWindow::resize(int width, int height, std::string& error) {
+  if (impl_->vulkan) {
+    error = "Vulkan swapchain resize is not supported by this window test";
+    return false;
+  }
   int size[2] = {width, height};
   // New buffer dimensions need new buffers. The EGL surface on the old ones
   // has to be gone by now (SurfacePresenter::resize unconfigures first).
@@ -117,20 +134,48 @@ bool ScreenWindow::querySizes(int windowSize[2], int bufferSize[2]) const {
          screen_get_window_property_iv(impl_->window, SCREEN_PROPERTY_BUFFER_SIZE, bufferSize) == 0;
 }
 
-bool ScreenWindow::pumpEvents() {
-  bool keepOpen = true;
-  while (screen_get_event(impl_->context, impl_->event, 0) == 0) {
-    int type = SCREEN_EVENT_NONE;
-    screen_get_event_property_iv(impl_->event, SCREEN_PROPERTY_TYPE, &type);
-    if (type == SCREEN_EVENT_NONE) break;
-    if (type == SCREEN_EVENT_CLOSE) keepOpen = false;
-    if (type == SCREEN_EVENT_MANAGER) {
-      int subtype = 0;
-      screen_get_event_property_iv(impl_->event, SCREEN_PROPERTY_SUBTYPE, &subtype);
-      if (subtype == SCREEN_EVENT_CLOSE) keepOpen = false;
-    }
+namespace {
+
+enum class ReadResult { Event, Timeout, Error };
+
+// Reads one Screen event, blocking for up to `timeoutNs` (0 polls). Sets
+// `closeRequested` when the event asks the window to close.
+ReadResult readEvent(screen_context_t context, screen_event_t event, uint64_t timeoutNs,
+                     bool& closeRequested) {
+  if (screen_get_event(context, event, timeoutNs) != 0) return ReadResult::Error;
+  int type = SCREEN_EVENT_NONE;
+  screen_get_event_property_iv(event, SCREEN_PROPERTY_TYPE, &type);
+  if (type == SCREEN_EVENT_NONE) return ReadResult::Timeout;
+  if (type == SCREEN_EVENT_CLOSE) closeRequested = true;
+  if (type == SCREEN_EVENT_MANAGER) {
+    int subtype = 0;
+    screen_get_event_property_iv(event, SCREEN_PROPERTY_SUBTYPE, &subtype);
+    if (subtype == SCREEN_EVENT_CLOSE) closeRequested = true;
   }
-  return keepOpen;
+  return ReadResult::Event;
+}
+
+}  // namespace
+
+bool ScreenWindow::pumpEvents() {
+  bool closeRequested = false;
+  while (readEvent(impl_->context, impl_->event, 0, closeRequested) == ReadResult::Event) {
+  }
+  return !closeRequested;
+}
+
+bool ScreenWindow::waitForClose(int timeoutMs) {
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+  bool closeRequested = false;
+  for (;;) {
+    const auto remaining = deadline - std::chrono::steady_clock::now();
+    if (remaining <= std::chrono::steady_clock::duration::zero()) return false;
+    const auto timeoutNs = std::chrono::duration_cast<std::chrono::nanoseconds>(remaining).count();
+    const ReadResult result = readEvent(impl_->context, impl_->event,
+                                        static_cast<uint64_t>(timeoutNs), closeRequested);
+    if (closeRequested) return true;
+    if (result == ReadResult::Error) return false;
+  }
 }
 
 }  // namespace rnqnx::webgpu
@@ -148,6 +193,8 @@ std::unique_ptr<ScreenWindow> ScreenWindow::create(const Options&, std::string& 
 }
 ScreenWindow::~ScreenWindow() = default;
 void* ScreenWindow::nativeHandle() const { return nullptr; }
+void* ScreenWindow::nativeContext() const { return nullptr; }
+bool ScreenWindow::usesVulkan() const { return false; }
 int ScreenWindow::width() const { return 0; }
 int ScreenWindow::height() const { return 0; }
 bool ScreenWindow::resize(int, int, std::string& error) {
@@ -156,6 +203,7 @@ bool ScreenWindow::resize(int, int, std::string& error) {
 }
 bool ScreenWindow::querySizes(int[2], int[2]) const { return false; }
 bool ScreenWindow::pumpEvents() { return true; }
+bool ScreenWindow::waitForClose(int) { return false; }
 
 }  // namespace rnqnx::webgpu
 

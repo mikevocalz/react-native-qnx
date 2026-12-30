@@ -119,7 +119,7 @@ expo-router starter with a drawer around three tabs. See
 
 ```bash
 node packages/react-native-qnx-cli/src/bin.mjs project bundle --project ../notes-qnx
-HERMESC=node_modules/.pnpm/hermes-compiler@260318099.0.5/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+HERMESC=node_modules/.pnpm/hermes-compiler@260318099.0.9/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
 "$HERMESC" -O -emit-binary -out ../notes-qnx/build/qnx/app.bundle.hbc ../notes-qnx/build/qnx/app.bundle.js
 ```
 

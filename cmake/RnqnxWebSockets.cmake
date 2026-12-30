@@ -36,7 +36,7 @@ if(RNQNX_ENABLE_WEBSOCKETS)
       COMMAND qt_websocket_transport_host_test)
     set_tests_properties(qt_websocket_transport_host_test PROPERTIES
       TIMEOUT 30
-      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1")
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
   endif()
 endif()
 
@@ -51,6 +51,8 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
   endif()
   set(RNQNX_NO_UPSTREAM_BUILD "rnqnx-not-a-cmake-project")
   include(${CMAKE_CURRENT_LIST_DIR}/dependencies/Hermes.cmake)
+  # RN 0.89: TurboModule.h reaches folly/dynamic.h through <React/Bridging.h>.
+  include(${CMAKE_CURRENT_LIST_DIR}/dependencies/ReactNativeThirdParty.cmake)
   foreach(mode enabled disabled)
     set(target qnx_websocket_module_${mode}_host_test)
     add_executable(${target}
@@ -62,8 +64,22 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon"
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/jsi"
       "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/callinvoker"
-      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/nativemodule/core")
-    target_link_libraries(${target} PRIVATE rnqnx_hermes Qt6::Core)
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/cxxreact"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/bridging"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/debug"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/nativemodule/core"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/componentregistry"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/components/image"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/components/view"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/core"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/debug"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/graphics"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/imagemanager"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/renderer/mapbuffer"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/timing"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/react/utils"
+      "${RNQNX_REACT_NATIVE_DIR}/ReactCommon/runtimeexecutor")
+    target_link_libraries(${target} PRIVATE rnqnx_hermes rnqnx_folly_runtime Qt6::Core)
     target_compile_definitions(${target} PRIVATE QT_NO_KEYWORDS)
     if(mode STREQUAL "enabled")
       target_compile_definitions(${target} PRIVATE RNQNX_ENABLE_WEBSOCKETS)
@@ -72,12 +88,18 @@ if(RNQNX_BUILD_WEBSOCKET_JSI_TESTS)
     rnqnx_enable_strict_warnings(${target})
     if(RNQNX_ENABLE_HOST_SANITIZERS AND
        CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+      # -fno-sanitize=vptr: GCC's UBSan member-access/vptr check uses dladdr()
+      # to resolve vtables. libhermesvm is built with hidden visibility, so the
+      # _Sp_counted_ptr<Runtime> control-block vtable is a local symbol dladdr
+      # cannot find, making the interposed instrumented _M_release report a
+      # false-positive "invalid vptr" on valid control blocks.
       target_compile_options(${target} PRIVATE -fsanitize=address,undefined
-        -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+        -fno-sanitize=vptr -fno-sanitize-recover=undefined
+        -fno-omit-frame-pointer)
       target_link_options(${target} PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME ${target} COMMAND ${target})
     set_tests_properties(${target} PROPERTIES TIMEOUT 30
-      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1")
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1;UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
   endforeach()
 endif()

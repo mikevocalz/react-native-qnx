@@ -21,7 +21,7 @@ import {
 import { expoRunMain } from '../../packages/react-native-qnx-cli/src/expo-commands.mjs';
 import { appScripts } from '../../packages/react-native-qnx-cli/src/create-project.mjs';
 
-const RN = '0.88.2';
+const RN = '0.89.1';
 const QT = '6.12.1';
 
 /** @returns {Promise<number>} */
@@ -69,7 +69,7 @@ async function fakeApp(dir) {
   await mkdir(dir, { recursive: true });
   await writeFile(
     path.join(dir, 'package.json'),
-    JSON.stringify({ name: 'notes', version: '1.0.0', dependencies: { expo: '58.1.4' } })
+    JSON.stringify({ name: 'notes', version: '1.0.0', dependencies: { expo: '59.0.7' } })
   );
   await writeFile(
     path.join(dir, 'app.json'),
@@ -82,7 +82,7 @@ async function fakeApp(dir) {
     })
   );
   await dependency('react-native', RN);
-  const expo = await dependency('expo', '58.1.4');
+  const expo = await dependency('expo', '59.0.7');
   // Answers /status as Metro does, and records that it was stopped.
   await script(
     path.join(expo, 'bin/cli'),
@@ -237,7 +237,7 @@ exit 0
   await t.test('names both versions when no runner matches the app', async () => {
     await assert.rejects(
       runDesktopMain([...common, '--manifest', `${base}/old.json`, '--qt-dir', qt]),
-      /reactNative 0\.88\.2[\s\S]*reactNative 0\.88\.1/
+      /reactNative 0\.89\.1[\s\S]*reactNative 0\.88\.1/
     );
   });
 
