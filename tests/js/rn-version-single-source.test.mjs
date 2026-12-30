@@ -28,3 +28,19 @@ assert.doesNotMatch(installer, /"major",\s*\d/, 'major version must not be a lit
 assert.doesNotMatch(installer, /"minor",\s*\d/, 'minor version must not be a literal');
 assert.doesNotMatch(installer, /"patch",\s*\d/, 'patch version must not be a literal');
 assert.doesNotMatch(installer, /"rc\.\d+"/, 'prerelease must not be a literal');
+
+// Reanimated selects React Native API branches with REACT_NATIVE_VERSION_MINOR
+// (4.9 adds `>= 89` paths for animated text). The value must follow the same
+// package.json pin, or a React Native upgrade leaves Reanimated compiling the
+// code for the previous minor.
+const reanimated = await readFile('cmake/RnqnxReanimated.cmake', 'utf8');
+assert.doesNotMatch(
+  reanimated,
+  /REACT_NATIVE_VERSION_MINOR=\d/,
+  'RnqnxReanimated.cmake must not spell the React Native minor out'
+);
+assert.match(
+  reanimated,
+  /rnqnx_read_react_native_version\(\)[\s\S]*REACT_NATIVE_VERSION_MINOR=\$\{RNQNX_REACT_NATIVE_VERSION_MINOR\}/,
+  'RnqnxReanimated.cmake must take the React Native minor from the package.json pin'
+);

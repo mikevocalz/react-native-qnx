@@ -54,19 +54,8 @@ cp docs/getting-started/pi400-runner.md "$stage/README.md"
 # Native code the runner carries for apps: Reanimated, Worklets and Gesture
 # Handler are compiled in; Screens and Safe Area Context are served by the
 # @rn-qnx/expo-router-qnx shims (packages/expo-router-qnx/src/resolver.js).
-node -e '
-const [rngh, rea, sac, rns, wk] = process.argv.slice(1);
-const ref = (p, v) => ({ package: p, version: v });
-process.stdout.write(JSON.stringify({
-  expoModules: [],
-  nitroModules: [],
-  fabricComponents: [
-    ref("react-native-gesture-handler", rngh), ref("react-native-reanimated", rea),
-    ref("react-native-safe-area-context", sac), ref("react-native-screens", rns),
-    ref("react-native-worklets", wk),
-  ],
-}));
-' 3.5.1 4.8.1 5.11.1 4.31.0 0.14.2 > "$stage.builtins"
+# The versions come from the consumer contract, not from a list kept here.
+node scripts/runner/qnx-runner-builtins.mjs > "$stage.builtins"
 compiler=$(node -p "require('path').dirname(require('module').createRequire(require.resolve('react-native/package.json')).resolve('hermes-compiler/package.json'))")
 case "$(uname -s)" in
   Darwin) hermesc=$compiler/hermesc/osx-bin/hermesc ;;
