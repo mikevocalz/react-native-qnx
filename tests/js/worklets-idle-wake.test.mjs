@@ -77,8 +77,10 @@ const ui = vm.createContext({
       return { isSharedValue: (/** @type {any} */ v) => v?._isReanimatedSharedValue === true };
     if (name === 'react-native-worklets')
       return {
-        scheduleOnUI: (/** @type {Task} */ task, /** @type {unknown[]} */ ...args) =>
-          task(...args),
+        scheduleOnUI: (
+          /** @type {(...args: unknown[]) => void} */ task,
+          /** @type {unknown[]} */ ...args
+        ) => task(...args),
       };
     return loadPackage(name);
   },
