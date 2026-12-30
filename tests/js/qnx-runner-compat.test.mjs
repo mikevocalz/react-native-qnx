@@ -28,7 +28,7 @@ import {
 } from '../../packages/react-native-qnx-cli/src/runtime-compat.mjs';
 
 // Host evidence only. The bundles are compiled by the hermesc this checkout
-// pins (hermes-compiler from react-native 0.88.1); the runner archives are
+// pins (hermes-compiler from react-native 0.89.1); the runner archives are
 // packed from a staged directory of synthetic files. No runner binary runs
 // here and nothing in this file touches a board.
 const temporary = await mkdtemp(path.join(tmpdir(), 'rnqnx-compat-'));
@@ -90,7 +90,7 @@ const installPackage = async (root, name, manifest) => {
 const makeApp = async (root, options = {}) => {
   await mkdir(root, { recursive: true });
   const dependencies = ['react-native'];
-  await installPackage(root, 'react-native', { version: options.rn ?? '0.88.1' });
+  await installPackage(root, 'react-native', { version: options.rn ?? '0.89.1' });
   if (options.nitro !== null) {
     await installPackage(root, 'nitro-core', { version: options.nitro ?? NITRO });
     dependencies.push('nitro-core');
@@ -153,7 +153,7 @@ await writeFile(path.join(stage, 'bin/rnqnx-dev-runner'), 'synthetic runner bina
 await writeFile(path.join(stage, 'licenses/LGPL-3.0-only.txt'), 'synthetic notice\n');
 const versions = {
   reactNativeQnx: '0.1.0',
-  reactNative: '0.88.1',
+  reactNative: '0.89.1',
   hermes: 'hermes-v260318099.0.9',
   qt: '6.12.0',
   sdp: null,
@@ -329,13 +329,13 @@ try {
 
   // --- Compatibility: each field, both sides named.
   const profile = {
-    reactNative: '0.88.1',
+    reactNative: '0.89.1',
     hermesBytecodeVersion: PINNED_BYTECODE_VERSION,
     nitroAbi: NITRO,
     bundleFile: hbc,
   };
   ok(compareRunnerToBundle(runtime, profile).ok, 'matching runner and bundle pass');
-  const rn = compareRunnerToBundle(runtime, { ...profile, reactNative: '0.89.0' });
+  const rn = compareRunnerToBundle(runtime, { ...profile, reactNative: '0.88.1' });
   ok(!rn.ok && rn.mismatches[0].field === 'reactNative', 'React Native mismatch found');
   const hb = compareRunnerToBundle(runtime, { ...profile, hermesBytecodeVersion: 100 });
   ok(!hb.ok && hb.mismatches[0].field === 'hermesBytecodeVersion', 'bytecode mismatch found');
@@ -350,8 +350,8 @@ try {
     ...nb.mismatches,
   ]);
   for (const text of [
-    'runner 0.88.1',
-    'app 0.89.0',
+    'runner 0.89.1',
+    'app 0.88.1',
     'runner 99',
     'app 100',
     `runner ${NITRO}`,
@@ -359,7 +359,7 @@ try {
   ])
     ok(all.includes(text), `error names ${text}`);
   const open = compareRunnerToBundle(runtime, {
-    reactNative: '0.88.1',
+    reactNative: '0.89.1',
     hermesBytecodeVersion: null,
     nitroAbi: null,
     bundleFile: source,
@@ -374,7 +374,7 @@ try {
   const oldRn = await makeApp(path.join(temporary, 'old-rn'), { rn: '0.87.0' });
   await rejects(
     launchCheck({ runtime: descriptorFile, project: oldRn, bundle: hbc }),
-    /runner 0\.88\.1\s+app 0\.87\.0/
+    /runner 0\.89\.1\s+app 0\.87\.0/
   );
   const oldNitro = await makeApp(path.join(temporary, 'old-nitro'), {
     nitro: '1.0.0-alpha.nightly.105.g69d365fc9b18',
@@ -421,7 +421,7 @@ try {
   await writeFile(path.join(oldRn, 'build/qnx/app.bundle.hbc'), header);
   await rejects(
     runProject({ project: oldRn, runtime: descriptorFile }),
-    /This runner cannot load this app[\s\S]*React Native\s+runner 0\.88\.1\s+app 0\.87\.0/
+    /This runner cannot load this app[\s\S]*React Native\s+runner 0\.89\.1\s+app 0\.87\.0/
   );
   await mkdir(path.join(good, 'build/qnx'), { recursive: true });
   await writeFile(path.join(good, 'build/qnx/app.bundle.hbc'), await readFile(hbc));
@@ -530,7 +530,7 @@ try {
     JSON.parse(await readFile(path.join(appWithoutNitro, 'build/qnx/rnqnx-app.json'), 'utf8')),
     {
       schema: 'rnqnx-app/v1',
-      reactNative: '0.88.1',
+      reactNative: '0.89.1',
       nitroAbi: null,
       requires: { nitroModules: [], expoModules: [], fabricComponents: [] },
     }
@@ -590,7 +590,7 @@ try {
     'no modules but the wrong React Native: not sufficient'
   );
   ok(
-    /React Native \(runner 0\.88\.1, app 0\.87\.0\)/.test(wrongRn.stockRunner.reason),
+    /React Native \(runner 0\.89\.1, app 0\.87\.0\)/.test(wrongRn.stockRunner.reason),
     'reason names both React Native versions'
   );
   await rejects(analyzeProject({ project: none, platform: 'ios' }), /qnx or marathon/);

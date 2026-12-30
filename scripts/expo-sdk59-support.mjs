@@ -219,7 +219,7 @@ async function generate() {
   );
   return {
     schema: SCHEMA,
-    sdk: 58,
+    sdk: 59,
     expoVersion,
     generatedBy: 'scripts/expo-sdk59-support.mjs --write',
     evidenceScope: EVIDENCE_SCOPE,

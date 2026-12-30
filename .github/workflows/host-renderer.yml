@@ -1,4 +1,4 @@
-name: SDK 58 full host renderer
+name: SDK 59 full host renderer
 
 on:
   pull_request:

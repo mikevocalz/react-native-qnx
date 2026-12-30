@@ -1,12 +1,12 @@
 # @rn-qnx/expo-constants-qnx
 
 QNX implementation of the `ExponentConstants` native module that
-[`expo-constants`](https://docs.expo.dev/versions/latest/sdk/constants/) 58
+[`expo-constants`](https://docs.expo.dev/versions/latest/sdk/constants/) 59
 reads. Add both packages to an app:
 
 ```json
 "dependencies": {
-  "expo-constants": "58.0.16",
+  "expo-constants": "59.0.1",
   "@rn-qnx/expo-constants-qnx": "workspace:*"
 }
 ```

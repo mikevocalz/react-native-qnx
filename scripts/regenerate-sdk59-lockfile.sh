@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Exact dependency pins are proposed in package manifests in this draft PR.
-# The lockfile must be regenerated on an npm-connected development/CI machine
-# before it is merged. Never hand-edit pnpm-lock.yaml to fake a successful install.
+# Regenerates pnpm-lock.yaml from the exact pins in the package manifests, then
+# checks that the frozen install still resolves. Needs network access. Never
+# hand-edit pnpm-lock.yaml to fake a successful install.
 cd "$(dirname "$0")/.."
 echo "SDK59 stable/RN0.89 exact-pin upgrade: regenerate and verify pnpm lockfile"
 

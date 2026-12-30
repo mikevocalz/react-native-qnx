@@ -68,7 +68,7 @@ jobs:
           node-version: 26.14.0
           package-manager-cache: false
       - run: npm install --global pnpm@12.26.0
-      - name: Frozen SDK58 workspace
+      - name: Frozen SDK59 workspace
         run: |
           pnpm install --frozen-lockfile
           pnpm test:js

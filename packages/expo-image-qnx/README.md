@@ -1,12 +1,12 @@
 # @rn-qnx/expo-image-qnx
 
 Registers what [`expo-image`](https://docs.expo.dev/versions/latest/sdk/image/)
-58 needs from the native side on QNX: the `ExpoImage` native module and the
+59 needs from the native side on QNX: the `ExpoImage` native module and the
 view config of its `ExpoImage` view. Add both packages to an app:
 
 ```json
 "dependencies": {
-  "expo-image": "58.0.18",
+  "expo-image": "59.0.5",
   "@rn-qnx/expo-image-qnx": "workspace:*"
 }
 ```

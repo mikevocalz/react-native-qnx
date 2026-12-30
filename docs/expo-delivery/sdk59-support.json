@@ -1,6 +1,6 @@
 {
   "schema": "rnqnx-expo-sdk-support/v1",
-  "sdk": 58,
+  "sdk": 59,
   "expoVersion": "59.0.7",
   "generatedBy": "scripts/expo-sdk59-support.mjs --write",
   "evidenceScope": "Status: published package contents via jsDelivr. tests: repository tests that load the package, from a scan of tests/. No status is a device run.",

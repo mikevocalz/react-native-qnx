@@ -77,7 +77,7 @@ void testChanged() {
 void testRuntimeFields() {
   const auto custom = fixture("runtime-custom.json");
   const auto app = fixture("app-added-module.json");
-  const auto rn = checkRuntimePreflight(custom, replaced(app, "\"reactNative\": \"0.88.1\"", "\"reactNative\": \"0.87.0\""), 99u);
+  const auto rn = checkRuntimePreflight(custom, replaced(app, "\"reactNative\": \"0.89.1\"", "\"reactNative\": \"0.87.0\""), 99u);
   CHECK(as<PreflightIncompatible>(rn) && as<PreflightIncompatible>(rn)->rows[0].subject == QStringLiteral("React Native"));
   const auto abi = checkRuntimePreflight(custom, replaced(app, "1.0.0-nightly.145.g8bde43445887", "1.0.0-nightly.141.gd8c0fd3b1c0d"), 99u);
   CHECK(as<PreflightIncompatible>(abi) && as<PreflightIncompatible>(abi)->rows[0].subject == QStringLiteral("Nitro ABI"));
@@ -85,7 +85,7 @@ void testRuntimeFields() {
   CHECK(as<PreflightIncompatible>(hbc) && as<PreflightIncompatible>(hbc)->rows[0].subject == QStringLiteral("Hermes bytecode"));
   // null means the app does not use Nitro or React Native metadata: not compared.
   const auto nulls = checkRuntimePreflight(
-      custom, replaced(replaced(app, "\"reactNative\": \"0.88.1\"", "\"reactNative\": null"),
+      custom, replaced(replaced(app, "\"reactNative\": \"0.89.1\"", "\"reactNative\": null"),
                        "\"nitroAbi\": \"1.0.0-nightly.145.g8bde43445887\"", "\"nitroAbi\": null"), std::nullopt);
   CHECK(as<PreflightCompatible>(nulls));
 }
@@ -109,7 +109,7 @@ void testInvalid() {
   CHECK(as<PreflightInvalid>(checkRuntimePreflight(replaced(stock, "\"hermesBytecodeVersion\": 99", "\"hermesBytecodeVersion\": 0"), app, std::nullopt)));
   CHECK(as<PreflightInvalid>(checkRuntimePreflight(replaced(stock, "\"hermesBytecodeVersion\": 99", "\"hermesBytecodeVersion\": 1.5"), app, std::nullopt)));
   // A missing key is not null: the app file must say what it does not use.
-  CHECK(as<PreflightInvalid>(checkRuntimePreflight(stock, replaced(app, "\"reactNative\": \"0.88.1\",", ""), std::nullopt)));
+  CHECK(as<PreflightInvalid>(checkRuntimePreflight(stock, replaced(app, "\"reactNative\": \"0.89.1\",", ""), std::nullopt)));
   // A repeated package makes "same package, same version" ambiguous.
   const auto twice = replaced(app, "\"expoModules\": [{ \"package\": \"fixture-expo\", \"version\": \"1.0.0\" }]",
                               "\"expoModules\": [{ \"package\": \"x\", \"version\": \"1\" }, { \"package\": \"x\", \"version\": \"2\" }]");
