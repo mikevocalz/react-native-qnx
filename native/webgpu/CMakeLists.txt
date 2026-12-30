@@ -33,11 +33,13 @@ message(STATUS "Dawn library: ${RNQNX_WEBGPU_DAWN_LIB}")
 
 add_executable(rnqnx_webgpu_test
   testapp/Check.cpp
+  testapp/FrameChecks.cpp
   testapp/GpuContext.cpp
   testapp/ImageWriter.cpp
   testapp/Scenarios.cpp
   testapp/ScreenWindow.cpp
   testapp/SurfacePresenter.cpp
+  testapp/VulkanScreenStage.cpp
   testapp/main.cpp)
 # Definitions for libc++ members that clang-compiled Dawn objects need and the
 # SDP's libc++.so lacks; see shim/LibcxxShim.cpp.
