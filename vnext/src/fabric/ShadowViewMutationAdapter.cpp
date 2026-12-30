@@ -13,6 +13,7 @@
 #include "react-native-qnx/fabric/QtImageBridge.h"
 #include "react-native-qnx/fabric/QtScrollBridge.h"
 #include "react-native-qnx/fabric/QtScrollEventThrottle.h"
+#include "react-native-qnx/fabric/QtScrollStateSync.h"
 #include "react-native-qnx/fabric/QtScrollSnap.h"
 #include "react-native-qnx/fabric/QtScrollContentPosition.h"
 #include "react-native-qnx/fabric/QtSwitchBridge.h"
@@ -999,6 +1000,12 @@ void ShadowViewMutationAdapter::connectTextInputEvents(const ShadowView& view) {
   textInputConnected_.insert(view.tag);
 }
 
+namespace {
+/// Longest gap between a Flickable moving and its Fabric state following: one
+/// 60 Hz frame. Changes inside it are coalesced into a trailing update.
+constexpr double kScrollStateIntervalMs = 16.0;
+}  // namespace
+
 void ShadowViewMutationAdapter::connectScrollEvents(const ShadowView& view) {
   if (scrollConnected_.contains(view.tag)) {
     return;
@@ -1090,6 +1097,27 @@ void ShadowViewMutationAdapter::connectScrollEvents(const ShadowView& view) {
   QObject::connect(item, SIGNAL(flickEnded()), throttle, SLOT(flush()));
   QObject::connect(item, SIGNAL(movementEnded()), throttle, SLOT(flush()));
 
+  // ScrollViewState::contentOffset follows the Flickable through its own
+  // limiter, not the onScroll one: scrollEventThrottle is an application prop
+  // and can be seconds long, while a stale offset makes every measure() inside
+  // the scroll view wrong. iOS and Android write the state on each scroll
+  // change, outside the throttle; one update per frame is enough here.
+  // contentXChanged/contentYChanged cover a drag, a flick, scrollTo and a host
+  // that sets the properties itself, which sends no drag or flick signal.
+  auto stateSync = std::make_shared<QtScrollStateSync>();
+  stateSync->setState(view.state);
+  scrollStates_.insert(view.tag, stateSync);
+  auto* stateThrottle = new QtScrollEventThrottle(
+      [stateSync, item]() { stateSync->sync(*item); }, item);
+  stateThrottle->setIntervalMs(kScrollStateIntervalMs);
+  QObject::connect(
+      item, SIGNAL(contentXChanged()), stateThrottle, SLOT(notify()));
+  QObject::connect(
+      item, SIGNAL(contentYChanged()), stateThrottle, SLOT(notify()));
+  QObject::connect(item, SIGNAL(dragEnded()), stateThrottle, SLOT(flush()));
+  QObject::connect(item, SIGNAL(flickEnded()), stateThrottle, SLOT(flush()));
+  QObject::connect(item, SIGNAL(movementEnded()), stateThrottle, SLOT(flush()));
+
   auto* beginDragBridge = new QtScrollBridge(emitScrollBeginDrag, item);
   QObject::connect(
       item, SIGNAL(dragStarted()), beginDragBridge, SLOT(notify()));
@@ -1107,6 +1135,12 @@ void ShadowViewMutationAdapter::connectScrollEvents(const ShadowView& view) {
       item, SIGNAL(flickEnded()), momentumEndBridge, SLOT(notify()));
 
   scrollConnected_.insert(view.tag);
+}
+
+void ShadowViewMutationAdapter::applyScrollState(const ShadowView& view) {
+  // Each commit that touches the node carries a new state object; updates go
+  // through the newest one.
+  if (const auto sync = scrollStates_.value(view.tag)) sync->setState(view.state);
 }
 
 void ShadowViewMutationAdapter::applyScrollEventThrottle(const ShadowView& view) {
@@ -1344,6 +1378,7 @@ MountError ShadowViewMutationAdapter::applyOne(
 #endif
       switchBridges_.remove(mutation.oldChildShadowView.tag);
       scrollThrottles_.remove(mutation.oldChildShadowView.tag);
+      scrollStates_.remove(mutation.oldChildShadowView.tag);
       scrollSnaps_.remove(mutation.oldChildShadowView.tag);
       scrollPositions_.remove(mutation.oldChildShadowView.tag);
       modalViews_.remove(mutation.oldChildShadowView.tag);
@@ -1389,6 +1424,7 @@ MountError ShadowViewMutationAdapter::applyOne(
 #endif
       registerEventEmitter(view);
       if (const auto& observer = viewObserver()) observer(view, false);
+      applyScrollState(view);
       applyScrollEventThrottle(view);
       applyScrollBehavior(view);
       applyScrollPosition(view);

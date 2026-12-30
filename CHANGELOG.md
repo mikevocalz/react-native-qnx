@@ -84,6 +84,12 @@ when package manifests and independent release units are created.
 
 ### Fixed
 
+- `Pressable` rows work after their list has scrolled. The scroll offset now
+  reaches the ScrollView's Fabric state, so `measure()` and
+  `measureInWindow()` report where a child is on screen. Before, they
+  reported its position from before the scroll, and a tap on a scrolled row
+  sent `onPressIn` and `onPressOut` but never `onPress`.
+
 - Images from packages load from the dev server in pnpm apps. pnpm's directory
   names contain `+`, which Metro read as a space, so LogBox's icons and other
   package images were a 404 in development.
