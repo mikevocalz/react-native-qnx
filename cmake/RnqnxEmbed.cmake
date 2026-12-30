@@ -59,14 +59,19 @@ function(rnqnx_add_embed_target)
     "${root}/vnext/src/embed/CEntry.cpp"
     "${root}/vnext/src/embed/EmbeddedRootItem.cpp"
     "${root}/vnext/src/embed/JsonToDynamic.cpp"
+    "${root}/vnext/src/embed/host/HostTable.cpp"
+    "${root}/vnext/src/embed/host/NitroInstall.cpp"
+    "${root}/vnext/src/embed/host/PixelWorker.cpp"
+    "${root}/vnext/src/embed/host/RootHostServices.cpp"
   )
+  rnqnx_add_embed_host_services()
   add_library(rnqnx::embed ALIAS rnqnx_embed)
   target_include_directories(rnqnx_embed PUBLIC
     "$<BUILD_INTERFACE:${root}/vnext/include>"
     "$<INSTALL_INTERFACE:include>")
   target_link_libraries(rnqnx_embed
     PUBLIC Qt6::Qml Qt6::Quick
-    PRIVATE rnqnx_react_host)
+    PRIVATE rnqnx_react_host rnqnx_nitro_pkg_MarathonMedia rnqnx_nitro_pkg_MarathonCamera)
   rnqnx_enable_strict_warnings(rnqnx_embed)
   set_target_properties(rnqnx_embed PROPERTIES
     OUTPUT_NAME rnqnx-embed
@@ -105,6 +110,7 @@ function(rnqnx_add_embed_target)
   install(FILES
     "${root}/vnext/include/react-native-qnx/embed/ReactRoot.h"
     "${root}/vnext/include/react-native-qnx/embed/rnqnx_embed.h"
+    "${root}/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h"
     "${root}/vnext/include/react-native-qnx/embed/rnqnx_embed_loader.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/react-native-qnx/embed" COMPONENT rnqnx_embed)
   set(config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/RnqnxEmbed")
@@ -120,6 +126,56 @@ function(rnqnx_add_embed_target)
     DESTINATION "${config_dir}" COMPONENT rnqnx_embed)
 
   rnqnx_add_embed_host_test()
+endfunction()
+
+# The Nitro classes the host table backs (rnqnx_embed_host.h), as two static
+# libraries folded into librnqnx-embed: MarathonMedia (C++ namespace
+# `marathon`: MediaLibrary, PhotoEditor, MediaInput, R1CameraStatus) and
+# MarathonCamera (`camera`: the part of VisionCamera's CameraFactory the host
+# backs). One nitro.json names one namespace, hence two packages. Their specs
+# are in native/embed-host-services and their code in vnext/src/embed/host.
+#
+# A build without Node.js (the QNX SDK container) passes
+# -DRNQNX_NITRO_VARIANT_DIR_MarathonMedia=<dir> and
+# -DRNQNX_NITRO_VARIANT_DIR_MarathonCamera=<dir>, each holding what
+# scripts/nitro-qnx-variant.mjs wrote for that package on a machine that has it.
+function(rnqnx_add_embed_host_services)
+  include("${RNQNX_REACT_QT_ROOT}/cmake/RnqnxNitroPackage.cmake")
+  set(specs "${RNQNX_REACT_QT_ROOT}/native/embed-host-services")
+  set(code "${RNQNX_REACT_QT_ROOT}/vnext/src/embed/host")
+  rnqnx_add_nitro_package(
+    NAME MarathonMedia
+    PACKAGE_DIR "${specs}/media"
+    CONFIG "${specs}/media/qnx-nitro.json"
+    SOURCES
+      "${code}/camera/HostCamera.cpp"
+      "${code}/media/EditPixels.cpp"
+      "${code}/media/HostPhotos.cpp"
+      "${code}/media/HybridEditSession.cpp"
+      "${code}/media/HybridMediaInput.cpp"
+      "${code}/media/HybridMediaLibrary.cpp"
+      "${code}/media/HybridPhotoEditor.cpp"
+      "${code}/media/HybridPreviewImage.cpp"
+      "${code}/media/HybridR1CameraStatus.cpp"
+    INCLUDE_DIRS "${code}" "${code}/media" "${code}/camera")
+  rnqnx_add_nitro_package(
+    NAME MarathonCamera
+    PACKAGE_DIR "${specs}/camera"
+    CONFIG "${specs}/camera/qnx-nitro.json"
+    SOURCES
+      "${code}/camera/HybridCameraDeviceFactory.cpp"
+      "${code}/camera/HybridCameraFactory.cpp"
+      "${code}/camera/HybridCameraPhotoOutput.cpp"
+      "${code}/camera/HybridCameraSession.cpp"
+    INCLUDE_DIRS "${code}" "${code}/camera")
+  foreach(package IN ITEMS rnqnx_nitro_pkg_MarathonMedia rnqnx_nitro_pkg_MarathonCamera)
+    # Qt Gui for QImage, which the R1 image has; the photo and camera work
+    # itself is the host's, so nothing else is linked.
+    target_include_directories(${package} PRIVATE "${RNQNX_REACT_QT_ROOT}/vnext/include")
+    target_link_libraries(${package} PRIVATE Qt6::Gui Qt6::Quick)
+  endforeach()
+  # The camera objects read the store's record of a captured photo.
+  target_link_libraries(rnqnx_nitro_pkg_MarathonCamera PRIVATE rnqnx_nitro_pkg_MarathonMedia)
 endfunction()
 
 function(rnqnx_add_embed_host_test)
@@ -159,6 +215,33 @@ function(rnqnx_add_embed_host_test)
     target_compile_options(rnqnx_embed_host_test PRIVATE -fsanitize=address -fno-omit-frame-pointer)
     target_link_options(rnqnx_embed_host_test PRIVATE -fsanitize=address)
   endif()
+  # The same, with a fake host table: the Nitro objects of rnqnx_embed_host.h.
+  set(media_bundle "${CMAKE_BINARY_DIR}/rnqnx-embed-media-fixture.bundle.js")
+  add_custom_target(rnqnx_embed_media_fixture_bundle BYPRODUCTS "${media_bundle}"
+    COMMAND "${root}/node_modules/.bin/metro" build
+      embed-media-fixture.js --platform qnx --dev false --out "${media_bundle}"
+    WORKING_DIRECTORY "${root}/apps/rn-playground"
+    COMMENT "Bundling the embed media host test fixture"
+    VERBATIM)
+  add_executable(rnqnx_embed_media_host_test "${root}/tests/cpp/embed/EmbedMediaHostTest.cpp")
+  target_include_directories(rnqnx_embed_media_host_test PRIVATE "${root}/vnext/include")
+  target_link_libraries(rnqnx_embed_media_host_test PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick ${CMAKE_DL_LIBS})
+  add_dependencies(rnqnx_embed_media_host_test rnqnx_embed rnqnx_embed_media_fixture_bundle)
+  target_compile_definitions(rnqnx_embed_media_host_test PRIVATE
+    RNQNX_EMBED_LIBRARY="$<TARGET_FILE:rnqnx_embed>"
+    RNQNX_EMBED_MEDIA_FIXTURE_BUNDLE="${media_bundle}")
+  rnqnx_enable_strict_warnings(rnqnx_embed_media_host_test)
+  set_target_properties(rnqnx_embed_media_host_test PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  if(RNQNX_ENABLE_HOST_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+    target_compile_options(rnqnx_embed_media_host_test PRIVATE -fsanitize=address -fno-omit-frame-pointer)
+    target_link_options(rnqnx_embed_media_host_test PRIVATE -fsanitize=address)
+  endif()
+  add_test(NAME rnqnx_embed_media_host_test COMMAND rnqnx_embed_media_host_test -platform offscreen)
+  set_tests_properties(rnqnx_embed_media_host_test PROPERTIES
+    TIMEOUT 120
+    ENVIRONMENT "QT_QUICK_BACKEND=software;QV4_FORCE_INTERPRETER=1;QML_DISABLE_DISK_CACHE=1;ASAN_OPTIONS=detect_leaks=0")
+
   add_test(NAME rnqnx_embed_host_test COMMAND rnqnx_embed_host_test -platform offscreen)
   # The R1 runs marathon-screen with this environment. Qt and Hermes keep
   # singletons until exit, so LSan's exit report is off; the test measures

@@ -3,6 +3,7 @@
 #include <QJsonObject>
 #include <QString>
 
+#include <cstdint>
 #include <memory>
 #include <variant>
 
@@ -106,6 +107,13 @@ class ReactRoot final {
   /// bundle has no Marathon `BackHandler`; the host then closes the app.
   /// Call it from an idle event handler, not from inside a mount.
   bool hardwareBack();
+
+  /// Sends a hardware control (an `RNQNX_INPUT_*` kind of rnqnx_embed_host.h
+  /// and its value) to the app's `marathon.MediaInput` listeners. Returns true
+  /// when a listener for that control exists and was called; false means the
+  /// app has none and the host should do its own default. Call it from an
+  /// idle event handler, like {@link hardwareBack}.
+  bool hardwareInput(std::uint32_t kind, std::int32_t value);
 
   /// The item React draws into: a child of the `parent` given to
   /// {@link mount} that fills it.

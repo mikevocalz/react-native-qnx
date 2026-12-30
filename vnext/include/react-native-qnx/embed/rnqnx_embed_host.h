@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /*
  * Services the host process lends the apps librnqnx-embed draws for it: its
  * photo library, its camera, and its hardware controls. The library turns

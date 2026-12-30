@@ -1,6 +1,11 @@
 #include "react-native-qnx/embed/ReactRoot.h"
 #include "react-native-qnx/embed/rnqnx_embed.h"
+#include "react-native-qnx/embed/rnqnx_embed_host.h"
 
+#include "host/HostTable.h"
+#include "host/RootHostServices.h"
+
+#include <QCoreApplication>
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <QQmlEngine>
@@ -106,6 +111,37 @@ int rnqnx_embed_hardware_back(rnqnx_embed_root* root) {
     qWarning("rnqnx_embed_hardware_back: %s", exception.what());
   } catch (...) {
     qWarning("rnqnx_embed_hardware_back: unexpected exception");
+  }
+  return 0;
+}
+
+int rnqnx_embed_set_host(const rnqnx_embed_host* host) {
+  return rnqnx::embedhost::setTable(host) ? 0 : -1;
+}
+
+void rnqnx_embed_host_event(uint32_t kind, int64_t a, int64_t b) {
+  const QCoreApplication* application = QCoreApplication::instance();
+  if (application == nullptr || QThread::currentThread() != application->thread()) {
+    qWarning("rnqnx_embed_host_event called off the GUI thread; the event is dropped");
+    return;
+  }
+  try {
+    rnqnx::embedhost::RootHostServices::deliverToAll(kind, a, b);
+  } catch (const std::exception& exception) {
+    qWarning("rnqnx_embed_host_event: %s", exception.what());
+  } catch (...) {
+    qWarning("rnqnx_embed_host_event: unexpected exception");
+  }
+}
+
+int rnqnx_embed_input(rnqnx_embed_root* root, uint32_t kind, int32_t value) {
+  if (root == nullptr || QThread::currentThread() != root->root->item().thread()) return -1;
+  try {
+    return root->root->hardwareInput(kind, value) ? 1 : 0;
+  } catch (const std::exception& exception) {
+    qWarning("rnqnx_embed_input: %s", exception.what());
+  } catch (...) {
+    qWarning("rnqnx_embed_input: unexpected exception");
   }
   return 0;
 }

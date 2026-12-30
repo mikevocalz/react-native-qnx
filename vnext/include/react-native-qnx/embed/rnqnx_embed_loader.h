@@ -12,6 +12,7 @@
 #define RNQNX_EMBED_LOADER_H
 
 #include "rnqnx_embed.h"
+#include "rnqnx_embed_host.h"
 
 #include <dlfcn.h>
 #include <stdio.h>
@@ -29,6 +30,11 @@ typedef struct rnqnx_embed_api {
   void (*destroy)(rnqnx_embed_root* root);
   /* NULL in a library older than the function. */
   int (*hardware_back)(rnqnx_embed_root* root);
+  /* The host services of rnqnx_embed_host.h. Each is NULL in a library older
+   * than the function; a host then runs its apps without that service. */
+  int (*set_host)(const rnqnx_embed_host* host);
+  void (*host_event)(uint32_t kind, int64_t a, int64_t b);
+  int (*input)(rnqnx_embed_root* root, uint32_t kind, int32_t value);
 } rnqnx_embed_api;
 
 static inline void rnqnx_embed_loader_error(char* err_buf, size_t err_len, const char* what,
@@ -87,6 +93,9 @@ static inline int rnqnx_embed_load(const char* path, rnqnx_embed_api* api, char*
     return -1;
   }
   *(void**)(&resolved.hardware_back) = dlsym(library, "rnqnx_embed_hardware_back");
+  *(void**)(&resolved.set_host) = dlsym(library, "rnqnx_embed_set_host");
+  *(void**)(&resolved.host_event) = dlsym(library, "rnqnx_embed_host_event");
+  *(void**)(&resolved.input) = dlsym(library, "rnqnx_embed_input");
   *api = resolved;
   return 0;
 }
