@@ -13,7 +13,7 @@
 #include <react/renderer/components/RnqnxRive/EventEmitters.h>
 #include <react/renderer/components/RnqnxRive/Props.h>
 #include <react/renderer/components/RnqnxRive/States.h>
-#include <react/renderer/components/view/ConcreteViewShadowNode.h>
+#include <React/View.h>
 #include <jsi/jsi.h>
 
 namespace facebook::react {

@@ -42,7 +42,7 @@ it currently reports.
 
 | Workflow                            | Check names                                       | Why it is required                                                                                                                                                                                                                                                                             | Result at `0e8e893`                                                                                                    |
 | ----------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `sdk58-validation.yml`              | `validate`                                        | Frozen install, format, dependency and security-override contracts, QNX bundles, clean checkout and dependency audit.                                                                                                                                                                          | fail: node-forge 1.4.2, fixed by #117 ([run](https://github.com/mikevocalz/react-native-qnx/actions/runs/43145827324)) |
+| `sdk59-validation.yml`              | `validate`                                        | Frozen install, format, dependency and security-override contracts, QNX bundles, clean checkout and dependency audit.                                                                                                                                                                          | fail: node-forge 1.4.2, fixed by #117 ([run](https://github.com/mikevocalz/react-native-qnx/actions/runs/43145827324)) |
 | `host-renderer.yml`                 | `Host renderer (input lifecycle ON)`, `(... OFF)` | Builds and runs the full Fabric/Hermes/Qt Quick host graph and the conformance and clean-app renders.                                                                                                                                                                                          | pass ([run](https://github.com/mikevocalz/react-native-qnx/actions/runs/43145830131))                                  |
 | `image-loader.yml`                  | `image-cache`                                     | Real local HTTP fetch and decoded-cache tests for the image loader.                                                                                                                                                                                                                            | pass ([run](https://github.com/mikevocalz/react-native-qnx/actions/runs/43145833073))                                  |
 | `nitro-v1-host.yml`                 | `source-and-compile`                              | Compiles the pinned Nitro v1 core and both platform adapters.                                                                                                                                                                                                                                  | pass ([run](https://github.com/mikevocalz/react-native-qnx/actions/runs/43145836157))                                  |
@@ -118,7 +118,7 @@ protection and no rulesets, so no check is enforced today.
 
 | Workflow                                                                                      | Last `main` run                                                                                                                |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `sdk58-validation.yml`                                                                        | fail at `b51b49c`, node-forge audit ([run](https://github.com/mikevocalz/react-native-qnx/actions/runs/42929039266))           |
+| `sdk59-validation.yml`                                                                        | fail at `b51b49c`, node-forge audit ([run](https://github.com/mikevocalz/react-native-qnx/actions/runs/42929039266))           |
 | `host-renderer.yml`, `image-loader.yml`, `pi-tooling-quality.yml`                             | pass at `b51b49c`                                                                                                              |
 | `nitro-qnx-source-check.yml`, `expo-modules-qnx-source-check.yml`, `expo-qnx-autolinking.yml` | pass at `f2dc251` (2026-11-08)                                                                                                 |
 | `react-qnx-source-check.yml`, `websocket-host.yml`                                            | pass at `f2e2546` (2026-11-08)                                                                                                 |
@@ -153,9 +153,9 @@ Ruleset `main` (id 27120426, active since 2026-11-12) applies to the default
 branch. It blocks deletion and force-pushes, requires a pull request, and
 requires these checks, which run on every pull request to `main`:
 
-- `validate` from `SDK 58 validation`
+- `validate` from `SDK 59 validation`
 - `Host renderer (input lifecycle ON)` and `(... OFF)` from
-  `SDK 58 full host renderer`
+  `SDK 59 full host renderer`
 
 The host renderer job names carry no Qt or React Native version, so a version
 bump does not leave the ruleset waiting on a check that no job reports. Until

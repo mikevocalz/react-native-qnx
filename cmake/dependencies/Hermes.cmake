@@ -1,15 +1,15 @@
 # Hermes host integration for the exact source line selected by React Native.
 #
-# React Native 0.88.2 records hermes-v260318099.0.5 in
+# React Native 0.89.1 records hermes-v260318099.0.9 in
 # node_modules/react-native/sdks/.hermesv1version. The npm compiler package is
-# the matching 260318099.0.5 release, so source and compiler identity
+# the matching 260318099.0.9 release, so source and compiler identity
 # are validated separately.
 
 include_guard(GLOBAL)
 include(FetchContent)
 
-set(RNQNX_HERMES_EXPECTED_TAG "hermes-v260318099.0.5")
-set(RNQNX_HERMES_EXPECTED_COMMIT "9a115f15785851f4ff2747ebb090ddd066fc8ad2")
+set(RNQNX_HERMES_EXPECTED_TAG "hermes-v260318099.0.9")
+set(RNQNX_HERMES_EXPECTED_COMMIT "68272abc6b3079246c1972be443f595be07dde08")
 
 set(_rnqnx_hermes_version_file
   "${RNQNX_REACT_NATIVE_DIR}/sdks/.hermesv1version")

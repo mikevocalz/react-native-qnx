@@ -24,7 +24,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const presetRequire = createRequire(require.resolve('babel-preset-expo'));
 const babel = presetRequire('@babel/core');
 // React Native 0.88's Flow (`keyof`, `component`) needs a Flow-aware parser;
-// babel-preset-expo 58.0.31 uses flow-parser's Babel plugin for it.
+// babel-preset-expo 59.0.6 uses flow-parser's Babel plugin for it.
 const plugins = [
   [presetRequire.resolve('flow-parser/babel-plugin'), { parseLangTypes: 'flow' }],
   presetRequire.resolve('@babel/plugin-transform-flow-strip-types'),

@@ -169,7 +169,7 @@ try {
       name: 'existing-app',
       version: '1.0.0',
       main: 'expo-router/entry',
-      dependencies: { expo: '58.0.22', react: '19.3.0', 'react-native': '0.88.2' },
+      dependencies: { expo: '59.0.7', react: '19.3.0', 'react-native': '0.89.1' },
     })
   );
   await writeFile(

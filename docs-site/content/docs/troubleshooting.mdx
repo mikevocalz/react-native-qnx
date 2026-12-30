@@ -111,8 +111,8 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 
 ### Hermes source preparation refuses to run
 
-- **Symptom:** `prepare-hermes-qnx.sh` fails with `Run pnpm install first; missing .../.hermesv1version`, or `React Native selects <tag>; this port is audited for hermes-v260318099.0.5`. CMake fails with a matching "audited for" message.
-- **Cause:** The script and `cmake/dependencies/Hermes.cmake` pin tag `hermes-v260318099.0.5` and commit `9a115f15785851f4ff2747ebb090ddd066fc8ad2`. They compare it with the tag React Native records in `node_modules/react-native/sdks/.hermesv1version`. A different React Native version, or a missing install, fails the check on purpose.
+- **Symptom:** `prepare-hermes-qnx.sh` fails with `Run pnpm install first; missing .../.hermesv1version`, or `React Native selects <tag>; this port is audited for hermes-v260318099.0.9`. CMake fails with a matching "audited for" message.
+- **Cause:** The script and `cmake/dependencies/Hermes.cmake` pin tag `hermes-v260318099.0.9` and commit `68272abc6b3079246c1972be443f595be07dde08`. They compare it with the tag React Native records in `node_modules/react-native/sdks/.hermesv1version`. A different React Native version, or a missing install, fails the check on purpose.
 - **Fix:** Run `pnpm install --frozen-lockfile` first. If React Native moved, re-audit the Hermes patches before building. Do not edit the expected tag.
 - **Evidence:** `scripts/prepare-hermes-qnx.sh`, `cmake/dependencies/Hermes.cmake`.
 
@@ -134,7 +134,7 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 
 - **Symptom:** On the x86_64 QNX VM, the Hermes probe crashes in `Runtime::initJSBuiltins` with a pointer such as `0x9d267800000000`.
 - **Cause:** Not found. The investigation was on Hermes `250829098` and traced the bad base address to an allocation path it never identified.
-- **Fix:** That x86_64 lane is historical. The lean-bytecode JSI probe for `hermes-v260318099.0.5` passed on a physical Pi 400, including 256 KiB and 1 MiB worker stacks. Use that line. The note says this does not validate the x86_64 lane.
+- **Fix:** That x86_64 lane is historical. The lean-bytecode JSI probe for `hermes-v260318099.0.9` passed on a physical Pi 400, including 256 KiB and 1 MiB worker stacks. Use that line. The note says this does not validate the x86_64 lane.
 - **Evidence:** `docs/handoff/HERMES_QNX.md`, `docs/evidence/pi400-hermes-2026-11-06.txt`.
 
 ### Folly fails to build or reports `ENOSYS` on QNX
@@ -357,7 +357,7 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 
 - **Symptom:** Not documented as an observed failure. The guides state the requirement.
 - **Cause:** Bytecode must come from the same Hermes version as `libhermesvmlean.so` on the board. A development client needs `libhermesvm.so`, the VM that includes the compiler, because it loads plain JavaScript from Metro.
-- **Fix:** Compile with `hermesc` from the pinned `hermes-compiler@260318099.0.5` package. Deploy `libhermesvmlean.so` with release builds and `libhermesvm.so` with the development client.
+- **Fix:** Compile with `hermesc` from the pinned `hermes-compiler@260318099.0.9` package. Deploy `libhermesvmlean.so` with release builds and `libhermesvm.so` with the development client.
 - **Evidence:** `docs/getting-started/pi400-desktop-app.md` ("Build"), `docs/getting-started/dev-workflow.md` ("How it works").
 
 ## Continuous integration

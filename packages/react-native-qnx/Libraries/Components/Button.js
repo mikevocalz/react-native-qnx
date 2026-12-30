@@ -57,13 +57,15 @@ const Button = React.forwardRef(function Button(props, ref) {
       accessible: props.accessible,
       accessibilityActions: props.accessibilityActions,
       onAccessibilityAction: props.onAccessibilityAction,
-      accessibilityLabel: props['aria-label'] || props.accessibilityLabel,
+      accessibilityLabel:
+        props['aria-label'] != null && props['aria-label'] !== ''
+          ? props['aria-label']
+          : props.accessibilityLabel,
       accessibilityHint: props.accessibilityHint,
       accessibilityLanguage: props.accessibilityLanguage,
       accessibilityRole: 'button',
       accessibilityState,
       importantForAccessibility,
-      hasTVPreferredFocus: props.hasTVPreferredFocus,
       nextFocusDown: props.nextFocusDown,
       nextFocusForward: props.nextFocusForward,
       nextFocusLeft: props.nextFocusLeft,

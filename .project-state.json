@@ -3,12 +3,12 @@
   "project": "react-native-qnx",
   "generatedBy": "pnpm docs:sync",
   "dependencyBaseline": {
-    "reactNative": "0.88.2",
+    "reactNative": "0.89.1",
     "react": "19.3.0",
-    "expo": "58.1.4",
+    "expo": "59.0.7",
     "metro": "0.88.2",
-    "reactNativeMetroConfig": "0.88.2",
-    "babelPresetExpo": "58.0.31",
+    "reactNativeMetroConfig": "0.89.1",
+    "babelPresetExpo": "59.0.6",
     "nitroCore": "1.0.0-nightly.145.g8bde43445887",
     "nitroModules": "1.0.0-nightly.145.g8bde43445887",
     "nitrogen": "1.0.0-nightly.145.g8bde43445887",
@@ -16,11 +16,11 @@
     "codegenTypescript": "6.0.2",
     "node": ">=26.0.0",
     "packageManager": "pnpm@12.26.0",
-    "expoModulesCore": "58.2.3",
+    "expoModulesCore": "59.0.6",
     "expoMetro": "58.1.1",
-    "expoMetroConfig": "58.0.28",
-    "hermesCompiler": "260318099.0.5",
-    "hermesSource": "hermes-v260318099.0.5"
+    "expoMetroConfig": "59.0.6",
+    "hermesCompiler": "260318099.0.9",
+    "hermesSource": "hermes-v260318099.0.9"
   },
   "evidenceBaseline": {
     "snapshotNote": "Per-PR entries below are snapshots taken at their own reviewedAt dates. PRs 149, 159 and 161 merged on 2026-11-19 and are no longer drafts. All eleven gates were pending at the reviewed baseline; the gates array below records their current status.",

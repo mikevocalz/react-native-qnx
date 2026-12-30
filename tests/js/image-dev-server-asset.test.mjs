@@ -28,7 +28,7 @@ function nativeSource(resolved) {
 }
 
 test('a packager asset keeps its pnpm path through Metro query parsing', () => {
-  const file = './node_modules/.pnpm/react-native@0.88.2_@babel+core@7/node_modules/a/close.png';
+  const file = './node_modules/.pnpm/react-native@0.89.1_@babel+core@7/node_modules/a/close.png';
   const asset = {
     __packager_asset: true,
     scale: 1,

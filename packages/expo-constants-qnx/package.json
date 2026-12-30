@@ -14,7 +14,7 @@
     "README.md"
   ],
   "peerDependencies": {
-    "expo-constants": "58.0.16"
+    "expo-constants": "59.0.1"
   },
   "react-native-qnx": {
     "expo": {

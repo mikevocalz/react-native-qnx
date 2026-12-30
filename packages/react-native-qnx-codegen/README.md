@@ -21,7 +21,7 @@ node scripts/codegen.mjs --list
 
 The generators read only sources and `node_modules`. They need no network and
 no native build, so the required `validate` job in
-`.github/workflows/sdk58-validation.yml` runs `pnpm codegen:check`.
+`.github/workflows/sdk59-validation.yml` runs `pnpm codegen:check`.
 
 Why the generators are scripts and not this package:
 

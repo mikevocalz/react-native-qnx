@@ -1,4 +1,4 @@
-// Keep SDK58 entry details inside the platform adapter. Consumer source uses
+// Keep SDK59 entry details inside the platform adapter. Consumer source uses
 // public ExpoRoot and this provider; it does not import Router build internals.
 const React = require('react');
 const { Head } = require('expo-router/head');

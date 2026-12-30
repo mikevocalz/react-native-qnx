@@ -61,7 +61,7 @@ export RNQNX_QT_DIR=~/Qt/6.12.1/gcc_64
 ## The published runners are behind
 
 The default manifest is `runners-0.1.0-rc.1`, built for React Native 0.88.1 and
-Nitro nightly 141. This checkout creates apps on 0.88.2 and nightly 145, so the
+Nitro nightly 141. This checkout creates apps on 0.89.1 and nightly 145, so the
 download stops with "No prebuilt ... runner". Until the owner publishes a newer
 runner release ([procedure](../releases/publish-runner-release.md)), download
 the `linux-x86_64-expo-runner-*` or `macos-arm64-expo-runner-*` artifact of a

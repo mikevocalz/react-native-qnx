@@ -10,7 +10,7 @@ include_guard(GLOBAL)
 option(RNQNX_BUILD_JS_THREAD_QNX_TEST
   "Cross-build the ADR-0021 JS-thread test for the QNX VM" OFF)
 set(RNQNX_JS_THREAD_TEST_HERMESC "" CACHE FILEPATH
-  "Pinned host hermesc (hermes-compiler 260318099.0.5) for the JS-thread fixtures")
+  "Pinned host hermesc (hermes-compiler 260318099.0.9) for the JS-thread fixtures")
 
 function(rnqnx_add_js_thread_qnx_test)
   if(NOT RNQNX_BUILD_JS_THREAD_QNX_TEST)
@@ -24,7 +24,7 @@ function(rnqnx_add_js_thread_qnx_test)
     message(FATAL_ERROR "The JS-thread QNX test checks the title bar; set RNQNX_ENABLE_WINDOW_CHROME=ON")
   endif()
   if(NOT EXISTS "${RNQNX_JS_THREAD_TEST_HERMESC}")
-    message(FATAL_ERROR "Supply RNQNX_JS_THREAD_TEST_HERMESC from the pinned hermes-compiler 260318099.0.5")
+    message(FATAL_ERROR "Supply RNQNX_JS_THREAD_TEST_HERMESC from the pinned hermes-compiler 260318099.0.9")
   endif()
 
   set(root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/..")

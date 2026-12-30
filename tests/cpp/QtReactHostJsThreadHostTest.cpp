@@ -216,6 +216,7 @@ class Fixture {
     factory_.registerType(QStringLiteral("ScrollView"), QByteArray(kScrollViewSource));
     adapter_.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
     adapter_.mapComponent(QStringLiteral("ScrollView"), QStringLiteral("ScrollView"));
+    adapter_.mapComponent(QStringLiteral("ScrollContentView"), QStringLiteral("View"));
     // The input route the application uses: the dispatcher filters the
     // window's pointer events and hands them to Fabric's event emitters.
     adapter_.setTouchDispatcher(&dispatcher_);

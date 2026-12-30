@@ -8,7 +8,7 @@ function getQnxExpoPlatformModule() {
 
 /**
  * Strict native module acquisition for code that REQUIRES QNX platform APIs.
- * The Expo SDK 58 requireNativeModule API throws an informative error when the
+ * The Expo SDK 59 requireNativeModule API throws an informative error when the
  * JSI host did not register ExpoQnxPlatform. Do not conceal missing native
  * runtimes by resolving undefined or inventing a Web/Android fallback.
  */

@@ -81,7 +81,7 @@ requires `RNQNX_BUILD_NITRO_QNX=ON`. The audited core version is exactly
 The existing no-dispatcher installer remains available for synchronous probes.
 
 For QNX, also supply `RNQNX_NITRO_TEST_HERMESC` pointing to the build host's
-compiler from pinned `hermes-compiler@260318099.0.5`. Build:
+compiler from pinned `hermes-compiler@260318099.0.9`. Build:
 
 ```bash
 cmake --build /absolute/build --parallel 4 \
