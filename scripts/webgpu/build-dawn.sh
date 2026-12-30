@@ -18,6 +18,8 @@ build="${2:?usage: build-dawn.sh <dawn-src-dir> <build-dir> [jobs]}"
 jobs="${3:-$(nproc)}"
 : "${QNX_TARGET:?source qnxsdp-env.sh first}"
 
+"$here/check-dawn-patches.sh" "$src"
+
 # The Pi 400 image defaults to GLES. Vulkan needs a different driver.
 vk=${RNQNX_DAWN_VULKAN:-OFF}
 case "$vk" in ON|OFF) ;; *) echo "RNQNX_DAWN_VULKAN expects ON or OFF" >&2; exit 2 ;; esac
