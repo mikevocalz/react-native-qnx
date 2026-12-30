@@ -1,4 +1,4 @@
-"""Screen qnx_gpu_probe output against the pinned Dawn Vulkan API floor.
+"""Screen qnx_gpu_probe output against the QNX Vulkan 1.4 target.
 
 This is a prerequisite check only. No adapter, surface or Skia draw is implied.
 """
@@ -17,13 +17,16 @@ def check(log):
         instance = re.search(r"VK vkCreateInstance result=(-?\d+)", block)
         count = re.search(r"VK physical_devices result=0 count=(\d+)", block)
         loader = re.search(r"VK instance_version=(\d+)\.(\d+)\.\d+", block)
+        requested = re.search(r"(?m)^VK requested_api=(\d+)\.(\d+)\.\d+$", block)
         reason = None
         if not instance or instance[1] != "0":
             reason = "instance failed or missing"
         elif not count or int(count[1]) == 0:
             reason = "no enumerated physical device"
-        elif not loader or tuple(map(int, loader.groups())) < (1, 1):
-            reason = "instance API below 1.1 or unknown"
+        elif not loader or tuple(map(int, loader.groups())) < (1, 4):
+            reason = "instance API below 1.4 or unknown"
+        elif not requested or tuple(map(int, requested.groups())) != (1, 4):
+            reason = "no recorded Vulkan 1.4 request"
         elif not all(
             f"VK instance_ext {ext} " in block
             for ext in ("VK_KHR_surface", "VK_QNX_screen_surface")
@@ -32,10 +35,12 @@ def check(log):
 
         candidates = []
         if reason is None:
-            for index, major, minor in re.findall(
-                r"(?m)^VK dev\[(\d+)\] name=.* api=(\d+)\.(\d+)\.\d+ ", block
+            for index, kind, major, minor in re.findall(
+                r"(?m)^VK dev\[(\d+)\] name=.* type=(\d+) api=(\d+)\.(\d+)\.\d+ ", block
             ):
-                if int(index) >= int(count[1]) or (int(major), int(minor)) < (1, 1):
+                if int(kind) == 4:  # VK_PHYSICAL_DEVICE_TYPE_CPU
+                    continue
+                if int(index) >= int(count[1]) or (int(major), int(minor)) < (1, 4):
                     continue
                 prefix = f"VK dev[{index}] "
                 queues = re.findall(
@@ -46,7 +51,7 @@ def check(log):
                 ):
                     candidates.append(int(index))
             if not candidates:
-                reason = "no 1.1+ device with swapchain and a graphics+compute queue"
+                reason = "no 1.4+ device with swapchain and a graphics+compute queue"
         results.append(dict(library=name, candidates=candidates, blocker=reason))
     return results
 

@@ -21,9 +21,17 @@ jobs="${3:-6}"
 : "${RNQNX_QNX_TARGET:?set RNQNX_QNX_TARGET}"
 export RNQNX_LLVM_BIN RNQNX_QNX_TARGET
 
+"$here/check-dawn-patches.sh" "$src"
+
 # The Pi 400 image defaults to GLES. Vulkan needs a different driver.
 vk=${RNQNX_DAWN_VULKAN:-OFF}
 case "$vk" in ON|OFF) ;; *) echo "RNQNX_DAWN_VULKAN expects ON or OFF" >&2; exit 2 ;; esac
+if [[ "$vk" == ON ]]; then
+  if ! git -C "$src" apply --reverse --check "$here/dawn-vulkan14.patch"; then
+    echo "Apply scripts/webgpu/dawn-vulkan14.patch to the pinned Dawn checkout before enabling Vulkan" >&2
+    exit 2
+  fi
+fi
 cmake -G Ninja -S "$src" -B "$build" \
   -DCMAKE_TOOLCHAIN_FILE="$root/cmake/toolchains/qnx-8.0-clang.cmake" \
   -DCMAKE_BUILD_TYPE=Release \

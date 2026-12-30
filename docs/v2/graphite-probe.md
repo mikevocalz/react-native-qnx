@@ -15,7 +15,8 @@ python3 scripts/webgpu/check-vulkan.py docs/evidence/webgpu-qnx-2026-11-13/gpu-p
 
 The Pi 400 receipt should exit 1. The system loader failed, the compatibility driver
 only exposed Vulkan 1.0.182, and the other driver enumerated zero devices.
-Exit 0 indicates a candidate with Vulkan 1.1+, graphics and compute on one queue,
+Rebuild qnx_gpu_probe before collecting evidence. Older logs lack the requested API field.
+Exit 0 indicates a non-CPU candidate with a Vulkan 1.4 request, loader and device API 1.4+, graphics and compute on one queue,
 and the QNX surface and swapchain extensions. A direct ICD result does not prove
 that Dawn's system loader can find it. Presentation support, formats, limits
 and actual device creation still require independent testing.
@@ -33,7 +34,17 @@ The archives must exclude a second Dawn. Set RNQNX_SKIA_ROOT to the Skia source
 root and RNQNX_SKIA_LIBRARIES to absolute archive paths separated by semicolons.
 The npm packages provide no QNX binaries. Cross-compiling Skia is still outstanding.
 
+Use a dedicated checkout of the pinned Dawn revision made by `scripts/webgpu/fetch-dawn.sh`, which applies `patches/webgpu/dawn/*.patch`. Then apply the Vulkan patch once.
+`build-dawn.sh` and `build-dawn-clang.sh` stop when any of those patches is missing.
+The Vulkan patch selects the same `libvulkan.so.1` loader as qnx_gpu_probe, raises Dawn's loader requirement and instance request to 1.4 and rejects
+older physical devices during enumeration, including in Release builds.
+Reverse with `git -C "$DAWN_SRC" apply -R "$PWD/scripts/webgpu/dawn-vulkan14.patch"`
+after retiring this build tree.
+
+The Vulkan patch serves only this flow. `vnext/probes/gpu/port/dawn-qnx.patch` is the standalone port for the vnext probe and carries the same 1.4 hunks in `BackendVk.h` and `VulkanInfo.cpp`; apply one or the other to a checkout, never both (the second fails on those hunks).
+
 ```sh
+git -C "$DAWN_SRC" apply "$PWD/scripts/webgpu/dawn-vulkan14.patch"
 RNQNX_DAWN_VULKAN=ON scripts/webgpu/build-dawn.sh "$DAWN_SRC" "$DAWN_VK_BUILD"
 RNQNX_SKIA_GRAPHITE=ON scripts/webgpu/build-testapp.sh "$DAWN_SRC" "$DAWN_VK_BUILD" "$TEST_BUILD"
 ```
