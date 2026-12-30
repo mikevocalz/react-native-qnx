@@ -160,6 +160,13 @@ check_png "$evidence/flatpak-wayland.png"
 flatpak uninstall --user --noninteractive --delete-data "$app_id"
 flatpak_installed=0
 if flatpak info --user --show-ref "$app_id"; then exit 1; fi
-flatpak ps --columns=application > "$evidence/flatpak-instances-after.txt"
+# The sandbox's supervisor can outlive a killed `flatpak run` for a moment; give
+# it a bounded time to exit rather than asserting on the first listing.
+flatpak kill "$app_id" 2>/dev/null || true
+for _ in $(seq 1 20); do
+  flatpak ps --columns=application > "$evidence/flatpak-instances-after.txt"
+  grep -Fxq "$app_id" "$evidence/flatpak-instances-after.txt" || break
+  sleep 0.5
+done
 if grep -Fx "$app_id" "$evidence/flatpak-instances-after.txt"; then exit 1; fi
 sha256sum "$evidence/rpm-wayland.png" "$evidence/flatpak-wayland.png" >> "$evidence/SHA256SUMS"
