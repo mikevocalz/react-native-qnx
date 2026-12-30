@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - scripts/package-marathon-deb.mjs
+      - packages/react-native-qnx-cli/src/marathon-entry.mjs
+      - packages/react-native-qnx-cli/src/desktop-entry.mjs
       - tests/js/marathon-*.test.mjs
       - .github/workflows/marathon-formats.yml
 permissions:

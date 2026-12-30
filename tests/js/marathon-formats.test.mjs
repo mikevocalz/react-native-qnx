@@ -79,6 +79,16 @@ for (const [format, tool] of [
           const list = execFileSync('rpm', ['-qpl', out], { encoding: 'utf8' });
           assert.ok(list.includes('/usr/lib/rnqnx/org.example.Notes/app.bundle.js'));
           assert.ok(list.includes('/usr/share/applications/org.example.Notes.desktop'));
+          // %defattr(-,root,root,-) in the spec keeps the builder's uid out of the package.
+          const owners = execFileSync(
+            'rpm',
+            ['-qp', '--queryformat', '[%{FILEUSERNAME}:%{FILEGROUPNAME}\\n]', out],
+            { encoding: 'utf8' }
+          )
+            .split('\n')
+            .filter(Boolean);
+          assert.ok(owners.length > 0);
+          assert.ok(owners.every((owner) => owner === 'root:root'));
         } else {
           const repo = root + '/repo';
           execFileSync('ostree', ['--repo=' + repo, 'init', '--mode=archive-z2']);

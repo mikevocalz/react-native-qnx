@@ -59,7 +59,7 @@ if (!icon) throw new Error('Missing 128px icon. Run prepare-native again.');
 const bundle = await projectPath(build, path.relative(build, app.bundle));
 const png = await projectPath(build, 'icons/icon-128.png');
 await boundedFile(host, 1024 ** 3);
-const stage = await mkdtemp(path.join(format === '.rpm' ? '/tmp' : tmpdir(), 'rnqnx-package-'));
+const stage = await mkdtemp(path.join(tmpdir(), 'rnqnx-package-'));
 const tree = path.join(stage, 'root');
 const target = sandbox ? tree + '/files' : tree + appDir;
 const share = (sandbox ? target : tree + '/usr') + '/share';
@@ -155,6 +155,7 @@ try {
       'mkdir -p "%{buildroot}"',
       'tar -xf "%{SOURCE0}" -C "%{buildroot}"',
       '%files',
+      '%defattr(-,root,root,-)',
       appDir,
       '/usr/share/applications/' + entry.fileName,
       '',
