@@ -90,7 +90,7 @@ index 9085c52ef..1ede52e5d 100644
                  Branch<SurfaceDescriptorFromWindowsWinUISwapChainPanel>,
 -                Branch<SurfaceSourceXlibWindow>, Branch<SurfaceSourceWaylandSurface>>()
 +                Branch<SurfaceSourceXlibWindow>, Branch<SurfaceSourceWaylandSurface>,
-+                  Branch<SurfaceSourceQNXScreenWindow>>()
++                Branch<SurfaceSourceQNXScreenWindow>>()
              .AcquireSuccess();
      switch (type) {
          case wgpu::SType::SurfaceSourceAndroidNativeWindow: {
