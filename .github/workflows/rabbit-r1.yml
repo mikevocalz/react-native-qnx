@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/rabbit-r1/**'
       - 'native/qt/nativeui/QtTabBar.qml'
+      - 'vnext/src/embed/CoreViewTypes.cpp'
       - '.github/workflows/rabbit-r1.yml'
   workflow_dispatch:
 
@@ -42,3 +43,4 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/r1-qt"
           "$RUNNER_TEMP/r1-qt/bin/pip" install PySide6-Essentials==6.12.1
           "$RUNNER_TEMP/r1-qt/bin/python" tools/rabbit-r1/tests/test_wheel.py
+          "$RUNNER_TEMP/r1-qt/bin/python" tools/rabbit-r1/tests/test_scroll_wheel.py

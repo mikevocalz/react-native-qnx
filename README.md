@@ -238,7 +238,7 @@ Read the [architecture decisions](docs/adr/index.md) and the
 | nitroCore              | `1.0.0-nightly.145.g8bde43445887` |
 | nitroModules           | `1.0.0-nightly.145.g8bde43445887` |
 | nitrogen               | `1.0.0-nightly.145.g8bde43445887` |
-| typescript             | `7.0.2`                           |
+| typescript             | `7.1.2`                           |
 | codegenTypescript      | `6.0.2`                           |
 | node                   | `>=26.0.0`                        |
 | packageManager         | `pnpm@12.26.0`                    |
