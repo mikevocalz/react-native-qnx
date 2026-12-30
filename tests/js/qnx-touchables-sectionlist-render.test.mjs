@@ -141,12 +141,13 @@ function load(file) {
   const module = { exports: {} };
   cache.set(file, module);
   const localRequire = (request) => {
-    // virtualized-lists reads two JS feature flags. Both default to false in
-    // react-native@0.88.1 (src/private/featureflags/ReactNativeFeatureFlagsBase.js).
+    // virtualized-lists reads three JS feature flags. All default to false in
+    // react-native@0.89.1 (src/private/featureflags/ReactNativeFeatureFlagsBase.js).
     if (request === 'react-native/react-private-interface') {
       return {
         ReactNativeFeatureFlags: {
           deferFlatListFocusChangeRenderUpdate: () => false,
+          fixCrossOrientationNestedListViewability: () => false,
           fixVirtualizeListCollapseWindowSize: () => false,
         },
       };
@@ -605,18 +606,19 @@ for (const [name, modulePath] of Object.entries({
     headerKeys.map(([, position]) => position)
   );
 
-  // scrollToLocation counts itemIndex from the section's header cell, as
-  // upstream does: flat index = itemIndex + 27 per earlier section, so itemIndex
-  // 0 is the header and itemIndex 4 is row 3. With sticky headers it subtracts
-  // the header length so the pinned header does not cover the target.
+  // scrollToLocation counts itemIndex as the data row, as upstream does: flat
+  // index = itemIndex + 1 (the header cell) + 27 per earlier section, so
+  // itemIndex 4 is row 4 and the header itself is not addressable. With sticky
+  // headers it subtracts the header length so the pinned header does not cover
+  // the target.
   scrollToCalls.length = 0;
   act(() => listRef.current.scrollToLocation({ sectionIndex: 3, itemIndex: 4, animated: false }));
   const headerOffset = 3 * sectionLength;
-  const targetOffset = headerOffset + HEADER + 3 * ROW;
+  const targetOffset = headerOffset + HEADER + 4 * ROW;
   assert.deepEqual(scrollToCalls, [{ animated: false, y: targetOffset - HEADER }]);
   scrollToCalls.length = 0;
   act(() => listRef.current.scrollToLocation({ sectionIndex: 3, itemIndex: 0, animated: false }));
-  assert.deepEqual(scrollToCalls, [{ animated: false, y: headerOffset }], 'itemIndex 0: header');
+  assert.deepEqual(scrollToCalls, [{ animated: false, y: headerOffset }], 'itemIndex 0: row 0');
 
   // Without sticky headers: no stickyHeaderIndices, and no header subtraction.
   const plain = renderList({ ref: listRef });

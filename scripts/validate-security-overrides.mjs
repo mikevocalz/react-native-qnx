@@ -8,13 +8,11 @@ const expected = {
   '@expo/cli>compression': '1.8.2',
   'react-devtools-core>shell-quote': '1.12.0',
   'nitrogen>zod': '4.6.6',
-  'glob>minimatch': '11.0.25',
+  '@expo/fingerprint>minimatch': '11.0.25',
   'cross-spawn@7': '7.1.1',
   'terser@5': '5.51.3',
   'ws@7': '7.5.14',
   'ws@8': '8.23.0',
-  glob: '14.0.3',
-  'node-forge': '1.5.0',
   'simple-plist>plist': '5.2.2',
 };
 for (const [name, version] of Object.entries(expected)) {

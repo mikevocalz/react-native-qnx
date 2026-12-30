@@ -94,8 +94,8 @@ directly with the `qnx-aarch64-release` preset, a toolchain wrapper that
 appended the public Qt build to `CMAKE_FIND_ROOT_PATH`, and
 `-DRNQNX_ENABLE_WINDOW_CHROME=ON -DRNQNX_ENABLE_INPUT_LIFECYCLE=ON`.
 
-`$HERMESC` is `hermesc` from the pinned `hermes-compiler@260318099.0.5`
-package (`node_modules/.pnpm/hermes-compiler@260318099.0.5/.../linux64-bin/hermesc`).
+`$HERMESC` is `hermesc` from the pinned `hermes-compiler@260318099.0.9`
+package (`node_modules/.pnpm/hermes-compiler@260318099.0.9/.../linux64-bin/hermesc`).
 The bytecode must come from the same Hermes version as `libhermesvmlean.so`
 on the board.
 

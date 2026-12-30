@@ -45,7 +45,7 @@ pnpm qnx bundle-qnx --app dashboard --out build/dashboard.bundle.js
 
 - `pnpm qnx doctor`: checks host tools and the QNX SDP environment. It exits 1 without an SDP, and each failure prints a `Fix:` line.
 - `pnpm qnx project <inspect|create|add-qnx|bundle|doctor|prepare-native|build-native|desktop-entry|run|start|dev>`: build and run an app outside this checkout. See `pnpm qnx project --help` and `/docs/reference/cli`.
-- `pnpm qnx runner fetch|list`: prebuilt development runner, from the `runners-0.1.0-rc.1` prerelease by default. Those are built for React Native 0.88.1 and Nitro nightly 141, so an app on 0.88.2 is refused; pass `--manifest <url>` or set `RNQNX_RUNNER_MANIFEST` for others. See `/docs/how-to/prebuilt-runner`.
+- `pnpm qnx runner fetch|list`: prebuilt development runner, from the `runners-0.1.0-rc.1` prerelease by default. Those are built for React Native 0.88.1 and Nitro nightly 141, so an app on 0.89.1 is refused; pass `--manifest <url>` or set `RNQNX_RUNNER_MANIFEST` for others. See `/docs/how-to/prebuilt-runner`.
 - `pnpm qnx:device status|logs|screenshot|port-forward`: board status over SSH.
 - `pnpm doctor`: the `scripts/doctor.sh` host check.
 
@@ -60,7 +60,7 @@ pnpm validate:docs      # generated tables against docs/component-support.json a
 pnpm validate:macos     # the eight host stages in order; no QNX cross-compile
 ```
 
-The checks that gate pull requests to `main` are `validate` (`sdk58-validation.yml`), the two `Host renderer (input lifecycle ON|OFF)` jobs (`host-renderer.yml`) and `image-cache` (`image-loader.yml`). See `docs/releases/required-checks.md`.
+The checks that gate pull requests to `main` are `validate` (`sdk59-validation.yml`), the two `Host renderer (input lifecycle ON|OFF)` jobs (`host-renderer.yml`) and `image-cache` (`image-loader.yml`). See `docs/releases/required-checks.md`.
 
 Commit subjects use Conventional Commits, for example `fix(screen): preserve errno`.
 

@@ -343,7 +343,7 @@ The three modes, what each needs, and how to choose between them are in
       "kind": "development",
       "versions": {
         "reactNativeQnx": "0.1.0",
-        "reactNative": "0.88.2",
+        "reactNative": "0.89.1",
         "hermes": "<version>",
         "qt": "6.12.0",
         "sdp": "8.0.5"
@@ -412,8 +412,8 @@ identity fields). `rnqnx runner pack` writes both from the same values.
   "target": "macos-arm64",
   "versions": {
     "reactNativeQnx": "0.1.0",
-    "reactNative": "0.88.2",
-    "hermes": "hermes-v260318099.0.5",
+    "reactNative": "0.89.1",
+    "hermes": "hermes-v260318099.0.9",
     "qt": "6.12.0",
     "sdp": null
   },

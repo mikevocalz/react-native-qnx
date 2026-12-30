@@ -13,7 +13,7 @@
 #include <react/renderer/components/RnqnxQtTabBar/EventEmitters.h>
 #include <react/renderer/components/RnqnxQtTabBar/Props.h>
 #include <react/renderer/components/RnqnxQtTabBar/States.h>
-#include <react/renderer/components/view/ConcreteViewShadowNode.h>
+#include <React/View.h>
 #include <jsi/jsi.h>
 
 namespace facebook::react {

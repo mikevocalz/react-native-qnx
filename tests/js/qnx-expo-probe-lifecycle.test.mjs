@@ -123,7 +123,7 @@ syncBuiltinESMExports();
   assert.equal(await isListening(setupSession.port), false, 'startup-failure server leaked');
   assert.equal(await fs.stat(path.join(brokenOut, 'result.json')).catch(() => null), null);
 
-  // A send alone is not proof of reload: SDK58 rejects another protocol
+  // A send alone is not proof of reload: SDK59 rejects another protocol
   // version. The actual observer must receive the server's v2 broadcast.
   const wrongProtocol = path.join(temporary, 'wrong-protocol.mjs');
   await fs.writeFile(

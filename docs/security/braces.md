@@ -16,7 +16,7 @@ does not substitute unreleased upstream parser changes or alter package identity
 The package's MIT license is retained. pnpm records the patch hash in the frozen
 lockfile and applies it before use.
 
-The Expo 58.1.1 standalone QNX and Marathon starters resolve without `braces`.
+The Expo 59.0.7 standalone QNX and Marathon starters resolve without `braces`.
 The generator therefore keeps this patch in the monorepo, where development
 dependencies still use it. If you add a consumer dependency that brings in
 `braces@3.0.3`, copy the reviewed patch and its `patchedDependencies` entry
@@ -74,7 +74,7 @@ current command results are recorded in `docs/handoff/TEST_STATUS.md`.
 
 When an official fixed release is available, verify registry/advisory metadata,
 replace the backport with the smallest compatible dependency update, regenerate
-the lockfile, and rerun the full SDK 58 validation including production Metro
+the lockfile, and rerun the full SDK 59 validation including production Metro
 bundling. Remove the braces patch, `patchedDependencies` entry, temporary hash
 attestation and mitigation classification together; restore the direct registry
 audit command. Keep the regression coverage adapted to the new release. Do not

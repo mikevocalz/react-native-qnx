@@ -1,5 +1,5 @@
 /**
- * QNX copy of React Native 0.88.2's Libraries/Components/ScrollView/ScrollView.js.
+ * QNX copy of React Native 0.89.1's Libraries/Components/ScrollView/ScrollView.js.
  *
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  * Licensed under the MIT license found in the LICENSE file in the root directory
@@ -487,7 +487,7 @@ class ScrollView extends React.Component {
     }
     const { keyboardShouldPersistTaps } = this.props;
     const keyboardNeverPersistTaps =
-      !keyboardShouldPersistTaps || keyboardShouldPersistTaps === 'never';
+      keyboardShouldPersistTaps == null || keyboardShouldPersistTaps === 'never';
     if (typeof e.target === 'number') {
       if (__DEV__) {
         console.error(
@@ -532,7 +532,7 @@ class ScrollView extends React.Component {
     }
     const { keyboardShouldPersistTaps } = this.props;
     const keyboardNeverPersistsTaps =
-      !keyboardShouldPersistTaps || keyboardShouldPersistTaps === 'never';
+      keyboardShouldPersistTaps == null || keyboardShouldPersistTaps === 'never';
     const currentlyFocusedTextInput = TextInputState.currentlyFocusedInput();
     if (
       currentlyFocusedTextInput != null &&

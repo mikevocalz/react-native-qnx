@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const React = require('react');
 const sdkRequire = createRequire(path.resolve('packages/expo-router-qnx/package.json'));
 const sdk = path.dirname(sdkRequire.resolve('expo-router/package.json'));
-assert.equal(sdkRequire('expo-router/package.json').version, '58.1.1');
+assert.equal(sdkRequire('expo-router/package.json').version, '59.0.7');
 const originalLoad = /** @type {any} */ (Module)._load;
 let entryLoads = 0;
 /** @type {any} */

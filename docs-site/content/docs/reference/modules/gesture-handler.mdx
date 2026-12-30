@@ -5,7 +5,7 @@ description: Which react-native-gesture-handler 3.5.1 recognizers the Qt host im
 
 ## Install
 
-The root `package.json` pins `react-native-gesture-handler` at `3.5.1`. `docs/reanimated-gesture-handler-qnx.md` explains the choice. Use the workspace pin when building the runner and its app. Expo 58.1.1 lists `~3.3.0` in `bundledNativeModules.json`.
+The root `package.json` pins `react-native-gesture-handler` at `3.5.1`. `docs/reanimated-gesture-handler-qnx.md` explains the choice. Use the workspace pin when building the runner and its app. Expo 59.0.7 lists `~3.3.0` in `bundledNativeModules.json`.
 
 The library's JavaScript and its detector shadow node are upstream's. The recognizers are ours, in `vnext/src/gesture/GestureHandlerCore.cpp`, a registry with no Qt or React dependency. Input comes from `QtGestureInput.cpp`, and the module is `QnxGestureHandlerModule`.
 

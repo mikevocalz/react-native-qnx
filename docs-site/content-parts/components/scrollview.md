@@ -1,6 +1,6 @@
 ## Props
 
-`ScrollView` is a QNX copy of React Native 0.88.2's JavaScript component (`packages/react-native-qnx/Libraries/Components/ScrollView/ScrollView.js`; its one functional change is pull-to-refresh: touch detection and mounting the control, see `refreshControl`) over the Fabric `ScrollView` descriptor (`ScrollViewComponentDescriptor`, registered in `vnext/src/runtime/QtReactHost.cpp`). The adapter mounts it as a Qt Quick `Flickable`. The shared Qt host registers the production Flickable in `vnext/src/embed/CoreViewTypes.cpp`.
+`ScrollView` is a QNX copy of React Native 0.89.1's JavaScript component (`packages/react-native-qnx/Libraries/Components/ScrollView/ScrollView.js`; its one functional change is pull-to-refresh: touch detection and mounting the control, see `refreshControl`) over the Fabric `ScrollView` descriptor (`ScrollViewComponentDescriptor`, registered in `vnext/src/runtime/QtReactHost.cpp`). The adapter mounts it as a Qt Quick `Flickable`. The shared Qt host registers the production Flickable in `vnext/src/embed/CoreViewTypes.cpp`.
 
 ## Rotary input
 
@@ -50,7 +50,7 @@ Yoga collapsed a ScrollView to zero height in an early host test until the app s
 
 `ShadowViewMutationAdapter::applyScrollBehavior` forwards the axis and interaction settings to `QtScrollSnap`. Setting `scrollEnabled={false}` disables drag and wheel handling on that view.
 
-- `pagingEnabled`: dropped before it reaches native. `ScrollView.js` (React Native 0.88.2, lines 1902-1915) sets it with `Platform.select` over `ios` and `android` only. The QNX `Platform.select` (`packages/react-native-qnx/Libraries/Utilities/Platform.js:65`) falls back to `native` or `default`, and neither key is given, so the value is `undefined`. `snapToInterval`, `snapToOffsets` and `snapToAlignment` pass through unchanged and are read by the native scroll adapter.
+- `pagingEnabled`: dropped before it reaches native. `ScrollView.js` (React Native 0.89.1, lines 1902-1915) sets it with `Platform.select` over `ios` and `android` only. The QNX `Platform.select` (`packages/react-native-qnx/Libraries/Utilities/Platform.js:65`) falls back to `native` or `default`, and neither key is given, so the value is `undefined`. `snapToInterval`, `snapToOffsets` and `snapToAlignment` pass through unchanged and are read by the native scroll adapter.
 - `showsVerticalScrollIndicator`, `showsHorizontalScrollIndicator`: ignored in both directions. The QML contains no `ScrollBar` or `ScrollIndicator`, so there is no indicator to show or hide.
 - `contentInset`: ignored. No `contentInset` reader exists in `vnext/` for ScrollView (the other hits are in `native/window-chrome`, a different quantity).
 - `bounces`: ignored; the QML sets `StopAtBounds`.

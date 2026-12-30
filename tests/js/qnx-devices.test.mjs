@@ -151,12 +151,12 @@ test('check reads the OS and the runner', { skip: process.platform === 'win32' }
   await mkdir(runner);
   await writeFile(
     path.join(runner, 'rnqnx-runtime.json'),
-    JSON.stringify({ runnerId: 'pi-1', nitroAbi: '1.0.0', versions: { reactNative: '0.88.2' } })
+    JSON.stringify({ runnerId: 'pi-1', nitroAbi: '1.0.0', versions: { reactNative: '0.89.1' } })
   );
   await saveDeviceRunner('pi', runner, env);
   const ready = await devices(env, 'check', 'pi');
   assert.equal(ready.code, 0);
   assert.match(ready.out, /pi: (Linux|Darwin) /);
-  assert.match(ready.out, /runner: pi-1, React Native 0\.88\.2, Nitro 1\.0\.0/);
+  assert.match(ready.out, /runner: pi-1, React Native 0\.89\.1, Nitro 1\.0\.0/);
   assert.ok(!(await readFile(devicesFile(env), 'utf8')).includes('BEGIN'));
 });

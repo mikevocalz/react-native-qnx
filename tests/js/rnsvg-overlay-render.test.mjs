@@ -39,8 +39,10 @@ function nativeComponent(name, config) {
 const colors = { black: 0xff000000, red: 0xffff0000, white: 0xffffffff, blue: 0xff0000ff };
 const platform = globalThis.__rnsvgOverlayPlatform;
 module.exports = {
-  // NativeComponentRegistry and the public entry share this module.
+  // NativeComponentRegistry and the public entry share this module. RN 0.89's
+  // preset also reads NativeComponentRegistry off the react-native import.
   get: nativeComponent,
+  NativeComponentRegistry: { get: nativeComponent },
   codegenNativeComponent: (name) => nativeComponent(name, null),
   // ViewConfigIgnore
   ConditionallyIgnoredEventHandlers: (handlers) => platform === 'ios' ? handlers : undefined,

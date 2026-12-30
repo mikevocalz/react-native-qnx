@@ -19,8 +19,8 @@ const qnxAutolinking = JSON.parse(
 if (expo.version !== qnxAutolinking.peerDependencies?.expo) {
   throw new Error('Expo autolinking host must match the QNX package Expo peer exactly.');
 }
-if (!manifest.version.startsWith('58.')) {
-  throw new Error(`Expected Expo SDK 58 autolinking, got ${manifest.version}`);
+if (!manifest.version.startsWith('59.')) {
+  throw new Error(`Expected Expo SDK 59 autolinking, got ${manifest.version}`);
 }
 
 const types = await readFile(path.join(autolinkingRoot, 'src/types.ts'), 'utf8');

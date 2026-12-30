@@ -39,17 +39,17 @@ The project targets one line. The direct pins in the [compatibility matrix](http
 
 | Component       | Pinned version         |
 | --------------- | ---------------------- |
-| React Native    | `0.88.2`               |
+| React Native    | `0.89.1`               |
 | React           | `19.3.0`               |
-| Expo            | `58.1.4` (Expo SDK 58) |
+| Expo            | `59.0.7` (Expo SDK 59) |
 | Metro           | `0.88.2`               |
-| Hermes compiler | `260318099.0.5`        |
+| Hermes compiler | `260318099.0.9`        |
 | Node            | `>=26.0.0`             |
 | pnpm            | `pnpm@12.26.0`         |
 
-React stays at `19.3.0` because React Native 0.88.2 ships a renderer built from React `19.3.0`. Expo and the workspace CLI use Metro 0.88.2. React Native resolves its own Metro configuration on its declared 0.87.x line. The matrix also says these versions do not imply upstream QNX support. [ADR-0008](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0008-version-pinning.md) covers version pinning, and [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) requires exact direct pins and a frozen pnpm lockfile.
+React stays at `19.3.0` because React Native 0.89.1 ships a renderer built from React `19.3.0`. Expo and the workspace CLI use Metro 0.88.2. React Native resolves its own Metro configuration on its declared 0.88.x line. The matrix also says these versions do not imply upstream QNX support. [ADR-0008](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0008-version-pinning.md) covers version pinning, and [CONTRIBUTING.md](https://github.com/mikevocalz/react-native-qnx/blob/main/CONTRIBUTING.md) requires exact direct pins and a frozen pnpm lockfile.
 
-The Expo SDK 58 package support list is generated and checked by `pnpm validate:expo-sdk58-support` ([package.json](https://github.com/mikevocalz/react-native-qnx/blob/main/package.json)). Expo Go is not supported ([ADR-0006](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0006-expo-dev-builds.md)).
+The Expo SDK 59 package support list is generated and checked by `pnpm validate:expo-sdk59-support` ([package.json](https://github.com/mikevocalz/react-native-qnx/blob/main/package.json)). Expo Go is not supported ([ADR-0006](https://github.com/mikevocalz/react-native-qnx/blob/main/docs/adr/0006-expo-dev-builds.md)).
 
 No other React Native or Expo version is mentioned as supported. Treat any other version as untested.
 

@@ -63,7 +63,7 @@ const pack = (out, extra = [], env = {}) =>
       '--hermesc',
       hermesc,
       '--hermes',
-      'hermes-v260318099.0.5',
+      'hermes-v260318099.0.9',
       '--qt',
       '6.12.0',
       '--sdp',

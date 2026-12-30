@@ -128,12 +128,13 @@ function load(file) {
   const module = { exports: {} };
   cache.set(file, module);
   const localRequire = (request) => {
-    // virtualized-lists reads two JS feature flags. Both default to false in
-    // react-native@0.88.1 (src/private/featureflags/ReactNativeFeatureFlagsBase.js).
+    // virtualized-lists reads three JS feature flags. All default to false in
+    // react-native@0.89.1 (src/private/featureflags/ReactNativeFeatureFlagsBase.js).
     if (request === 'react-native/react-private-interface') {
       return {
         ReactNativeFeatureFlags: {
           deferFlatListFocusChangeRenderUpdate: () => false,
+          fixCrossOrientationNestedListViewability: () => false,
           fixVirtualizeListCollapseWindowSize: () => false,
         },
       };

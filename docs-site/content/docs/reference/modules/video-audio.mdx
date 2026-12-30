@@ -7,7 +7,7 @@ description: QtVideo is the only media component. This page covers its API, buil
 
 Media playback is one opt-in renderer component, `QtVideo` (`native/qt/video`: `QtVideoItem.cpp`, `QtVideoItem.h`, `QnxVideo.qml`). No component named `QtAudio` exists: the only exports of `packages/react-native-qnx/qt/index.js` are `QtSvgDocument` and `QtVideo`, and a repository search for the name finds only documentation and the support table. The `QtAudio` row in the component matrix records audio output through `QtVideo`, as `docs/component-support.json` says in its notes. The gallery's Audio card is a zero-size `QtVideo` playing a bundled tone (`apps/component-gallery/media/AudioCard.js`).
 
-Not installable on QNX, per `docs/expo-delivery/sdk58-support.json` (a scan of published packages, not a device run): `expo-video` 58.0.14 and `expo-audio` 58.0.12, both "Native code for apple, android only; no qnx implementation". The same notes say `react-native-audio-api` has no QNX player or JSI installer, and the `react-native-video` 7 beta cannot load on the pinned Nitro v1.
+Not installable on QNX, per `docs/expo-delivery/sdk59-support.json` (a scan of published packages, not a device run): `expo-video` 58.0.14 and `expo-audio` 58.0.12, both "Native code for apple, android only; no qnx implementation". The same notes say `react-native-audio-api` has no QNX player or JSI installer, and the `react-native-video` 7 beta cannot load on the pinned Nitro v1.
 
 ## Setup
 

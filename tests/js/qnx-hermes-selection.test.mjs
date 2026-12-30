@@ -13,7 +13,7 @@ try {
   for (const dir of [source, path.join(artifacts, 'lib'), path.join(artifacts, 'jsi')]) {
     await mkdir(dir, { recursive: true });
   }
-  await writeFile(path.join(source, '.rnqnx-source-tag'), 'hermes-v260318099.0.5\n');
+  await writeFile(path.join(source, '.rnqnx-source-tag'), 'hermes-v260318099.0.9\n');
   for (const file of ['lib/libhermesvm.so', 'lib/libhermesvmlean.so', 'jsi/libjsi.a']) {
     await writeFile(path.join(artifacts, file), 'synthetic configuration fixture\n');
   }

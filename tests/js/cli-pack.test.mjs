@@ -80,7 +80,7 @@ try {
   );
   ok(
     (await readFile(path.join(app, 'pnpm-workspace.yaml'), 'utf8')).includes(
-      'expo-modules-autolinking@58.1.0.patch'
+      'expo-modules-autolinking@59.0.7.patch'
     ),
     'created app carries the Expo CLI qnx platform patch'
   );

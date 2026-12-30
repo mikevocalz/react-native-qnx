@@ -15,7 +15,7 @@ const entries = [
   'packages/react-native-qnx-cli/src/doctor.mjs',
   'packages/expo-qnx/src/cli.mjs',
   'scripts/qnx-release-dossier.mjs',
-  'scripts/expo-sdk58-support.mjs',
+  'scripts/expo-sdk59-support.mjs',
   'scripts/nitro-platform-codegen.mjs',
   'scripts/stage-gallery-assets.mjs',
 ];

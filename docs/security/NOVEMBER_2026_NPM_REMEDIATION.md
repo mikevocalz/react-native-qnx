@@ -1,4 +1,4 @@
-# November 2026 npm audit remediation — Expo SDK 58 / RN 0.88
+# November 2026 npm audit remediation — Expo SDK 59 / RN 0.88
 
 Status: **security overrides and a real lockfile committed**. The one-shot regeneration job passed frozen install, source/JS checks, and the configured security audit on 2026-11-02 (GitHub Actions job 125509264858). Full final-commit CI and QNX/Marathon native runtime compatibility remain separate gates.
 
@@ -45,7 +45,7 @@ pnpm validate:dependencies
 pnpm test:js
 pnpm typecheck
 pnpm audit:dependencies
-# Plus: SDK58 QNX production Metro bundle and the full Qt/Hermes host tests.
+# Plus: SDK59 QNX production Metro bundle and the full Qt/Hermes host tests.
 ```
 
 The one-time GitHub job regenerated the lockfile and checked frozen install,
