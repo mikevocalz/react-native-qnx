@@ -71,7 +71,8 @@ function(rnqnx_add_embed_target)
     "$<INSTALL_INTERFACE:include>")
   target_link_libraries(rnqnx_embed
     PUBLIC Qt6::Qml Qt6::Quick
-    PRIVATE rnqnx_react_host rnqnx_nitro_pkg_MarathonMedia rnqnx_nitro_pkg_MarathonCamera)
+    PRIVATE rnqnx_react_host rnqnx_nitro_pkg_MarathonMedia rnqnx_nitro_pkg_MarathonCamera
+      rnqnx_nitro_pkg_MarathonSettings)
   rnqnx_enable_strict_warnings(rnqnx_embed)
   set_target_properties(rnqnx_embed PROPERTIES
     OUTPUT_NAME rnqnx-embed
@@ -128,16 +129,22 @@ function(rnqnx_add_embed_target)
   rnqnx_add_embed_host_test()
 endfunction()
 
-# The Nitro classes the host table backs (rnqnx_embed_host.h), as two static
+# The Nitro classes the host table backs (rnqnx_embed_host.h), as three static
 # libraries folded into librnqnx-embed: MarathonMedia (C++ namespace
-# `marathon`: MediaLibrary, PhotoEditor, MediaInput, R1CameraStatus) and
+# `marathon`: MediaLibrary, PhotoEditor, MediaInput, R1CameraStatus),
 # MarathonCamera (`camera`: the part of VisionCamera's CameraFactory the host
-# backs). One nitro.json names one namespace, hence two packages. Their specs
-# are in native/embed-host-services and their code in vnext/src/embed/host.
+# backs) and MarathonSettings (`marathon`: ShellSettings, WifiSettings,
+# BluetoothSettings, CellularStatus). One nitro.json names one namespace,
+# hence a package for `camera`; the settings are a package of their own so
+# the media apps' specs do not change with them. MarathonMedia and
+# MarathonSettings share a namespace, so no type name may appear in both.
+# Their specs are in native/embed-host-services and their code in
+# vnext/src/embed/host.
 #
 # A build without Node.js (the QNX SDK container) passes
-# -DRNQNX_NITRO_VARIANT_DIR_MarathonMedia=<dir> and
-# -DRNQNX_NITRO_VARIANT_DIR_MarathonCamera=<dir>, each holding what
+# -DRNQNX_NITRO_VARIANT_DIR_MarathonMedia=<dir>,
+# -DRNQNX_NITRO_VARIANT_DIR_MarathonCamera=<dir> and
+# -DRNQNX_NITRO_VARIANT_DIR_MarathonSettings=<dir>, each holding what
 # scripts/nitro-qnx-variant.mjs wrote for that package on a machine that has it.
 function(rnqnx_add_embed_host_services)
   include("${RNQNX_REACT_QT_ROOT}/cmake/RnqnxNitroPackage.cmake")
@@ -168,9 +175,24 @@ function(rnqnx_add_embed_host_services)
       "${code}/camera/HybridCameraPhotoOutput.cpp"
       "${code}/camera/HybridCameraSession.cpp"
     INCLUDE_DIRS "${code}" "${code}/camera")
-  foreach(package IN ITEMS rnqnx_nitro_pkg_MarathonMedia rnqnx_nitro_pkg_MarathonCamera)
+  rnqnx_add_nitro_package(
+    NAME MarathonSettings
+    PACKAGE_DIR "${specs}/settings"
+    CONFIG "${specs}/settings/qnx-nitro.json"
+    SOURCES
+      "${code}/settings/HostSettings.cpp"
+      "${code}/settings/HybridBluetoothSettings.cpp"
+      "${code}/settings/HybridCellularStatus.cpp"
+      "${code}/settings/HybridShellSettings.cpp"
+      "${code}/settings/HybridWifiSettings.cpp"
+      "${code}/settings/ScanStateJson.cpp"
+      "${code}/settings/SettingsJson.cpp"
+    INCLUDE_DIRS "${code}" "${code}/settings")
+  foreach(package IN ITEMS
+      rnqnx_nitro_pkg_MarathonMedia rnqnx_nitro_pkg_MarathonCamera rnqnx_nitro_pkg_MarathonSettings)
     # Qt Gui for QImage, which the R1 image has; the photo and camera work
-    # itself is the host's, so nothing else is linked.
+    # itself is the host's, so nothing else is linked. The settings objects
+    # use Qt Core's JSON reader and writer only.
     target_include_directories(${package} PRIVATE "${RNQNX_REACT_QT_ROOT}/vnext/include")
     target_link_libraries(${package} PRIVATE Qt6::Gui Qt6::Quick)
   endforeach()
@@ -237,6 +259,33 @@ function(rnqnx_add_embed_host_test)
     target_compile_options(rnqnx_embed_media_host_test PRIVATE -fsanitize=address -fno-omit-frame-pointer)
     target_link_options(rnqnx_embed_media_host_test PRIVATE -fsanitize=address)
   endif()
+  # The same, with a fake host that shares its settings.
+  set(settings_bundle "${CMAKE_BINARY_DIR}/rnqnx-embed-settings-fixture.bundle.js")
+  add_custom_target(rnqnx_embed_settings_fixture_bundle BYPRODUCTS "${settings_bundle}"
+    COMMAND "${root}/node_modules/.bin/metro" build
+      embed-settings-fixture.js --platform qnx --dev false --out "${settings_bundle}"
+    WORKING_DIRECTORY "${root}/apps/rn-playground"
+    COMMENT "Bundling the embed settings host test fixture"
+    VERBATIM)
+  add_executable(rnqnx_embed_settings_host_test "${root}/tests/cpp/embed/EmbedSettingsHostTest.cpp")
+  target_include_directories(rnqnx_embed_settings_host_test PRIVATE "${root}/vnext/include")
+  target_link_libraries(rnqnx_embed_settings_host_test PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick ${CMAKE_DL_LIBS})
+  add_dependencies(rnqnx_embed_settings_host_test rnqnx_embed rnqnx_embed_settings_fixture_bundle)
+  target_compile_definitions(rnqnx_embed_settings_host_test PRIVATE
+    RNQNX_EMBED_LIBRARY="$<TARGET_FILE:rnqnx_embed>"
+    RNQNX_EMBED_SETTINGS_FIXTURE_BUNDLE="${settings_bundle}")
+  rnqnx_enable_strict_warnings(rnqnx_embed_settings_host_test)
+  set_target_properties(rnqnx_embed_settings_host_test PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  if(RNQNX_ENABLE_HOST_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+    target_compile_options(rnqnx_embed_settings_host_test PRIVATE -fsanitize=address -fno-omit-frame-pointer)
+    target_link_options(rnqnx_embed_settings_host_test PRIVATE -fsanitize=address)
+  endif()
+  add_test(NAME rnqnx_embed_settings_host_test COMMAND rnqnx_embed_settings_host_test -platform offscreen)
+  set_tests_properties(rnqnx_embed_settings_host_test PROPERTIES
+    TIMEOUT 120
+    ENVIRONMENT "QT_QUICK_BACKEND=software;QV4_FORCE_INTERPRETER=1;QML_DISABLE_DISK_CACHE=1;ASAN_OPTIONS=detect_leaks=0")
+
   add_test(NAME rnqnx_embed_media_host_test COMMAND rnqnx_embed_media_host_test -platform offscreen)
   set_tests_properties(rnqnx_embed_media_host_test PROPERTIES
     TIMEOUT 120
