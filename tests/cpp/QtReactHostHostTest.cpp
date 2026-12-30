@@ -21,8 +21,11 @@
 #include "react-native-qnx/views/image/ImageLoadedNotifier.h"
 
 #include <jsi/instrumentation.h>
+#include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
 #include <react/renderer/components/view/ViewShadowNode.h>
 #include <react/renderer/core/RawEvent.h>
+#include <react/renderer/mounting/ShadowTree.h>
+#include <react/renderer/uimanager/UIManager.h>
 #include <react/renderer/uimanager/UIManagerMountHook.h>
 #include <react/renderer/element/ComponentBuilder.h>
 #include <react/renderer/element/Element.h>
@@ -70,6 +73,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -1927,6 +1931,101 @@ void scrollEventsReachJavaScript() {
   EXPECT(momentumEnd.getNumber() >= 1.0);
 }
 
+/// Depth-first search for the first shadow node of one component.
+std::shared_ptr<const ShadowNode> findShadowNode(
+    const std::shared_ptr<const ShadowNode>& node,
+    std::string_view componentName) {
+  if (std::string_view(node->getComponentName()) == componentName) return node;
+  for (const auto& child : node->getChildren()) {
+    if (auto found = findShadowNode(child, componentName)) return found;
+  }
+  return nullptr;
+}
+
+/// Scrolling the Qt Flickable updates the ScrollView's Fabric state.
+///
+/// measure(), measureInWindow() and getRelativeLayoutMetrics subtract
+/// ScrollViewState::contentOffset from everything inside a scroll view. While
+/// that offset stayed at zero, a scrolled row measured where it was before the
+/// scroll, and Pressable dropped a tap on it as soon as the touch moved. The
+/// offset is set on the item directly, as a host that scrolls a list for the
+/// app does: no drag, flick or movement signal accompanies it.
+void scrollOffsetReachesFabricState() {
+  Fixture fixture;
+  fixture.host().installTurboModuleBinding();
+  fixture.host().installComponentProvider();
+  fixture.host().installPlatformConstants();
+  fixture.host().installTimers();
+
+  std::ifstream bundleFile(RNQNX_PLAYGROUND_BUNDLE_PATH);
+  const std::string bundle(
+      (std::istreambuf_iterator<char>(bundleFile)),
+      std::istreambuf_iterator<char>());
+  EXPECT(fixture.host().evaluate(bundle, "rnqnx-playground.bundle.js"));
+
+  fixture.host().startSurface(kSurfaceId, "RNQnxPlayground", 640.0F, 480.0F);
+  const auto pump = [&fixture]() {
+    for (int i = 0; i < 20; ++i) {
+      fixture.host().runtime().drainMicrotasks();
+      fixture.host().pumpEvents();
+    }
+  };
+  pump();
+  EXPECT(fixture.rootChildCount() == 1);
+
+  QQuickItem* scroll = fixture.root().childItems().at(0)->childItems().at(5);
+  EXPECT(scroll->property("contentHeight").toDouble() > scroll->height());
+
+  struct Measured {
+    facebook::react::Point stateOffset;
+    facebook::react::Point childOrigin;
+  };
+  // Reads the committed tree the way UIManager::measure does: the child's
+  // frame relative to the root, through getRelativeLayoutMetrics.
+  const auto measure = [&fixture]() {
+    const auto manager = fixture.host().scheduler().getUIManager();
+    std::shared_ptr<const ShadowNode> root;
+    manager->getShadowTreeRegistry().visit(
+        kSurfaceId, [&root](const facebook::react::ShadowTree& shadowTree) {
+          root = shadowTree.getCurrentRevision().rootShadowNode;
+        });
+    EXPECT(root != nullptr);
+    const auto scrollNode = findShadowNode(root, "ScrollView");
+    EXPECT(scrollNode != nullptr);
+    const auto state = std::dynamic_pointer_cast<
+        const facebook::react::ScrollViewShadowNode::ConcreteState>(
+        scrollNode->getState());
+    EXPECT(state != nullptr);
+    // ScrollView -> its content container -> the playground's 100x300 view.
+    EXPECT(!scrollNode->getChildren().empty());
+    const auto& content = scrollNode->getChildren().front();
+    EXPECT(!content->getChildren().empty());
+    const auto metrics = manager->getRelativeLayoutMetrics(
+        *content->getChildren().front(), nullptr,
+        facebook::react::LayoutableShadowNode::LayoutInspectingPolicy{});
+    return Measured{
+        .stateOffset = state->getData().contentOffset,
+        .childOrigin = metrics.frame.origin};
+  };
+
+  const Measured before = measure();
+  EXPECT_NEAR(before.stateOffset.x, 0.0);
+  EXPECT_NEAR(before.stateOffset.y, 0.0);
+
+  scroll->setProperty("contentY", 120.0);
+  pump();
+
+  const Measured after = measure();
+  EXPECT_NEAR(after.stateOffset.x, 0.0);
+  EXPECT_NEAR(after.stateOffset.y, 120.0);
+  // The child sits 120 further up on screen, and its measurement says so.
+  EXPECT_NEAR(after.childOrigin.x, before.childOrigin.x);
+  EXPECT_NEAR(after.childOrigin.y, before.childOrigin.y - 120.0);
+  // The committed state is not applied back as a scroll position.
+  EXPECT_NEAR(scroll->property("contentY").toDouble(), 120.0);
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+}
+
 /// scrollEventThrottle rate-limits onScroll and the final offset still lands.
 ///
 /// The playground ScrollView sets scrollEventThrottle to 10 s. Ten offset
@@ -3457,6 +3556,7 @@ int main(int argc, char** argv) {
       {"renderedTreeIsPainted", renderedTreeIsPainted},
       {"pointerEventsReachJavaScript", pointerEventsReachJavaScript},
       {"scrollEventsReachJavaScript", scrollEventsReachJavaScript},
+      {"scrollOffsetReachesFabricState", scrollOffsetReachesFabricState},
       {"scrollEventThrottleCoalescesAndFlushes", scrollEventThrottleCoalescesAndFlushes},
       {"scrollThrottleRetimesPendingChanges", scrollThrottleRetimesPendingChanges},
       {"flatListRendersAndVirtualises", flatListRendersAndVirtualises},
