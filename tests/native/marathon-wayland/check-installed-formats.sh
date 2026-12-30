@@ -117,6 +117,7 @@ flatpak info --user --show-permissions "$app_id" > "$evidence/flatpak-permission
   flatpak info --user --show-commit "$app_id"
   flatpak info --user --show-location "$app_id"
 } > "$evidence/flatpak-installed.txt"
+cat "$evidence/flatpak-permissions.txt"
 python3 - "$evidence/flatpak-permissions.txt" <<'PYTHON'
 import configparser
 import sys
