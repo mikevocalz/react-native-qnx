@@ -54,7 +54,7 @@ constexpr Verdict classify(bool vulkan, bool handles, bool cpu, unsigned major,
     return Verdict::MissingDevice;
   if (cpu)
     return Verdict::Software;
-  if (!supportsTarget(major, minor))
+  if (!supportsTarget(static_cast<int>(major), static_cast<int>(minor)))
     return Verdict::OldApi;
   return Verdict::Ready;
 }
