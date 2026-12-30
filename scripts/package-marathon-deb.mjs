@@ -17,6 +17,7 @@ import path from 'node:path';
 import { stageFlatpakRuntime } from './marathon-flatpak-runtime.mjs';
 import { marathonEntry } from '../packages/react-native-qnx-cli/src/marathon-entry.mjs';
 import { boundedFile, projectPath } from '../packages/react-native-qnx-cli/src/project-path.mjs';
+import { buildTreeLibraries } from './marathon-host-libs.mjs';
 
 const [project, host, version, output] = process.argv.slice(2);
 if (!output || !/^\d+(\.\d+)*$/.test(version) || process.argv.length !== 6)
@@ -130,6 +131,16 @@ try {
   ]).get(elf.readUInt16LE(18));
   if (!arch || !elf.subarray(0, 6).equals(Buffer.from([127, 69, 76, 70, 2, 1])))
     throw new Error('Expected a 64-bit x86 or ARM Linux ELF host');
+  // The host's RUNPATH points into its build tree, which the target does not
+  // have. Ship the libraries it takes from there (Hermes, JSI) in lib/, where
+  // the host's $ORIGIN/lib RUNPATH and Flatpak's /app/lib both find them.
+  const libraries = buildTreeLibraries(host);
+  if (libraries.length) await mkdir(target + '/lib');
+  for (const library of libraries) {
+    await boundedFile(library, 1024 ** 3);
+    await copyFile(library, target + '/lib/' + path.basename(library));
+    await chmod(target + '/lib/' + path.basename(library), 0o755);
+  }
   /** @param {string} value */
   const quote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
   const args = [
