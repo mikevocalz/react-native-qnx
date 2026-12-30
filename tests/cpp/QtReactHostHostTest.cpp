@@ -2026,6 +2026,74 @@ void scrollOffsetReachesFabricState() {
   EXPECT(fixture.host().delegate().lastFailures().empty());
 }
 
+/// A ScrollView deleted and created again under its tag still emits onScroll.
+///
+/// React Native leaves a display: 'none' subtree out of the mounted tree, so
+/// hiding one deletes its host views and showing it creates them again with
+/// the same tags. The scroll bridges die with the old Flickable; the adapter
+/// has to connect the new one.
+void recreatedScrollViewStillEmitsScroll() {
+  // Outlives the fixture's event listener, including surface teardown.
+  int scrolls = 0;
+  Fixture fixture;
+  fixture.host().installComponentProvider();
+  fixture.host().startEmptySurface(kSurfaceId, 640.0F, 480.0F);
+  fixture.host().scheduler().addEventListener(
+      std::make_shared<const facebook::react::EventListener>(
+          [&scrolls](const facebook::react::RawEvent& event) {
+            if (event.type == "topScroll") ++scrolls;
+            return false;
+          }));
+  EXPECT(fixture.host().evaluate(R"JS(
+    const fabric = globalThis.nativeFabricUIManager;
+    const surface = )JS" + std::to_string(kSurfaceId) + R"JS(;
+    const content = fabric.createNode(
+      573, 'View', surface, {width: 100, height: 300, collapsable: false}, {});
+    const scroll = fabric.createNode(
+      572, 'ScrollView', surface, {width: 100, height: 50, collapsable: false}, {});
+    fabric.appendChild(scroll, content);
+    globalThis.commitScroll = (shown) => {
+      const props = {
+        width: 100, height: 50, collapsable: false,
+        display: shown ? 'flex' : 'none',
+      };
+      globalThis.scrollWrapper = globalThis.scrollWrapper
+        ? fabric.cloneNodeWithNewProps(scrollWrapper, props)
+        : fabric.createNode(571, 'View', surface, props, {});
+      if (!globalThis.scrollWrapperFilled) {
+        fabric.appendChild(scrollWrapper, scroll);
+        globalThis.scrollWrapperFilled = true;
+      }
+      const children = fabric.createChildSet();
+      fabric.appendChildToSet(children, scrollWrapper);
+      fabric.completeRoot(surface, children);
+    };
+  )JS", "scroll-recreate.js"));
+
+  EXPECT(fixture.host().evaluate("commitScroll(true);", "scroll-show.js"));
+  flushTouchEvents(fixture);
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+  QQuickItem* first = fixture.layer().itemForTag(572);
+  EXPECT(first != nullptr);
+  first->setProperty("contentY", 30.0);
+  flushTouchEvents(fixture);
+  EXPECT(scrolls > 0);
+  const int scrollsBeforeHiding = scrolls;
+
+  EXPECT(fixture.host().evaluate("commitScroll(false);", "scroll-hide.js"));
+  flushTouchEvents(fixture);
+  EXPECT(fixture.layer().itemForTag(572) == nullptr);
+
+  EXPECT(fixture.host().evaluate("commitScroll(true);", "scroll-show-again.js"));
+  flushTouchEvents(fixture);
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+  QQuickItem* second = fixture.layer().itemForTag(572);
+  EXPECT(second != nullptr);
+  second->setProperty("contentY", 40.0);
+  flushTouchEvents(fixture);
+  EXPECT(scrolls > scrollsBeforeHiding);
+}
+
 /// scrollEventThrottle rate-limits onScroll and the final offset still lands.
 ///
 /// The playground ScrollView sets scrollEventThrottle to 10 s. Ten offset
@@ -3557,6 +3625,7 @@ int main(int argc, char** argv) {
       {"pointerEventsReachJavaScript", pointerEventsReachJavaScript},
       {"scrollEventsReachJavaScript", scrollEventsReachJavaScript},
       {"scrollOffsetReachesFabricState", scrollOffsetReachesFabricState},
+      {"recreatedScrollViewStillEmitsScroll", recreatedScrollViewStillEmitsScroll},
       {"scrollEventThrottleCoalescesAndFlushes", scrollEventThrottleCoalescesAndFlushes},
       {"scrollThrottleRetimesPendingChanges", scrollThrottleRetimesPendingChanges},
       {"flatListRendersAndVirtualises", flatListRendersAndVirtualises},
