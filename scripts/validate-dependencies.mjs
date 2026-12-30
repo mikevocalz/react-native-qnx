@@ -352,7 +352,7 @@ async function main() {
   // xcode@4 removed its old transitive uuid dependency and uses node:crypto instead.
   assertEqual(expoPlistXmldom.version, '0.8.15', '@expo/plist xmldom security override');
   assertEqual(plistXmldom.version, '0.9.12', 'plist xmldom security override');
-  assertEqual(expoXcprettyJsYaml.version, '4.3.2', '@expo/xcpretty js-yaml security override');
+  assertEqual(expoXcprettyJsYaml.version, '4.3.3', '@expo/xcpretty js-yaml security override');
   assertEqual(
     minimatchBraceExpansion.version,
     '5.0.12',
