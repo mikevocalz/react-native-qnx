@@ -235,6 +235,17 @@ class QtReactHost {
   /// True on the thread that owns the runtime: the JS thread in JS-thread
   /// mode, otherwise the constructing thread.
   bool onJsThread() const noexcept;
+  /// True when the calling thread is inside this host's JavaScript: a bundle
+  /// being evaluated, a task, a timer, an event handler, or a native callback
+  /// that entered the runtime through taskQueue(). With several hosts on one
+  /// thread it is true for the innermost one only. Native code that JavaScript
+  /// constructs without being handed a runtime (a Nitro HybridObject) uses it
+  /// to find the host that is calling.
+  bool isRunningJavaScript() const noexcept;
+  /// Runs the promise continuations that are queued, as this host's
+  /// JavaScript: isRunningJavaScript() is true while they run, which a direct
+  /// `runtime().drainMicrotasks()` does not give them.
+  void drainMicrotasks();
   /// Runs `work` on the thread that owns the runtime and waits. Inline when
   /// already there or when JavaScript shares the GUI thread. Mounts the work
   /// caused are applied before this returns.
