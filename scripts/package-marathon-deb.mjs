@@ -134,10 +134,7 @@ try {
   // The host's RUNPATH points into its build tree, which the target does not
   // have. Ship the libraries it takes from there (Hermes, JSI) in lib/, where
   // the host's $ORIGIN/lib RUNPATH and Flatpak's /app/lib both find them.
-  // RNQNX_FLATPAK_NATIVE_RUNTIME names an explicit Hermes/JSI directory for
-  // Flatpak and replaces this discovery.
-  const libraries =
-    sandbox && process.env.RNQNX_FLATPAK_NATIVE_RUNTIME ? [] : buildTreeLibraries(host);
+  const libraries = buildTreeLibraries(host);
   if (libraries.length) await mkdir(target + '/lib');
   for (const library of libraries) {
     await boundedFile(library, 1024 ** 3);

@@ -28,7 +28,8 @@ export async function stageFlatpakRuntime(directory, target, machine) {
     }
     const dest = path.join(target, 'lib');
     await mkdir(dest, { recursive: true });
-    await copyFile(source, path.join(dest, lib), constants.COPYFILE_EXCL);
+    // The packager may already have copied a library of the same name from the host's build tree.
+    await copyFile(source, path.join(dest, lib));
     await chmod(path.join(dest, lib), 0o644);
   }
   for (const license of licenses) {
