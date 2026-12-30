@@ -112,7 +112,7 @@ Source: [`docs/handoff/HANDOFF_2026-11-13.md`](https://github.com/mikevocalz/rea
 ### Hermes source preparation refuses to run
 
 - **Symptom:** `prepare-hermes-qnx.sh` fails with `Run pnpm install first; missing .../.hermesv1version`, or `React Native selects <tag>; this port is audited for hermes-v260318099.0.9`. CMake fails with a matching "audited for" message.
-- **Cause:** The script and `cmake/dependencies/Hermes.cmake` pin tag `hermes-v260318099.0.9` and commit `9a115f15785851f4ff2747ebb090ddd066fc8ad2`. They compare it with the tag React Native records in `node_modules/react-native/sdks/.hermesv1version`. A different React Native version, or a missing install, fails the check on purpose.
+- **Cause:** The script and `cmake/dependencies/Hermes.cmake` pin tag `hermes-v260318099.0.9` and commit `68272abc6b3079246c1972be443f595be07dde08`. They compare it with the tag React Native records in `node_modules/react-native/sdks/.hermesv1version`. A different React Native version, or a missing install, fails the check on purpose.
 - **Fix:** Run `pnpm install --frozen-lockfile` first. If React Native moved, re-audit the Hermes patches before building. Do not edit the expected tag.
 - **Evidence:** `scripts/prepare-hermes-qnx.sh`, `cmake/dependencies/Hermes.cmake`.
 

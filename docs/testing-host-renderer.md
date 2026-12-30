@@ -4,7 +4,7 @@ The ordinary `test:cpp:host` lane remains a fast smoke lane on machines without
 Qt. A successful smoke run does **not** validate the renderer. The separate
 `SDK 59 full host renderer` workflow requires Qt 6.12.0 or newer (it installs 6.12.1), the frozen SDK 59 / React
 Native 0.89.1 dependencies, and Hermes source commit
-`9a115f15785851f4ff2747ebb090ddd066fc8ad2` (tag `hermes-v260318099.0.9`) selected by that RN release.
+`68272abc6b3079246c1972be443f595be07dde08` (tag `hermes-v260318099.0.9`) selected by that RN release.
 
 On Linux with Clang (using the system libstdc++ ABI), CMake 3.31.9+, Ninja, OpenGL/EGL development packages,
 Python, ICU development headers/libraries, and Qt 6.12.0 or newer Core/Gui/Qml/Quick installed:
