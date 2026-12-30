@@ -8,7 +8,14 @@ node scripts/package-marathon-deb.mjs "$PROJECT" "$HOST" 1.0.0 notes.rpm
 RNQNX_FLATPAK_RUNTIME=org.kde.Platform/6.12 node scripts/package-marathon-deb.mjs "$PROJECT" "$HOST" 1.0.0 notes.flatpak
 ```
 
-Choose an installed compatible runtime ID and branch for the actual host. The example identifies the argument format only. Flatpak uses the stable application branch, Wayland and DRI. No network, home directory or host filesystem permission is granted. The application ID must have at least three components. RPM uses rpmbuild and tar. Use these unsigned artifacts for local testing. The script neither installs nor publishes them.
+Choose an installed compatible runtime ID and branch for the actual host.
+KDE Platform does not include the React Native Hermes or JSI libraries. For
+a dynamically linked Hermes host, set `RNQNX_FLATPAK_NATIVE_RUNTIME` to a
+trusted staging directory containing the matching build's `libhermesvm.so`,
+`libjsi.so`, `Hermes-LICENSE` and `ReactNative-JSI-LICENSE`. The packager checks
+ELF architecture and stages only those two libraries in `/app/lib` with their
+notices. The selected Flatpak runtime must provide compatible Qt and system
+libraries; the script does not copy system libraries or widen sandbox access. The example identifies the argument format only. Flatpak uses the stable application branch, Wayland and DRI. No network, home directory or host filesystem permission is granted. The application ID must have at least three components. RPM uses rpmbuild and tar. Use these unsigned artifacts for local testing. The script neither installs nor publishes them.
 
 Run `RNQNX_REQUIRE_PACKAGERS=1 node --test tests/js/marathon-deb.test.mjs tests/js/marathon-formats.test.mjs` with dpkg-deb, rpm, rpmbuild, flatpak and ostree. The fixtures inspect package contents with an echo executable. Separately launch the actual app in Marathon to qualify Qt and runtime dependencies.
 

@@ -14,6 +14,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { stageFlatpakRuntime } from './marathon-flatpak-runtime.mjs';
 import { marathonEntry } from '../packages/react-native-qnx-cli/src/marathon-entry.mjs';
 import { boundedFile, projectPath } from '../packages/react-native-qnx-cli/src/project-path.mjs';
 
@@ -157,6 +158,9 @@ try {
     if (!runtime || !/^[A-Za-z][A-Za-z0-9_.]+\/[A-Za-z0-9_.-]+$/.test(runtime))
       throw new Error('Set RNQNX_FLATPAK_RUNTIME to the matching runtime ID/branch');
     const [id, branch] = runtime.split('/');
+    const nativeRuntime = process.env.RNQNX_FLATPAK_NATIVE_RUNTIME;
+    if (nativeRuntime)
+      await stageFlatpakRuntime(await realpath(nativeRuntime), target, elf.readUInt16LE(18));
     const icons = share + '/icons/hicolor/' + iconEdge + 'x' + iconEdge + '/apps';
     await mkdir(icons, { recursive: true });
     await copyFile(target + '/icons/icon-128.png', icons + '/' + appId + '.png');
@@ -173,7 +177,13 @@ try {
       '',
     ];
     await writeFile(tree + '/metadata', metadata.join('\n'));
-    execFileSync('flatpak', ['build-finish', '--socket=wayland', '--device=dri', tree]);
+    execFileSync('flatpak', [
+      'build-finish',
+      '--socket=wayland',
+      '--device=dri',
+      ...(nativeRuntime ? ['--env=LD_LIBRARY_PATH=/app/lib'] : []),
+      tree,
+    ]);
     const repo = stage + '/repo';
     execFileSync('flatpak', ['build-export', '--arch=' + machine, repo, tree, 'stable']);
     execFileSync('flatpak', ['build-bundle', '--arch=' + machine, repo, artifact, appId, 'stable']);

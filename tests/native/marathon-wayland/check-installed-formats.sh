@@ -101,9 +101,19 @@ test ! -e "$rpm_root/launch"
 flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak install --user --noninteractive flathub "$runtime"
 flatpak info --user --show-commit "$runtime" > "$evidence/flatpak-runtime-commit.txt"
-RNQNX_FLATPAK_RUNTIME=org.kde.Platform/6.12 \
+# Hermes and JSI are built alongside the host, not provided by KDE Platform.
+# Copy only that exact pair and their open-source notices into the app.
+native_runtime="$work/native-runtime"
+mkdir -m 700 "$native_runtime"
+host_build=$(dirname "$(dirname "$host")")
+install -m 644 "$host_build/hermes/lib/libhermesvm.so" "$native_runtime/libhermesvm.so"
+install -m 644 "$host_build/hermes/jsi/libjsi.so" "$native_runtime/libjsi.so"
+install -m 644 "$host_build/_deps/rnqnx_hermes-src/LICENSE" "$native_runtime/Hermes-LICENSE"
+install -m 644 node_modules/react-native/LICENSE "$native_runtime/ReactNative-JSI-LICENSE"
+(cd "$native_runtime" && sha256sum libhermesvm.so libjsi.so *-LICENSE) > "$evidence/flatpak-native-runtime.sha256"
+RNQNX_FLATPAK_NATIVE_RUNTIME="$native_runtime" RNQNX_FLATPAK_RUNTIME=org.kde.Platform/6.12 \
   node scripts/package-marathon-deb.mjs "$project" "$host" 0.0.1 "$work/smoke.flatpak"
-if flatpak info --user "$app_id"; then
+if flatpak info --user --show-ref "$app_id"; then
   echo "Refusing to overwrite an installed Flatpak" >&2; exit 1
 fi
 flatpak_installed=1
@@ -146,7 +156,7 @@ cp "$HOME/.var/app/$app_id/data/rnqnx-proof.png" "$evidence/flatpak-wayland.png"
 check_png "$evidence/flatpak-wayland.png"
 flatpak uninstall --user --noninteractive --delete-data "$app_id"
 flatpak_installed=0
-if flatpak info --user "$app_id"; then exit 1; fi
+if flatpak info --user --show-ref "$app_id"; then exit 1; fi
 flatpak ps --columns=application > "$evidence/flatpak-instances-after.txt"
 if grep -Fx "$app_id" "$evidence/flatpak-instances-after.txt"; then exit 1; fi
 sha256sum "$evidence/rpm-wayland.png" "$evidence/flatpak-wayland.png" >> "$evidence/SHA256SUMS"

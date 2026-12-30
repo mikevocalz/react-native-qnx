@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - scripts/package-marathon-deb.mjs
+      - scripts/marathon-flatpak-runtime.mjs
       - packages/react-native-qnx-cli/src/marathon-entry.mjs
       - packages/react-native-qnx-cli/src/desktop-entry.mjs
       - tests/js/marathon-*.test.mjs
@@ -21,6 +22,6 @@ jobs:
         with:
           node-version: 26
       - run: sudo apt-get update && sudo apt-get install -y rpm flatpak ostree
-      - run: node --test tests/js/marathon-deb.test.mjs tests/js/marathon-formats.test.mjs
+      - run: node --test tests/js/marathon-deb.test.mjs tests/js/marathon-formats.test.mjs tests/js/marathon-flatpak-runtime.test.mjs
         env:
           RNQNX_REQUIRE_PACKAGERS: '1'
