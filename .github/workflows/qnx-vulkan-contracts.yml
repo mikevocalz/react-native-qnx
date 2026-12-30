@@ -16,10 +16,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y libvulkan-dev
+      - name: Probe runner image for Vulkan headers
+        run: dpkg -s libvulkan-dev | head -3 || true; ls -l /usr/include/vulkan/vulkan.h /usr/include/vulkan/vulkan_screen.h
       - run: |
           g++ -std=c++17 -Wall -Wextra -Werror vnext/probes/gpu/VerdictTest.cpp -o /tmp/verdict
           /tmp/verdict
           g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined native/webgpu/probe/screen-vulkan/DamageTest.cpp -o /tmp/damage
           /tmp/damage
           python3 scripts/webgpu/test-screen-vulkan.py
+      - name: Compile the Screen probe sources against a host Screen stub
+        run: |
+          cd native/webgpu/probe/screen-vulkan
+          g++ -std=c++17 -fsyntax-only -Wall -Wextra -Werror -Ihost-stub main.cpp GpuSession.cpp Swapchain.cpp Check.cpp
