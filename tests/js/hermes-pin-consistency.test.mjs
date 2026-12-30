@@ -5,12 +5,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+/** @param {string} file */
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 
 const prepare = read('scripts/prepare-hermes-qnx.sh');
 const cmake = read('cmake/dependencies/Hermes.cmake');
 const workflow = read('.github/workflows/hermes-qnx-source-check.yml');
 
+/**
+ * @param {string} text
+ * @param {RegExp} pattern
+ * @param {string} label
+ */
 const capture = (text, pattern, label) => {
   const match = pattern.exec(text);
   assert.ok(match, `${label} not found`);
