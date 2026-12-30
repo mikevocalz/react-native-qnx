@@ -16,8 +16,10 @@ namespace rnqnx::webgpu {
 std::unique_ptr<ScreenWindow> createVulkanScreenWindow(Report& report);
 
 // Presents a triangle through Dawn's Vulkan swap chain on `window`, reads it
-// back and writes vulkan-screen-triangle.bmp into `outDir`.
+// back and writes vulkan-screen-triangle.bmp into `outDir`. With Graphite built
+// in, also presents a Graphite frame. A positive `holdSeconds` keeps the last
+// frame up for the capture harness, ending early if the window is closed.
 void runVulkanScreenStage(GpuContext& gpu, ScreenWindow& window, Report& report,
-                          const std::string& outDir);
+                          const std::string& outDir, int holdSeconds);
 
 }  // namespace rnqnx::webgpu

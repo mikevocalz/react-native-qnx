@@ -5,6 +5,8 @@
 #if defined(__QNX__)
 
 #include <EGL/egl.h>
+#include <chrono>
+#include <cstdint>
 #include <screen/screen.h>
 
 namespace rnqnx::webgpu {
@@ -132,20 +134,48 @@ bool ScreenWindow::querySizes(int windowSize[2], int bufferSize[2]) const {
          screen_get_window_property_iv(impl_->window, SCREEN_PROPERTY_BUFFER_SIZE, bufferSize) == 0;
 }
 
-bool ScreenWindow::pumpEvents() {
-  bool keepOpen = true;
-  while (screen_get_event(impl_->context, impl_->event, 0) == 0) {
-    int type = SCREEN_EVENT_NONE;
-    screen_get_event_property_iv(impl_->event, SCREEN_PROPERTY_TYPE, &type);
-    if (type == SCREEN_EVENT_NONE) break;
-    if (type == SCREEN_EVENT_CLOSE) keepOpen = false;
-    if (type == SCREEN_EVENT_MANAGER) {
-      int subtype = 0;
-      screen_get_event_property_iv(impl_->event, SCREEN_PROPERTY_SUBTYPE, &subtype);
-      if (subtype == SCREEN_EVENT_CLOSE) keepOpen = false;
-    }
+namespace {
+
+enum class ReadResult { Event, Timeout, Error };
+
+// Reads one Screen event, blocking for up to `timeoutNs` (0 polls). Sets
+// `closeRequested` when the event asks the window to close.
+ReadResult readEvent(screen_context_t context, screen_event_t event, uint64_t timeoutNs,
+                     bool& closeRequested) {
+  if (screen_get_event(context, event, timeoutNs) != 0) return ReadResult::Error;
+  int type = SCREEN_EVENT_NONE;
+  screen_get_event_property_iv(event, SCREEN_PROPERTY_TYPE, &type);
+  if (type == SCREEN_EVENT_NONE) return ReadResult::Timeout;
+  if (type == SCREEN_EVENT_CLOSE) closeRequested = true;
+  if (type == SCREEN_EVENT_MANAGER) {
+    int subtype = 0;
+    screen_get_event_property_iv(event, SCREEN_PROPERTY_SUBTYPE, &subtype);
+    if (subtype == SCREEN_EVENT_CLOSE) closeRequested = true;
   }
-  return keepOpen;
+  return ReadResult::Event;
+}
+
+}  // namespace
+
+bool ScreenWindow::pumpEvents() {
+  bool closeRequested = false;
+  while (readEvent(impl_->context, impl_->event, 0, closeRequested) == ReadResult::Event) {
+  }
+  return !closeRequested;
+}
+
+bool ScreenWindow::waitForClose(int timeoutMs) {
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+  bool closeRequested = false;
+  for (;;) {
+    const auto remaining = deadline - std::chrono::steady_clock::now();
+    if (remaining <= std::chrono::steady_clock::duration::zero()) return false;
+    const auto timeoutNs = std::chrono::duration_cast<std::chrono::nanoseconds>(remaining).count();
+    const ReadResult result = readEvent(impl_->context, impl_->event,
+                                        static_cast<uint64_t>(timeoutNs), closeRequested);
+    if (closeRequested) return true;
+    if (result == ReadResult::Error) return false;
+  }
 }
 
 }  // namespace rnqnx::webgpu
@@ -173,6 +203,7 @@ bool ScreenWindow::resize(int, int, std::string& error) {
 }
 bool ScreenWindow::querySizes(int[2], int[2]) const { return false; }
 bool ScreenWindow::pumpEvents() { return true; }
+bool ScreenWindow::waitForClose(int) { return false; }
 
 }  // namespace rnqnx::webgpu
 

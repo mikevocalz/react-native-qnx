@@ -16,7 +16,6 @@
 #include <memory>
 #include <cstring>
 #include <string>
-#include <thread>
 
 #include "Check.h"
 #include "FrameChecks.h"
@@ -351,7 +350,7 @@ int main(int argc, char** argv) {
     report.end();
   }
 #endif
-  if (vulkanWindow) runVulkanScreenStage(*gpu, *vulkanWindow, report, options.outDir);
+  if (vulkanWindow) runVulkanScreenStage(*gpu, *vulkanWindow, report, options.outDir, options.holdSeconds);
   if (!options.headless && options.backend == BackendChoice::OpenGLES) {
     if (!windowStages(*gpu, report, options)) {
       report.begin("window-run-completed");
