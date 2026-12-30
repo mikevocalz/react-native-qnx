@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -12,7 +12,8 @@ import { solidPng } from './helpers/png.mjs';
 
 /** A host linked against Hermes (which needs JSI) and Qt, with only the
  * Hermes and JSI libraries inside the host's build tree. */
-function fixture() {
+/** @param {string[]} [extraNeeded] */
+function fixture(extraNeeded = ['libicuuc.so.74', 'libz.so.1']) {
   const root = mkdtempSync(path.join(tmpdir(), 'marathon-libs-'));
   const tree = root + '/cmake-build';
   mkdirSync(tree + '/bin', { recursive: true });
@@ -33,13 +34,14 @@ function fixture() {
   writeFileSync(tree + '/lib/libjsi.so', fakeElf());
   // The build machine's ICU, which neither the target nor a Flatpak runtime has at this version.
   mkdirSync(root + '/system', { recursive: true });
-  writeFileSync(root + '/system/libicuuc.so.74', fakeElf({ needed: ['libicudata.so.74'] }));
+  writeFileSync(root + '/system/libicuuc.so.74.2', fakeElf({ needed: ['libicudata.so.74'] }));
   writeFileSync(root + '/system/libicudata.so.74', fakeElf());
+  symlinkSync('libicuuc.so.74.2', root + '/system/libicuuc.so.74');
   writeFileSync(root + '/system/libz.so.1', fakeElf());
   writeFileSync(
     host,
     fakeElf({
-      needed: ['libhermesvm.so', 'libQt6Core.so.6', 'libc.so.6', 'libicuuc.so.74', 'libz.so.1'],
+      needed: ['libhermesvm.so', 'libQt6Core.so.6', 'libc.so.6', ...extraNeeded],
       runpath: '$ORIGIN/../hermes/lib:$ORIGIN/../lib:/opt/Qt/6.12/gcc_64/lib',
     })
   );
@@ -72,7 +74,7 @@ for (const [format, tool] of [
     'Marathon ' + format + ' ships the host build-tree libraries in lib/',
     { skip: !has(tool) && !process.env.RNQNX_REQUIRE_PACKAGERS },
     () => {
-      const { root, host } = fixture();
+      const { root, host } = fixture([]);
       try {
         const build = root + '/app/build/marathon';
         mkdirSync(build + '/icons', { recursive: true });

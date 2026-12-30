@@ -137,8 +137,10 @@ try {
   const libraries = buildTreeLibraries(host);
   if (libraries.length) await mkdir(target + '/lib');
   for (const library of libraries) {
-    await boundedFile(library, 1024 ** 3);
-    await copyFile(library, target + '/lib/' + path.basename(library));
+    // Sonames are symlinks to the versioned file; ship the file under the soname.
+    const file = await realpath(library);
+    await boundedFile(file, 1024 ** 3);
+    await copyFile(file, target + '/lib/' + path.basename(library));
     await chmod(target + '/lib/' + path.basename(library), 0o755);
   }
   /** @param {string} value */
