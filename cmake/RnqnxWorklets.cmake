@@ -5,7 +5,7 @@ include_guard(GLOBAL)
 # The upstream C++ is not vendored. RNQNX_WORKLETS_SOURCE_DIR points at an
 # installed react-native-worklets package (the one the app's JavaScript uses),
 # and its Common/cpp tree is compiled here next to the QNX platform layer in
-# vnext/src/worklets. The version must match Reanimated 4.8 and the version the
+# vnext/src/worklets. The version must match Reanimated 4.9 and the version the
 # app installs (see docs/worklets-qnx.md).
 
 option(RNQNX_ENABLE_WORKLETS "Build react-native-worklets with the Qt UI-worklet platform layer" OFF)
@@ -28,8 +28,8 @@ function(rnqnx_add_worklets_target)
   file(READ "${pkg}/package.json" pkg_json)
   string(JSON pkg_name GET "${pkg_json}" name)
   string(JSON pkg_version GET "${pkg_json}" version)
-  if(NOT pkg_name STREQUAL "react-native-worklets" OR NOT pkg_version MATCHES "^0\\.14\\.[0-9]+$")
-    message(FATAL_ERROR "react-native-worklets 0.14.x is required (found ${pkg_name} ${pkg_version})")
+  if(NOT pkg_name STREQUAL "react-native-worklets" OR NOT pkg_version MATCHES "^0\\.15\\.[0-9]+$")
+    message(FATAL_ERROR "react-native-worklets 0.15.x is required (found ${pkg_name} ${pkg_version})")
   endif()
 
   set(common "${pkg}/Common/cpp")
@@ -80,6 +80,9 @@ function(rnqnx_add_worklets_target)
   target_include_directories(rnqnx_worklets SYSTEM PUBLIC "${common}")
   target_compile_definitions(rnqnx_worklets PUBLIC
     RNQNX_ENABLE_WORKLETS=1
+    # Worklets 0.15 gates its C++ API behind this define (Compat/StableApi.h).
+    # Upstream builds itself and Reanimated 4.9 at the 0.14.0 API level.
+    WORKLETS_STABLE_API_TARGET="0.14.0"
     PRIVATE WORKLETS_VERSION=${pkg_version})
   target_link_libraries(rnqnx_worklets PUBLIC rnqnx_react_host Qt6::Quick Qt6::Gui)
   rnqnx_enable_strict_warnings(rnqnx_worklets)

@@ -35,8 +35,8 @@ export const CONSUMER_CONTRACT = Object.freeze({
     'react-native-drawer-layout': '4.2.14',
     // Pin native peer ABIs to the same reviewed graph as the platform. Otherwise
     // a new consumer silently auto-installs newer Reanimated/Worklets/RNGH.
-    'react-native-reanimated': '4.8.1',
-    'react-native-worklets': '0.14.2',
+    'react-native-reanimated': '4.9.0',
+    'react-native-worklets': '0.15.0',
     'react-native-gesture-handler': '3.5.1',
     'react-dom': '19.3.0',
   }),

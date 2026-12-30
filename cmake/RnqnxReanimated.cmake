@@ -29,8 +29,8 @@ function(rnqnx_add_reanimated_target)
   file(READ "${pkg}/package.json" pkg_json)
   string(JSON pkg_name GET "${pkg_json}" name)
   string(JSON pkg_version GET "${pkg_json}" version)
-  if(NOT pkg_name STREQUAL "react-native-reanimated" OR NOT pkg_version MATCHES "^4\\.8\\.[0-9]+$")
-    message(FATAL_ERROR "react-native-reanimated 4.8.x is required (found ${pkg_name} ${pkg_version})")
+  if(NOT pkg_name STREQUAL "react-native-reanimated" OR NOT pkg_version MATCHES "^4\\.9\\.[0-9]+$")
+    message(FATAL_ERROR "react-native-reanimated 4.9.x is required (found ${pkg_name} ${pkg_version})")
   endif()
   set(common "${pkg}/Common/cpp")
 
@@ -105,8 +105,12 @@ function(rnqnx_add_reanimated_target)
   target_include_directories(rnqnx_reanimated
     PUBLIC "${RNQNX_REACT_QT_ROOT}/vnext/include"
     PRIVATE "${patched}" "${gen}" "${common}" "${platform_dir}")
+  # Reanimated picks React Native API branches by minor version (4.9 has
+  # `>= 89` paths), so the value follows the react-native pin in package.json.
+  rnqnx_read_react_native_version()
   target_compile_definitions(rnqnx_reanimated PUBLIC RNQNX_ENABLE_REANIMATED=1
-    PRIVATE REANIMATED_VERSION=${pkg_version} REACT_NATIVE_VERSION_MINOR=88)
+    PRIVATE REANIMATED_VERSION=${pkg_version}
+      REACT_NATIVE_VERSION_MINOR=${RNQNX_REACT_NATIVE_VERSION_MINOR})
   target_link_libraries(rnqnx_reanimated PUBLIC rnqnx_worklets rnqnx_react_host)
   rnqnx_enable_strict_warnings(rnqnx_reanimated)
   target_compile_options(rnqnx_reanimated PRIVATE -Wno-unknown-pragmas -Wno-unused-parameter)

@@ -1,7 +1,7 @@
 # Worklets on QNX
 
 Stage 2 of the [v2 plan](v2/README.md). The workspace pins
-`react-native-worklets` 0.14.2. Its compatibility table includes React Native
+`react-native-worklets` 0.15.0. Its compatibility table includes React Native
 0.87 through 0.89. The UI Worklet Runtime runs on a dedicated thread of the Qt
 host. The upstream C++ is compiled from the installed npm package; nothing from
 it is vendored. The bootstrap exception is recorded in
@@ -26,8 +26,24 @@ cmake ... -DRNQNX_ENABLE_WORKLETS=ON \
 ```
 
 The switch defaults to OFF and the CMake step rejects any version outside
-0.14.x. `babel-preset-expo` adds the `react-native-worklets/plugin` Babel plugin
+0.15.x. `babel-preset-expo` adds the `react-native-worklets/plugin` Babel plugin
 by itself when the package is installed, so an app needs no Babel change.
+
+## Departure from the Expo SDK 59 version set
+
+`bundledNativeModules.json` in `expo@59.0.7` pins `react-native-worklets`
+0.14.1 and `react-native-reanimated` 4.8.1. This workspace uses 0.15.0 and
+4.9.0, so it is one minor ahead of the SDK 59 set on both packages. The
+CMake gates in `cmake/RnqnxWorklets.cmake` and `cmake/RnqnxReanimated.cmake`
+accept only 0.15.x and 4.9.x, and the Worklets target defines
+`WORKLETS_STABLE_API_TARGET="0.14.0"`, the API level upstream builds Worklets
+0.15 and Reanimated 4.9 against. An Expo app that installs the SDK 59 versions
+fails those gates.
+
+`expo install --check` and `expo-doctor` report the two packages as
+mismatched with SDK 59. Treat that report as expected for an app on this
+branch. No test here runs React Native 0.89.1 (the SDK 59 pin) with Worklets
+0.15 and Reanimated 4.9 together.
 
 ## Linked Linux host validation, November 17
 
@@ -147,8 +163,8 @@ Not measured: frame pacing against the display, behavior while JS is busy.
 
 ## Drawer idle and wake
 
-Worklets 0.14.2 schedules a native frame when a callback or finalizer needs one.
-Reanimated 4.8.1 requests mapper passes when inputs change. QNX uses these
+Worklets 0.15.0 schedules a native frame when a callback or finalizer needs one.
+Reanimated 4.9.0 requests mapper passes when inputs change. QNX uses these
 published implementations directly. Its native scheduler preserves the
 Worklets FIFO and defers jobs queued during inline execution to a later Qt
 turn. Worklets drains UI microtasks at its task checkpoint without waking the
