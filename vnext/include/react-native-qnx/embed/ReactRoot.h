@@ -99,6 +99,14 @@ class ReactRoot final {
   ReactRoot(ReactRoot&&) = delete;
   ReactRoot& operator=(ReactRoot&&) = delete;
 
+  /// Sends the hardware Back press to the app, as Android's back button does:
+  /// `BackHandler` listeners run newest first and the first to return true
+  /// handles it (React Navigation and Expo Router pop a screen that way).
+  /// Returns true when one did. False means the app is at its root, or its
+  /// bundle has no Marathon `BackHandler`; the host then closes the app.
+  /// Call it from an idle event handler, not from inside a mount.
+  bool hardwareBack();
+
   /// The item React draws into: a child of the `parent` given to
   /// {@link mount} that fills it.
   QQuickItem& item() const noexcept;

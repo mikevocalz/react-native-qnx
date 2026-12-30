@@ -238,6 +238,16 @@ int main(int argc, char** argv) {
           "a press on a host item above the slot does not reach JavaScript");
     check(overlayTaps() == 1, "a press on a host item above the slot reaches that item");
 
+    // Back goes to the app's BackHandler listeners, and the host learns
+    // whether one took it.
+    check(api.hardware_back != nullptr && api.hardware_back(mounted.root) == 1,
+          "Back is handled while the app has something to go back from");
+    check(waitForPixel(window, kInsideApp, kAppRed), "the handled Back changed the app");
+    check(api.hardware_back(mounted.root) == 0, "Back at the app's root is reported unhandled");
+    check(api.hardware_back(nullptr) == -1, "Back on a NULL root is refused");
+    tap(window, kInsideApp);
+    check(waitForPixel(window, kInsideApp, kAppYellow), "a press still reaches JavaScript after Back");
+
     // Resizing the slot lays the app out again.
     slot->setSize(QSizeF(260, 180));
     check(waitForPixel(window, kCornerResized, kBlack), "resizing the slot relayouts the app");

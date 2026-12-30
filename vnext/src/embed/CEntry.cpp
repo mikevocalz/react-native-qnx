@@ -98,4 +98,16 @@ void rnqnx_embed_destroy(rnqnx_embed_root* root) {
   }
 }
 
+int rnqnx_embed_hardware_back(rnqnx_embed_root* root) {
+  if (root == nullptr || QThread::currentThread() != root->root->item().thread()) return -1;
+  try {
+    return root->root->hardwareBack() ? 1 : 0;
+  } catch (const std::exception& exception) {
+    qWarning("rnqnx_embed_hardware_back: %s", exception.what());
+  } catch (...) {
+    qWarning("rnqnx_embed_hardware_back: unexpected exception");
+  }
+  return 0;
+}
+
 }  // extern "C"

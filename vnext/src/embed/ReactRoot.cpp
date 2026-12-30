@@ -118,6 +118,26 @@ QQuickItem& ReactRoot::item() const noexcept {
   return *impl_->root;
 }
 
+bool ReactRoot::hardwareBack() {
+  runtime::QtReactHost& host = *impl_->host;
+  static constexpr const char* kPress =
+      "globalThis.__rnqnxBackHandled = typeof globalThis.__rnqnxHardwareBack === 'function' && "
+      "globalThis.__rnqnxHardwareBack() === true;";
+  if (!host.evaluate(kPress, "rnqnx-embed-back.js")) {
+    qWarning("rnqnx embed: back press failed: %s", qUtf8Printable(host.lastError()));
+    return false;
+  }
+  bool handled = false;
+  host.runOnJsThread([&host, &handled] {
+    auto& runtime = host.runtime();
+    const auto value = runtime.global().getProperty(runtime, "__rnqnxBackHandled");
+    handled = value.isBool() && value.getBool();
+  });
+  // The pop a listener started commits and mounts before the caller looks.
+  Impl::settle(host);
+  return handled;
+}
+
 MountResult ReactRoot::mount(QQuickItem& parent, QQmlEngine& engine, const MountOptions& options) {
   if (QCoreApplication::instance() == nullptr ||
       QThread::currentThread() != QCoreApplication::instance()->thread()) {

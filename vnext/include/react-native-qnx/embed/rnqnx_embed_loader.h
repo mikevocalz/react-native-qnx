@@ -27,6 +27,8 @@ typedef struct rnqnx_embed_api {
   rnqnx_embed_root* (*create)(void* parent_item, const char* bundle_path, const char* component,
                               const char* initial_props_json, char* err_buf, size_t err_len);
   void (*destroy)(rnqnx_embed_root* root);
+  /* NULL in a library older than the function. */
+  int (*hardware_back)(rnqnx_embed_root* root);
 } rnqnx_embed_api;
 
 static inline void rnqnx_embed_loader_error(char* err_buf, size_t err_len, const char* what,
@@ -84,6 +86,7 @@ static inline int rnqnx_embed_load(const char* path, rnqnx_embed_api* api, char*
     dlclose(library);
     return -1;
   }
+  *(void**)(&resolved.hardware_back) = dlsym(library, "rnqnx_embed_hardware_back");
   *api = resolved;
   return 0;
 }
