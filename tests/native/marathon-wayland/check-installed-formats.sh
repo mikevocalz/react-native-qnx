@@ -75,13 +75,13 @@ rpm -qp --requires "$work/smoke.rpm" > "$evidence/rpm-requires.txt"
 # This worker is Ubuntu, with the Qt dependencies installed by apt/AQT, not
 # recorded in RPM's database. Install the actual RPM, verify library resolution
 # separately, and explicitly do not claim a Fedora dependency-solver result.
-if rpm -q "$package_name"; then
+if sudo rpm -q "$package_name"; then
   echo "Refusing to overwrite an installed package" >&2; exit 1
 fi
 rpm_installed=1
 sudo rpm -i --nodeps "$work/smoke.rpm"
-rpm -q "$package_name" > "$evidence/rpm-installed.txt"
-rpm -V --nodeps "$package_name"
+sudo rpm -q "$package_name" > "$evidence/rpm-installed.txt"
+sudo rpm -V --nodeps "$package_name"
 ldd "$rpm_root/host" > "$evidence/rpm-ldd.txt"
 if grep -F 'not found' "$evidence/rpm-ldd.txt"; then exit 1; fi
 run_launcher rpm-wayland sh "$rpm_root/launch"
@@ -93,7 +93,7 @@ check_log rpm-frame
 check_png "$evidence/rpm-wayland.png"
 sudo rpm -e --nodeps "$package_name"
 rpm_installed=0
-if rpm -q "$package_name"; then exit 1; fi
+if sudo rpm -q "$package_name"; then exit 1; fi
 test ! -e "$rpm_root/launch"
 
 # The application must run in a real, installed KDE/Qt runtime. Never grant
