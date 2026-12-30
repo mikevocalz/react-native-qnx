@@ -16,10 +16,9 @@ namespace rnqnx::gpu {
 
 inline bool createVulkanInstance(QVulkanInstance &instance) {
   const auto api = instance.supportedApiVersion();
-  if (api.majorVersion() < 1 || (api.majorVersion() == 1 && api.minorVersion() < 1))
+  if (!supportsTarget(api.majorVersion(), api.minorVersion()))
     return false;
-  instance.setApiVersion(QVersionNumber(1, static_cast<int>(
-      requestedMinor(api.majorVersion(), api.minorVersion()))));
+  instance.setApiVersion(QVersionNumber(1, targetMinor));
   return instance.create();
 }
 
