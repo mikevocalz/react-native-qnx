@@ -67,7 +67,11 @@ bool parseArgs(int argc, char** argv, Options& options) {
     }
   }
   // Vulkan presentation to QNX Screen needs a separate surface implementation.
-  return options.backend != BackendChoice::Vulkan || options.headless;
+  if (options.backend == BackendChoice::Vulkan && !options.headless) {
+    std::fprintf(stderr, "--backend=vulkan requires --headless: presenting Vulkan to QNX Screen is not implemented\n");
+    return false;
+  }
+  return true;
 }
 
 bool near(Rgba8 got, Rgba8 want, int tolerance = 3) {
