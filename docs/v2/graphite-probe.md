@@ -38,11 +38,14 @@ checks every archive member before linking to reject host objects, thin archives
 and a second Dawn C implementation. This check cannot establish QNX ABI
 compatibility or GPU execution.
 
-Use a dedicated checkout of the pinned Dawn revision. Apply the patch once.
-It selects the same `libvulkan.so.1` loader as qnx_gpu_probe, raises Dawn's loader requirement and instance request to 1.4 and rejects
+Use a dedicated checkout of the pinned Dawn revision made by `scripts/webgpu/fetch-dawn.sh`, which applies `patches/webgpu/dawn/*.patch`. Then apply the Vulkan patch once.
+`build-dawn.sh` and `build-dawn-clang.sh` stop when any of those patches is missing.
+The Vulkan patch selects the same `libvulkan.so.1` loader as qnx_gpu_probe, raises Dawn's loader requirement and instance request to 1.4 and rejects
 older physical devices during enumeration, including in Release builds.
 Reverse with `git -C "$DAWN_SRC" apply -R "$PWD/scripts/webgpu/dawn-vulkan14.patch"`
 after retiring this build tree.
+
+The Vulkan patch serves only this flow. `vnext/probes/gpu/port/dawn-qnx.patch` is the standalone port for the vnext probe and carries the same 1.4 hunks in `BackendVk.h` and `VulkanInfo.cpp`; apply one or the other to a checkout, never both (the second fails on those hunks).
 
 ```sh
 git -C "$DAWN_SRC" apply "$PWD/scripts/webgpu/dawn-vulkan14.patch"

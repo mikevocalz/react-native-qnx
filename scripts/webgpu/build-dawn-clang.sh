@@ -21,6 +21,8 @@ jobs="${3:-6}"
 : "${RNQNX_QNX_TARGET:?set RNQNX_QNX_TARGET}"
 export RNQNX_LLVM_BIN RNQNX_QNX_TARGET
 
+"$here/check-dawn-patches.sh" "$src"
+
 # The Pi 400 image defaults to GLES. Vulkan needs a different driver.
 vk=${RNQNX_DAWN_VULKAN:-OFF}
 case "$vk" in ON|OFF) ;; *) echo "RNQNX_DAWN_VULKAN expects ON or OFF" >&2; exit 2 ;; esac

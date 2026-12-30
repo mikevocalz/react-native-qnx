@@ -47,6 +47,11 @@ class ScreenWindow {
   // the window to close.
   bool pumpEvents();
 
+  // Blocks in Screen's event wait for up to `timeoutMs`, with no polling. Returns
+  // true if the window manager asked the window to close first, false on timeout
+  // or when events cannot be read.
+  bool waitForClose(int timeoutMs);
+
  private:
   struct Impl;
   explicit ScreenWindow(std::unique_ptr<Impl> impl);
