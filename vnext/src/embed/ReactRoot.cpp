@@ -2,6 +2,7 @@
 
 #include "EmbeddedRootItem.h"
 #include "JsonToDynamic.h"
+#include "host/NitroInstall.h"
 #include "react-native-qnx/embed/CoreViewTypes.h"
 #include "react-native-qnx/embed/SurfaceRoot.h"
 #include "react-native-qnx/runtime/QtMappedFileBuffer.h"
@@ -14,7 +15,9 @@
 #include <QThread>
 #include <QtGlobal>
 
+#include <cstdint>
 #include <exception>
+#include <memory>
 #include <optional>
 
 namespace rnqnx::embed {
@@ -71,6 +74,8 @@ struct ReactRoot::Impl {
   std::unique_ptr<QQuickItem> root;
   std::unique_ptr<views::QtQuickItemFactory> factory;
   std::unique_ptr<SurfaceRoot> surface;
+  /// Shared by the app's Nitro objects; the host closes it as it tears down.
+  std::shared_ptr<embedhost::RootHostServices> hostServices;
   std::unique_ptr<runtime::QtReactHost> host;
   std::unique_ptr<SurfaceSizeFollower> follower;
   QMetaObject::Connection parentWidth;
@@ -100,7 +105,7 @@ struct ReactRoot::Impl {
 
   static void settle(runtime::QtReactHost& host) {
     for (int i = 0; i < kSettlePasses; ++i) {
-      host.runtime().drainMicrotasks();
+      host.drainMicrotasks();
       host.pumpEvents();
     }
   }
@@ -116,6 +121,33 @@ ReactRoot::~ReactRoot() = default;
 
 QQuickItem& ReactRoot::item() const noexcept {
   return *impl_->root;
+}
+
+bool ReactRoot::hardwareBack() {
+  runtime::QtReactHost& host = *impl_->host;
+  static constexpr const char* kPress =
+      "globalThis.__rnqnxBackHandled = typeof globalThis.__rnqnxHardwareBack === 'function' && "
+      "globalThis.__rnqnxHardwareBack() === true;";
+  if (!host.evaluate(kPress, "rnqnx-embed-back.js")) {
+    qWarning("rnqnx embed: back press failed: %s", qUtf8Printable(host.lastError()));
+    return false;
+  }
+  bool handled = false;
+  host.runOnJsThread([&host, &handled] {
+    auto& runtime = host.runtime();
+    const auto value = runtime.global().getProperty(runtime, "__rnqnxBackHandled");
+    handled = value.isBool() && value.getBool();
+  });
+  // The pop a listener started commits and mounts before the caller looks.
+  Impl::settle(host);
+  return handled;
+}
+
+bool ReactRoot::hardwareInput(std::uint32_t kind, std::int32_t value) {
+  const bool handled = impl_->hostServices->deliverInput(kind, value);
+  // What a listener changed commits and mounts before the caller looks.
+  if (handled) Impl::settle(*impl_->host);
+  return handled;
 }
 
 MountResult ReactRoot::mount(QQuickItem& parent, QQmlEngine& engine, const MountOptions& options) {
@@ -164,6 +196,7 @@ MountResult ReactRoot::mount(QQuickItem& parent, QQmlEngine& engine, const Mount
   host.installComponentProvider();
   host.installPlatformConstants();
   host.installTimers();
+  impl->hostServices = embedhost::installHostNitro(host);
   const bool evaluated = host.evaluate(bundle, options.bundlePath.toStdString());
   if (const auto error = hostFailure(host, firstReport); !evaluated || !error.isEmpty()) {
     return failure(MountErrorCode::BundleFailed,

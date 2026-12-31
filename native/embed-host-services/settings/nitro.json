@@ -1,0 +1,8 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
+  "cxxNamespace": ["marathon"],
+  "apple": { "moduleName": "MarathonSettings" },
+  "android": { "namespace": ["marathon"], "cxxLibName": "MarathonSettings" },
+  "ignorePaths": ["**/node_modules"]
+}

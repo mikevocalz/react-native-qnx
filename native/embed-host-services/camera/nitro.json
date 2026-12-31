@@ -1,0 +1,8 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
+  "cxxNamespace": ["camera"],
+  "apple": { "moduleName": "MarathonCamera" },
+  "android": { "namespace": ["camera"], "cxxLibName": "MarathonCamera" },
+  "ignorePaths": ["**/node_modules"]
+}

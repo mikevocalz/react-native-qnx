@@ -3,6 +3,7 @@
 #include <QJsonObject>
 #include <QString>
 
+#include <cstdint>
 #include <memory>
 #include <variant>
 
@@ -98,6 +99,21 @@ class ReactRoot final {
   ReactRoot& operator=(const ReactRoot&) = delete;
   ReactRoot(ReactRoot&&) = delete;
   ReactRoot& operator=(ReactRoot&&) = delete;
+
+  /// Sends the hardware Back press to the app, as Android's back button does:
+  /// `BackHandler` listeners run newest first and the first to return true
+  /// handles it (React Navigation and Expo Router pop a screen that way).
+  /// Returns true when one did. False means the app is at its root, or its
+  /// bundle has no Marathon `BackHandler`; the host then closes the app.
+  /// Call it from an idle event handler, not from inside a mount.
+  bool hardwareBack();
+
+  /// Sends a hardware control (an `RNQNX_INPUT_*` kind of rnqnx_embed_host.h
+  /// and its value) to the app's `marathon.MediaInput` listeners. Returns true
+  /// when a listener for that control exists and was called; false means the
+  /// app has none and the host should do its own default. Call it from an
+  /// idle event handler, like {@link hardwareBack}.
+  bool hardwareInput(std::uint32_t kind, std::int32_t value);
 
   /// The item React draws into: a child of the `parent` given to
   /// {@link mount} that fills it.

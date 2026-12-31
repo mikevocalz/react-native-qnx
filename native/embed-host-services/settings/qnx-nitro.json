@@ -1,0 +1,12 @@
+{
+  "sources": "src",
+  "implementations": {
+    "ShellSettings": { "className": "HybridShellSettings", "include": "HybridShellSettings.hpp" },
+    "WifiSettings": { "className": "HybridWifiSettings", "include": "HybridWifiSettings.hpp" },
+    "BluetoothSettings": {
+      "className": "HybridBluetoothSettings",
+      "include": "HybridBluetoothSettings.hpp"
+    },
+    "CellularStatus": { "className": "HybridCellularStatus", "include": "HybridCellularStatus.hpp" }
+  }
+}

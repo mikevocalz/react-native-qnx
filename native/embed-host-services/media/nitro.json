@@ -1,0 +1,8 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
+  "cxxNamespace": ["marathon"],
+  "apple": { "moduleName": "MarathonMedia" },
+  "android": { "namespace": ["marathon"], "cxxLibName": "MarathonMedia" },
+  "ignorePaths": ["**/node_modules"]
+}
