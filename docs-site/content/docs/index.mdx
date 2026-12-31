@@ -7,7 +7,7 @@ React Native QNX runs a React Native 0.88 app on QNX SDP 8.0.5. Fabric and Herme
 
 ## What is verified
 
-Every device result comes from one physical Raspberry Pi 400 running a custom BCM2711 image of QNX 8.0.5 (the board's `uname` reports `QNX qnxpi 8.0.0 2026/06/05`). No stock Pi 4 has run anything. The scoped results below come from the 2026-11-19 runs, recorded under `docs/evidence`, on a 1024x768 display.
+The component results below come from one physical Raspberry Pi 400 running a custom BCM2711 image of QNX 8.0.5 (the board's `uname` reports `QNX qnxpi 8.0.0 2026/06/05`). No stock Pi 4 has run anything. A Rabbit R1 runs apps inside the Marathon shell through `librnqnx-embed.so`: on 2026-12-30 a Settings app built with expo-router opened and scrolled by touch, and a Camera app opened and saved a photo ([PR #384](https://github.com/mikevocalz/react-native-qnx/pull/384)). See [Marathon on the Rabbit R1](/docs/how-to/marathon-rabbit-r1) for what is proven there and what is only host-tested. The scoped results below come from the 2026-11-19 runs, recorded under `docs/evidence`, on a 1024x768 display.
 
 | Verified on the Pi 400                           | Receipt                                                                                                                                                                                                                     |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,0 +1,244 @@
+---
+title: Marathon on the Rabbit R1
+description: Build a React Native app that runs inside the Marathon shell on a Rabbit R1, how the embed library and host services work, how to build and test them, and what to check when an app does not open.
+---
+
+On the Rabbit R1, Marathon's shell runs your React Native app inside its own process. The shell loads `librnqnx-embed.so` with `dlopen()`, mounts your component into a Qt Quick item it owns, and lends the app its photo store, camera, hardware controls and settings through a C table. There is no separate app window and no second process.
+
+<Callout type="info">
+  Proven on an R1 on 2026-12-30 (Marathon build `cb2b8b6f`, store image sha256 `6a690699`,
+  react-native-qnx PR [#384](https://github.com/mikevocalz/react-native-qnx/pull/384)): the shell
+  loaded `librnqnx-embed.so` in its own process, the Settings app (expo-router stack) opened and
+  scrolled by touch, and the Camera app opened and saved a photo. Built and host-tested only, not
+  yet checked on the device: the live preview frame rate, hardware back from the side button, Photos
+  albums and the cellular states.
+</Callout>
+
+## The short path
+
+You need a checkout of this repository with `pnpm install --frozen-lockfile` done (Node 26, pnpm 12.26.0). Steps 1 to 3 ran on a Mac on 2026-12-30.
+
+```bash
+# 1. Create an app with the marathon platform next to qnx.
+node packages/react-native-qnx-cli/src/bin.mjs project create \
+  --project ../hello-r1 --app-id org.example.hello --name Hello \
+  --component-name HelloR1 --with-marathon
+cd ../hello-r1 && pnpm install
+
+# 2. Bundle for the marathon platform.
+pnpm bundle:marathon            # writes build/marathon/app.bundle.js
+
+# 3. Compile to Hermes bytecode 99 with the pinned compiler.
+HERMESC=$(node -p "require('path').join(require.resolve('hermes-compiler/package.json', {paths:[require.resolve('react-native/package.json')]}), '..', 'hermesc', process.platform === 'darwin' ? 'osx-bin' : 'linux64-bin', 'hermesc')")
+"$HERMESC" -O -emit-binary -out build/marathon/HelloR1.hbc build/marathon/app.bundle.js
+```
+
+The `.hbc` file starts with bytes `c6 1f bc 03 c1 03 19 1f 63 00 00 00`; `0x63` is bytecode version 99. `hermesc` prints warnings about undeclared globals such as `setTimeout`, which do not stop the build.
+
+4. Pack the `.hbc` into Marathon's store with a manifest that names the bundle and the component, then flash the store. Marathon-Shell documents both in `platforms/rabbit-r1/qnx/docs/RN-APPS.md`. The Camera app's manifest carries `"reactNative": { "bundle": "MarathonCamera.hbc", "component": "MarathonCamera" }`; your component name is the one you passed to `--component-name` and registered with `AppRegistry.registerComponent`.
+
+## How the embed target works
+
+| Piece                  | What it does                                                                                                                                                                                                                                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `librnqnx-embed.so`    | React Native, Hermes, Fabric and the Qt Quick view layer in one shared library. Only the C entry points and the C++ API in `ReactRoot.h` are exported, so the shell's own copy of React Native (its browser bar links one) cannot bind to ours. Hermes and JSI sit beside it and are found through `$ORIGIN`.                     |
+| `rnqnx_embed.h`        | The C entry point. The shell checks `rnqnx_embed_abi_version()` against `RNQNX_EMBED_ABI_VERSION` (1), then calls `rnqnx_embed_create(parent_item, bundle_path, component, props_json, err, len)`. The root fills the parent item and follows its size. `rnqnx_embed_destroy()` unmounts the app and releases its Hermes runtime. |
+| `rnqnx_embed_host.h`   | The host services table. The shell fills an `rnqnx_embed_host` struct with function pointers and calls `rnqnx_embed_set_host()` before mounting. A `NULL` member means the shell cannot do that; the app sees the capability as absent instead of a failing call.                                                                 |
+| `rnqnx_embed_loader.h` | A header-only loader that does the `dlopen()`, the ABI check and the `dlsym()` lookups for hosts.                                                                                                                                                                                                                                 |
+
+Every call runs on the Qt GUI thread. `rnqnx_embed_create()` blocks until the bundle has run and the first render is committed, and on failure writes a message that starts with a numeric code:
+
+| Code | Meaning                                                                                                              |
+| ---- | -------------------------------------------------------------------------------------------------------------------- |
+| 1    | Empty bundle path or component name, or a call off the GUI thread                                                    |
+| 2    | The process runs a Qt whose major or minor version differs from the one the library was built against                |
+| 3    | The bundle file could not be read                                                                                    |
+| 4    | The bundle threw while it was evaluated                                                                              |
+| 5    | The surface did not start: the component is not registered, it threw on first render, or a view could not be mounted |
+| 6    | A C-level argument error, such as props that are not a JSON object                                                   |
+| 7    | An internal error                                                                                                    |
+
+The full C API, generated from the headers, is in the [embed native API reference](/docs/reference/native-api/embed).
+
+## Host services
+
+The library turns the host table into Nitro objects. An app constructs them under `<namespace>.<Name>`; constructing one throws when the shell does not share that service. The TypeScript specs are the contract and live in `native/embed-host-services/{media,camera,settings}/src/specs`.
+
+| Nitro class                  | What the app gets                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `marathon.MediaLibrary`      | `queryAssets` (with `albumId`), `getAlbums` (All photos, Camera roll and, once one exists, Screenshots, each with a count and the newest photo as cover), `setFavorite`, `trash`, `restore`, `deletePermanently`, `getCapacity`, `addOnChangedListener`. `canFavorite` says whether the shell keeps favourites. Apps cannot create albums. |
+| `marathon.PhotoEditor`       | `openSession(assetId)` returns an edit session. Pixel work runs on a library worker; the shell encodes and stores the result as a new photo and keeps the original.                                                                                                                                                                        |
+| `marathon.MediaInput`        | `hasWheel`, `hasShutterButton`, `addOnWheelListener(steps)`, `addOnCommandListener` for `action`, `action-long`, `focus` and `shutter`. When no listener takes a control, the shell does its own default, such as scrolling the list with the wheel.                                                                                       |
+| `marathon.R1CameraStatus`    | `isR1` and the camera state in the R1's terms, with `getSnapshot` and `addOnChangedListener`.                                                                                                                                                                                                                                              |
+| `camera.CameraFactory`       | The part of VisionCamera's `CameraFactory` the shell backs. A capture is a call through the table; the shell stays the only owner of the camera and the only writer of the photo store.                                                                                                                                                    |
+| `marathon.ShellSettings`     | Clock format, brightness step, volume, wheel direction, lock delay, storage persistence and battery millivolts. `update(patch)` applies and saves.                                                                                                                                                                                         |
+| `marathon.WifiSettings`      | Radio state, scans, networks, `join(networkId, passphrase)` and `cancelJoin`. Neither side logs or keeps the passphrase.                                                                                                                                                                                                                   |
+| `marathon.BluetoothSettings` | Radio state, scans and nearby devices.                                                                                                                                                                                                                                                                                                     |
+| `marathon.CellularStatus`    | Read only. `registration` is one of `off`, `starting`, `no-sim`, `sim-locked`, `searching`, `registered`, `denied`, `paused` or `failed`, plus `signalLevel` 0 to 4 and `operatorName`. The shell never sends a SIM PIN.                                                                                                                   |
+
+The embed host fixtures construct them like this:
+
+```js
+function construct(name) {
+  const proxy = globalThis.NitroModulesProxy;
+  if (proxy == null || !proxy.hasHybridClass(name)) return undefined;
+  return new (proxy.getHybridClass(name))();
+}
+
+const library = construct('marathon.MediaLibrary');
+const cellular = construct('marathon.CellularStatus');
+```
+
+### Live camera view
+
+`MarathonCameraPreview` is a Fabric component with no props of its own. When it reaches a window it asks the shell for the live picture (`camera_preview`), and it hands the picture back when it unmounts (`camera_preview_release`). Frames go from the shell's camera into the shell's own Qt Quick item: no pixels cross the table and no JavaScript runs per frame. The picture moves only while the app holds the camera open and is on screen. `HybridCameraSession.configure` tells the shell which side to face (`camera_facing`).
+
+```js
+import * as NativeComponentRegistry from 'react-native/Libraries/NativeComponent/NativeComponentRegistry';
+
+const CameraPreview = NativeComponentRegistry.get('MarathonCameraPreview', () => ({
+  uiViewClassName: 'MarathonCameraPreview',
+  validAttributes: {},
+}));
+
+// <CameraPreview style={{ flex: 1 }} />
+```
+
+## Hardware back
+
+The shell sends the R1's side button to the app with `rnqnx_embed_hardware_back(root)`. The library runs your `BackHandler` listeners, newest first, and stops at the first one that returns `true`. The call returns 1 when a listener handled the press (a navigator popped a screen) and 0 when none did, in which case the shell closes the app.
+
+```js
+import { useEffect } from 'react';
+import { BackHandler } from 'react-native';
+
+useEffect(() => {
+  const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+    if (!canGoBack()) return false; // let the shell close the app
+    goBack();
+    return true;
+  });
+  return () => sub.remove();
+}, []);
+```
+
+expo-router registers its own `hardwareBackPress` listener (`fork/useBackButton.native.js`), so a stack can pop on back with no code of yours. The side button has not yet been checked on the device; the path is covered by host tests. `rnqnx_embed_hardware_back` is an addition to ABI 1: a shell looks it up with `dlsym()` and treats a library without it as one whose apps never handle back.
+
+## expo-router on the marathon platform
+
+Use the `marathon` Metro platform (`@rn-qnx/metro-config-marathon`). `Platform.OS` is `marathon`; any React Native file without a Marathon override falls back to the QNX override, then to React Native's own.
+
+- Use the JavaScript stack: `import Stack from 'expo-router/js-stack'` in `app/_layout.tsx`. expo-router's default `Stack` is the native stack, which needs `react-native-screens`, and that library has no QNX or Marathon implementation. The resolver replaces it with a shim whose `screensEnabled()` is `false`.
+- Compose the router resolver with the Marathon one. `createExpoRouterResolveRequest` from `@rn-qnx/expo-router-qnx/src/resolver` acts on the `qnx` platform, so ask it as `qnx` and let its fallback resolve as `marathon`. Marathon-Shell's `apps/media-shared/tools/bundle-app.cjs` does exactly this.
+- Give the router its route context yourself. Expo's Babel plugin normally generates `expo-router/_ctx`; point `routerContext` at a file such as `app-ctx.js` that calls `require.context('./app', true, ...)`, and set `transformer.unstable_allowRequireContext: true`.
+
+```js
+const { getMarathonMetroConfig, MARATHON_PLATFORM } = require('@rn-qnx/metro-config-marathon');
+const { createExpoRouterResolveRequest } = require('@rn-qnx/expo-router-qnx/src/resolver');
+
+const config = getMarathonMetroConfig(__dirname, {
+  transformer: { unstable_allowRequireContext: true },
+});
+const marathon = config.resolver.resolveRequest;
+const withRouter = createExpoRouterResolveRequest(
+  (ctx, name) => marathon(ctx, name, MARATHON_PLATFORM),
+  { routerContext: require.resolve('./app-ctx.js') }
+);
+config.resolver.resolveRequest = (ctx, name, platform) =>
+  platform === MARATHON_PLATFORM ? withRouter(ctx, name, 'qnx') : marathon(ctx, name, platform);
+module.exports = config;
+```
+
+## Hermes bytecode 99
+
+The library's Hermes VM is built from `hermes-v260318099.0.9` and reads bytecode version 99 only. Compile with `hermes-compiler` `260318099.0.9`, the version this repository pins; `hermesc -version` prints `HBC bytecode version: 99`. A bundle compiled with a Hermes release that emits another version fails to mount with code 4.
+
+## Build librnqnx-embed for QNX
+
+<Callout type="warn">
+  The QNX library was built with `qcc` on the R1 working branch before PR #384 merged, and a QNX
+  dlopen probe in QEMU printed `RNQNX_EMBED_PROBE_OK abi 1`. The commands below are this
+  repository's recipe; they were not rerun for this page.
+</Callout>
+
+Build inside the QNX SDK container (see [Cross-build](/docs/how-to/cross-build)), against the Qt 6.12.0 the R1 image ships. `RNQNX_EMBED_R1_PROFILE=ON` refuses every option that would link a Qt module the image lacks (WebSockets, Quick Controls) or a development service the store does not ship (dev support, the inspector, window chrome, Vulkan).
+
+The container has no Node.js, so generate the Nitro C++ for the three host-service packages first, on a machine that has it:
+
+```bash
+for pkg in media camera settings; do
+  node scripts/nitro-qnx-variant.mjs \
+    --package native/embed-host-services/$pkg \
+    --config native/embed-host-services/$pkg/qnx-nitro.json \
+    --out build/nitro-variants/$pkg
+done
+```
+
+Then link the library with `scripts/qt-public/build-app-qnx.sh`, which configures the full React QNX build (`RNQNX_BUILD_REACT_QNX`, `RNQNX_BUILD_HERMES_QNX`, `RNQNX_FETCH_REACT_NATIVE_DEPS`) against QNX Hermes and a public-source Qt. Its header lists the inputs it needs.
+
+```bash
+APP_TARGETS=rnqnx_embed \
+APP_CMAKE_EXTRA="-DRNQNX_BUILD_EMBED=ON -DRNQNX_EMBED_R1_PROFILE=ON \
+  -DRNQNX_NITRO_VARIANT_DIR_MarathonMedia=/work/build/nitro-variants/media \
+  -DRNQNX_NITRO_VARIANT_DIR_MarathonCamera=/work/build/nitro-variants/camera \
+  -DRNQNX_NITRO_VARIANT_DIR_MarathonSettings=/work/build/nitro-variants/settings" \
+  scripts/qt-public/build-app-qnx.sh
+```
+
+The output is `lib/librnqnx-embed.so` in the build directory, with `RUNPATH` `$ORIGIN`. Ship `libhermesvm.so` and `libjsi.so` beside it in the store's `lib/`. Qt comes from the system path.
+
+## Host tests
+
+The embed library builds and runs on Linux and macOS too, and the same tests reach it the way the shell does: through `dlopen()` and the C entry point, not by linking it.
+
+| CTest target                     | What it checks                                                                                                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rnqnx_embed_host_test`          | Mount, tap, resize and remount through `dlopen()`, the ABI refusal of a wrong-version library, and heap growth across remounts                                                                         |
+| `rnqnx_embed_media_host_test`    | A fake host table with two photos and a camera: the photo library, editor, input, R1 camera status, capture, camera facing, the live preview item and its release on unmount, albums and album queries |
+| `rnqnx_embed_settings_host_test` | A fake host that shares its settings, including `registration=sim-locked`                                                                                                                              |
+
+CI runs the R1 profile on Linux in `.github/workflows/embed-host.yml`:
+
+```bash
+cmake --preset linux-host-renderer -B build/embed-r1 \
+  -DRNQNX_BUILD_EMBED=ON -DRNQNX_EMBED_R1_PROFILE=ON
+cmake --build build/embed-r1 --target rnqnx_embed rnqnx_embed_host_test \
+  rnqnx_embed_media_host_test rnqnx_embed_settings_host_test
+ctest --test-dir build/embed-r1 -R '^rnqnx_embed_' --output-on-failure
+```
+
+The workflow also checks that every Qt module and QML import the library needs is on the R1 image (`scripts/ci/check-embed-qt-modules.sh`), that no folly, React Native or Hermes symbol is exported, and that an outside CMake project can `find_package(RnqnxEmbed)`. Marathon-Shell's StoreInput self-test runs the real Photos and Camera bundles against the shell's side of the table (12 of 12 passed for PR #384).
+
+## Troubleshooting
+
+### The app never opens
+
+| What you see                                                                          | Cause and fix                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The shell logs that it cannot load `librnqnx-embed.so`, or the store has no such file | The library was not built for QNX. Before commit `62d2777a` the QNX branch of `CMakeLists.txt` never added the target, so `ninja rnqnx_embed` had nothing to build. Build from `main` and check that `lib/librnqnx-embed.so` and its Hermes and JSI libraries are in the store.                                                    |
+| A process starts and nothing appears                                                  | The app was packaged to run as its own process, as the earlier `rnqnx-host` runner from `scripts/qnx/build-r1-rn-host.sh` did. The shell on the R1 mounts React Native in-process; a separate process gets no window there. Pack the app with the manifest's `reactNative` `bundle` and `component` fields so the shell mounts it. |
+| Mount fails with code 4 or 5 and `Cannot use AppState when isAvailable is false`      | Embed builds leave AppState off (`RNQNX_ENABLE_APP_STATE` defaults to `OFF`), so `AppState.addEventListener` throws. At module scope that fails the bundle (code 4); in the first render or an effect it fails the surface (code 5). Check `AppState.isAvailable` before subscribing.                                              |
+| Mount fails with code 2                                                               | The library was built against a Qt whose major or minor version differs from the image's 6.12. Rebuild against the image's Qt.                                                                                                                                                                                                     |
+| Mount fails with code 5 and the component is named                                    | The `component` in the manifest does not match the name passed to `AppRegistry.registerComponent`.                                                                                                                                                                                                                                 |
+
+### Touch does not scroll
+
+- Rebuild the library from `main`. Before PR [#382](https://github.com/mikevocalz/react-native-qnx/pull/382) the scroll offset never reached Fabric state, so rows stopped pressing after a scroll, and a ScrollView hidden and shown again sent no scroll events.
+- An embedded root takes a press only when no shell item that accepts pointer input is drawn above it at that point. A transparent `MouseArea` or gesture layer over the app swallows every touch. Move it below the app's item or stop it accepting input while an app is open.
+
+### Hardware back does not fire
+
+- The shell looks up `rnqnx_embed_hardware_back` with `dlsym()`. A library from before PR #384 does not have it, and the shell then treats every press as unhandled and closes the app.
+- The bundle must be built against `react-native-qnx` or `react-native-marathon` from PR #384 or later. Their `BackHandler` installs `globalThis.__rnqnxHardwareBack`, which the library calls. Marathon-Shell pins the commit its bundles build against in `apps/media-shared/tools/pins.env`.
+- A listener that returns anything other than `true` leaves the press unhandled.
+
+### Bundle version mismatch
+
+Hermes refuses bytecode of another version, and the mount fails with code 4. Recompile with the pinned `hermes-compiler` `260318099.0.9` and check byte 8 of the `.hbc` file: it must be `0x63` (99). Rebuilding the library against a different Hermes source tag changes the version it reads, so keep the library and the compiler on the same Hermes release.
+
+## Reference
+
+- [Embed native API](/docs/reference/native-api/embed), generated from the headers
+- `vnext/include/react-native-qnx/embed/` in this repository: `rnqnx_embed.h`, `rnqnx_embed_host.h`, `rnqnx_embed_loader.h`, `ReactRoot.h`
+- `apps/rn-playground/embed-fixture.js`, `embed-media-fixture.js` and `embed-settings-fixture.js`: working apps that call every host service
+- Marathon-Shell `platforms/rabbit-r1/qnx/docs/RN-APPS.md`: packing the store and flashing the R1

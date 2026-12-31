@@ -96,10 +96,12 @@ Inactive tabs are `display: none`, so they take no layout and no touches.
 
 ## Limits
 
-- No stack navigator is provided or tried. expo-router's default `Stack` is a native stack that
-  needs react-native-screens. Its JavaScript stack needs react-native-gesture-handler, which is
-  ported (3.5.1, see `docs/reanimated-gesture-handler-qnx.md`), but a stack on top of it has not
-  been built or run here. Native tabs and `expo-router/ui` are not supported.
+- This adapter provides no stack navigator. expo-router's default `Stack` is a native stack that
+  needs react-native-screens, which has no QNX implementation. Use `expo-router/js-stack`
+  instead: the Settings app inside Marathon on a Rabbit R1 uses it, and on 2026-12-30 it opened
+  and scrolled by touch on the device (PR #384). The QNX window target has no stack receipt yet.
+  See the [R1 guide](https://mikevocalz.github.io/react-native-qnx/docs/how-to/marathon-rabbit-r1)
+  for the Metro setup. Native tabs and `expo-router/ui` are not supported.
 - Inactive tab and drawer screens stay mounted.
 - The drawer's edge swipe needs a pointer. The JavaScript drawer also opens from the header
   button, `DrawerActions.toggleDrawer()` and the developer menu entries the gallery adds.
