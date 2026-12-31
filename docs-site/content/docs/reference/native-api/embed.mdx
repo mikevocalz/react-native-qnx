@@ -818,6 +818,9 @@ typedef struct rnqnx_embed_host {
   uint32_t features;
   int (*settings_read)(void* context, uint32_t service, char* json, size_t json_len);
   int (*settings_call)(void* context, uint32_t service, uint32_t command, const char* args);
+  void* (*camera_preview)(void* context, void* parent_item);
+  void (*camera_preview_release)(void* context, void* preview);
+  int (*camera_facing)(void* context, int front);
 } rnqnx_embed_host;
 ```
 
@@ -825,7 +828,7 @@ No doc comment in the header.
 
 ### `enum`
 
-Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L219](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L219)
+Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L236](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L236)
 
 ```cpp
 enum {
@@ -845,7 +848,7 @@ RNQNX_HOST_EVENT_SETTINGS.
 
 ### `enum`
 
-Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L242](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L242)
+Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L261](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L261)
 
 ```cpp
 enum {
@@ -861,7 +864,7 @@ No doc comment in the header.
 
 ### `enum`
 
-Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L259](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L259)
+Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L278](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L278)
 
 ```cpp
 enum {
@@ -877,7 +880,7 @@ No doc comment in the header.
 
 ### `rnqnx_embed_set_host`
 
-Kind: function · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L274](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L274)
+Kind: function · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L293](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L293)
 
 ```cpp
 RNQNX_EMBED_EXPORT int rnqnx_embed_set_host(const rnqnx_embed_host* host)
@@ -895,7 +898,7 @@ starts. Returns 0, or -1 when struct_size is too small to hold `context`.
 
 ### `enum`
 
-Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L277](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L277)
+Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L296](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L296)
 
 ```cpp
 enum {
@@ -914,7 +917,7 @@ rnqnx_embed_host_event kinds
 
 ### `enum`
 
-Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L289](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L289)
+Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L308](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L308)
 
 ```cpp
 enum {
@@ -929,7 +932,7 @@ No doc comment in the header.
 
 ### `rnqnx_embed_host_event`
 
-Kind: function · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L297](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L297)
+Kind: function · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L316](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L316)
 
 ```cpp
 RNQNX_EMBED_EXPORT void rnqnx_embed_host_event(uint32_t kind, int64_t a, int64_t b)
@@ -943,7 +946,7 @@ The host reports a change to every mounted app. GUI thread.
 
 ### `enum`
 
-Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L300](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L300)
+Kind: enum · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L319](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L319)
 
 ```cpp
 enum {
@@ -963,7 +966,7 @@ rnqnx_embed_input kinds
 
 ### `rnqnx_embed_input`
 
-Kind: function · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L316](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L316)
+Kind: function · Source: [vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L335](https://github.com/mikevocalz/react-native-qnx/blob/main/vnext/include/react-native-qnx/embed/rnqnx_embed_host.h#L335)
 
 ```cpp
 RNQNX_EMBED_EXPORT int rnqnx_embed_input(rnqnx_embed_root* root, uint32_t kind, int32_t value)
