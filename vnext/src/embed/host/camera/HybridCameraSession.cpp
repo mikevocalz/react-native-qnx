@@ -143,6 +143,8 @@ Promise<std::vector<std::shared_ptr<HybridCameraControllerSpec>>> HybridCameraSe
   link_ = std::make_shared<rnqnx::embedhost::CaptureLink>();
   link_->front = *front;
   link_->running = *held_;
+  // The host's live picture shows the side the session is set to.
+  if (const auto& host = table(); host.camera_facing != nullptr) host.camera_facing(host.context, *front ? 1 : 0);
   for (const auto& output : outputs) output->connect(link_);
   std::vector<std::shared_ptr<HybridCameraControllerSpec>> controllers;
   controllers.push_back(

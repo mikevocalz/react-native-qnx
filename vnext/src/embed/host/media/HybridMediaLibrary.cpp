@@ -10,6 +10,7 @@
 #include <charconv>
 #include <cmath>
 #include <optional>
+#include <string_view>
 #include <utility>
 
 namespace margelo::nitro::marathon {
@@ -35,9 +36,34 @@ std::string_view libraryCode(int result, std::string_view fallback) {
   }
 }
 
-bool matches(const rnqnx_host_photo& photo, const MediaQuery& query) {
+/// The albums the library makes from the store's own marks: the store keeps
+/// no albums of its own, so these are views of it, never copies. Favourites
+/// is a query flag (onlyFavorites), not an album. An app cannot make albums:
+/// MediaLibrary has no call for it.
+struct AlbumKind {
+  const char* id;
+  const char* title;
+  bool (*holds)(const rnqnx_host_photo&);
+};
+constexpr AlbumKind kAlbums[] = {
+    {"all", "All photos", [](const rnqnx_host_photo&) { return true; }},
+    {"camera", "Camera roll",
+     [](const rnqnx_host_photo& photo) { return (photo.flags & RNQNX_HOST_PHOTO_SCREENSHOT) == 0; }},
+    {"screenshots", "Screenshots",
+     [](const rnqnx_host_photo& photo) { return (photo.flags & RNQNX_HOST_PHOTO_SCREENSHOT) != 0; }},
+};
+
+const AlbumKind* findAlbum(const std::string& id) {
+  for (const AlbumKind& album : kAlbums) {
+    if (id == album.id) return &album;
+  }
+  return nullptr;
+}
+
+bool matches(const rnqnx_host_photo& photo, const MediaQuery& query, const AlbumKind* album) {
   const bool trashed = (photo.flags & RNQNX_HOST_PHOTO_TRASHED) != 0;
   if (trashed != query.inTrash) return false;
+  if (album != nullptr && !album->holds(photo)) return false;
   return !query.onlyFavorites || (photo.flags & RNQNX_HOST_PHOTO_FAVORITE) != 0;
 }
 
@@ -103,14 +129,15 @@ Promise<MediaPage> HybridMediaLibrary::queryAssets(const MediaQuery& query) {
     if (!cursor) return Result::rejected(rejection("library/failed", "after is not a cursor of this library"));
   }
 
-  // The store holds photos only and keeps no albums, so a query for videos or
-  // for an album matches nothing.
+  // The store holds photos only, so a query for videos, or for an album this
+  // library does not make, matches nothing.
   std::vector<rnqnx_host_photo> photos;
   const bool wantsPhotos =
       std::find(query.kinds.begin(), query.kinds.end(), MediaKind::PHOTO) != query.kinds.end();
-  if (wantsPhotos && !query.albumId) {
+  const AlbumKind* album = query.albumId ? findAlbum(*query.albumId) : nullptr;
+  if (wantsPhotos && (!query.albumId || album != nullptr)) {
     photos = rnqnx::embedhost::readPhotos();
-    std::erase_if(photos, [&query](const rnqnx_host_photo& photo) { return !matches(photo, query); });
+    std::erase_if(photos, [&](const rnqnx_host_photo& photo) { return !matches(photo, query, album); });
     // The host lists newest first.
     if (query.sort == MediaSort::OLDEST) std::reverse(photos.begin(), photos.end());
   }
@@ -143,7 +170,28 @@ Promise<MediaPage> HybridMediaLibrary::queryAssets(const MediaQuery& query) {
 }
 
 Promise<std::vector<MediaAlbum>> HybridMediaLibrary::getAlbums() {
-  return Promise<std::vector<MediaAlbum>>::resolved({});
+  using Result = Promise<std::vector<MediaAlbum>>;
+  if (table().photos == nullptr || table().photo_url == nullptr) {
+    return Result::rejected(rejection("library/unreachable", "the host lends no photo library"));
+  }
+  std::vector<rnqnx_host_photo> photos = rnqnx::embedhost::readPhotos();
+  std::erase_if(photos, [](const rnqnx_host_photo& photo) { return (photo.flags & RNQNX_HOST_PHOTO_TRASHED) != 0; });
+  std::vector<MediaAlbum> albums;
+  for (const AlbumKind& kind : kAlbums) {
+    std::size_t count = 0;
+    const rnqnx_host_photo* cover = nullptr;  // The host lists newest first.
+    for (const rnqnx_host_photo& photo : photos) {
+      if (!kind.holds(photo)) continue;
+      if (cover == nullptr) cover = &photo;
+      ++count;
+    }
+    // All photos and Camera roll always show; Screenshots only once there is one.
+    if (count == 0 && std::string_view(kind.id) == "screenshots") continue;
+    albums.emplace_back(kind.id, kind.title, static_cast<double>(count),
+                        cover != nullptr ? std::optional<std::string>(std::to_string(cover->id)) : std::nullopt,
+                        cover != nullptr ? rnqnx::embedhost::photoUrl(cover->id, true) : std::nullopt);
+  }
+  return Result::resolved(std::move(albums));
 }
 
 bool HybridMediaLibrary::getCanFavorite() {

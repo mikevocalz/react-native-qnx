@@ -7,6 +7,7 @@
 // the window's pixels.
 import React from 'react';
 import { AppRegistry, Image, View } from 'react-native';
+import * as NativeComponentRegistry from 'react-native/Libraries/NativeComponent/NativeComponentRegistry';
 import { create } from 'zustand';
 
 // The order is the order of the squares, ten to a row. The test names them
@@ -25,7 +26,14 @@ const CHECKS = [
   'cameraCapture', // 10
   'cameraCaptureFailed', // 11
   'cameraStop', // 12
+  'albums', // 13
 ];
+
+// The host's live viewfinder. The test's fake host fills it with cyan.
+const CameraPreview = NativeComponentRegistry.get('MarathonCameraPreview', () => ({
+  uiViewClassName: 'MarathonCameraPreview',
+  validAttributes: {},
+}));
 
 const useFixture = create(() => ({ results: {}, assetUri: undefined, previewUri: undefined }));
 const pass = (name) => useFixture.setState((s) => ({ results: { ...s.results, [name]: true } }));
@@ -111,8 +119,22 @@ async function checkLibrary(library) {
       capacity.libraryBytes === 600 &&
       library.canFavorite === false &&
       (await rejectionCode(library.setFavorite(['1'], true))) === 'library/favorite-failed' &&
-      (await rejectionCode(library.trash(['77']))) === 'library/file-missing' &&
-      (await library.getAlbums()).length === 0
+      (await rejectionCode(library.trash(['77']))) === 'library/file-missing'
+  );
+
+  // Photo 1, the one left outside the trash, is a screenshot.
+  const albums = await library.getAlbums();
+  const inAlbum = async (albumId) =>
+    (await library.queryAssets({ ...QUERY, albumId })).assets.map((a) => a.id).join(',');
+  expect(
+    'albums',
+    albums.map((a) => `${a.id}:${a.title}:${a.assetCount}:${a.coverAssetId ?? '-'}`).join('|') ===
+      'all:All photos:1:1|camera:Camera roll:0:-|screenshots:Screenshots:1:1' &&
+      albums[0].coverThumbnailUri === 'image://roll/1?thumb' &&
+      (await inAlbum('all')) === '1' &&
+      (await inAlbum('screenshots')) === '1' &&
+      (await inAlbum('camera')) === '' &&
+      (await inAlbum('no-such-album')) === ''
   );
 }
 
@@ -265,7 +287,7 @@ async function run() {
   listenToInput(objects.input);
   listenToR1(objects.r1);
   const guarded = (names, work) => work().catch(() => names.forEach(fail));
-  await guarded(['libraryList', 'libraryTrash', 'libraryErase', 'libraryCapability'], () =>
+  await guarded(['libraryList', 'libraryTrash', 'libraryErase', 'libraryCapability', 'albums'], () =>
     checkLibrary(objects.library)
   );
   await guarded(['editorOpen', 'editorPreview', 'editorExport'], () => checkEditor(objects.editor));
@@ -301,6 +323,9 @@ function EmbedMediaFixture() {
           style={{ position: 'absolute', left: 4, top: 100, width: 40, height: 40 }}
         />
       )}
+      <CameraPreview
+        style={{ position: 'absolute', left: 120, top: 100, width: 40, height: 40 }}
+      />
       {previewUri !== undefined && (
         <Image
           source={{ uri: previewUri }}

@@ -60,6 +60,8 @@ function(rnqnx_add_embed_target)
     "${root}/vnext/src/embed/EmbeddedRootItem.cpp"
     "${root}/vnext/src/embed/JsonToDynamic.cpp"
     "${root}/vnext/src/embed/host/HostTable.cpp"
+    "${root}/vnext/src/embed/host/camera/CameraPreviewView.cpp"
+    "${root}/vnext/src/embed/host/camera/CameraPreviewView.h"
     "${root}/vnext/src/embed/host/NitroInstall.cpp"
     "${root}/vnext/src/embed/host/PixelWorker.cpp"
     "${root}/vnext/src/embed/host/RootHostServices.cpp"
@@ -74,6 +76,8 @@ function(rnqnx_add_embed_target)
     PRIVATE rnqnx_react_host rnqnx_nitro_pkg_MarathonMedia rnqnx_nitro_pkg_MarathonCamera
       rnqnx_nitro_pkg_MarathonSettings)
   rnqnx_enable_strict_warnings(rnqnx_embed)
+  # CameraPreviewView.h declares a QML type.
+  set_target_properties(rnqnx_embed PROPERTIES AUTOMOC ON)
   set_target_properties(rnqnx_embed PROPERTIES
     OUTPUT_NAME rnqnx-embed
     EXPORT_NAME embed

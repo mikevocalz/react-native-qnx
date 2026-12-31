@@ -3,6 +3,7 @@
 #include "EmbeddedRootItem.h"
 #include "JsonToDynamic.h"
 #include "host/NitroInstall.h"
+#include "host/camera/CameraPreviewView.h"
 #include "react-native-qnx/embed/CoreViewTypes.h"
 #include "react-native-qnx/embed/SurfaceRoot.h"
 #include "react-native-qnx/runtime/QtMappedFileBuffer.h"
@@ -183,7 +184,10 @@ MountResult ReactRoot::mount(QQuickItem& parent, QQmlEngine& engine, const Mount
 
   impl->factory = std::make_unique<views::QtQuickItemFactory>(engine);
   registerCoreViewTypes(*impl->factory);
+  embedhost::registerCameraPreviewComponent();
+  embedhost::registerCameraPreviewView(*impl->factory);
   impl->surface = std::make_unique<SurfaceRoot>(*impl->factory, *root, kSurfaceId);
+  embedhost::mapCameraPreviewView(impl->surface->adapter());
   impl->surface->touchDispatcher().setRequiresTopmostRoot(true);
   impl->host = std::make_unique<runtime::QtReactHost>(impl->surface->adapter());
   runtime::QtReactHost& host = *impl->host;
