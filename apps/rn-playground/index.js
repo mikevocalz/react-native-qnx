@@ -661,19 +661,25 @@ function StickyScrollApp() {
       })
     );
   }
+  // The surface root stretches its child, so the ScrollView sits in a plain
+  // View to keep its own 320x200 size.
   return React.createElement(
-    ScrollView,
-    {
-      ref: scrollRef,
-      style: { width: 320, height: 200 },
-      contentOffset: { x: 0, y: offsetY },
-      stickyHeaderIndices: [0],
-    },
-    React.createElement(View, {
-      key: 'header',
-      style: { height: 30, backgroundColor: '#ff0000' },
-    }),
-    rows
+    View,
+    { style: { flex: 1, alignItems: 'flex-start' }, collapsable: false },
+    React.createElement(
+      ScrollView,
+      {
+        ref: scrollRef,
+        style: { width: 320, height: 200 },
+        contentOffset: { x: 0, y: offsetY },
+        stickyHeaderIndices: [0],
+      },
+      React.createElement(View, {
+        key: 'header',
+        style: { height: 30, backgroundColor: '#ff0000' },
+      }),
+      rows
+    )
   );
 }
 

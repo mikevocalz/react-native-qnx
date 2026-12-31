@@ -2082,7 +2082,9 @@ void stickyHeaderFollowsEveryScrollChange() {
   QQuickItem* header = nullptr;
   pumpUntil([&]() {
     if (fixture.rootChildCount() != 1) return false;
-    scroll = fixture.root().childItems().at(0);
+    QQuickItem* container = fixture.root().childItems().at(0);
+    if (container->childItems().isEmpty()) return false;
+    scroll = container->childItems().at(0);
     auto* content = scroll->property("contentItem").value<QQuickItem*>();
     if (content == nullptr) return false;
     // ScrollView -> contentItem -> content container -> the header wrapper,
