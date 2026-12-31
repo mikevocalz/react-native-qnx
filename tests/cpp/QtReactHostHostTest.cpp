@@ -2082,9 +2082,17 @@ void stickyHeaderFollowsEveryScrollChange() {
   QQuickItem* header = nullptr;
   pumpUntil([&]() {
     if (fixture.rootChildCount() != 1) return false;
-    QQuickItem* container = fixture.root().childItems().at(0);
-    if (container->childItems().isEmpty()) return false;
-    scroll = container->childItems().at(0);
+    // The ScrollView sits in a container View; QML children such as the
+    // View's background Rectangle share that parent, so find it by type.
+    std::function<QQuickItem*(QQuickItem*)> findFlickable = [&findFlickable](QQuickItem* item) -> QQuickItem* {
+      for (QQuickItem* child : item->childItems()) {
+        if (child->inherits("QQuickFlickable")) return child;
+        if (QQuickItem* found = findFlickable(child)) return found;
+      }
+      return nullptr;
+    };
+    scroll = findFlickable(&fixture.root());
+    if (scroll == nullptr) return false;
     auto* content = scroll->property("contentItem").value<QQuickItem*>();
     if (content == nullptr) return false;
     // ScrollView -> contentItem -> content container -> the header wrapper,
