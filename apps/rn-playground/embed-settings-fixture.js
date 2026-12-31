@@ -152,7 +152,10 @@ function listenToCellular(cellular) {
   cellular.addOnChangedListener((snapshot) => {
     levels.push(snapshot.signalLevel);
     if (snapshot.signalLevel === 2)
-      expect('event', removedCalls === 1 && levels.join(',') === '4,2' && snapshot.registration === 'sim-locked');
+      expect(
+        'event',
+        removedCalls === 1 && levels.join(',') === '4,2' && snapshot.registration === 'sim-locked'
+      );
   });
 }
 

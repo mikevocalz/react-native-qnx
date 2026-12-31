@@ -287,8 +287,9 @@ async function run() {
   listenToInput(objects.input);
   listenToR1(objects.r1);
   const guarded = (names, work) => work().catch(() => names.forEach(fail));
-  await guarded(['libraryList', 'libraryTrash', 'libraryErase', 'libraryCapability', 'albums'], () =>
-    checkLibrary(objects.library)
+  await guarded(
+    ['libraryList', 'libraryTrash', 'libraryErase', 'libraryCapability', 'albums'],
+    () => checkLibrary(objects.library)
   );
   await guarded(['editorOpen', 'editorPreview', 'editorExport'], () => checkEditor(objects.editor));
   await guarded(['cameraCapture', 'cameraCaptureFailed', 'cameraStop'], () =>
@@ -323,9 +324,7 @@ function EmbedMediaFixture() {
           style={{ position: 'absolute', left: 4, top: 100, width: 40, height: 40 }}
         />
       )}
-      <CameraPreview
-        style={{ position: 'absolute', left: 120, top: 100, width: 40, height: 40 }}
-      />
+      <CameraPreview style={{ position: 'absolute', left: 120, top: 100, width: 40, height: 40 }} />
       {previewUri !== undefined && (
         <Image
           source={{ uri: previewUri }}
