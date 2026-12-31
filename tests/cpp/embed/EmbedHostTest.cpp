@@ -205,6 +205,13 @@ int main(int argc, char** argv) {
       return 1;
     }
 
+    // The library serves data: URIs under its own image provider id, so a
+    // host that links its own copy of React Native keeps "rnqnx".
+    check(engine.imageProvider(QStringLiteral("rnqnx-embed")) != nullptr,
+          "the library registers its image provider as rnqnx-embed");
+    check(engine.imageProvider(QStringLiteral("rnqnx")) == nullptr,
+          "the library leaves the rnqnx image provider id to the host");
+
     // Rendering stays inside the slot.
     check(waitForPixel(window, kInsideApp, kAppRed), "the app draws inside the slot");
     check(pixel(window, kCorner) == kBlack, "the app is laid out at the slot's size");

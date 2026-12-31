@@ -8,6 +8,7 @@
 #include "react-native-qnx/embed/SurfaceRoot.h"
 #include "react-native-qnx/runtime/QtMappedFileBuffer.h"
 #include "react-native-qnx/runtime/QtReactHost.h"
+#include "react-native-qnx/views/QnxImageProvider.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 
 #include <QCoreApplication>
@@ -25,6 +26,9 @@ namespace rnqnx::embed {
 namespace {
 
 constexpr facebook::react::SurfaceId kSurfaceId = 1;
+// The image:// authority this library serves data: URIs and the decoded cache
+// under, distinct from the "rnqnx" a host's own copy would register.
+constexpr const char* kImageProviderId = "rnqnx-embed";
 
 MountError failure(MountErrorCode code, QString message) {
   return MountError{code, std::move(message)};
@@ -182,6 +186,9 @@ MountResult ReactRoot::mount(QQuickItem& parent, QQmlEngine& engine, const Mount
   impl->parentHeight = QObject::connect(&parent, &QQuickItem::heightChanged, root,
                                         [root, &parent] { root->setHeight(parent.height()); });
 
+  // This library's own image provider id, set before the factory registers
+  // the provider (QnxImageProvider.h). Only this library's copy changes.
+  views::QnxImageProvider::setProviderId(kImageProviderId);
   impl->factory = std::make_unique<views::QtQuickItemFactory>(engine);
   registerCoreViewTypes(*impl->factory);
   embedhost::registerCameraPreviewComponent();

@@ -21,9 +21,10 @@ if(RNQNX_BUILD_EMBED)
   # Every static library folded into the shared object must be position
   # independent; set before any target is declared.
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-  # See QnxImageProvider.cpp: the library's image provider must not share an
-  # id with a copy of React Native the host links itself.
-  add_compile_definitions(RNQNX_IMAGE_PROVIDER_ID="rnqnx-embed")
+  # The library's image provider must not share an id with a copy of React
+  # Native the host links itself. ReactRoot::mount sets "rnqnx-embed" at run
+  # time (QnxImageProvider::setProviderId), so the id stays inside the library
+  # and the tests and runners built in this tree keep "rnqnx".
 endif()
 
 function(rnqnx_check_embed_r1_profile)
