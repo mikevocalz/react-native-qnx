@@ -3,7 +3,9 @@
  * Renders React Native Views with per-edge borders through the real adapter,
  * mounting layer and View QML, then reads the pixels back. A View with only
  * some border edges must draw only those edges, in their own colours; a
- * uniform border must keep the Rectangle path it always had.
+ * uniform border must keep the Rectangle path it always had. A TextInput, which
+ * draws its background and border with its own Rectangle, takes the same
+ * per-edge path.
  *
  * Host evidence only (Qt Quick software backend, offscreen platform). It does
  * not prove a QNX or R1 run.
@@ -12,8 +14,10 @@
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
+#include "react-native-qnx/views/QtTextInputQml.h"
 #include "react-native-qnx/views/QtViewQml.h"
 
+#include <react/renderer/components/iostextinput/TextInputProps.h>
 #include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/graphics/Color.h>
 #include <react/renderer/graphics/ValueUnit.h>
@@ -41,6 +45,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -108,38 +113,57 @@ facebook::react::SharedColor toShared(const QColor& color) {
       static_cast<uint8_t>(color.blue()), static_cast<uint8_t>(color.alpha()));
 }
 
-// A 40 by 40 View at (10, 10) with the given border and a transparent fill.
-ShadowView borderedView(const Border& border, float radius = 0.0F) {
-  ShadowView view;
-  view.tag = kViewTag;
-  view.componentName = "View";
-  view.layoutMetrics.frame.origin = {10, 10};
-  view.layoutMetrics.frame.size = {40, 40};
-  auto props = std::make_shared<facebook::react::ViewProps>();
-  const auto apply = [&](Edge edge, const Side& side, std::optional<facebook::react::SharedColor>& slot) {
+// Sets the border props shared by View and TextInput.
+void applyBorder(facebook::react::ViewProps& props, const Border& border, float radius) {
+  const auto apply = [&props](Edge edge, const Side& side, std::optional<facebook::react::SharedColor>& slot) {
     if (side.width > 0) {
-      props->yogaStyle.setBorder(edge, StyleLength::points(side.width));
+      props.yogaStyle.setBorder(edge, StyleLength::points(side.width));
     }
     if (side.color) {
       slot = toShared(*side.color);
     }
   };
-  apply(Edge::Top, border.top, props->borderColors.top);
-  apply(Edge::Right, border.right, props->borderColors.right);
-  apply(Edge::Bottom, border.bottom, props->borderColors.bottom);
-  apply(Edge::Left, border.left, props->borderColors.left);
+  apply(Edge::Top, border.top, props.borderColors.top);
+  apply(Edge::Right, border.right, props.borderColors.right);
+  apply(Edge::Bottom, border.bottom, props.borderColors.bottom);
+  apply(Edge::Left, border.left, props.borderColors.left);
   if (radius > 0) {
-    props->borderRadii.all = facebook::react::ValueUnit{radius, facebook::react::UnitType::Point};
+    props.borderRadii.all = facebook::react::ValueUnit{radius, facebook::react::UnitType::Point};
   }
-  view.props = props;
+}
+
+// A 40 by 40 host view at (10, 10) with the given border and a transparent fill.
+ShadowView borderedHostView(const char* componentName,
+                            std::shared_ptr<facebook::react::ViewProps> props) {
+  ShadowView view;
+  view.tag = kViewTag;
+  view.componentName = componentName;
+  view.layoutMetrics.frame.origin = {10, 10};
+  view.layoutMetrics.frame.size = {40, 40};
+  view.props = std::move(props);
   return view;
+}
+
+ShadowView borderedView(const Border& border, float radius = 0.0F) {
+  auto props = std::make_shared<facebook::react::ViewProps>();
+  applyBorder(*props, border, radius);
+  return borderedHostView("View", std::move(props));
+}
+
+// An empty, unfocused TextInput with the given border.
+ShadowView borderedTextInput(const Border& border) {
+  auto props = std::make_shared<facebook::react::TextInputProps>();
+  applyBorder(*props, border, 0.0F);
+  return borderedHostView("TextInput", std::move(props));
 }
 
 class Fixture {
  public:
   Fixture() : factory_(engine_), layer_(factory_, *window_.contentItem(), kRootTag), adapter_(layer_) {
     factory_.registerType(QStringLiteral("View"), QByteArray(rnqnx::views::viewQml()));
+    factory_.registerType(QStringLiteral("TextInput"), QByteArray(rnqnx::views::textInputQml()));
     adapter_.mapComponent(QStringLiteral("View"), QStringLiteral("View"));
+    adapter_.mapComponent(QStringLiteral("TextInput"), QStringLiteral("TextInput"));
     window_.setColor(kPage);
     window_.resize(60, 60);
   }
@@ -302,6 +326,51 @@ void childrenDrawOverThePerEdgeBorder() {
   EXPECT_PIXEL(image, 40, 48, kRed);   // bottom edge beside the child
 }
 
+// A form field underlined with borderBottomWidth alone: one line under the
+// field, no box around it.
+void textInputBottomOnlyDrawsAnUnderline() {
+  Fixture fixture;
+  fixture.mount(borderedTextInput({.top = {}, .right = {}, .bottom = {2, kRed}, .left = {}}));
+  const QImage image = fixture.render();
+  EXPECT_PIXEL(image, 30, 48, kRed);
+  EXPECT_PIXEL(image, 30, 49, kRed);
+  EXPECT_PIXEL(image, 12, 49, kRed);
+  EXPECT_PIXEL(image, 30, 11, kPage);  // no top edge
+  EXPECT_PIXEL(image, 11, 30, kPage);  // no left edge
+  EXPECT_PIXEL(image, 48, 30, kPage);  // no right edge
+  EXPECT_PIXEL(image, 30, 30, kPage);
+  EXPECT(fixture.view().property("borderWidth").toReal() == 0.0);
+}
+
+// borderTopWidth and borderLeftWidth on a TextInput draw those two edges only.
+void textInputTopAndLeftDrawTwoEdges() {
+  Fixture fixture;
+  fixture.mount(borderedTextInput({.top = {4, kRed}, .right = {}, .bottom = {}, .left = {4, kBlue}}));
+  const QImage image = fixture.render();
+  EXPECT_PIXEL(image, 30, 11, kRed);   // top
+  EXPECT_PIXEL(image, 30, 12, kRed);   // top
+  EXPECT_PIXEL(image, 11, 30, kBlue);  // left, in its own colour
+  EXPECT_PIXEL(image, 12, 30, kBlue);  // left
+  EXPECT_PIXEL(image, 48, 30, kPage);  // no right edge
+  EXPECT_PIXEL(image, 30, 48, kPage);  // no bottom edge
+  EXPECT_PIXEL(image, 30, 30, kPage);  // inside
+  EXPECT(fixture.view().property("borderWidth").toReal() == 0.0);
+}
+
+// A uniform TextInput border stays on the field's own Rectangle.
+void textInputUniformBorderKeepsTheRectanglePath() {
+  Fixture fixture;
+  const Side side{3, kRed};
+  fixture.mount(borderedTextInput({.top = side, .right = side, .bottom = side, .left = side}));
+  EXPECT(fixture.view().property("borderWidth").toReal() == 3.0);
+  const QImage image = fixture.render();
+  EXPECT_PIXEL(image, 30, 11, kRed);
+  EXPECT_PIXEL(image, 48, 30, kRed);
+  EXPECT_PIXEL(image, 30, 48, kRed);
+  EXPECT_PIXEL(image, 11, 30, kRed);
+  EXPECT_PIXEL(image, 30, 30, kPage);
+}
+
 struct TestCase {
   const char* name;
   std::function<void()> run;
@@ -320,6 +389,9 @@ int main(int argc, char** argv) {
       {"uniformBorderKeepsTheRectanglePath", uniformBorderKeepsTheRectanglePath},
       {"becomingUniformDropsThePerEdgeBorder", becomingUniformDropsThePerEdgeBorder},
       {"childrenDrawOverThePerEdgeBorder", childrenDrawOverThePerEdgeBorder},
+      {"textInputBottomOnlyDrawsAnUnderline", textInputBottomOnlyDrawsAnUnderline},
+      {"textInputTopAndLeftDrawTwoEdges", textInputTopAndLeftDrawTwoEdges},
+      {"textInputUniformBorderKeepsTheRectanglePath", textInputUniformBorderKeepsTheRectanglePath},
   };
 
   int failed = 0;
