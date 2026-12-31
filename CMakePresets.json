@@ -62,6 +62,27 @@
       }
     },
     {
+      "name": "macos-host-embed",
+      "displayName": "macOS librnqnx-embed for host tests",
+      "description": "Release librnqnx-embed with the R1 profile, for host tests that load it on macOS (Marathon's StoreInput). The embed target is part of the host test graph, so BUILD_TESTING is on; the sanitizers are off because the host that loads the library is not built with them.",
+      "inherits": "macos-host-release",
+      "binaryDir": "${sourceDir}/build/macos-host-embed",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "RNQNX_ENABLE_HOST_SANITIZERS": "OFF",
+        "RNQNX_REQUIRE_FULL_HOST_RENDERER": "ON",
+        "RNQNX_BUILD_HERMES": "ON",
+        "RNQNX_FETCH_REACT_NATIVE_DEPS": "ON",
+        "RNQNX_BUILD_EMBED": "ON",
+        "RNQNX_EMBED_R1_PROFILE": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
       "name": "linux-host-debug",
       "displayName": "Linux Host Debug",
       "description": "Debug build for Linux host tooling and tests.",
@@ -231,6 +252,11 @@
     {
       "name": "macos-host-tests",
       "configurePreset": "macos-host-tests"
+    },
+    {
+      "name": "macos-host-embed",
+      "configurePreset": "macos-host-embed",
+      "targets": ["rnqnx_embed"]
     },
     {
       "name": "linux-host-debug",
