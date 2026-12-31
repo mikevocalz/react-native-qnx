@@ -70,6 +70,18 @@ targets=${APP_TARGETS:-rnqnx_playground_qnx}
 cmake --build "$build" --target $targets --parallel "${JOBS:-4}"
 for t in $targets; do ls -l "$build/bin/$t" 2>/dev/null || find "$build" -maxdepth 6 -type f -name "$t" -exec ls -l {} +; done
 # Hardening and FORTIFY for every executable and shared library the build made,
-# and for the Hermes libraries it links or the runner carries.
-bash "$QT_PUBLIC_SCRIPTS/../check-qnx-binary-hardening.sh" --require-fortify \
-  --allow-runpath "$runpath" --tree "$build/bin" --tree "$HERMES_QNX_DIR/lib"
+# and for the Hermes libraries it links or the runner carries. Executables are
+# in bin/. librnqnx-embed (target rnqnx_embed) is in lib/ and carries DT_RUNPATH
+# $ORIGIN instead of $runpath, so lib/ is checked on its own with both allowed.
+# A tree is checked when it holds a file; a build that left both empty fails.
+checker="$QT_PUBLIC_SCRIPTS/../check-qnx-binary-hardening.sh"
+filled() { test -d "$1" && test -n "$(find "$1" -type f -print -quit)"; }
+filled "$build/bin" || filled "$build/lib" || { echo "nothing built under $build/bin or $build/lib" >&2; exit 2; }
+trees=(--tree "$HERMES_QNX_DIR/lib")
+! filled "$build/bin" || trees+=(--tree "$build/bin")
+bash "$checker" --require-fortify --allow-runpath "$runpath" "${trees[@]}"
+if filled "$build/lib"; then
+  # shellcheck disable=SC2016 # the literal $ORIGIN
+  bash "$checker" --require-fortify --stack-protector-build "$build" \
+    --allow-runpath "$runpath" --allow-runpath '$ORIGIN' --tree "$build/lib"
+fi

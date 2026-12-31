@@ -49,29 +49,10 @@ rnqnx_patch_qnx_source(
   "    case Mode::Dynamic:\n      return dynamic_;\n  }\n}"
   "    case Mode::Dynamic:\n      return dynamic_;\n  }\n  std::abort();\n}")
 
-# Header-defined template argument needs one external inline identity.
-rnqnx_patch_qnx_source(
-  "${REACT_COMMON_DIR}/react/renderer/components/view/LayoutConformanceShadowNode.h"
-  "constexpr const char LayoutConformanceShadowNodeComponentName[]"
-  "inline constexpr const char LayoutConformanceShadowNodeComponentName[]")
-
-# Preserve valid enum conversions; reject invalid enum values explicitly.
-rnqnx_patch_qnx_source(
-  "${REACT_COMMON_DIR}/react/renderer/components/view/conversions.h"
-  "#include <cmath>"
-  "#include <cmath>\n#include <cstdlib>")
-rnqnx_patch_qnx_source(
-  "${REACT_COMMON_DIR}/react/renderer/components/view/conversions.h"
-  "      return PositionType::Absolute;\n  }\n}"
-  "      return PositionType::Absolute;\n  }\n  std::abort();\n}")
-rnqnx_patch_qnx_source(
-  "${REACT_COMMON_DIR}/react/renderer/components/view/conversions.h"
-  "      return DisplayType::Grid;\n  }\n}"
-  "      return DisplayType::Grid;\n  }\n  std::abort();\n}")
-rnqnx_patch_qnx_source(
-  "${REACT_COMMON_DIR}/react/renderer/components/view/conversions.h"
-  "      return YGDirectionRTL;\n  }\n}"
-  "      return YGDirectionRTL;\n  }\n  std::abort();\n}")
+# React Native 0.89 gives LayoutConformanceShadowNodeComponentName one
+# definition (extern in the header, defined in LayoutConformanceShadowNode.cpp)
+# and ends every conversions.h switch with a default case, so neither file
+# needs a patch for GCC.
 
 rnqnx_patch_qnx_source(
   "${REACT_COMMON_DIR}/react/renderer/mounting/ShadowTree.cpp"

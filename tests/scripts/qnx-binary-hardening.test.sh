@@ -225,6 +225,34 @@ if check --allow-runpath relative/dir "${work}/runpath"; then
   exit 1
 fi
 grep -Fq 'needs an absolute directory' "${work}/out.txt"
+# The literal $ORIGIN may be allowed (librnqnx-embed); nothing built on it is.
+# shellcheck disable=SC2016 # the literal $ORIGIN, as readelf prints it
+printf '$ORIGIN' >"${work}/runpath.runpath"
+if check "${work}/runpath"; then
+  echo "FAIL: DT_RUNPATH \$ORIGIN should fail unless allowed" >&2
+  exit 1
+fi
+# shellcheck disable=SC2016
+check --allow-runpath '$ORIGIN' "${work}/runpath" || {
+  cat "${work}/out.txt"
+  echo "FAIL: an allowed DT_RUNPATH \$ORIGIN should pass" >&2
+  exit 1
+}
+# shellcheck disable=SC2016
+printf '$ORIGIN/../lib' >"${work}/runpath.runpath"
+# shellcheck disable=SC2016
+if check --allow-runpath '$ORIGIN' "${work}/runpath"; then
+  echo "FAIL: a DT_RUNPATH entry under \$ORIGIN should fail" >&2
+  exit 1
+fi
+# shellcheck disable=SC2016
+grep -Fq 'not allowed: $ORIGIN/../lib' "${work}/out.txt"
+# shellcheck disable=SC2016
+if check --allow-runpath '$ORIGIN/lib' "${work}/runpath"; then
+  echo "FAIL: --allow-runpath should refuse \$ORIGIN with a path after it" >&2
+  exit 1
+fi
+grep -Fq 'needs an absolute directory' "${work}/out.txt"
 expect_fail unhardened 'has a DT_RPATH'
 
 # --stack-protector-build: "Canary unknown" passes only when every compile

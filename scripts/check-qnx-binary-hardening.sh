@@ -34,8 +34,12 @@ set -euo pipefail
 # -fstack-protector-all. The file then passes; a file no build names fails.
 #
 # --allow-runpath <dir> accepts a DT_RUNPATH whose entries are all named this
-# way (repeat it for more than one). <dir> must be absolute. The public-source
-# Qt runtime and the app carry DT_RUNPATH /data/qt612-public/lib on purpose
+# way (repeat it for more than one). <dir> must be absolute, or the literal
+# $ORIGIN: the loader reads that as the directory of the file itself, never as
+# the current directory. librnqnx-embed carries DT_RUNPATH $ORIGIN so a host
+# loads it from wherever its store is mounted (cmake/RnqnxEmbed.cmake). An
+# entry that only starts with $ORIGIN is still refused. The public-source Qt
+# runtime and the app carry DT_RUNPATH /data/qt612-public/lib on purpose
 # (scripts/qt-public/normalize-rpath.py explains why), so their checks pass
 # that directory. An entry not named, a relative or empty entry (the loader
 # reads an empty one as the current directory) and any DT_RPATH still fail.
@@ -88,7 +92,9 @@ while [[ "$#" -gt 0 ]]; do
       shift
       ;;
     --allow-runpath)
-      [[ "$#" -ge 2 && "$2" == /* ]] || fail "--allow-runpath needs an absolute directory."
+      # shellcheck disable=SC2016 # the literal $ORIGIN
+      [[ "$#" -ge 2 && ("$2" == /* || "$2" == '$ORIGIN') ]] ||
+        fail "--allow-runpath needs an absolute directory or \$ORIGIN."
       allowed_runpaths+=("${2%/}")
       shift 2
       ;;
