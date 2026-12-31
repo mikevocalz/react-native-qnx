@@ -410,8 +410,12 @@ class QtQuickMountingLayer {
     /// Created from the "View" QML type, so React Native's overflow decides
     /// its clip (and, with the accessibility bridge, its Qt Accessible values).
     bool genericView{false};
-    /// The per-edge border drawn over a generic View whose border edges
-    /// differ. Null on the uniform path. A child of `item`, which owns it.
+    /// The QML type declares `borderWidth` and draws a uniform border with its
+    /// own Rectangle (View, TextInput). Such an item takes the per-edge path
+    /// when its edges differ.
+    bool drawsBorder{false};
+    /// The per-edge border drawn over an item whose border edges differ. Null
+    /// on the uniform path. A child of `item`, which owns it.
     views::QtBorderEdgesItem* borderEdges{nullptr};
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
     /// Set for the QML types that carry semantics (QtAccessibilityRoles.h).
