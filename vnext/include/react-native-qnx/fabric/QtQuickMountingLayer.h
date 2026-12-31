@@ -28,6 +28,7 @@ class QQuickItem;
 QT_END_NAMESPACE
 
 namespace rnqnx::views {
+class QtBorderEdgesItem;
 class QtQuickItemFactory;
 }
 
@@ -68,6 +69,23 @@ enum class ViewOverflow : std::uint8_t {
 /// Mirrors facebook::react::AccessibilityLiveRegion.
 enum class LiveRegion : std::uint8_t { None, Polite, Assertive };
 
+/// One edge of a View's border: its width and colour (0xAARRGGBB, zero when
+/// React Native leaves the colour unset, which draws nothing).
+struct ViewBorderSide {
+  float width{0.0F};
+  std::uint32_t color{0};
+};
+
+/// Every edge of a View's border, as React Native resolves them
+/// (BaseViewProps::resolveBorderMetrics, BorderMetrics::borderWidths and
+/// borderColors in components/view/primitives.h).
+struct ViewBorderSides {
+  ViewBorderSide top;
+  ViewBorderSide right;
+  ViewBorderSide bottom;
+  ViewBorderSide left;
+};
+
 /// The visual props this platform applies, mirrored from
 /// facebook::react::BaseViewProps so the mounting layer stays free of React
 /// Native headers.
@@ -91,6 +109,10 @@ struct ViewStyle {
   bool hasBorderColor{false};
   std::uint32_t borderColor{0};
   bool borderColorIsUniform{true};
+  /// Each edge's own width and colour. A generic View draws them edge by edge
+  /// when the widths or the colours differ; the fields above stay the
+  /// uniform path and the fallback for other item types.
+  ViewBorderSides borderSides;
   float translateX{0.0F};
   float translateY{0.0F};
   float scale{1.0F};
@@ -388,6 +410,9 @@ class QtQuickMountingLayer {
     /// Created from the "View" QML type, so React Native's overflow decides
     /// its clip (and, with the accessibility bridge, its Qt Accessible values).
     bool genericView{false};
+    /// The per-edge border drawn over a generic View whose border edges
+    /// differ. Null on the uniform path. A child of `item`, which owns it.
+    views::QtBorderEdgesItem* borderEdges{nullptr};
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
     /// Set for the QML types that carry semantics (QtAccessibilityRoles.h).
     std::optional<AccessibilityHost> accessibilityHost{};
@@ -395,6 +420,8 @@ class QtQuickMountingLayer {
   };
 
   QList<QQuickItem*> mountedChildren(QQuickItem* parent) const;
+  /// Creates, updates or deletes the per-edge border item of a generic View.
+  void applyBorderEdges(MountedItem& mounted, const ViewStyle& style, bool perEdge);
   MountError failWith(MountError error, const QString& detail);
 
   views::QtQuickItemFactory& factory_;

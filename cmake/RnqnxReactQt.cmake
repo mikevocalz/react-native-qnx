@@ -111,6 +111,9 @@ function(rnqnx_add_qt_views_target)
     "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/image/ThumbHashEncoder.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/image/ImageEffects.cpp"
     "${RNQNX_REACT_QT_ROOT}/vnext/src/fabric/QtQuickMountingLayer.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/QtBorderEdges.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/QtBorderEdgesItem.cpp"
+    "${RNQNX_REACT_QT_ROOT}/vnext/src/views/qt/QtViewQml.cpp"
   )
   find_package(Qt6 6.12.0 REQUIRED COMPONENTS Network)
   target_link_libraries(rnqnx_views_qt PUBLIC Qt6::Network)

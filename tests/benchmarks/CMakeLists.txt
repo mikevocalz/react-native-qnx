@@ -17,6 +17,8 @@ add_executable(rnqnx_mounting_benchmark
   # instead and needs no list.
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/QtQuickItemFactory.cpp"
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/QtModalQml.cpp"
+  "${RNQNX_REPO_ROOT}/vnext/src/views/qt/QtBorderEdges.cpp"
+  "${RNQNX_REPO_ROOT}/vnext/src/views/qt/QtBorderEdgesItem.cpp"
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/QtExtraItems.cpp"
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/QnxImageProvider.cpp"
   "${RNQNX_REPO_ROOT}/vnext/src/views/qt/image/ImageDecode.cpp"
