@@ -1,5 +1,6 @@
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 
+#include "react-native-qnx/views/QtBorderEdgesItem.h"
 #include "react-native-qnx/views/QtQuickItemFactory.h"
 #if RNQNX_ENABLE_TEXT_INPUT_CONTRACT
 #include "react-native-qnx/fabric/QtTextInputBridge.h"
@@ -368,9 +369,45 @@ MountError QtQuickMountingLayer::destroy(Tag tag) {
   return MountError::None;
 }
 
+namespace {
+
+views::BorderEdges toBorderEdges(const ViewStyle& style) {
+  const auto side = [](const ViewBorderSide& edge) {
+    return views::BorderSide{static_cast<qreal>(edge.width), QColor::fromRgba(edge.color)};
+  };
+  return views::BorderEdges{
+      .sides = {side(style.borderSides.top), side(style.borderSides.right),
+                side(style.borderSides.bottom), side(style.borderSides.left)},
+      .radii = {static_cast<qreal>(style.borderRadiusIsUniform ? style.borderRadius : style.topLeftRadius),
+                static_cast<qreal>(style.borderRadiusIsUniform ? style.borderRadius : style.topRightRadius),
+                static_cast<qreal>(style.borderRadiusIsUniform ? style.borderRadius : style.bottomRightRadius),
+                static_cast<qreal>(style.borderRadiusIsUniform ? style.borderRadius : style.bottomLeftRadius)},
+  };
+}
+
+}  // namespace
+
+void QtQuickMountingLayer::applyBorderEdges(MountedItem& mounted, const ViewStyle& style, bool perEdge) {
+  if (!perEdge) {
+    delete mounted.borderEdges;
+    mounted.borderEdges = nullptr;
+    return;
+  }
+  if (mounted.borderEdges == nullptr) {
+    mounted.borderEdges = new views::QtBorderEdgesItem(*mounted.item);
+    // Over the QML background, under every mounted child. Children inserted
+    // later are appended above it (insert()).
+    const QList<QQuickItem*> children = mountedChildren(mounted.item);
+    if (!children.isEmpty()) {
+      mounted.borderEdges->stackBefore(children.first());
+    }
+  }
+  mounted.borderEdges->setBorder(toBorderEdges(style));
+}
+
 MountError QtQuickMountingLayer::updateStyle(Tag tag, const ViewStyle& style) {
-  const auto mounted = items_.constFind(tag);
-  if (mounted == items_.constEnd()) {
+  const auto mounted = items_.find(tag);
+  if (mounted == items_.end()) {
     return failWith(
         MountError::UnknownTag, QStringLiteral("Tag %1 is not mounted").arg(tag));
   }
@@ -390,7 +427,17 @@ MountError QtQuickMountingLayer::updateStyle(Tag tag, const ViewStyle& style) {
   if (style.hasBackgroundColor) {
     item->setProperty("backgroundColor", QColor::fromRgba(style.backgroundColor));
   }
-  item->setProperty("borderWidth", static_cast<qreal>(style.borderWidth));
+  // A generic View whose border edges differ draws them with its own item and
+  // keeps the Rectangle's border at zero. A partial update (the native-driver
+  // animation path) carries no per-edge border, so it leaves that alone.
+  const bool partialUpdate = !style.carriesAccessibility;
+  const bool keepPerEdgeBorder = partialUpdate && mounted->borderEdges != nullptr;
+  const bool perEdgeBorder = keepPerEdgeBorder ||
+      (mounted->genericView && (!style.borderWidthIsUniform || !style.borderColorIsUniform));
+  if (!keepPerEdgeBorder) {
+    applyBorderEdges(*mounted, style, perEdgeBorder);
+  }
+  item->setProperty("borderWidth", perEdgeBorder ? qreal{0} : static_cast<qreal>(style.borderWidth));
   item->setProperty("borderColor", QColor::fromRgba(style.borderColor));
   item->setProperty("radius", static_cast<qreal>(style.borderRadius));
   item->setProperty("topLeftRadius", static_cast<qreal>(style.topLeftRadius));

@@ -317,37 +317,41 @@ ViewStyle toViewStyle(const ShadowView& view) {
   style.bottomRightRadius = bottomRightRadius;
   style.bottomLeftRadius = bottomLeftRadius;
 
-  // Qt Quick's Rectangle has a single border width and colour. If all four
-  // edges agree we can represent them faithfully; otherwise we collapse to the
-  // top edge and record the lossy case in component-support.md.
+  // Qt Quick's Rectangle has a single border width and colour. When all four
+  // edges agree, the Rectangle draws them (borderWidth, borderColor). When they
+  // differ, a generic View draws each edge from borderSides instead
+  // (QtQuickMountingLayer::updateStyle); borderWidth and borderColor still
+  // carry the top edge for item types that only have the Rectangle border.
   const float topWidth = static_cast<float>(border.borderWidths.top);
   const bool uniformWidth =
       (border.borderWidths.top == border.borderWidths.right) &&
       (border.borderWidths.right == border.borderWidths.bottom) &&
       (border.borderWidths.bottom == border.borderWidths.left);
-  style.borderWidth = uniformWidth
-      ? topWidth
-      : static_cast<float>(border.borderWidths.top);
+  style.borderWidth = topWidth;
   style.borderWidthIsUniform = uniformWidth;
 
   const bool uniformColor =
       border.borderColors.top == border.borderColors.right &&
       border.borderColors.right == border.borderColors.bottom &&
       border.borderColors.bottom == border.borderColors.left;
-  if (uniformColor) {
-    if (facebook::react::isColorMeaningful(border.borderColors.top)) {
-      style.hasBorderColor = true;
-      style.borderColor = packColor(border.borderColors.top);
-      style.borderColorIsUniform = true;
-    }
-  } else {
-    // Non-uniform border colours: still draw the top edge so something appears.
-    if (facebook::react::isColorMeaningful(border.borderColors.top)) {
-      style.hasBorderColor = true;
-      style.borderColor = packColor(border.borderColors.top);
-    }
-    style.borderColorIsUniform = false;
+  if (facebook::react::isColorMeaningful(border.borderColors.top)) {
+    style.hasBorderColor = true;
+    style.borderColor = packColor(border.borderColors.top);
   }
+  style.borderColorIsUniform = uniformColor;
+
+  const auto side = [](facebook::react::Float width,
+                       const facebook::react::SharedColor& color) {
+    return ViewBorderSide{
+        static_cast<float>(width),
+        facebook::react::isColorMeaningful(color) ? packColor(color) : 0U};
+  };
+  style.borderSides = {
+      side(border.borderWidths.top, border.borderColors.top),
+      side(border.borderWidths.right, border.borderColors.right),
+      side(border.borderWidths.bottom, border.borderColors.bottom),
+      side(border.borderWidths.left, border.borderColors.left),
+  };
 
   for (const auto& op : viewProps->transform.operations) {
     switch (op.type) {

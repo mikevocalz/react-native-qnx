@@ -690,6 +690,24 @@ else()
           COMMAND $<TARGET_FILE:shadow_view_mutation_adapter_host_test>
                   -platform offscreen)
 
+        # Per-edge View borders, read back from rendered pixels.
+        add_executable(view_border_host_test
+          tests/cpp/ViewBorderHostTest.cpp
+        )
+        target_link_libraries(view_border_host_test
+          PRIVATE rnqnx_fabric_adapter)
+        rnqnx_enable_strict_warnings(view_border_host_test)
+        set_target_properties(view_border_host_test PROPERTIES
+          RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        )
+        add_test(NAME view_border_host_test
+          COMMAND $<TARGET_FILE:view_border_host_test>
+                  -platform offscreen)
+        set_tests_properties(view_border_host_test PROPERTIES
+          ENVIRONMENT "QT_QUICK_BACKEND=software"
+          TIMEOUT 60
+        )
+
 
         # The full pipeline: a real ShadowTree commit, React Native's differ,
         # MountingCoordinator, the adapter, and Yoga's geometry on Qt items.
