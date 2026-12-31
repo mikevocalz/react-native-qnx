@@ -17,8 +17,17 @@ namespace rnqnx::views {
 class QnxImageProvider final : public QQuickImageProvider {
  public:
   /// The authority in `image://<id>/…`. Registering under this name is what
-  /// lets `source` reach this provider.
+  /// lets `source` reach this provider. "rnqnx" unless setProviderId changed
+  /// it.
   static const char* providerId();
+
+  /// Replaces the id for every later factory, provider and resolved URL in
+  /// this copy of the library. librnqnx-embed sets "rnqnx-embed" before it
+  /// creates its first factory: its host may link another copy of this class
+  /// into the same QQmlEngine, and an engine keeps one provider per id and
+  /// deletes the one it replaces. \a id must outlive the process (a string
+  /// literal). Nothing else calls this, so the other binaries keep "rnqnx".
+  static void setProviderId(const char* id);
 
   QnxImageProvider();
 

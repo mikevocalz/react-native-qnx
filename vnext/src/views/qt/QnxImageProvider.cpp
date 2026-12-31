@@ -5,17 +5,25 @@
 #include <QCryptographicHash>
 #include <QSize>
 
+#include <atomic>
+
 namespace rnqnx::views {
 
-// librnqnx-embed is built with an id of its own (cmake/RnqnxEmbed.cmake): its
-// host may link another copy of this class into the same QQmlEngine, and an
-// engine keeps one provider per id and deletes the one it replaces.
-#ifndef RNQNX_IMAGE_PROVIDER_ID
-#define RNQNX_IMAGE_PROVIDER_ID "rnqnx"
-#endif
+namespace {
+
+// One per copy of this library. librnqnx-embed changes its own copy at mount
+// (ReactRoot.cpp); a build-wide compile definition used to do it, and leaked
+// "rnqnx-embed" into every other binary built in the same tree.
+std::atomic<const char*> g_providerId{"rnqnx"};
+
+}  // namespace
 
 const char* QnxImageProvider::providerId() {
-  return RNQNX_IMAGE_PROVIDER_ID;
+  return g_providerId.load(std::memory_order_acquire);
+}
+
+void QnxImageProvider::setProviderId(const char* id) {
+  g_providerId.store(id, std::memory_order_release);
 }
 
 QnxImageProvider::QnxImageProvider()
