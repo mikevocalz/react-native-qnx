@@ -138,7 +138,8 @@ function checkCommands(shell, wifi, bluetooth) {
 }
 
 function listenToCellular(cellular) {
-  // The test reports signal level 4, then a Wi-Fi change, then level 2. The
+  // The test reports signal level 4, then a Wi-Fi change, then level 2 with
+  // a SIM that asks for its PIN. The
   // first listener removes itself on its first call and must not hear the
   // rest; the second hears the two cellular changes and nothing else.
   let removedCalls = 0;
@@ -151,7 +152,10 @@ function listenToCellular(cellular) {
   cellular.addOnChangedListener((snapshot) => {
     levels.push(snapshot.signalLevel);
     if (snapshot.signalLevel === 2)
-      expect('event', removedCalls === 1 && levels.join(',') === '4,2');
+      expect(
+        'event',
+        removedCalls === 1 && levels.join(',') === '4,2' && snapshot.registration === 'sim-locked'
+      );
   });
 }
 

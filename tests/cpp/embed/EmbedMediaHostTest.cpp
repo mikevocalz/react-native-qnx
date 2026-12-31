@@ -22,6 +22,7 @@
 #include <QQuickImageProvider>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSGSimpleRectNode>
 #include <QThread>
 #include <QTimer>
 
@@ -52,6 +53,7 @@ const QColor kPass(0x00, 0xff, 0x00);
 const QColor kRollImage(0xff, 0x00, 0xff);
 const QColor kRed(0xff, 0x00, 0x00);
 const QColor kBlue(0x00, 0x00, 0xff);
+const QColor kPreviewColor(0x00, 0xff, 0xff);
 constexpr QPoint kSlot(20, 20);
 
 // Squares of the fixture's CHECKS, by index.
@@ -69,6 +71,7 @@ enum Check {
   kCameraCapture,
   kCameraCaptureFailed,
   kCameraStop,
+  kAlbums,
 };
 
 QPoint squareCentre(int index) {
@@ -114,6 +117,11 @@ struct FakeHost {
   std::vector<int> holds;
   int captures{0};
   int lastCaptureFront{-1};
+  // The live viewfinder: sides camera_facing was given, previews shown and
+  // handed back.
+  std::vector<int> facings;
+  int previews{0};
+  int previewsReleased{0};
   // What photo_add was given.
   QImage added;
   uint32_t addedQuality{0};
@@ -233,6 +241,40 @@ int fakeCameraCapture(void* context, int front, uint64_t token) {
   return RNQNX_HOST_OK;
 }
 
+/// A stand-in for the host's live picture: cyan, filling the preview view.
+class FakePicture final : public QQuickItem {
+ public:
+  explicit FakePicture(QQuickItem* parent) : QQuickItem(parent) {
+    setFlag(ItemHasContents);
+    setSize(parent->size());
+    QObject::connect(parent, &QQuickItem::widthChanged, this, [this, parent] { setSize(parent->size()); });
+    QObject::connect(parent, &QQuickItem::heightChanged, this, [this, parent] { setSize(parent->size()); });
+  }
+
+ protected:
+  QSGNode* updatePaintNode(QSGNode* old, UpdatePaintNodeData*) override {
+    auto* node = old != nullptr ? static_cast<QSGSimpleRectNode*>(old) : new QSGSimpleRectNode;
+    node->setRect(boundingRect());
+    node->setColor(kPreviewColor);
+    return node;
+  }
+};
+
+void* fakeCameraPreview(void* context, void* parent) {
+  ++self(context).previews;
+  return new FakePicture(static_cast<QQuickItem*>(parent));
+}
+
+void fakeCameraPreviewRelease(void* context, void* preview) {
+  ++self(context).previewsReleased;
+  delete static_cast<FakePicture*>(preview);
+}
+
+int fakeCameraFacing(void* context, int front) {
+  self(context).facings.push_back(front);
+  return RNQNX_HOST_OK;
+}
+
 constexpr const char* kSceneQml = R"(
 import QtQuick
 Rectangle {
@@ -260,7 +302,7 @@ int main(int argc, char** argv) {
   FakeHost fake;
   fake.api = &api;
   fake.photos = {
-      rnqnx_host_photo{1, 1000, 0, 4, 2, 100, 0},
+      rnqnx_host_photo{1, 1000, 0, 4, 2, 100, RNQNX_HOST_PHOTO_SCREENSHOT},
       rnqnx_host_photo{2, 2000, 0, 4, 2, 100, 0},
       rnqnx_host_photo{3, 3000, 0, 4, 2, 100, 0},
   };
@@ -285,6 +327,9 @@ int main(int argc, char** argv) {
   table.camera = fakeCamera;
   table.camera_hold = fakeCameraHold;
   table.camera_capture = fakeCameraCapture;
+  table.camera_preview = fakeCameraPreview;
+  table.camera_preview_release = fakeCameraPreviewRelease;
+  table.camera_facing = fakeCameraFacing;
   table.features = RNQNX_HOST_FEATURE_WHEEL | RNQNX_HOST_FEATURE_TRASH | RNQNX_HOST_FEATURE_R1;
 
   rnqnx_embed_host tooSmall{};
@@ -330,6 +375,9 @@ int main(int argc, char** argv) {
           "cannot make rejects with its code");
     const std::vector<std::pair<uint64_t, uint32_t>> expectedChanges = {
         {2, RNQNX_HOST_PHOTO_TRASH}, {3, RNQNX_HOST_PHOTO_ERASE}, {77, RNQNX_HOST_PHOTO_TRASH}};
+    check(passed(kAlbums),
+          "getAlbums lists All photos, Camera roll and Screenshots from the store's marks, and an album "
+          "query lists only its photos");
     check(fake.changes == expectedChanges, "the host saw exactly the trash and erase calls, and no favourite call");
 
     check(passed(kEditorOpen), "PhotoEditor opens a session on the host's pixels");
@@ -346,6 +394,9 @@ int main(int argc, char** argv) {
     check(passed(kCameraStop), "stop releases the camera and later captures reject");
     check(fake.holds == std::vector<int>({1, 0}) && fake.captures == 2 && fake.lastCaptureFront == 0,
           "the host camera was held once, shot twice facing away, and released");
+    check(fake.facings == std::vector<int>({0}), "configure told the host the session faces away");
+    check(fake.previews == 1 && waitForPixel(window, kSlot + QPoint(140, 120), kPreviewColor),
+          "the MarathonCameraPreview view shows the host's live picture");
 
     // Hardware input reaches listeners only, and says whether one took it.
     check(api.input(root, RNQNX_INPUT_WHEEL, 3) == 0, "the wheel is unhandled while nothing listens for it");
@@ -363,6 +414,7 @@ int main(int argc, char** argv) {
 
     check(!fake.calledOffGuiThread, "every host call ran on the GUI thread");
     api.destroy(root);
+    check(fake.previewsReleased == 1, "unmounting the app handed the live picture back to the host");
   }
 
   // An event with no app mounted has nobody to tell and must not crash.

@@ -131,7 +131,7 @@ typedef struct rnqnx_host_camera {
   uint32_t has_back;
   uint32_t photo_width;        /* Size of a captured photo, upright. */
   uint32_t photo_height;
-  uint32_t live_preview;       /* 1 when frames arrive between shots. 0 on the R1: one shot at a time. */
+  uint32_t live_preview;       /* 1 when the host draws a live picture through camera_preview. */
 } rnqnx_host_camera;
 
 /* Receives pixels during the call that was given it. `rgba` is width x height
@@ -212,6 +212,23 @@ typedef struct rnqnx_embed_host {
    * RNQNX_HOST_OK when the command was taken; what it did arrives as
    * RNQNX_HOST_EVENT_SETTINGS and the next settings_read. */
   int (*settings_call)(void* context, uint32_t service, uint32_t command, const char* args);
+
+  /* ---- Live viewfinder ---- */
+
+  /* Shows the host's live camera picture inside `parent_item` (the
+   * QQuickItem* of the library's preview view; the host's own item fills it
+   * and is deleted with it) and returns a handle for camera_preview_release,
+   * or NULL when the host has no live picture. Frames go from the host's
+   * camera into its own item: no pixels cross this table and no JavaScript
+   * runs per frame. The picture moves only while an app holds the camera
+   * (camera_hold) and is on screen; otherwise the host stops the stream. */
+  void* (*camera_preview)(void* context, void* parent_item);
+  void (*camera_preview_release)(void* context, void* preview);
+
+  /* The side the app's camera session is configured for: front 1, back 0.
+   * The live picture shows that side; camera() reports `facing` FRONT or
+   * BACK once the lens has turned there. A shot still names its own side. */
+  int (*camera_facing)(void* context, int front);
 } rnqnx_embed_host;
 
 /* settings_read and settings_call services, and the `a` of
@@ -227,14 +244,16 @@ enum {
    * "results"|"failed", "networks":[{"id":n, "name":"", "detail":"",
    * "isJoinable":bool, "isSecured":bool}], "connectedName":"" (absent when
    * not connected), "join":"idle"|"joining"|"joined"|"wrong-passphrase"|
-   * "failed"} */
+   * "failed"}. connectedName is the SSID of the radio's current association,
+   * worded as a network's "name" is, so the two compare equal. */
   RNQNX_HOST_SETTINGS_WIFI = 2,
   /* marathon.BluetoothSettings. {"isRadioOn":bool, "scan": as Wi-Fi,
    * "devices":[{"name":"", "detail":""}]} */
   RNQNX_HOST_SETTINGS_BLUETOOTH = 3,
   /* marathon.CellularStatus. {"isModemPresent":bool, "registration":"off"|
-   * "starting"|"no-sim"|"searching"|"registered"|"denied"|"paused" (the radio
-   * is resting to save power)|"failed" (the modem stopped on an error),
+   * "starting"|"no-sim"|"sim-locked" (the SIM asks for a PIN or PUK, which
+   * the host never sends)|"searching"|"registered"|"denied"|"paused" (the
+   * radio is resting to save power)|"failed" (the modem stopped on an error),
    * "signalLevel":0-4, "operatorName":"" (absent when unknown)} */
   RNQNX_HOST_SETTINGS_CELLULAR = 4
 };

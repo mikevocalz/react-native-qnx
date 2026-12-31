@@ -19,6 +19,7 @@ CellularSnapshot snapshot() {
                                                         {"paused", CellularRegistration::PAUSED},
                                                         {"failed", CellularRegistration::FAILED},
                                                         {"no-sim", CellularRegistration::NO_SIM},
+                                                        {"sim-locked", CellularRegistration::SIM_LOCKED},
                                                         {"searching", CellularRegistration::SEARCHING},
                                                         {"registered", CellularRegistration::REGISTERED},
                                                         {"denied", CellularRegistration::DENIED}}),
