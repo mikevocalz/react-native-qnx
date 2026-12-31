@@ -661,11 +661,11 @@ function StickyScrollApp() {
       })
     );
   }
-  // The surface root stretches its child, so the ScrollView sits in a plain
-  // View to keep its own 320x200 size.
+  // A vertical ScrollView has flexGrow 1, so it sits in a 320x200 View to
+  // keep that size inside the 640x480 surface.
   return React.createElement(
     View,
-    { style: { flex: 1, alignItems: 'flex-start' }, collapsable: false },
+    { style: { width: 320, height: 200, alignSelf: 'flex-start' }, collapsable: false },
     React.createElement(
       ScrollView,
       {
