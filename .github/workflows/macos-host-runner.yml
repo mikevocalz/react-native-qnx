@@ -5,6 +5,9 @@ on:
       - 'apps/expo-router-example/**'
       - 'packages/expo-router-qnx/**'
       - 'tests/native/router-notes/**'
+      # The debug-sanitizers job runs the LegendList grid check.
+      - 'tests/native/legend-list/**'
+      - 'cmake/RnqnxLegendListHostTests.cmake'
       - 'scripts/verify-router-notes.sh'
       - 'CMakeLists.txt'
       - 'cmake/RnqnxDevSupport.cmake'
