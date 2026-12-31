@@ -25,6 +25,7 @@
 #include <react/renderer/components/view/ViewShadowNode.h>
 #include <react/renderer/core/RawEvent.h>
 #include <react/renderer/mounting/ShadowTree.h>
+#include <react/renderer/runtimescheduler/RuntimeScheduler.h>
 #include <react/renderer/uimanager/UIManager.h>
 #include <react/renderer/uimanager/UIManagerMountHook.h>
 #include <react/renderer/element/ComponentBuilder.h>
@@ -680,6 +681,36 @@ void evaluateRejectsReentrantJavaScript() {
       "globalThis.nestedResult = tryNestedEvaluate()", "outer.js"));
   EXPECT(!runtime.global().getProperty(runtime, "nestedResult").getBool());
   EXPECT(runtime.global().getProperty(runtime, "nestedSideEffect").isUndefined());
+}
+
+// A worker thread that schedules runtime work (a CallInvoker completion, an
+// image load) leaves RN's event loop posted to the owner thread. A script
+// evaluated before that post is delivered must still run inside evaluate():
+// librnqnx-embed's hardware Back reads the script's answer straight after.
+void evaluateRunsWhileWorkerTaskIsPending() {
+  Fixture fixture;
+  auto scheduler =
+      fixture.host()
+          .contextContainer()
+          ->at<std::weak_ptr<facebook::react::RuntimeScheduler>>(
+              facebook::react::RuntimeSchedulerKey)
+          .lock();
+  EXPECT(scheduler != nullptr);
+  auto workerTaskRan = std::make_shared<bool>(false);
+  std::thread worker([scheduler, workerTaskRan] {
+    scheduler->scheduleWork([workerTaskRan](facebook::jsi::Runtime&) { *workerTaskRan = true; });
+  });
+  worker.join();
+  EXPECT(!*workerTaskRan);
+
+  EXPECT(fixture.host().evaluate("globalThis.evaluatedNow = 6 * 7;", "pending-loop.js"));
+  auto& runtime = fixture.host().runtime();
+  const auto value = runtime.global().getProperty(runtime, "evaluatedNow");
+  EXPECT(value.isNumber() && value.getNumber() == 42.0);
+
+  // The worker's task is not lost: the posted event loop still runs it.
+  for (int i = 0; i < 20 && !*workerTaskRan; ++i) fixture.host().pumpEvents();
+  EXPECT(*workerTaskRan);
 }
 
 void timerCallbacksRunMicrotaskCheckpoints() {
@@ -3817,6 +3848,7 @@ int main(int argc, char** argv) {
       {"segmentFetcherValidatesCallbackBoundary",
        segmentFetcherValidatesCallbackBoundary},
       {"evaluateRejectsReentrantJavaScript", evaluateRejectsReentrantJavaScript},
+      {"evaluateRunsWhileWorkerTaskIsPending", evaluateRunsWhileWorkerTaskIsPending},
       {"timerCallbacksRunMicrotaskCheckpoints", timerCallbacksRunMicrotaskCheckpoints},
       {"throwingMicrotasksAreReportedAndRecover", throwingMicrotasksAreReportedAndRecover},
       {"throwingTimerCallbacksAreReportedAndRecover", throwingTimerCallbacksAreReportedAndRecover},

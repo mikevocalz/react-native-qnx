@@ -137,11 +137,16 @@ bool ReactRoot::hardwareBack() {
     qWarning("rnqnx embed: back press failed: %s", qUtf8Printable(host.lastError()));
     return false;
   }
+  // evaluate() ran the listeners before it returned, so the answer is set.
+  // Reading it also clears it: an answer is never read twice, and a press
+  // whose script did not run reads false rather than an earlier press's true.
   bool handled = false;
   host.runOnJsThread([&host, &handled] {
     auto& runtime = host.runtime();
-    const auto value = runtime.global().getProperty(runtime, "__rnqnxBackHandled");
+    auto global = runtime.global();
+    const auto value = global.getProperty(runtime, "__rnqnxBackHandled");
     handled = value.isBool() && value.getBool();
+    global.setProperty(runtime, "__rnqnxBackHandled", facebook::jsi::Value::undefined());
   });
   // The pop a listener started commits and mounts before the caller looks.
   Impl::settle(host);

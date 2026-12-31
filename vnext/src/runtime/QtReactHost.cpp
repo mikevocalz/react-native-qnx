@@ -84,10 +84,12 @@
 #include <map>
 #include <stdexcept>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdio>
 #include <mutex>
 #include <optional>
+#include <thread>
 #include <type_traits>
 #include <exception>
 #include <utility>
@@ -852,6 +854,60 @@ class QtReactHost::Impl {
             }));
   }
 
+  /// One evaluate() script and what running it left. Shared with the
+  /// scheduler task, which may outlive the call that queued it. Only the
+  /// owner thread reads or writes it: the task runs there, inline or from an
+  /// event posted there, so no field needs to be atomic.
+  struct ScriptTask {
+    std::shared_ptr<const facebook::jsi::Buffer> script;
+    std::string sourceUrl;
+    bool ran{false};
+    bool abandoned{false};
+    std::exception_ptr error;
+  };
+
+  /// How long evaluate() waits for a worker thread that has claimed the
+  /// event loop to post it. The worker posts right after it claims it, so
+  /// running out means the loop is not coming, not that JavaScript is slow.
+  static constexpr std::chrono::seconds kPendingLoopWait{2};
+
+  /// Owner thread, outside JavaScript. Runs `script` as a scheduler task and
+  /// returns once it has run, or with `ran` false if the event loop never
+  /// started (the task is then dropped, so it never runs after the call).
+  ///
+  /// scheduleWork runs the event loop inline only when no loop is pending.
+  /// When a worker thread scheduled work first (a CallInvoker completion, an
+  /// image load), the loop is claimed and posted to this thread, and
+  /// scheduleWork only queues the task. Delivering that post here runs the
+  /// loop, and with it the task, before this returns, in the order the
+  /// scheduler chooses. Calling executeNowOnTheSameThread instead would run
+  /// the task outside the queue, and with this host's inline executor any
+  /// task it scheduled would start a second loop nested inside it.
+  std::shared_ptr<ScriptTask> runScriptTask(
+      std::shared_ptr<const facebook::jsi::Buffer> script, std::string sourceUrl) {
+    auto task = std::make_shared<ScriptTask>();
+    task->script = std::move(script);
+    task->sourceUrl = std::move(sourceUrl);
+    runtimeScheduler->scheduleWork([task](facebook::jsi::Runtime& runtime) {
+      if (task->abandoned) return;
+      task->ran = true;
+      try {
+        runtime.evaluateJavaScript(task->script, task->sourceUrl);
+      } catch (...) {
+        task->error = std::current_exception();
+      }
+    });
+    const auto deadline = std::chrono::steady_clock::now() + kPendingLoopWait;
+    while (!task->ran) {
+      QCoreApplication::sendPostedEvents(ownerContext.get(), 0);
+      if (task->ran || std::chrono::steady_clock::now() >= deadline) break;
+      // The worker has claimed the loop and not posted it yet.
+      std::this_thread::yield();
+    }
+    if (!task->ran) task->abandoned = true;
+    return task;
+  }
+
   void runCallback(const std::function<void(facebook::jsi::Runtime&)>& callback) {
     ++runtimeExecutionDepth;
     struct Leave {
@@ -1397,9 +1453,10 @@ bool QtReactHost::evaluate(
 #endif
   // completeRoot schedules rendering for the end of an RN event-loop tick.
   // Evaluating directly in JSI bypasses that tick and can also re-enter React's
-  // task scheduling while it is still assigning a callback node. This host's
-  // executor is synchronous, so scheduling a task at an idle boundary preserves
-  // evaluate's synchronous contract while running microtasks and rendering.
+  // task scheduling while it is still assigning a callback node, so the script
+  // runs as an RN task, which gets the microtask checkpoint and rendering.
+  // scheduleWork runs that task before it returns only when the queue is
+  // empty and no event loop is pending; see runScriptTask for the other case.
   if (impl_->runtimeExecutionDepth != 0) {
     impl_->lastError = QStringLiteral("Cannot re-enter an active JavaScript task");
     return false;
@@ -1422,18 +1479,14 @@ bool QtReactHost::evaluate(
     }
   }
   try {
-    std::exception_ptr evaluationError;
     const auto previousTaskError = impl_->taskErrorSequence;
-    impl_->runtimeScheduler->scheduleWork(
-        [&](facebook::jsi::Runtime& runtime) {
-          try {
-            runtime.evaluateJavaScript(script, sourceUrl);
-          } catch (...) {
-            evaluationError = std::current_exception();
-          }
-        });
-    if (evaluationError) {
-      std::rethrow_exception(evaluationError);
+    const auto task = impl_->runScriptTask(std::move(script), std::move(sourceUrl));
+    if (!task->ran) {
+      impl_->lastError = QStringLiteral("The script did not run: the JavaScript event loop did not start");
+      return false;
+    }
+    if (task->error) {
+      std::rethrow_exception(task->error);
     }
     if (impl_->taskErrorSequence != previousTaskError) {
       // The script itself may succeed while its microtask checkpoint fails.
