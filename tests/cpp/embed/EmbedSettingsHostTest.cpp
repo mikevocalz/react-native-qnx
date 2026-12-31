@@ -265,9 +265,11 @@ int main(int argc, char** argv) {
     api.host_event(RNQNX_HOST_EVENT_SETTINGS, RNQNX_HOST_SETTINGS_WIFI, 0);
     wait(100);
     fake.state[RNQNX_HOST_SETTINGS_CELLULAR].insert("signalLevel", 2);
+    fake.state[RNQNX_HOST_SETTINGS_CELLULAR].insert("registration", "sim-locked");
     api.host_event(RNQNX_HOST_EVENT_SETTINGS, RNQNX_HOST_SETTINGS_CELLULAR, 0);
     check(passed(kEvent),
-          "a settings event reaches the listeners of its service only, and a removed listener hears no more");
+          "a settings event reaches the listeners of its service only, a removed listener hears no more, and a "
+          "SIM that asks for its PIN reads sim-locked");
 
     check(!fake.calledOffGuiThread, "every host call ran on the GUI thread");
     api.destroy(root);

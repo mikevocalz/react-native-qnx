@@ -251,8 +251,9 @@ enum {
    * "devices":[{"name":"", "detail":""}]} */
   RNQNX_HOST_SETTINGS_BLUETOOTH = 3,
   /* marathon.CellularStatus. {"isModemPresent":bool, "registration":"off"|
-   * "starting"|"no-sim"|"searching"|"registered"|"denied"|"paused" (the radio
-   * is resting to save power)|"failed" (the modem stopped on an error),
+   * "starting"|"no-sim"|"sim-locked" (the SIM asks for a PIN or PUK, which
+   * the host never sends)|"searching"|"registered"|"denied"|"paused" (the
+   * radio is resting to save power)|"failed" (the modem stopped on an error),
    * "signalLevel":0-4, "operatorName":"" (absent when unknown)} */
   RNQNX_HOST_SETTINGS_CELLULAR = 4
 };
