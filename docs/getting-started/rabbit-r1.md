@@ -1,5 +1,12 @@
 # Rabbit R1 on QNX · firmware bring-up
 
+> **React Native apps on the R1.** The R1 now runs QNX with Marathon's shell, and the shell mounts
+> React Native apps in its own process through `librnqnx-embed.so`. On 2026-12-30 a Settings app
+> opened and scrolled by touch and a Camera app saved a photo
+> ([PR #384](https://github.com/mikevocalz/react-native-qnx/pull/384)). To build an app for it,
+> follow [Marathon on the Rabbit R1](https://mikevocalz.github.io/react-native-qnx/docs/how-to/marathon-rabbit-r1).
+> The firmware notes below are the original bring-up investigation and are kept as a record.
+
 The first milestone is a QNX startup message from a physical R1. This host tool inspects Rabbit's v0.8.293 release and can compare it with a device tree supplied by its owner. No R1 has booted QNX in this investigation. The platform's Pi 400 and VM results apply to their respective targets.
 
 ## Marathon integration

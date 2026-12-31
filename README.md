@@ -34,9 +34,47 @@ ten passed, and the owner waived `cold-boot` because the Pi 400 cold boots were 
 The packages are not on npm yet; the CLI and templates run from a checkout of this repository. Expo
 Go does not run on QNX, and no stock Raspberry Pi 4 or Pi 5 (QSTI) result exists.
 
-[Rabbit R1 bring-up](docs/getting-started/rabbit-r1.md) tracks stock firmware findings and the first native boot milestone.
-The [Marathon device roadmap](https://github.com/mikevocalz/Marathon-Shell/pull/120) tracks proposed board support,
-lightweight profiles, companion devices and the [runtime boundary](https://github.com/mikevocalz/react-native-qnx/pull/354).
+## Runs on the Rabbit R1
+
+On the R1, Marathon's shell loads `librnqnx-embed.so` with `dlopen()` and mounts your React Native
+app in its own process, inside a Qt Quick item it owns. There is no separate window or process. The
+shell lends the app its photo store, camera, hardware controls and settings through a C table
+(`rnqnx_embed_host.h`).
+
+Proven on an R1 on 2026-12-30 (Marathon build `cb2b8b6f`,
+[PR #384](https://github.com/mikevocalz/react-native-qnx/pull/384)):
+
+- The shell loaded `librnqnx-embed.so` in its own process.
+- The Settings app, built with expo-router, opened and scrolled by touch.
+- The Camera app opened and saved a photo.
+
+Built and host-tested, not yet checked on the device: the live camera preview frame rate,
+hardware back from the side button, Photos albums and the cellular states.
+
+From a checkout with `pnpm install --frozen-lockfile` done, an app goes from nothing to a
+bytecode bundle the shell can mount in four commands:
+
+```bash
+node packages/react-native-qnx-cli/src/bin.mjs project create --project ../hello-r1 \
+  --app-id org.example.hello --name Hello --component-name HelloR1 --with-marathon
+cd ../hello-r1 && pnpm install
+pnpm bundle:marathon   # Metro, platform marathon -> build/marathon/app.bundle.js
+"$(node -p "require('path').join(require.resolve('hermes-compiler/package.json', {paths:[require.resolve('react-native/package.json')]}), '..', 'hermesc', process.platform === 'darwin' ? 'osx-bin' : 'linux64-bin', 'hermesc')")" \
+  -O -emit-binary -out build/marathon/HelloR1.hbc build/marathon/app.bundle.js
+```
+
+The compiler is the pinned `hermes-compiler` 260318099.0.9, which writes Hermes bytecode 99, the
+version the library reads. Pack `HelloR1.hbc` into the store with a manifest whose `reactNative`
+block names the bundle and the `HelloR1` component, then flash; Marathon-Shell documents both in
+`platforms/rabbit-r1/qnx/docs/RN-APPS.md`.
+
+The guide, [Marathon on the Rabbit R1](https://mikevocalz.github.io/react-native-qnx/docs/how-to/marathon-rabbit-r1),
+covers the host services (`MediaLibrary` with albums and favourites, `PhotoEditor`, `MediaInput`,
+the `MarathonCameraPreview` view, `ShellSettings`, Wi-Fi, Bluetooth and cellular status),
+hardware back through `BackHandler`, expo-router with `expo-router/js-stack`, building the library
+for QNX with `qcc`, the embed host tests and what to check when an app does not open.
+
+[Rabbit R1 bring-up](docs/getting-started/rabbit-r1.md) keeps the stock firmware findings.
 
 ## Quick start (host preview)
 
@@ -147,6 +185,9 @@ Reanimated, Gesture Handler, Qt SVG and RNSVG on.
 - Target: a Raspberry Pi 400 on a custom BCM2711 QNX 8.0.5 image, or a stock Pi 4 or Pi 5 on QSTI
   0.5.0 build 50 (no results recorded for the stock images). Qt for the target is built from open
   source ([ADR-0013](docs/adr/0013-open-source-qt.md)).
+- Rabbit R1: apps run inside Marathon's shell through `librnqnx-embed.so`, built for QNX
+  aarch64le with `-DRNQNX_BUILD_EMBED=ON -DRNQNX_EMBED_R1_PROFILE=ON` against the image's Qt
+  6.12.0 ([guide](https://mikevocalz.github.io/react-native-qnx/docs/how-to/marathon-rabbit-r1)).
 
 ## Expo and the prebuilt runner
 
@@ -198,7 +239,8 @@ Read the [architecture decisions](docs/adr/index.md) and the
 
 - `cold-boot` is waived, not passed: v1 makes no claim about repeatable cold boot until 20 cycles
   are captured on the Pi 400 ([gate record](docs/releases/v1-readiness.md)).
-- Every device result comes from one Pi 400. Stock Pi 4 and Pi 5 (QSTI) are unproven.
+- Every component result comes from one Pi 400. Stock Pi 4 and Pi 5 (QSTI) are unproven. The R1
+  results are the three owner checks listed under [Runs on the Rabbit R1](#runs-on-the-rabbit-r1).
 - `View`, `Text` and `TextInput` are `partial`: non-uniform borders collapse to the top edge,
   `transformOrigin`, skew, perspective and matrix transforms are not applied, children are not
   clipped to rounded corners, the optional Qt accessibility bridge has no QNX screen reader, inline views in

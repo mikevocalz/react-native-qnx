@@ -7,6 +7,12 @@ when package manifests and independent release units are created.
 
 ### Added
 
+- Docs: "Marathon on the Rabbit R1" (docs-site how-to and a README section)
+  takes an app from `project create --with-marathon` to a Hermes bytecode 99
+  bundle the R1 shell mounts through `librnqnx-embed.so`, and covers the host
+  services, hardware back, expo-router with `expo-router/js-stack`, the QNX
+  library build, the embed host tests and troubleshooting.
+
 - `rnqnx run desktop` previews an app in a window on a Mac or Linux computer,
   with Fast Refresh and without the QNX SDP or a board. It downloads the host
   runner published for the app's React Native version, checks it and starts
