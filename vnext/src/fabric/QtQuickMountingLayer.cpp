@@ -172,6 +172,7 @@ MountError QtQuickMountingLayer::create(
 
   MountedItem mounted{item, true};
   mounted.genericView = componentName == QStringLiteral("View");
+  mounted.drawsBorder = item->metaObject()->indexOfProperty("borderWidth") >= 0;
 #if RNQNX_ENABLE_ACCESSIBILITY_BRIDGE
   mounted.accessibilityHost = accessibilityHostFor(componentName);
 #endif
@@ -396,7 +397,9 @@ void QtQuickMountingLayer::applyBorderEdges(MountedItem& mounted, const ViewStyl
   if (mounted.borderEdges == nullptr) {
     mounted.borderEdges = new views::QtBorderEdgesItem(*mounted.item);
     // Over the QML background, under every mounted child. Children inserted
-    // later are appended above it (insert()).
+    // later are appended above it (insert()). An item with no React children
+    // (a TextInput) gets it above its own QML content; Yoga insets that
+    // content by the border widths, so the edges do not cover it.
     const QList<QQuickItem*> children = mountedChildren(mounted.item);
     if (!children.isEmpty()) {
       mounted.borderEdges->stackBefore(children.first());
@@ -427,13 +430,14 @@ MountError QtQuickMountingLayer::updateStyle(Tag tag, const ViewStyle& style) {
   if (style.hasBackgroundColor) {
     item->setProperty("backgroundColor", QColor::fromRgba(style.backgroundColor));
   }
-  // A generic View whose border edges differ draws them with its own item and
-  // keeps the Rectangle's border at zero. A partial update (the native-driver
-  // animation path) carries no per-edge border, so it leaves that alone.
+  // An item whose QML draws a uniform border (View, TextInput) draws differing
+  // edges with its own item instead and keeps the Rectangle's border at zero.
+  // A partial update (the native-driver animation path) carries no per-edge
+  // border, so it leaves that alone.
   const bool partialUpdate = !style.carriesAccessibility;
   const bool keepPerEdgeBorder = partialUpdate && mounted->borderEdges != nullptr;
   const bool perEdgeBorder = keepPerEdgeBorder ||
-      (mounted->genericView && (!style.borderWidthIsUniform || !style.borderColorIsUniform));
+      (mounted->drawsBorder && (!style.borderWidthIsUniform || !style.borderColorIsUniform));
   if (!keepPerEdgeBorder) {
     applyBorderEdges(*mounted, style, perEdgeBorder);
   }
