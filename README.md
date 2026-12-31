@@ -70,7 +70,8 @@ block names the bundle and the `HelloR1` component, then flash; Marathon-Shell d
 
 The guide, [Marathon on the Rabbit R1](https://mikevocalz.github.io/react-native-qnx/docs/how-to/marathon-rabbit-r1),
 covers the host services (`MediaLibrary` with albums and favourites, `PhotoEditor`, `MediaInput`,
-the `MarathonCameraPreview` view, `ShellSettings`, Wi-Fi, Bluetooth and cellular status),
+the `MarathonCameraPreview` view, `ShellSettings`, Wi-Fi, Bluetooth, cellular status and
+`CalendarStore`),
 hardware back through `BackHandler`, expo-router with `expo-router/js-stack`, building the library
 for QNX with `qcc`, the embed host tests and what to check when an app does not open.
 

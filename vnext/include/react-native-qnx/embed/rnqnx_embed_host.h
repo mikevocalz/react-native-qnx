@@ -5,7 +5,8 @@
  * library turns them into the Nitro objects the apps call
  * (marathon.MediaLibrary, marathon.PhotoEditor, marathon.MediaInput,
  * marathon.R1CameraStatus, camera.CameraFactory, marathon.ShellSettings,
- * marathon.WifiSettings, marathon.BluetoothSettings, marathon.CellularStatus).
+ * marathon.WifiSettings, marathon.BluetoothSettings, marathon.CellularStatus,
+ * marathon.CalendarStore).
  *
  * The host stays the only owner of the camera and the only writer of the
  * photo store. The library never opens either: every read, write and capture
@@ -255,15 +256,29 @@ enum {
    * the host never sends)|"searching"|"registered"|"denied"|"paused" (the
    * radio is resting to save power)|"failed" (the modem stopped on an error),
    * "signalLevel":0-4, "operatorName":"" (absent when unknown)} */
-  RNQNX_HOST_SETTINGS_CELLULAR = 4
+  RNQNX_HOST_SETTINGS_CELLULAR = 4,
+  /* marathon.CalendarStore. {"document":"" (the text the app last saved,
+   * "" before its first save), "isStoragePersistent":bool, "shellEvents":
+   * [{"date":"YYYY-MM-DD", "title":""}] (events saved by the shell's own
+   * Calendar page, for the app to copy once), "imports":[{"id":n,
+   * "origin":"browser"|"code", "name":"", "text":""}] (iCalendar files the
+   * shell received for Calendar, oldest first, at most 4, each at most
+   * 1048576 bytes, kept until the app takes them), "canScanCodes":bool} */
+  RNQNX_HOST_SETTINGS_CALENDAR = 5
 };
 
 enum {
   /* Shell. args: any of clockFormat, brightnessStep, volumePercent,
    * isWheelReversed, lockDelay, as in the snapshot. Applies and saves them.
+   * Calendar. args: either or both of "document":"" (at most 1048576 bytes
+   * of UTF-8) and "reminders":[{"atMs":n, "title":"", "detail":""}] (at
+   * most 64, titles and details at most 200 characters; they replace the
+   * reminders the host raises). Saves both or neither.
    * RNQNX_HOST_NOT_SAVED, RNQNX_HOST_OUT_OF_RANGE. */
   RNQNX_HOST_SETTINGS_COMMAND_UPDATE = 1,
-  /* Wi-Fi and Bluetooth. RNQNX_HOST_RADIO_OFF, RNQNX_HOST_BUSY. */
+  /* Wi-Fi and Bluetooth. RNQNX_HOST_RADIO_OFF, RNQNX_HOST_BUSY.
+   * Calendar. Opens the shell's code scanner; a calendar it reads arrives
+   * in "imports". RNQNX_HOST_UNREACHABLE when canScanCodes is false. */
   RNQNX_HOST_SETTINGS_COMMAND_SCAN = 2,
   /* Wi-Fi and Bluetooth. Gives the radio back; the last results stay. */
   RNQNX_HOST_SETTINGS_COMMAND_SCAN_RELEASE = 3,
@@ -272,7 +287,10 @@ enum {
    * id that is not in the current scan. */
   RNQNX_HOST_SETTINGS_COMMAND_JOIN = 4,
   /* Wi-Fi. */
-  RNQNX_HOST_SETTINGS_COMMAND_JOIN_CANCEL = 5
+  RNQNX_HOST_SETTINGS_COMMAND_JOIN_CANCEL = 5,
+  /* Calendar. args: {"importId":n}. Drops one entry of "imports" once the
+   * app has read it. RNQNX_HOST_MISSING for an id that is not there. */
+  RNQNX_HOST_SETTINGS_COMMAND_TAKE_IMPORT = 6
 };
 
 enum {

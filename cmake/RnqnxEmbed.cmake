@@ -138,9 +138,9 @@ endfunction()
 # `marathon`: MediaLibrary, PhotoEditor, MediaInput, R1CameraStatus),
 # MarathonCamera (`camera`: the part of VisionCamera's CameraFactory the host
 # backs) and MarathonSettings (`marathon`: ShellSettings, WifiSettings,
-# BluetoothSettings, CellularStatus). One nitro.json names one namespace,
-# hence a package for `camera`; the settings are a package of their own so
-# the media apps' specs do not change with them. MarathonMedia and
+# BluetoothSettings, CellularStatus, CalendarStore). One nitro.json names
+# one namespace, hence a package for `camera`; the settings are a package of
+# their own so the media apps' specs do not change with them. MarathonMedia and
 # MarathonSettings share a namespace, so no type name may appear in both.
 # Their specs are in native/embed-host-services and their code in
 # vnext/src/embed/host.
@@ -185,6 +185,7 @@ function(rnqnx_add_embed_host_services)
     CONFIG "${specs}/settings/qnx-nitro.json"
     SOURCES
       "${code}/settings/HostSettings.cpp"
+      "${code}/settings/HybridCalendarStore.cpp"
       "${code}/settings/HybridBluetoothSettings.cpp"
       "${code}/settings/HybridCellularStatus.cpp"
       "${code}/settings/HybridShellSettings.cpp"

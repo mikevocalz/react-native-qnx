@@ -7,6 +7,10 @@
       "className": "HybridBluetoothSettings",
       "include": "HybridBluetoothSettings.hpp"
     },
-    "CellularStatus": { "className": "HybridCellularStatus", "include": "HybridCellularStatus.hpp" }
+    "CellularStatus": {
+      "className": "HybridCellularStatus",
+      "include": "HybridCellularStatus.hpp"
+    },
+    "CalendarStore": { "className": "HybridCalendarStore", "include": "HybridCalendarStore.hpp" }
   }
 }
