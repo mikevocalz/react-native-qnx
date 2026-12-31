@@ -2,7 +2,7 @@
   "name": "rnqnx-embed-marathon-settings",
   "version": "0.1.0",
   "private": true,
-  "description": "Nitro specs for the shell, Wi-Fi, Bluetooth and cellular settings that librnqnx-embed backs with its host's services.",
+  "description": "Nitro specs for the shell, Wi-Fi, Bluetooth and cellular settings and the calendar store that librnqnx-embed backs with its host's services.",
   "source": "src/index",
   "imports": {
     "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"

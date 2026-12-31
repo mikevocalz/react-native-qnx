@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace rnqnx::embedhost {
@@ -39,7 +40,9 @@ std::runtime_error serviceError(const SettingsService& service, std::string_view
   return codedError(full, detail);
 }
 
-std::runtime_error refusal(const SettingsService& service, int result) {
+}  // namespace
+
+std::runtime_error settingsRefusal(const SettingsService& service, int result) {
   switch (result) {
     case RNQNX_HOST_NOT_SAVED:
       return codedError("settings/not-saved", "the host could not save the setting; the old value still holds");
@@ -58,8 +61,6 @@ std::runtime_error refusal(const SettingsService& service, int result) {
   }
 }
 
-}  // namespace
-
 void requireSettings(const SettingsService& service) {
   char probe[1] = {0};
   // The probe is too small for any answer; only the result matters.
@@ -76,7 +77,10 @@ QJsonObject readSettings(const SettingsService& service) {
   if (!canRead()) throw serviceError(service, "unreachable", "the host shares no settings");
   std::vector<char> json(1024);
   // The state can grow between two calls, so a second answer may not fit
-  // either. Four rounds is far more than a consistent host needs.
+  // either. Four rounds is far more than a consistent host needs. The second
+  // round asks for exactly the length the host reported, so the only bound
+  // is the int it reports it in: a calendar snapshot of a 1 MiB document and
+  // four 1 MiB imports, escaped, is about 7 MB and fits in one more round.
   for (int round = 0; round < 4; ++round) {
     const int length = table().settings_read(table().context, service.id, json.data(), json.size());
     if (length == RNQNX_HOST_UNREACHABLE) throw serviceError(service, "unreachable", "the host has no such service");
@@ -95,14 +99,19 @@ QJsonObject readSettings(const SettingsService& service) {
   throw serviceError(service, "failed", "the host's answer kept outgrowing the buffer it asked for");
 }
 
-void callSettings(const SettingsService& service, std::uint32_t command, QJsonObject args) {
+int sendSettings(const SettingsService& service, std::uint32_t command, QJsonObject args) {
   if (!canCall()) throw serviceError(service, "unreachable", "the host takes no settings commands");
   QByteArray text = QJsonDocument(args).toJson(QJsonDocument::Compact);
   // Drop the object's own copy of the values before the host runs.
   args = QJsonObject();
   const int result = table().settings_call(table().context, service.id, command, text.constData());
   text.fill('\0');
-  if (result != RNQNX_HOST_OK) throw refusal(service, result);
+  return result;
+}
+
+void callSettings(const SettingsService& service, std::uint32_t command, QJsonObject args) {
+  const int result = sendSettings(service, command, std::move(args));
+  if (result != RNQNX_HOST_OK) throw settingsRefusal(service, result);
 }
 
 }  // namespace rnqnx::embedhost

@@ -7,6 +7,7 @@
 #include <QJsonObject>
 
 #include <cstdint>
+#include <stdexcept>
 #include <string_view>
 
 namespace rnqnx::embedhost {
@@ -25,6 +26,7 @@ inline constexpr SettingsService kWifiSettings{RNQNX_HOST_SETTINGS_WIFI, "wifi",
 inline constexpr SettingsService kBluetoothSettings{RNQNX_HOST_SETTINGS_BLUETOOTH, "bluetooth",
                                                     "Bluetooth settings"};
 inline constexpr SettingsService kCellularStatus{RNQNX_HOST_SETTINGS_CELLULAR, "cellular", "cellular status"};
+inline constexpr SettingsService kCalendarStore{RNQNX_HOST_SETTINGS_CALENDAR, "calendar", "calendar store"};
 
 /// Throws `<code>/unavailable` unless the host shares `service`: its table
 /// reaches settings_read, the member is set, and the host does not answer
@@ -38,7 +40,16 @@ void requireSettings(const SettingsService& service);
 QJsonObject readSettings(const SettingsService& service);
 
 /// Runs one RNQNX_HOST_SETTINGS_COMMAND_* with `args` as its JSON object and
-/// throws the service's code for a refusal. `args` can hold a passphrase: the
+/// returns the host's result. Throws `<code>/unreachable` when the host takes
+/// no settings commands. `args` is handled as callSettings() handles it.
+int sendSettings(const SettingsService& service, std::uint32_t command, QJsonObject args = {});
+
+/// The error a command of `service` throws for the host's `result`:
+/// `settings/not-saved`, `settings/out-of-range` or a code of the service.
+std::runtime_error settingsRefusal(const SettingsService& service, int result);
+
+/// Runs one RNQNX_HOST_SETTINGS_COMMAND_* with `args` as its JSON object and
+/// throws settingsRefusal() for a refusal. `args` can hold a passphrase: the
 /// text handed to the host is overwritten and the object dropped before this
 /// returns, and neither appears in a log or a message.
 void callSettings(const SettingsService& service, std::uint32_t command, QJsonObject args = {});
