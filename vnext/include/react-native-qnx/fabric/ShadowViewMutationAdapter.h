@@ -39,7 +39,6 @@ class QtAccessibilityActivation;
 class QtImageBridge;
 class QtScrollEventThrottle;
 class QtScrollSnap;
-class QtScrollStateSync;
 struct ContentPositionAnchor;
 class QtSwitchBridge;
 class QtSvgBridge;
@@ -142,8 +141,6 @@ class ShadowViewMutationAdapter {
   /// Connects a scrollable item's position changes to its shadow view's
   /// ScrollViewEventEmitter, so `onScroll` reaches JavaScript.
   void connectScrollEvents(const facebook::react::ShadowView& view);
-  /// Hands the ScrollView's newest state to its QtScrollStateSync.
-  void applyScrollState(const facebook::react::ShadowView& view);
   void applyScrollEventThrottle(const facebook::react::ShadowView& view);
   void applyScrollBehavior(const facebook::react::ShadowView& view);
   void applyScrollPosition(const facebook::react::ShadowView& view);
@@ -168,13 +165,10 @@ class ShadowViewMutationAdapter {
 #endif
   QHash<QString, QString> componentTypes_;
   /// Tags whose scroll signals are already connected, so a second Update does
-  /// not attach a duplicate handler. Cleared when the view is deleted.
+  /// not attach a duplicate handler.
   QSet<Tag> scrollConnected_;
   /// Each ScrollView's onScroll rate limiter, so prop updates can change it.
   QHash<Tag, QPointer<QtScrollEventThrottle>> scrollThrottles_;
-  /// Each ScrollView's writer of `ScrollViewState::contentOffset`. Shared with
-  /// the limiter on the Flickable that calls it.
-  QHash<Tag, std::shared_ptr<QtScrollStateSync>> scrollStates_;
   /// Each ScrollView's movement props (scrollEnabled, direction, snapping).
   QHash<Tag, QPointer<QtScrollSnap>> scrollSnaps_;
   /// Per ScrollView: the initial contentOffset still to reach and the
