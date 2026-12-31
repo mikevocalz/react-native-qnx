@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 #include "react-native-qnx/views/QtBorderEdges.h"
 
-#include <QLineF>
 #include <QPainter>
 #include <QPolygonF>
 #include <QRectF>
 
 #include <algorithm>
+#include <limits>
 
 namespace rnqnx::views {
 namespace {
@@ -61,6 +61,30 @@ QPainterPath roundedRect(const QRectF& rect, const CornerRadii& radii) {
   return path;
 }
 
+// The radii scaled down together until adjacent corners fit along each side,
+// the rule CSS uses. React Native's ensureNoOverlap already does this for
+// View props; this keeps the helper safe for any caller.
+std::array<qreal, 4> clampedRadii(const BorderEdges& border, const QSizeF& size) {
+  std::array<qreal, 4> radii{};
+  for (std::size_t corner = 0; corner < 4; ++corner) {
+    radii[corner] = std::max<qreal>(0.0, border.radii[corner]);
+  }
+  qreal scale = 1.0;
+  const auto fit = [&scale](qreal side, qreal a, qreal b) {
+    if (a + b > side) {
+      scale = std::min(scale, side / (a + b));
+    }
+  };
+  fit(size.width(), radii[TopLeft], radii[TopRight]);
+  fit(size.width(), radii[BottomLeft], radii[BottomRight]);
+  fit(size.height(), radii[TopLeft], radii[BottomLeft]);
+  fit(size.height(), radii[TopRight], radii[BottomRight]);
+  for (auto& radius : radii) {
+    radius *= scale;
+  }
+  return radii;
+}
+
 // The outer outline minus the inner one. The inner radii shrink by the
 // adjacent edge widths, as in CSS, so a thick edge keeps a sharper inner
 // corner.
@@ -71,10 +95,10 @@ QPainterPath borderRing(const BorderEdges& border, const QSizeF& size) {
   const qreal left = widthOf(border, BorderEdge::Left);
   const QRectF outer(QPointF(0, 0), size);
 
+  const std::array<qreal, 4> radii = clampedRadii(border, size);
   CornerRadii outerRadii;
   for (std::size_t corner = 0; corner < 4; ++corner) {
-    const qreal radius = std::max<qreal>(0.0, border.radii[corner]);
-    outerRadii[corner] = QSizeF(radius, radius);
+    outerRadii[corner] = QSizeF(radii[corner], radii[corner]);
   }
   QPainterPath ring = roundedRect(outer, outerRadii);
 
@@ -128,15 +152,22 @@ QPointF splitPoint(const BorderEdges& border, const QSizeF& size, Corner corner)
       break;
   }
 
+  // Walk on along the ray until it meets either centre line. Staying on the
+  // ray keeps the split through the inner corner on boxes that are not
+  // square. Without a radius the ring ends at the inner corner, so the split
+  // stops there.
   QPointF point = inner;
-  const QLineF ray(outer, inner);
-  if (ray.length() > 0 && border.radii[corner] > 0) {
-    point = inner + (inner - outer) / ray.length() * (w + h);
+  const QPointF direction = inner - outer;
+  if (border.radii[corner] > 0 && (direction.x() != 0 || direction.y() != 0)) {
+    qreal t = std::numeric_limits<qreal>::max();
+    if (direction.x() != 0) {
+      t = std::min(t, std::max<qreal>(0.0, (midX - inner.x()) / direction.x()));
+    }
+    if (direction.y() != 0) {
+      t = std::min(t, std::max<qreal>(0.0, (midY - inner.y()) / direction.y()));
+    }
+    point = inner + direction * t;
   }
-  const bool leftHalf = corner == TopLeft || corner == BottomLeft;
-  const bool topHalf = corner == TopLeft || corner == TopRight;
-  point.setX(leftHalf ? std::min(point.x(), std::max(midX, inner.x())) : std::max(point.x(), std::min(midX, inner.x())));
-  point.setY(topHalf ? std::min(point.y(), std::max(midY, inner.y())) : std::max(point.y(), std::min(midY, inner.y())));
   return point;
 }
 
