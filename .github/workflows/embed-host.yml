@@ -63,11 +63,13 @@ jobs:
             -DRNQNX_BUILD_EMBED=ON -DRNQNX_EMBED_R1_PROFILE=ON \
             -DCMAKE_INSTALL_PREFIX="$PWD/build/embed-r1-install"
       - name: Build the library and the embed host test
-        run: cmake --build build/embed-r1 --target rnqnx_embed rnqnx_embed_host_test rnqnx_playground_host
+        run: cmake --build build/embed-r1 --target rnqnx_embed rnqnx_embed_host_test rnqnx_playground_host image_provider_id_host_test
       - name: Save the compiler cache
         uses: ./.github/actions/ccache-save
       - name: Mount, tap, resize and remount through dlopen
         run: ctest --test-dir build/embed-r1 -R '^rnqnx_embed_host_test$' --output-on-failure
+      - name: Building the embed library leaves the standalone image provider id alone
+        run: ctest --test-dir build/embed-r1 -R '^image_provider_id_host_test$' --output-on-failure
       - name: Qt modules and QML imports are on the R1 image
         run: scripts/ci/check-embed-qt-modules.sh build/embed-r1/lib/librnqnx-embed.so
       - name: Only the C entry points and the C++ API are exported

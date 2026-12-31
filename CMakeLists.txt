@@ -708,6 +708,25 @@ else()
           TIMEOUT 60
         )
 
+        # The data: URI image provider keeps its "rnqnx" id in every binary
+        # but librnqnx-embed, including builds with RNQNX_BUILD_EMBED=ON.
+        add_executable(image_provider_id_host_test
+          tests/cpp/ImageProviderIdHostTest.cpp
+        )
+        target_link_libraries(image_provider_id_host_test
+          PRIVATE rnqnx_fabric_adapter)
+        rnqnx_enable_strict_warnings(image_provider_id_host_test)
+        set_target_properties(image_provider_id_host_test PROPERTIES
+          RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        )
+        add_test(NAME image_provider_id_host_test
+          COMMAND $<TARGET_FILE:image_provider_id_host_test>
+                  -platform offscreen)
+        set_tests_properties(image_provider_id_host_test PROPERTIES
+          PASS_REGULAR_EXPRESSION "RNQNX_IMAGE_PROVIDER_ID_OK"
+          TIMEOUT 60
+        )
+
 
         # The full pipeline: a real ShadowTree commit, React Native's differ,
         # MountingCoordinator, the adapter, and Yoga's geometry on Qt items.
