@@ -639,7 +639,46 @@ function InputProbeApp() {
   );
 }
 
+/**
+ * A 200-high ScrollView whose first child is a sticky header (30 high, red)
+ * above thirty 50-high rows. It starts at contentOffset y=40. The host test
+ * moves it with scrollTo, with a new contentOffset prop and by setting the
+ * Flickable's contentY, and reads where the header sits after each move.
+ */
+function StickyScrollApp() {
+  const [offsetY, setOffsetY] = React.useState(40);
+  const scrollRef = React.useRef(null);
+  React.useEffect(() => {
+    globalThis.__stickyScrollTo = (y) => scrollRef.current.scrollTo({ x: 0, y, animated: false });
+    globalThis.__stickySetContentOffset = (y) => setOffsetY(y);
+  }, []);
+  const rows = [];
+  for (let i = 0; i < 30; ++i) {
+    rows.push(
+      React.createElement(View, {
+        key: 'row' + i,
+        style: { height: 50, backgroundColor: i % 2 === 0 ? '#204060' : '#406080' },
+      })
+    );
+  }
+  return React.createElement(
+    ScrollView,
+    {
+      ref: scrollRef,
+      style: { width: 320, height: 200 },
+      contentOffset: { x: 0, y: offsetY },
+      stickyHeaderIndices: [0],
+    },
+    React.createElement(View, {
+      key: 'header',
+      style: { height: 30, backgroundColor: '#ff0000' },
+    }),
+    rows
+  );
+}
+
 AppRegistry.registerComponent('RNQnxPlayground', () => PlaygroundApp);
+AppRegistry.registerComponent('RNQnxStickyScroll', () => StickyScrollApp);
 AppRegistry.registerComponent('RNQnxInputProbe', () => InputProbeApp);
 AppRegistry.registerComponent('RNQnxViewLayout', () => ViewLayoutApp);
 AppRegistry.registerComponent('RNQnxTransform', () => TransformApp);

@@ -2034,6 +2034,112 @@ void scrollEventsReachJavaScript() {
   EXPECT(momentumEnd.getNumber() >= 1.0);
 }
 
+/// A sticky header stays at the top of its ScrollView however the offset moves.
+///
+/// React Native pins a `stickyHeaderIndices` child with a `translateY` that
+/// follows the ScrollView's offset through Animated's `onScroll` mapping. Every
+/// way the offset changes must move the header: the initial `contentOffset`,
+/// `scrollTo`, a new `contentOffset` prop, and the Flickable moving on its own
+/// (a drag, a flick, or a host setting `contentY`). The header is 30 high at
+/// content y=0, so pinned means its top maps to the Flickable's top.
+void stickyHeaderFollowsEveryScrollChange() {
+  Fixture fixture;
+  fixture.host().installTurboModuleBinding();
+  fixture.host().installComponentProvider();
+  fixture.host().installPlatformConstants();
+  fixture.host().installTimers();
+
+  std::ifstream bundleFile(RNQNX_PLAYGROUND_BUNDLE_PATH);
+  const std::string bundle(
+      (std::istreambuf_iterator<char>(bundleFile)),
+      std::istreambuf_iterator<char>());
+  EXPECT(fixture.host().evaluate(bundle, "rnqnx-playground.bundle.js"));
+
+  fixture.window().setWidth(640);
+  fixture.window().setHeight(480);
+  fixture.window().show();
+  fixture.host().startSurface(kSurfaceId, "RNQnxStickyScroll", 640.0F, 480.0F);
+
+  // Pumps until `done` holds or two seconds pass. Animated steps once per
+  // frame and the sticky header commits its offset after a 64 ms debounce, so
+  // this waits on the condition, not on a pass count.
+  const auto pumpUntil = [&fixture](const std::function<bool()>& done) {
+    QElapsedTimer clock;
+    clock.start();
+    do {
+      fixture.host().runtime().drainMicrotasks();
+      fixture.host().pumpEvents();
+      if (done()) break;
+    } while (clock.elapsed() < 2000);
+    // A few more passes, so a header that moves late is not missed.
+    for (int i = 0; i < 20; ++i) {
+      fixture.host().runtime().drainMicrotasks();
+      fixture.host().pumpEvents();
+    }
+  };
+
+  QQuickItem* scroll = nullptr;
+  QQuickItem* header = nullptr;
+  pumpUntil([&]() {
+    if (fixture.rootChildCount() != 1) return false;
+    scroll = fixture.root().childItems().at(0);
+    auto* content = scroll->property("contentItem").value<QQuickItem*>();
+    if (content == nullptr) return false;
+    // ScrollView -> contentItem -> content container -> the header wrapper,
+    // which takes the 30-high style from the header child.
+    std::function<QQuickItem*(QQuickItem*)> find = [&find](QQuickItem* item) -> QQuickItem* {
+      for (QQuickItem* child : item->childItems()) {
+        if (std::abs(child->height() - 30.0) < 0.5) return child;
+        if (QQuickItem* found = find(child)) return found;
+      }
+      return nullptr;
+    };
+    header = find(content);
+    return header != nullptr &&
+           scroll->property("contentHeight").toDouble() > scroll->height();
+  });
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+  EXPECT(scroll != nullptr);
+  EXPECT(header != nullptr);
+  EXPECT_NEAR(scroll->height(), 200.0);
+
+  const auto headerTop = [&]() { return header->mapToItem(scroll, QPointF(0, 0)).y(); };
+  const auto expectPinned = [&](double contentY, const char* how) {
+    pumpUntil([&]() {
+      return std::abs(scroll->property("contentY").toDouble() - contentY) < 0.5 &&
+             std::abs(headerTop()) < 0.5;
+    });
+    const double actualY = scroll->property("contentY").toDouble();
+    if (std::abs(actualY - contentY) >= 0.5 || std::abs(headerTop()) >= 0.5) {
+      fail(how, __FILE__, __LINE__,
+           "contentY " + std::to_string(actualY) + " (want " + std::to_string(contentY) +
+               "), header top " + std::to_string(headerTop()) + " from the ScrollView top (want 0)");
+    }
+  };
+
+  expectPinned(40.0, "initial contentOffset pins the header");
+
+  auto& runtime = fixture.host().runtime();
+  const auto call = [&](const char* name, double y) {
+    runtime.global().getPropertyAsFunction(runtime, name).call(runtime, y);
+  };
+
+  call("__stickyScrollTo", 200.0);
+  expectPinned(200.0, "scrollTo pins the header");
+
+  call("__stickySetContentOffset", 300.0);
+  expectPinned(300.0, "a new contentOffset prop pins the header");
+
+  // A drag, a flick and a host all end in contentY changing on the Flickable.
+  scroll->setProperty("contentY", 120.0);
+  expectPinned(120.0, "the Flickable moving by itself pins the header");
+
+  call("__stickyScrollTo", 0.0);
+  expectPinned(0.0, "scrollTo back to the top leaves the header at its own place");
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+  EXPECT(fixture.host().javaScriptErrors().empty());
+}
+
 /// Depth-first search for the first shadow node of one component.
 std::shared_ptr<const ShadowNode> findShadowNode(
     const std::shared_ptr<const ShadowNode>& node,
@@ -3735,6 +3841,7 @@ int main(int argc, char** argv) {
       {"pointerEventsReachJavaScript", pointerEventsReachJavaScript},
       {"scrollEventsReachJavaScript", scrollEventsReachJavaScript},
       {"scrollOffsetReachesFabricState", scrollOffsetReachesFabricState},
+      {"stickyHeaderFollowsEveryScrollChange", stickyHeaderFollowsEveryScrollChange},
       {"recreatedScrollViewStillEmitsScroll", recreatedScrollViewStillEmitsScroll},
       {"scrollEventThrottleCoalescesAndFlushes", scrollEventThrottleCoalescesAndFlushes},
       {"scrollThrottleRetimesPendingChanges", scrollThrottleRetimesPendingChanges},
