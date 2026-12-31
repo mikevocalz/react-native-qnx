@@ -6,8 +6,9 @@
 // settle each fully visible cell must show the colour of the item that belongs
 // there (no blank and no stale cells), the mounted cell count must stay
 // bounded, and nothing may be logged or rejected. Frame intervals during the
-// fling are compared with the host list-1000 ceilings in
-// docs/releases/performance-budgets.json. Host evidence only, not QNX.
+// fling are checked the way docs/releases/performance-budgets.json checks the
+// host list-1000 workload: hostRunsPerCheck flings, median p95 against the
+// ceiling. Host evidence only, not QNX.
 #include "react-native-qnx/embed/CoreViewTypes.h"
 #include "react-native-qnx/fabric/QtQuickMountingLayer.h"
 #include "react-native-qnx/fabric/ShadowViewMutationAdapter.h"
@@ -54,13 +55,43 @@ std::string readFile(const char* path) {
   return file.readAll().toStdString();
 }
 
+#if defined(__SANITIZE_ADDRESS__)
+#define RNQNX_LEGEND_GRID_ASAN 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define RNQNX_LEGEND_GRID_ASAN 1
+#endif
+#endif
+
+// The host lane in performance-budgets.json is a Release-equivalent build. CI
+// runs this test only in Debug builds with AddressSanitizer
+// (RNQNX_ENABLE_HOST_SANITIZERS), where every frame costs more, so the lane's
+// p95 ceiling does not apply there.
+#if defined(NDEBUG) && !defined(RNQNX_LEGEND_GRID_ASAN)
+constexpr bool kHostLaneBuild = true;
+#else
+constexpr bool kHostLaneBuild = false;
+#endif
+
+// The p95 ceiling for Debug and AddressSanitizer builds, from the budget
+// file's ceilingRule (ceil(baseline.max * regressionFactor)). Baseline: the
+// single-fling p95 of all three variants in Debug + ASan CI runs, 10.0 to
+// 33.7 ms. macOS debug-sanitizers runs 52354345261, 52360156772, 52754103882,
+// 52786699205, 52873760954, 52883715270, 52904978470 and 52929113968 gave
+// LegendGrid4 19.8 to 29.1 ms, and one run reached 33.7 ms; Linux
+// host-renderer runs 52913557176, 52919126348, 52920860843, 52929114052 and
+// 52949510940 gave 16.7 to 21.7 ms. ceil(33.7 * 1.5) = 51.
+constexpr double kInstrumentedP95CeilingMs = 51.0;
+
 struct FrameBudget {
   double p95Ms;
   double maxMs;
+  int runs;
+  const char* lane;
 };
 
-/// The host lane's frame-interval ceilings for the list workload (p95 and
-/// max). Read from the budget file so this check moves with it.
+/// The list workload's frame-interval ceilings (p95 and max) and the number of
+/// runs a check takes. Read from the budget file so this check moves with it.
 FrameBudget frameBudget() {
   const auto json = QJsonDocument::fromJson(QByteArray::fromStdString(readFile(RNQNX_PERFORMANCE_BUDGETS_PATH)));
   const auto metrics = json.object()["workloads"].toObject()["list-1000"].toObject()["metrics"].toObject();
@@ -70,7 +101,16 @@ FrameBudget frameBudget() {
     require(value > 0, std::string("performance-budgets.json has no host ceiling for list-1000 ") + metric);
     return value;
   };
-  return {ceiling("frameIntervalP95Ms"), ceiling("frameIntervalMaxMs")};
+  const int runs = json.object()["method"].toObject()["hostRunsPerCheck"].toInt();
+  require(runs > 0, "performance-budgets.json has no method.hostRunsPerCheck");
+  if (kHostLaneBuild) return {ceiling("frameIntervalP95Ms"), ceiling("frameIntervalMaxMs"), runs, "host"};
+  return {kInstrumentedP95CeilingMs, ceiling("frameIntervalMaxMs"), runs, "Debug/ASan"};
+}
+
+/// Nearest-rank percentile, as performance-budgets.json defines it.
+double nearestRank(std::vector<double> values, double fraction) {
+  std::sort(values.begin(), values.end());
+  return values[static_cast<size_t>(std::ceil(fraction * values.size())) - 1];
 }
 
 struct Expected {
@@ -297,12 +337,9 @@ class Fixture {
       return ms > budget;
     }));
     worstMs_ = intervals_.empty() ? 0 : *std::max_element(intervals_.begin(), intervals_.end());
-    std::vector<double> sorted = intervals_;
-    std::sort(sorted.begin(), sorted.end());
-    // Nearest-rank, as docs/releases/performance-budgets.json defines it.
-    if (!sorted.empty()) p95Ms_ = sorted[static_cast<size_t>(std::ceil(0.95 * sorted.size())) - 1];
     frames_ = static_cast<int>(intervals_.size());
     require(frames_ >= 30, label("only " + std::to_string(frames_) + " frames during the fling"));
+    p95Ms_ = nearestRank(intervals_, 0.95);
     settle("after fling");
   }
 
@@ -356,23 +393,33 @@ void runVariant(const std::string& bundle, const char* component, int columns, b
   fixture.evaluate("__rnqnxLegendGrid.scrollToOffset(0);");
   fixture.settle("scrollToOffset(0)");
   require(fixture.contentY() < 1.0, fixture.label("scrollToOffset(0) did not reach the top"));
-  fixture.fling(budget.maxMs);
+  // The budget file's checkRule: hostRunsPerCheck runs, median against the
+  // ceiling. One fling's p95 is its fourth-worst frame of about 75, so a
+  // single run moves with whatever else the runner is doing.
+  std::vector<double> p95s;
+  for (int run = 1; run <= budget.runs; ++run) {
+    fixture.fling(budget.maxMs);
+    p95s.push_back(fixture.p95Ms_);
+    std::printf("RNQNX_LEGEND_GRID %s fling %d/%d frames=%d p95Ms=%.1f worstMs=%.1f pastMaxCeiling=%d (ceiling %.0f)\n",
+                component, run, budget.runs, fixture.frames_, fixture.p95Ms_, fixture.worstMs_, fixture.pastBudget_,
+                budget.maxMs);
+  }
+  const double medianP95 = nearestRank(p95s, 0.5);
   fixture.scrollToIndex(7777, "scrollToIndex(7777)");
   fixture.scrollToIndex(kCount - 1, "scrollToIndex(9999)");
   fixture.scrollToIndex(1234, "scrollToIndex(1234)");
   fixture.scrollToIndex(0, "scrollToIndex(0)");
   fixture.checkLogs();
-  std::printf("RNQNX_LEGEND_GRID %s columns=%d frames=%d p95Ms=%.1f (ceiling %.0f) worstMs=%.1f "
-              "pastMaxCeiling=%d (ceiling %.0f) maxCells=%d cellLimit=%d\n",
-              component, columns, fixture.frames_, fixture.p95Ms_, budget.p95Ms, fixture.worstMs_,
-              fixture.pastBudget_, budget.maxMs, fixture.maxCells_, fixture.cellLimit());
+  std::printf("RNQNX_LEGEND_GRID %s columns=%d medianP95Ms=%.1f of %d flings (%s ceiling %.0f) "
+              "maxCells=%d cellLimit=%d\n",
+              component, columns, medianP95, budget.runs, budget.lane, budget.p95Ms, fixture.maxCells_,
+              fixture.cellLimit());
   std::fflush(stdout);
-  // The budget file compares a p95 with its ceiling, so this does too. The
-  // frames past the max ceiling are reported, and p95 within its ceiling
-  // keeps them under 5 % of the fling.
-  require(fixture.p95Ms_ <= budget.p95Ms,
-          fixture.label("fling p95 frame interval " + std::to_string(fixture.p95Ms_) + " ms exceeds the " +
-                        std::to_string(static_cast<int>(budget.p95Ms)) + " ms ceiling"));
+  // The budget file compares the median p95 with its ceiling, so this does
+  // too. The frames past the max ceiling are reported per fling.
+  require(medianP95 <= budget.p95Ms,
+          fixture.label("median fling p95 frame interval " + std::to_string(medianP95) + " ms exceeds the " +
+                        budget.lane + " " + std::to_string(static_cast<int>(budget.p95Ms)) + " ms ceiling"));
 }
 
 }  // namespace
