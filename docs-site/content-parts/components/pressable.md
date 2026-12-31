@@ -33,7 +33,7 @@ The input lifecycle is behind a default-OFF CMake option. React Native 0.89.1 fo
 - `android_ripple`: no effect, see above.
 - `onHoverIn`, `onHoverOut`: never fire.
 - `hitSlop` cannot enlarge the area in which a press starts.
-- `pointerEvents` on ordinary views: the dispatcher reads `pointerEvents` only for SVG elements (`QtTouchDispatcher.cpp:154-160`) and `ExpoImageItem`. No evidence found that a `View` with `pointerEvents` none is skipped.
+- `pointerEvents` on ordinary views: the hit test honors `none`, `box-none` and `box-only` (`deepestItemAt`, `QtTouchDispatcher.cpp`), so a `Pressable` under such a view receives the press. Host-tested in `tests/cpp/QtReactHostHostTest.cpp` (`pointerEvents*`); not run on a device.
 - Gesture handler integration: the receipt states it does not implement RNGH or Worklets.
 
 ## Minimal example

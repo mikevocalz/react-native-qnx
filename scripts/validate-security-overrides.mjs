@@ -11,8 +11,9 @@ const expected = {
   '@expo/fingerprint>minimatch': '11.0.25',
   'cross-spawn@7': '7.1.1',
   'terser@5': '5.51.3',
-  'ws@7': '7.5.14',
-  'ws@8': '8.23.0',
+  '@expo/xcpretty>js-yaml': '4.3.3',
+  'ws@7': '7.5.16',
+  'ws@8': '8.23.4',
   'simple-plist>plist': '5.2.2',
 };
 for (const [name, version] of Object.entries(expected)) {

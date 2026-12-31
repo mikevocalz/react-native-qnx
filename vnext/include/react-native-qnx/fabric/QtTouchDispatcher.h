@@ -27,6 +27,12 @@ QT_END_NAMESPACE
 
 namespace rnqnx::fabric {
 
+/// Dynamic property the mutation adapter sets on a mounted item whose
+/// `ViewProps::pointerEvents` is not `auto`. The value is the
+/// `facebook::react::PointerEventsMode` as an int; an `auto` view has no such
+/// property. The hit test reads it.
+inline constexpr char kPointerEventsProperty[] = "rnqnxPointerEvents";
+
 /// Turns Qt pointer events into React Native touch events.
 ///
 /// React Native has no generic implementation of this: Android reads Choreographer

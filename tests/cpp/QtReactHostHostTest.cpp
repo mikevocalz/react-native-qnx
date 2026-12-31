@@ -1352,6 +1352,109 @@ void inputTransparentDecorationPreservesTouchTarget() {
       "decoration-shield.js"));
 }
 
+// A 160x80 overlay (702) with a 40x40 subview (703) covers a sibling of the
+// same size (701). `overlayPointerEvents` is a JavaScript literal for 702.
+void mountPointerEventsFixture(Fixture& fixture, const char* overlayPointerEvents) {
+  fixture.host().installComponentProvider();
+  fixture.enableTouch();
+  fixture.window().resize(640, 480);
+  fixture.window().show();
+  fixture.host().startEmptySurface(kSurfaceId, 640.0F, 480.0F);
+  const std::string script = R"JS(
+    globalThis.touchEvents = [];
+    var fabric = globalThis.nativeFabricUIManager;
+    fabric.registerEventHandler((instance, type, payload) => {
+      if (type.startsWith('topTouch')) touchEvents.push({type, payload});
+    });
+    var surfaceId = )JS" + std::to_string(kSurfaceId) + R"JS(;
+    var below = fabric.createNode(701, 'View', surfaceId,
+      {width: 160, height: 80, collapsable: false}, {});
+    var overlay = fabric.createNode(702, 'View', surfaceId,
+      {position: 'absolute', left: 0, top: 0, width: 160, height: 80,
+       collapsable: false, pointerEvents: )JS" + overlayPointerEvents + R"JS(}, {});
+    fabric.appendChild(overlay, fabric.createNode(703, 'View', surfaceId,
+      {width: 40, height: 40, collapsable: false}, {}));
+    globalThis.commitOverlay = () => {
+      const children = fabric.createChildSet();
+      fabric.appendChildToSet(children, below);
+      fabric.appendChildToSet(children, overlay);
+      fabric.completeRoot(surfaceId, children);
+    };
+    commitOverlay();
+  )JS";
+  EXPECT(fixture.host().evaluate(script, "pointer-events-fixture.js"));
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+  QQuickItem* overlay = fixture.layer().itemForTag(702);
+  QQuickItem* subview = fixture.layer().itemForTag(703);
+  EXPECT(fixture.layer().itemForTag(701) != nullptr);
+  EXPECT(overlay != nullptr);
+  EXPECT(subview != nullptr && subview->parentItem() == overlay);
+}
+
+// Presses and releases at `point` and checks which tag the touch reached.
+void expectTouchTarget(Fixture& fixture, QPointF point, int expectedTag) {
+  sendTouch(fixture, QEvent::TouchBegin, {QEventPoint(7, QEventPoint::Pressed, point, point)});
+  sendTouch(fixture, QEvent::TouchEnd, {QEventPoint(7, QEventPoint::Released, point, point)});
+  const std::string script = R"JS({
+    const reached = touchEvents.length ? touchEvents[0].payload.changedTouches[0].target : -1;
+    touchEvents.length = 0;
+    if (reached !== )JS" + std::to_string(expectedTag) + R"JS()
+      throw new Error('touch reached ' + reached + ', expected )JS" +
+      std::to_string(expectedTag) + R"JS(');
+  })JS";
+  EXPECT(fixture.host().evaluate(script, "pointer-events-target.js"));
+}
+
+constexpr QPointF kOnSubview(10, 10);
+constexpr QPointF kOffSubview(100, 60);
+
+void pointerEventsAutoOverlayTakesTheTouch() {
+  Fixture fixture(true);
+  mountPointerEventsFixture(fixture, "'auto'");
+  expectTouchTarget(fixture, kOffSubview, 702);
+  expectTouchTarget(fixture, kOnSubview, 703);
+}
+
+void pointerEventsNoneHidesViewAndSubviews() {
+  Fixture fixture(true);
+  mountPointerEventsFixture(fixture, "'none'");
+  expectTouchTarget(fixture, kOffSubview, 701);
+  expectTouchTarget(fixture, kOnSubview, 701);
+}
+
+void pointerEventsBoxNoneKeepsSubviewsOnly() {
+  Fixture fixture(true);
+  mountPointerEventsFixture(fixture, "'box-none'");
+  // An item the view's own QML type would create, such as a background
+  // Rectangle, stands for the view and must not take the touch either.
+  QQuickItem background(fixture.layer().itemForTag(702));
+  background.setSize(QSizeF(160, 80));
+  background.setZ(1);
+  expectTouchTarget(fixture, kOffSubview, 701);
+  expectTouchTarget(fixture, kOnSubview, 703);
+}
+
+void pointerEventsBoxOnlyHidesSubviews() {
+  Fixture fixture(true);
+  mountPointerEventsFixture(fixture, "'box-only'");
+  expectTouchTarget(fixture, kOffSubview, 702);
+  expectTouchTarget(fixture, kOnSubview, 702);
+}
+
+// React sends null for a prop that was removed.
+void pointerEventsResetsToAutoWhenThePropIsRemoved() {
+  Fixture fixture(true);
+  mountPointerEventsFixture(fixture, "'none'");
+  expectTouchTarget(fixture, kOffSubview, 701);
+  EXPECT(fixture.host().evaluate(
+      "overlay = fabric.cloneNodeWithNewProps(overlay, {pointerEvents: null}); commitOverlay();",
+      "pointer-events-removed.js"));
+  flushTouchEvents(fixture);
+  EXPECT(fixture.host().delegate().lastFailures().empty());
+  expectTouchTarget(fixture, kOffSubview, 702);
+  expectTouchTarget(fixture, kOnSubview, 703);
+}
+
 void touchReleaseUsesTerminalCoordinatesAndKeepsOtherContact() {
   Fixture fixture(true);
   mountTouchFixture(fixture);
@@ -3568,6 +3671,11 @@ int main(int argc, char** argv) {
       {"nativeControlShieldCannotBeBypassedByClaimedResponder", nativeControlShieldCannotBeBypassedByClaimedResponder},
       {"touchCancelEndsEveryContactAndAllowsIdReuse", touchCancelEndsEveryContactAndAllowsIdReuse},
       {"inputTransparentDecorationPreservesTouchTarget", inputTransparentDecorationPreservesTouchTarget},
+      {"pointerEventsAutoOverlayTakesTheTouch", pointerEventsAutoOverlayTakesTheTouch},
+      {"pointerEventsNoneHidesViewAndSubviews", pointerEventsNoneHidesViewAndSubviews},
+      {"pointerEventsBoxNoneKeepsSubviewsOnly", pointerEventsBoxNoneKeepsSubviewsOnly},
+      {"pointerEventsBoxOnlyHidesSubviews", pointerEventsBoxOnlyHidesSubviews},
+      {"pointerEventsResetsToAutoWhenThePropIsRemoved", pointerEventsResetsToAutoWhenThePropIsRemoved},
       {"touchReleaseUsesTerminalCoordinatesAndKeepsOtherContact", touchReleaseUsesTerminalCoordinatesAndKeepsOtherContact},
       {"forgettingTouchTargetCancelsAndClearsResponder", forgettingTouchTargetCancelsAndClearsResponder},
       {"windowDeactivationCancelsTouchStream", windowDeactivationCancelsTouchStream},
