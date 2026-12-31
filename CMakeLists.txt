@@ -277,6 +277,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/dependencies/ReactNativeRenderer.cmake)
     rnqnx_add_fabric_adapter_target()
     rnqnx_add_react_host_target()
+    # librnqnx-embed for a QNX shell that mounts apps in its own window.
+    rnqnx_add_embed_target()
 
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/RnqnxInputLifecycle.cmake)
     rnqnx_add_input_lifecycle_probe()

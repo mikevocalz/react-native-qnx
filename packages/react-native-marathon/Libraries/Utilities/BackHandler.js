@@ -69,5 +69,10 @@ RCTDeviceEventEmitter.addListener('hardwareBackPress', () => {
   BackHandler._emitBackPress();
 });
 
+// A host that mounts the app inside its own window (librnqnx-embed) has no
+// Back key to send. It calls this and reads the answer: false means no
+// listener took the press, and the host backs out of the app itself.
+globalThis.__rnqnxHardwareBack = () => BackHandler._emitBackPress();
+
 module.exports = BackHandler;
 module.exports.default = BackHandler;

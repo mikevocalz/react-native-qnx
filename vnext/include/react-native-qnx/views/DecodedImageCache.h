@@ -74,6 +74,12 @@ class DecodedImageCache {
       trimToCountLocked();
     }
   }
+  /// Drops the image stored under \a uri, for a producer that replaces its
+  /// own picture (a photo editor's preview) and knows the old one is unused.
+  void remove(const QString& uri) {
+    QMutexLocker lock(&mutex_);
+    images_.remove(key(uri));
+  }
   /// expo-image's configureCache: the cost ceiling in KiB (\a maxCostKiB <= 0
   /// keeps the current one) and the most pictures held (\a maxCount <= 0 means
   /// no limit). Beyond the count the oldest inserted pictures go first.

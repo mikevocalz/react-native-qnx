@@ -7,8 +7,15 @@
 
 namespace rnqnx::views {
 
+// librnqnx-embed is built with an id of its own (cmake/RnqnxEmbed.cmake): its
+// host may link another copy of this class into the same QQmlEngine, and an
+// engine keeps one provider per id and deletes the one it replaces.
+#ifndef RNQNX_IMAGE_PROVIDER_ID
+#define RNQNX_IMAGE_PROVIDER_ID "rnqnx"
+#endif
+
 const char* QnxImageProvider::providerId() {
-  return "rnqnx";
+  return RNQNX_IMAGE_PROVIDER_ID;
 }
 
 QnxImageProvider::QnxImageProvider()

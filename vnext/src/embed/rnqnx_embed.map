@@ -1,5 +1,5 @@
 /* Symbols librnqnx-embed exports: the C entry points and the rnqnx::embed C++
- * API. Everything else, including the folly, React Native and Hermes code
+ * API, plus the JSI type information. Everything else, including the folly, React Native and Hermes code
  * linked in, stays local. */
 {
   global:
@@ -7,6 +7,12 @@
     extern "C++" {
       rnqnx::embed::*;
     };
+    /* Type information for the JSI classes. libc++ on ELF compares typeinfo
+     * by address, so a JSError that Hermes throws is caught here only if
+     * both sides use one copy; exported, these bind to the copy
+     * libhermesvm.so already uses. */
+    _ZTIN8facebook3jsi*;
+    _ZTSN8facebook3jsi*;
   local:
     *;
 };

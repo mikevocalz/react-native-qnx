@@ -608,6 +608,12 @@ class JsGate {
 
 class QtReactHost::Impl {
  public:
+  /// The host whose JavaScript the calling thread is running, innermost when
+  /// one host's native call entered another's runtime. A native constructor
+  /// is not told which runtime called it; QtReactHost::isRunningJavaScript()
+  /// answers that from here.
+  static thread_local const Impl* tRunningHost;
+
   /// `guiThread` is the thread that owns Qt items; `jsThread` is null when
   /// JavaScript shares that thread. This constructor runs on the thread that
   /// owns the runtime: the JS thread in JS-thread mode, the GUI thread
@@ -720,8 +726,13 @@ class QtReactHost::Impl {
                 [task = std::move(task)](facebook::jsi::Runtime&) { task(); });
           }
         },
-        [this]() { ++runtimeExecutionDepth; },
         [this]() {
+          ++runtimeExecutionDepth;
+          enteredFrom.push_back(std::exchange(tRunningHost, this));
+        },
+        [this]() {
+          tRunningHost = enteredFrom.back();
+          enteredFrom.pop_back();
           --runtimeExecutionDepth;
           if (runtimeExecutionDepth == 0) {
             runtimeScheduler->scheduleWork([](facebook::jsi::Runtime&) {});
@@ -845,8 +856,12 @@ class QtReactHost::Impl {
     ++runtimeExecutionDepth;
     struct Leave {
       int& depth;
-      ~Leave() { --depth; }
-    } leave{runtimeExecutionDepth};
+      const Impl* previous;
+      ~Leave() {
+        --depth;
+        tRunningHost = previous;
+      }
+    } leave{runtimeExecutionDepth, std::exchange(tRunningHost, this)};
     callback(*runtime);
   }
 
@@ -1030,6 +1045,8 @@ class QtReactHost::Impl {
   I18nState i18n;
   bool shutDown{false};
   int runtimeExecutionDepth{0};
+  /// What tRunningHost held at each task-queue entry still open, innermost last.
+  std::vector<const Impl*> enteredFrom;
   std::size_t taskErrorSequence{0};
   std::unique_ptr<facebook::jsi::Runtime> runtime;
   std::shared_ptr<RuntimeScheduler> runtimeScheduler;
@@ -1219,6 +1236,18 @@ QtReactHost::QtReactHost(fabric::ShadowViewMutationAdapter& adapter,
   impl_->traceFrameSwaps(adapter.rootItem().window());
 }
 #endif
+
+thread_local const QtReactHost::Impl* QtReactHost::Impl::tRunningHost = nullptr;
+
+bool QtReactHost::isRunningJavaScript() const noexcept {
+  return Impl::tRunningHost == impl_.get();
+}
+
+void QtReactHost::drainMicrotasks() {
+  onJs([this] {
+    impl_->runCallback([](facebook::jsi::Runtime& runtime) { runtime.drainMicrotasks(); });
+  });
+}
 
 QtReactHost::~QtReactHost() {
 #if RNQNX_ENABLE_FRAME_TRACE

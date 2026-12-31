@@ -1,0 +1,9 @@
+{
+  "sources": "src",
+  "implementations": {
+    "MediaLibrary": { "className": "HybridMediaLibrary", "include": "HybridMediaLibrary.hpp" },
+    "PhotoEditor": { "className": "HybridPhotoEditor", "include": "HybridPhotoEditor.hpp" },
+    "MediaInput": { "className": "HybridMediaInput", "include": "HybridMediaInput.hpp" },
+    "R1CameraStatus": { "className": "HybridR1CameraStatus", "include": "HybridR1CameraStatus.hpp" }
+  }
+}

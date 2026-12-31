@@ -1,0 +1,6 @@
+{
+  "sources": "src",
+  "implementations": {
+    "CameraFactory": { "className": "HybridCameraFactory", "include": "HybridCameraFactory.hpp" }
+  }
+}
