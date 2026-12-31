@@ -57,7 +57,7 @@ Because the list is JavaScript, its behavior on QNX is bounded by the ScrollView
 
 - `inverted`: `VirtualizedList.js:2079-2085` uses `scaleY: -1` for vertical lists on every platform but Android and `scaleX: -1` for horizontal ones. The adapter reads only the x scale factor, so the vertical flip is dropped and the horizontal one mirrors both axes. Details and citations are on the [FlatList](/docs/reference/components/flatlist) page.
 - `CellRendererComponent`, `ListHeaderComponent` and `ListFooterComponent`: ordinary React elements rendered as cells; no native dependency. No test sets them.
-- `stickyHeaderIndices`: passed to the ScrollView, which implements it in JavaScript; unverified.
+- `stickyHeaderIndices`: passed to the ScrollView, which implements it in JavaScript; host-tested on ScrollView.
 - `horizontal`: read natively only by `scrollToEnd`.
 
 ## Minimal example

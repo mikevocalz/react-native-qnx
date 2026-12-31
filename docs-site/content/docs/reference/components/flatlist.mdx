@@ -62,7 +62,7 @@ Virtualization follows scroll offsets that the Flickable reports through `QtScro
 - `horizontal`: React Native lays the content container out as a row and passes `horizontal` to the native ScrollView. `VirtualizedList` then reads `contentOffset.x` and the container width from the scroll event, which the adapter fills for both axes. The QML Flickable sets no `flickableDirection`. No test uses a horizontal list.
 - `scrollToIndex`, `scrollToOffset` and `scrollToEnd` on the list ref route through `ScrollView.scrollTo` and the `scrollTo` command, which jumps and ignores `animated`.
 - Everything that depends on `ScrollView` props ignored there: `scrollEnabled`, `pagingEnabled`, scroll indicators, `bounces`, `contentInset`, `refreshControl`.
-- `stickyHeaderIndices` and `ListHeaderComponent` stickiness are ScrollView JavaScript, unverified. See [ScrollView](/docs/reference/components/scrollview).
+- `stickyHeaderIndices` and `ListHeaderComponent` stickiness are ScrollView JavaScript, host-tested on ScrollView only. See [ScrollView](/docs/reference/components/scrollview).
 
 ## Minimal example
 
